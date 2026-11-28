@@ -50,6 +50,22 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Add simmering cauldron to Baba Roga's basement</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/3deaec73df842b1268d28b1b5dba544d72981140)
+
+<pre>Added  Models/BabaRoga/Cauldron.glb
+Added  Models/BabaRoga/Cauldron.glb.import
+Added  Models/BabaRoga/cauldron.gd
+Added  Models/BabaRoga/cauldron.gd.uid
+Added  Models/BabaRoga/cauldron.tscn
+Added  Models/BabaRoga/cauldron_broth.gdshader
+Added  Models/BabaRoga/cauldron_broth.gdshader.uid
+Added  Models/BabaRoga/cauldron_flame.gdshader
+Added  Models/BabaRoga/cauldron_flame.gdshader.uid
+Modified  baba_roga.tscn</pre>
+</details>
+
 <details><summary>Update playable Caretaker and Baba Roga basement scene</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/60a9dbccaf2e3f3befe802e0bbcc62ba37a105d2)
