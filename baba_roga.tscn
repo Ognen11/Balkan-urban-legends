@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/BabaRoga.tscn" id="BabaRogaModel"]
 [ext_resource type="PackedScene" path="res://Items/battery.tscn" id="BatteryPickup"]
 [ext_resource type="PackedScene" uid="uid://t6g1kytduqkv" path="res://Models/House/wooden_stool_02.glb" id="BedsideStool"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/cauldron.tscn" id="Cauldron"]
 [ext_resource type="PackedScene" path="res://Items/cigarette_box.tscn" id="CigarettePickup"]
 [ext_resource type="PackedScene" uid="uid://d2cep2iawi16m" path="res://Models/House/gothic_coffee_table.glb" id="CoffeeTable"]
 [ext_resource type="AudioStream" uid="uid://clipgyovhri42" path="res://SFX/BabaRogaSFX/door_close.wav" id="DoorClose"]
@@ -1645,6 +1646,9 @@ operation = 2
 size = Vector3(3, 1, 3)
 
 [node name="Basement" type="Node3D" parent="BabaRogasHouse" unique_id=69010475]
+
+[node name="Cauldron" parent="BabaRogasHouse/Basement" unique_id=1302063692 instance=ExtResource("Cauldron")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.05, -2.4, 2.63)
 
 [node name="DragApproach" type="Marker3D" parent="BabaRogasHouse/Basement" unique_id=1368643213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.35, 0.75, -0.95)
