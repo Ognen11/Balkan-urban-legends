@@ -10,8 +10,7 @@ const GRIP := [Vector3(0.82, 1.32, 0.78), Vector3(0.86, 1.36, 0.78), Vector3(0.8
 const DIGITS := ["Little", "Ring", "Middle", "Index", "Thumb"]
 
 @onready var hand: Node3D = $Hand
-@onready var body_arm: Node3D = owner.get_node("Caretaker/LeftShoulder")
-@onready var right_arm: Node3D = owner.get_node("Caretaker/RightShoulder")
+@onready var caretaker: Node3D = owner.get_node("Caretaker")
 @onready var skeleton: Skeleton3D = $Hand/Anatomy.find_children("*", "Skeleton3D", true, false)[0]
 @onready var pack: Node3D = $Hand/Pack
 @onready var cigarette: Node3D = $Hand/Cigarette
@@ -26,7 +25,6 @@ var right_hand: Node3D
 var right_skeleton: Skeleton3D
 var pose: Array = RELAXED.duplicate()
 var thumb_swing := 0.0
-var right_was_visible := true
 var right_borrowed := false
 var flame_time := 0.0
 var mental_health_reward := 0.0
@@ -43,11 +41,9 @@ func _ready() -> void:
 	right_hand.add_child(anatomy)
 	anatomy.scale.x = -1.0
 	right_skeleton = anatomy.find_children("*", "Skeleton3D", true, false)[0]
-	var sleeve := $Hand/CanvasSleeve.duplicate()
-	right_hand.add_child(sleeve)
-	var cuff := $Hand/Cuff.duplicate()
-	if cuff:
-		right_hand.add_child(cuff)
+	var forearm := $Hand/Forearm.duplicate()
+	forearm.position.x *= -1.0
+	right_hand.add_child(forearm)
 	for part in find_children("*", "MeshInstance3D", true, false):
 		part.layers = 4
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -87,7 +83,7 @@ func _begin() -> void:
 	if sequence and sequence.is_valid():
 		sequence.kill()
 	_cleanup()
-	body_arm.hide()
+	caretaker.set_emote_arm_hidden(false, true)
 	hand.show()
 	hand.position = REST
 	hand.rotation = Vector3(0.1, -0.3, -0.15)
@@ -137,9 +133,8 @@ func _prepare_lighting() -> void:
 	# The reference holds the cigarette between index and middle finger.
 	cigarette.position = Vector3(-0.019, 0.150, 0.023)
 	cigarette.rotation = Vector3(PI / 2.0, 0, 0)
-	right_was_visible = right_arm.visible
 	right_borrowed = true
-	right_arm.hide()
+	caretaker.set_emote_arm_hidden(true, true)
 	right_hand.position = Vector3(0.30, -0.55, -0.38)
 	right_hand.rotation = Vector3(0.05, -0.25, 0.18)
 	right_hand.show()
@@ -206,7 +201,7 @@ func _exhale() -> void:
 func _hide_right() -> void:
 	right_hand.hide()
 	if right_borrowed:
-		right_arm.visible = right_was_visible
+		caretaker.set_emote_arm_hidden(true, false)
 		right_borrowed = false
 
 
@@ -230,4 +225,4 @@ func _finish() -> void:
 	mental_health_reward = 0.0
 	_cleanup()
 	hand.hide()
-	body_arm.show()
+	caretaker.set_emote_arm_hidden(false, false)

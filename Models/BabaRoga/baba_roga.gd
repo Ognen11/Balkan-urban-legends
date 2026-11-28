@@ -23,7 +23,9 @@ var flee_goal := Vector3.ZERO
 var detection_cooldown := 0.0
 var search_goal := Vector3.ZERO
 var flee_direction := Vector3.FORWARD
-const CROUCH_ANGLE := deg_to_rad(62.0)
+# The model's default pose already adds 25 degrees of forward chest pitch.
+const CROUCH_ANGLE := deg_to_rad(37.0)
+const BITE_OPEN_ANGLE := 0.82
 const STEP_HEIGHT := 0.45
 
 @export var chase_speed: float = 3.0
@@ -368,7 +370,7 @@ func _eat_player(delta: float) -> void:
 	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE + lunge * 0.72) * chest_rest, blend)
 	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, lunge * 0.55) * head_rest, blend)
 	var bite := smoothstep(0.35, 0.85, eat_time) * (1.0 - smoothstep(1.02, EAT_TIME, eat_time))
-	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest * Quaternion(Vector3.RIGHT, 0.68 * bite))
+	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest * Quaternion(Vector3.RIGHT, BITE_OPEN_ANGLE * bite))
 	var mouth := skeleton.to_global(skeleton.get_bone_global_pose(jaw_bone).origin)
 	target.follow_capture(dragged_feet, mouth, delta)
 	if eat_time >= EAT_TIME:

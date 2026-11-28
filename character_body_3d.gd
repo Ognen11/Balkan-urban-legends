@@ -22,7 +22,7 @@ var struggle_drain_delay := 0.0
 var last_struggle_direction := 0
 const PICKUP_DISTANCE := 2.5
 
-@onready var flashlight: SpotLight3D = $Caretaker/RightShoulder/Elbow/Flashlight/Beam
+@onready var flashlight: SpotLight3D = $Caretaker/FlashlightMount/Flashlight/Beam
 @onready var caretaker: Node3D = $Caretaker
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var capture_light: OmniLight3D = $Head/Camera3D/CaptureLight
