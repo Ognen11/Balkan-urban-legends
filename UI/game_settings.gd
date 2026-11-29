@@ -47,6 +47,52 @@ var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var menu_open := false
 var player: CharacterBody3D
 var forest: Node3D
+var category_buttons: Array[Button] = []
+
+const INK := Color("ede7d8")
+const MUTED := Color("918c80")
+const RED := Color("cb5148")
+
+
+func _surface(color: Color, border: Color, padding: float = 0.0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.content_margin_left = padding
+	style.content_margin_right = padding
+	style.content_margin_top = padding
+	style.content_margin_bottom = padding
+	return style
+
+
+func _caption(text: String, size: int = 17) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", _mono_font())
+	label.add_theme_font_size_override("font_size",size)
+	label.add_theme_color_override("font_color",MUTED)
+	return label
+
+
+func _mono_font() -> SystemFont:
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Consolas","Liberation Mono","monospace"])
+	return font
+
+
+func _heading(text: String, size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size",size)
+	return label
+
+
+func _select_category(index: int) -> void:
+	if tabs.current_tab != index:
+		tabs.current_tab = index
+	for i in category_buttons.size():
+		category_buttons[i].set_pressed_no_signal(i == index)
 
 
 func _ready() -> void:
@@ -236,6 +282,7 @@ func _show_pause() -> void:
 	listening_action = ""
 	settings_panel.hide()
 	pause_panel.show()
+	(backdrop.material as ShaderMaterial).set_shader_parameter("darkness",0.65)
 	pause_panel.get_node("Buttons/Resume").grab_focus()
 
 
@@ -245,61 +292,111 @@ func open_settings() -> void:
 	_refresh_widgets()
 	pause_panel.hide()
 	settings_panel.show()
+	(backdrop.material as ShaderMaterial).set_shader_parameter("darkness",0.96)
 
 
 func _build_menu() -> void:
 	var theme := Theme.new()
-	theme.default_font_size = 20
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#14201f")
-	panel_style.border_color = Color("#647c6b")
-	panel_style.set_border_width_all(1)
-	panel_style.set_corner_radius_all(8)
-	panel_style.content_margin_left = 28
-	panel_style.content_margin_right = 28
-	panel_style.content_margin_top = 22
-	panel_style.content_margin_bottom = 22
-	theme.set_stylebox("panel","PanelContainer",panel_style)
+	var serif := SystemFont.new()
+	serif.font_names = PackedStringArray(["Baskerville Old Face","Garamond","Times New Roman","Liberation Serif","serif"])
+	theme.default_font = serif
+	theme.default_font_size = 26
+	for type in ["Label","Button","OptionButton","CheckButton"]:
+		theme.set_color("font_color",type,INK)
+		theme.set_color("font_hover_color",type,INK)
+		theme.set_color("font_focus_color",type,INK)
+	for type in ["Button","OptionButton"]:
+		theme.set_font("font",type,_mono_font())
+		theme.set_font_size("font_size",type,18)
+		theme.set_stylebox("normal",type,_surface(Color("0b0a09"),Color("45413b"),14))
+		theme.set_stylebox("hover",type,_surface(Color("241613"),RED,14))
+		theme.set_stylebox("pressed",type,_surface(Color("542722"),RED,14))
+		theme.set_stylebox("focus",type,_surface(Color.TRANSPARENT,RED,0))
+	theme.set_stylebox("panel","PanelContainer",StyleBoxEmpty.new())
+	theme.set_stylebox("panel","TabContainer",_surface(Color("0b0a09"),Color("302d28"),0))
+	theme.set_stylebox("panel","PopupMenu",_surface(Color("14110f"),Color("45413b"),10))
+	theme.set_font("font","PopupMenu",_mono_font())
+	theme.set_font_size("font_size","PopupMenu",18)
+	theme.set_color("font_color","PopupMenu",INK)
+	theme.set_stylebox("hover","PopupMenu",_surface(Color("542722"),RED,8))
+	for state in ["slider","grabber_area","grabber_area_highlight"]:
+		theme.set_stylebox(state,"HSlider",_surface(Color("716858") if state != "slider" else Color("302b25"),Color.TRANSPARENT,2))
+	for icon in ["grabber","grabber_highlight","grabber_disabled"]:
+		theme.set_icon(icon,"HSlider",load("res://UI/slider_dot.svg"))
+	for icon in ["checked","checked_disabled"]:
+		theme.set_icon(icon,"CheckButton",load("res://UI/toggle_on.svg"))
+	for icon in ["unchecked","unchecked_disabled"]:
+		theme.set_icon(icon,"CheckButton",load("res://UI/toggle_off.svg"))
+	for state in ["normal","hover","pressed"]:
+		theme.set_stylebox(state,"CheckButton",StyleBoxEmpty.new())
 	backdrop = ColorRect.new()
-	backdrop.color = Color(0.015,0.025,0.023,0.9)
+	var background_material := ShaderMaterial.new()
+	background_material.shader = preload("res://UI/menu_backdrop.gdshader")
+	backdrop.material = background_material
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.theme = theme
 	add_child(backdrop)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.add_child(center)
 	pause_panel = PanelContainer.new()
-	pause_panel.custom_minimum_size = Vector2(340,0)
-	center.add_child(pause_panel)
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_panel.anchor_left = 0.075
+	pause_panel.anchor_right = 0.51
+	pause_panel.anchor_top = 0.09
+	pause_panel.anchor_bottom = 0.94
+	backdrop.add_child(pause_panel)
 	var buttons := VBoxContainer.new()
 	buttons.name = "Buttons"
-	buttons.add_theme_constant_override("separation",18)
+	buttons.add_theme_constant_override("separation",24)
 	pause_panel.add_child(buttons)
-	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size",30)
-	buttons.add_child(title)
-	_button(buttons,"Resume",resume).name = "Resume"
-	_button(buttons,"Settings",open_settings)
-	_button(buttons,"Quit to desktop",func(): get_tree().quit())
+	buttons.add_child(_caption("B A L K A N   U R B A N   L E G E N D S"))
+	var pause_gap := Control.new()
+	pause_gap.custom_minimum_size.y = 24
+	buttons.add_child(pause_gap)
+	var paused := _caption("●  P A U S E D")
+	paused.add_theme_color_override("font_color",RED)
+	buttons.add_child(paused)
+	buttons.add_child(_heading("Hold still.",110))
+	var title_gap := Control.new()
+	title_gap.custom_minimum_size.y = 26
+	buttons.add_child(title_gap)
+	_pause_button(buttons,"Resume",resume).name = "Resume"
+	_pause_button(buttons,"Settings",open_settings)
+	_pause_button(buttons,"Quit to desktop",func(): get_tree().quit())
+	var pause_space := Control.new()
+	pause_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	buttons.add_child(pause_space)
+	buttons.add_child(_caption("↑ ↓  Navigate     ENTER  Select     ESC  Resume"))
 	settings_panel = PanelContainer.new()
 	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	settings_panel.anchor_left = 0.14
-	settings_panel.anchor_right = 0.86
-	settings_panel.anchor_top = 0.08
-	settings_panel.anchor_bottom = 0.92
+	settings_panel.anchor_left = 0.075
+	settings_panel.anchor_right = 0.925
+	settings_panel.anchor_top = 0.06
+	settings_panel.anchor_bottom = 0.94
 	backdrop.add_child(settings_panel)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation",14)
+	content.add_theme_constant_override("separation",20)
 	settings_panel.add_child(content)
-	var header := Label.new()
-	header.text = "SETTINGS"
-	header.add_theme_font_size_override("font_size",28)
-	content.add_child(header)
+	content.add_child(_caption("B A L K A N   U R B A N   L E G E N D S"))
+	content.add_child(_heading("Settings",80))
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation",55)
+	content.add_child(body)
+	var categories := VBoxContainer.new()
+	categories.custom_minimum_size.x = 340
+	categories.add_theme_constant_override("separation",10)
+	body.add_child(categories)
 	tabs = TabContainer.new()
+	tabs.tabs_visible = false
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(tabs)
+	body.add_child(tabs)
+	for category in ["Display","Graphics","Controls","Audio","Accessibility"]:
+		var index := category_buttons.size()
+		var button := _pause_button(categories,category,_select_category.bind(index))
+		button.toggle_mode = true
+		button.add_theme_font_size_override("font_size",36)
+		category_buttons.append(button)
+	tabs.tab_changed.connect(_select_category)
 	var display := _tab("Display")
 	_choice(display,"Window mode","window_mode",["Windowed","Borderless fullscreen","Exclusive fullscreen"])
 	_choice(display,"Resolution (windowed / exclusive)","resolution",["1280 × 720","1600 × 900","1920 × 1080","2560 × 1440"])
@@ -342,6 +439,7 @@ func _build_menu() -> void:
 	_slider(accessibility,"Brightness (%)","brightness",60,150,5)
 	_toggle(accessibility,"Crosshair","crosshair")
 	_toggle(accessibility,"Health and inventory HUD","hud")
+	_select_category(0)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.y = 30
@@ -349,7 +447,11 @@ func _build_menu() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation",14)
 	content.add_child(footer)
-	_button(footer,"Apply and save",apply_draft)
+	var help := _caption("↑ ↓  Navigate   ← →  Adjust   ESC  Back",16)
+	help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(help)
+	var apply := _button(footer,"Apply and save",apply_draft)
+	apply.add_theme_stylebox_override("normal",_surface(Color("542722"),RED,14))
 	_button(footer,"Reset to defaults",func():
 		draft = defaults.duplicate()
 		_refresh_widgets())
@@ -362,7 +464,11 @@ func _build_menu() -> void:
 	confirm.canceled.connect(_revert_display)
 	add_child(confirm)
 	fps_label = Label.new()
-	fps_label.position = Vector2(24,100)
+	fps_label.position = Vector2(24,0)
+	fps_label.add_theme_font_size_override("font_size",14)
+	fps_label.add_theme_color_override("font_outline_color",Color.BLACK)
+	fps_label.add_theme_constant_override("outline_size",2)
+	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fps_label)
 	backdrop.hide()
 
@@ -372,20 +478,69 @@ func _tab(title: String) -> VBoxContainer:
 	scroll.name = title
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(scroll)
+
+	var margins := MarginContainer.new()
+	margins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margins.add_theme_constant_override("margin_left", 40)
+	margins.add_theme_constant_override("margin_top", 24)
+	margins.add_theme_constant_override("margin_right", 40)
+	margins.add_theme_constant_override("margin_bottom", 28)
+	scroll.add_child(margins)
+
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation",14)
-	scroll.add_child(box)
+	box.add_theme_constant_override("separation", 0)
+	margins.add_child(box)
+	box.add_child(_heading(title,40))
+	var descriptions := {"Display":"How the world looks on your screen.",
+		"Graphics":"Find the balance between detail and performance.",
+		"Controls":"Choose how you move through the dark.",
+		"Audio":"Every sound has a place.",
+		"Accessibility":"Make the experience your own."}
+	box.add_child(_caption(descriptions[title]))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 20
+	box.add_child(gap)
 	return box
 
 
+func _pause_button(parent: Node, text: String, callback: Callable) -> Button:
+	var button := _button(parent,text,callback)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size.y = 68
+	button.add_theme_font_override("font",backdrop.theme.default_font)
+	button.add_theme_font_size_override("font_size",46)
+	button.add_theme_color_override("font_color",MUTED)
+	for state in ["normal","hover","pressed","focus"]:
+		var style := _surface(Color.TRANSPARENT,Color.TRANSPARENT,0)
+		style.set_border_width_all(0)
+		style.content_margin_left = 24
+		style.content_margin_right = 52
+		if state != "normal":
+			style.border_width_left = 2
+			style.border_color = RED
+		button.add_theme_stylebox_override(state,style)
+	return button
+
+
 func _row(parent: Node, text: String) -> HBoxContainer:
+	var panel := PanelContainer.new()
+	var style := _surface(Color.TRANSPARENT,Color("282520"),0)
+	style.set_border_width_all(0)
+	style.border_width_bottom = 1
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel",style)
+	parent.add_child(panel)
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = 40
-	parent.add_child(row)
+	row.custom_minimum_size.y = 52
+	row.add_theme_constant_override("separation",20)
+	panel.add_child(row)
 	var label := Label.new()
 	label.text = text
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(label)
 	return row
 
@@ -393,7 +548,7 @@ func _row(parent: Node, text: String) -> HBoxContainer:
 func _button(parent: Node, text: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(150,42)
+	button.custom_minimum_size = Vector2(150,50)
 	parent.add_child(button)
 	button.pressed.connect(callback)
 	return button
@@ -406,6 +561,7 @@ func _choice(parent: Node, label: String, key: String, options: Array) -> void:
 	if key == "world_detail":
 		option.tooltip_text = "Controls how quickly meshes switch to simpler geometry over distance."
 	option.custom_minimum_size.x = 240
+	option.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for text in options:
 		option.add_item(text)
 	_row(parent,label).add_child(option)
@@ -415,8 +571,15 @@ func _choice(parent: Node, label: String, key: String, options: Array) -> void:
 
 func _toggle(parent: Node, label: String, key: String) -> void:
 	var toggle := CheckButton.new()
+	toggle.text = "Off"
+	toggle.add_theme_font_override("font",_mono_font())
+	toggle.add_theme_font_size_override("font_size",18)
+	toggle.add_theme_color_override("font_color",MUTED)
+	toggle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	toggle.custom_minimum_size.x = 130
 	_row(parent,label).add_child(toggle)
 	toggle.toggled.connect(func(enabled): draft[key] = enabled)
+	toggle.toggled.connect(func(enabled): toggle.text = "On" if enabled else "Off")
 	widgets[key] = toggle
 
 
@@ -424,11 +587,15 @@ func _slider(parent: Node, label: String, key: String, minimum: float, maximum: 
 	var row := _row(parent,label)
 	var slider := HSlider.new()
 	slider.custom_minimum_size.x = 200
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step
 	row.add_child(slider)
 	var number := Label.new()
+	number.add_theme_font_override("font",_mono_font())
+	number.add_theme_font_size_override("font_size",18)
+	number.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	number.custom_minimum_size.x = 110 if key == "fps_limit" else 65
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(number)
@@ -456,6 +623,7 @@ func _refresh_widgets() -> void:
 			widget.select(clampi(int(draft[key]),0,widget.item_count-1))
 		elif widget is CheckButton:
 			widget.set_pressed_no_signal(bool(draft[key]))
+			widget.text = "On" if bool(draft[key]) else "Off"
 		elif widget is Button:
 			widget.text = OS.get_keycode_string(int(draft[key]))
 

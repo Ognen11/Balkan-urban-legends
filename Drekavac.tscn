@@ -13,12 +13,12 @@
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="12_hyns0"]
 [ext_resource type="ArrayMesh" path="res://DrekavacTerrainData/drekavac_river.res" id="15_river"]
 [ext_resource type="Shader" uid="uid://d3mvqxjf4u8pw" path="res://DrekavacTerrainData/river_water.gdshader" id="16_water"]
-[ext_resource type="Texture2D" path="res://DrekavacTerrainData/river_ripples.tres" id="23_water_ripples"]
-[ext_resource type="Script" path="res://DrekavacTerrainData/river_underwater.gd" id="24_underwater"]
-[ext_resource type="Shader" path="res://DrekavacTerrainData/river_underside.gdshader" id="25_underwater_surface"]
 [ext_resource type="Terrain3DAssets" uid="uid://c55i0irbls4hc" path="res://DrekavacTerrainData/terrain_assets.tres" id="20_terrain_assets"]
 [ext_resource type="PackedScene" path="res://DrekavacTerrainData/fir_forest.scn" id="21_fir_forest"]
 [ext_resource type="Script" uid="uid://d0g4bev2gptv4" path="res://DrekavacTerrainData/fir_forest_detail.gd" id="22_fir_detail"]
+[ext_resource type="Texture2D" uid="uid://c1dicdvsy1hhj" path="res://DrekavacTerrainData/river_ripples.tres" id="23_water_ripples"]
+[ext_resource type="Script" uid="uid://c00itugxfx13r" path="res://DrekavacTerrainData/river_underwater.gd" id="24_underwater"]
+[ext_resource type="Shader" uid="uid://bd1m0r507iwrm" path="res://DrekavacTerrainData/river_underside.gdshader" id="25_underwater_surface"]
 
 [sub_resource type="Shader" id="Shader_20oww"]
 code = "shader_type spatial;
@@ -705,10 +705,15 @@ shader_override = SubResource("Shader_20oww")
 render_priority = 0
 shader = ExtResource("16_water")
 shader_parameter/ripple_normal = ExtResource("23_water_ripples")
+shader_parameter/shallow_color = Color(0.1, 0.3, 0.27, 1)
+shader_parameter/deep_color = Color(0.025, 0.14, 0.18, 1)
+shader_parameter/shore_blend_distance = 1.2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_river_underside"]
+render_priority = 0
 shader = ExtResource("25_underwater_surface")
 shader_parameter/ripple_normal = ExtResource("23_water_ripples")
+shader_parameter/water_color = Color(0.045, 0.23, 0.26, 1)
 
 [sub_resource type="Environment" id="Environment_36ypy"]
 background_mode = 2
@@ -774,8 +779,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.19779523, 0.19779523)
-shader_parameter/cirrus_position2 = Vector2(0.19779523, 0.19779523)
+shader_parameter/cirrus_position1 = Vector2(0.0030641265, 0.0030641265)
+shader_parameter/cirrus_position2 = Vector2(0.0030641265, 0.0030641265)
 shader_parameter/cirrus_texture = ExtResource("4_g8ltq")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 1.045
@@ -785,7 +790,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(11.000758, 11.000758)
+shader_parameter/cumulus_position = Vector2(0.0153206615, 0.0153206615)
 shader_parameter/cumulus_texture = ExtResource("5_d8yau")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -828,17 +833,18 @@ top_level = true
 metadata/_edit_lock_ = true
 
 [node name="River" type="MeshInstance3D" parent="." unique_id=1186364843]
-script = ExtResource("24_underwater")
 material_override = SubResource("ShaderMaterial_river")
 cast_shadow = 0
 mesh = ExtResource("15_river")
+script = ExtResource("24_underwater")
 
-[node name="UnderwaterSurface" type="MeshInstance3D" parent="River"]
+[node name="UnderwaterSurface" type="MeshInstance3D" parent="River" unique_id=1356728367]
 material_override = SubResource("ShaderMaterial_river_underside")
 cast_shadow = 0
 mesh = ExtResource("15_river")
 
 [node name="FirForest" parent="." unique_id=1003853986 instance=ExtResource("21_fir_forest")]
+physics_interpolation_mode = 2
 script = ExtResource("22_fir_detail")
 render_distance = 500.0
 game_render_distance = 200.0

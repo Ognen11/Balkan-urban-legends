@@ -52,6 +52,14 @@ Using the flashlight's inventory slot also cycles its modes. Using a cigarette s
 
 Validation included Godot scene imports, inventory pickups and consumption, flashlight drain and recharge, door interaction, enemy state transitions and damage thresholds, plus several three-minute autonomous roaming simulations through the house and woods.
 
+## Local UI and Drekavac update - 2026-11-29
+
+- Restyled the Escape pause menu and settings to match the supplied dark reference design, with serif headings, muted labels, red accents, a blurred backdrop, and padded settings rows. Kept all existing settings and their order and omitted the right-hand vitals box.
+- Removed category numbers from settings and moved the FPS counter above the health and sanity bars.
+- Enabled physics interpolation with jitter fix set to zero. Excluded the stationary fir forest from interpolation to prevent reused MultiMesh detail slots from blending unrelated tree positions, and based detail selection on the interpolated camera position.
+- Saved the Drekavac scene and river ripple resource, including water material values and resource UID references.
+- Verified pause/settings behavior, saved preferences, rebinding, display rollback, and compatibility with the new Tab inventory in both levels. Checked all 55,214 tree positions through detail changes with interpolation enabled.
+
 <!-- game-changes -->
 
 <details><summary>Use WorldEnvironment for Baba Roga fog</summary>

@@ -44,6 +44,12 @@ var last_camera_position := Vector3.INF
 var editor_update_time := 0.0
 
 
+func _enter_tree() -> void:
+	# Detail updates repack stationary trees into different MultiMesh slots each frame.
+	# Interpolating a reused slot would blend between two unrelated tree positions.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
 func _ready() -> void:
 	_apply_render_distance()
 	for grove in get_children():
@@ -102,7 +108,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not camera:
 		return
-	var camera_position := camera.global_position
+	var camera_position := camera.get_global_transform_interpolated().origin
 	var enter_distance_squared := detail_distance * detail_distance
 	var exit_distance := detail_distance + SWITCH_MARGIN
 	var exit_distance_squared := exit_distance * exit_distance
