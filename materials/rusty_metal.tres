@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/props/rusty_metal_diff_1k.jpg" id="Diffuse"]
+[ext_resource type="Texture2D" path="res://Textures/props/rusty_metal_nor_gl_1k.jpg" id="Normal"]
+[ext_resource type="Texture2D" path="res://Textures/props/rusty_metal_arm_1k.jpg" id="ORM"]
+
+[resource]
+albedo_color = Color(0.53, 0.49, 0.43, 1)
+albedo_texture = ExtResource("Diffuse")
+texture_filter = 5
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1.45, 1.45, 1.45)
+normal_enabled = true
+normal_scale = 0.82
+normal_texture = ExtResource("Normal")
+orm_texture = ExtResource("ORM")

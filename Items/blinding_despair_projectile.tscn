@@ -48,3 +48,28 @@ visible = false
 light_color = Color(0.47, 1, 0.19, 1)
 light_energy = 2.0
 omni_range = 2.0
+
+[node name="Splash" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+monitorable = false
+
+[node name="Radius" type="CollisionShape3D" parent="Splash"]
+
+[node name="Vapor" type="CPUParticles3D" parent="."]
+emitting = false
+one_shot = true
+amount = 17
+lifetime = 2.6
+explosiveness = 0.88
+emission_shape = 1
+direction = Vector3(0, 1, 0)
+spread = 35.0
+gravity = Vector3(0, 0.19, 0)
+initial_velocity_max = 0.28
+scale_amount_min = 0.7
+scale_amount_max = 1.45
+color_ramp = SubResource("Fade")
+mesh = SubResource("Drop")
+cast_shadow = 0

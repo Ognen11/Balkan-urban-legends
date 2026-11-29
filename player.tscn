@@ -1,25 +1,26 @@
 [gd_scene format=3 uid="uid://i5avv3fex3h4"]
 
-[ext_resource type="Texture2D" path="res://Items/cigarette_box_icon.png" id="CigaretteIcon"]
-
-[ext_resource type="Script" path="res://character_body_3d.gd" id="Movement"]
-[ext_resource type="Script" path="res://UI/game_settings.gd" id="SettingsMenu"]
-[ext_resource type="PackedScene" path="res://Models/Player/Caretaker.glb" id="Character"]
-[ext_resource type="Script" path="res://Models/Player/player_appearance.gd" id="Appearance"]
-[ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
-[ext_resource type="Script" path="res://Models/Flashlight/flashlight.gd" id="LightControl"]
-
-[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/damage_taken.mp3" id="DamageSound"]
-
-[ext_resource type="Script" path="res://Models/Player/Emotes/player_emotes.gd" id="Emotes"]
-[ext_resource type="PackedScene" path="res://Models/Player/Emotes/first_person_hand.tscn" id="EmoteHand"]
-[ext_resource type="PackedScene" path="res://Models/Player/Emotes/exhale_smoke.tscn" id="Exhale"]
-[ext_resource type="Script" path="res://Items/adventure_menu.gd" id="AdventureMenu"]
+[ext_resource type="Script" uid="uid://cladtuxabcmcc" path="res://Items/adventure_menu.gd" id="AdventureMenu"]
+[ext_resource type="Script" uid="uid://cet4l1uwv1sr8" path="res://Models/Player/player_appearance.gd" id="Appearance"]
+[ext_resource type="PackedScene" uid="uid://byrof12v5trco" path="res://Models/Player/Caretaker.glb" id="Character"]
+[ext_resource type="Texture2D" uid="uid://688pmpox2cfd" path="res://Items/cigarette_box_icon.png" id="CigaretteIcon"]
+[ext_resource type="AudioStream" uid="uid://dr141paovjae6" path="res://SFX/BabaRogaSFX/damage_taken.mp3" id="DamageSound"]
 [ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="DespairBottle"]
+[ext_resource type="PackedScene" path="res://Models/Player/Emotes/first_person_hand.tscn" id="EmoteHand"]
+[ext_resource type="Script" uid="uid://cwpxae5buevtw" path="res://Models/Player/Emotes/player_emotes.gd" id="Emotes"]
+[ext_resource type="PackedScene" path="res://Models/Player/Emotes/exhale_smoke.tscn" id="Exhale"]
+[ext_resource type="Script" uid="uid://s6fpllsgo4ag" path="res://Models/Flashlight/flashlight.gd" id="LightControl"]
+[ext_resource type="Script" uid="uid://ca820aa0w64og" path="res://character_body_3d.gd" id="Movement"]
+[ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
+[ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
+[ext_resource type="Script" uid="uid://bvwpb61jfu75k" path="res://SFX/world_audio.gd" id="WorldAudio"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
-radius = 0.5
-height = 2.0
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_qxqpu"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 25.0
+dof_blur_amount = 0.05
 
 [sub_resource type="StyleBoxFlat" id="HealthBackground"]
 bg_color = Color(0.058, 0.046, 0.049, 0.92)
@@ -30,97 +31,102 @@ border_width_bottom = 1
 border_color = Color(0.58, 0.45, 0.44, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
-corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="HealthFill"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
-corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="CrosshairDot"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
-corner_radius_bottom_left = 2
 corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StruggleFill"]
 bg_color = Color(0.85, 0.24, 0.28, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
-corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[node name="CharacterBody3D" type="CharacterBody3D" groups=["player"]]
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1147698803 groups=["player"]]
 script = ExtResource("Movement")
 
-[node name="SettingsMenu" type="CanvasLayer" parent="."]
+[node name="SettingsMenu" type="CanvasLayer" parent="." unique_id=166201674]
 script = ExtResource("SettingsMenu")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="WorldAudio" type="Node3D" parent="." unique_id=789286312]
+script = ExtResource("WorldAudio")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=680936163]
 shape = SubResource("BodyShape")
 
-[node name="Head" type="Node3D" parent="."]
-position = Vector3(0, 0.505, -0.14)
+[node name="Head" type="Node3D" parent="." unique_id=479317137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.505, -0.14)
 
-[node name="Camera3D" type="Camera3D" parent="Head"]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1842348482]
 cull_mask = 1048573
+attributes = SubResource("CameraAttributesPractical_qxqpu")
 
-[node name="CaptureLight" type="OmniLight3D" parent="Head/Camera3D"]
+[node name="CaptureLight" type="OmniLight3D" parent="Head/Camera3D" unique_id=2117779901]
 visible = false
 light_color = Color(0.68, 0.78, 1, 1)
 light_energy = 0.65
 omni_range = 3.8
 
-[node name="Emotes" type="Node3D" parent="Head/Camera3D"]
+[node name="Emotes" type="Node3D" parent="Head/Camera3D" unique_id=1658816848]
 script = ExtResource("Emotes")
 
-[node name="Hand" parent="Head/Camera3D/Emotes" instance=ExtResource("EmoteHand")]
+[node name="Hand" parent="Head/Camera3D/Emotes" unique_id=303193489 instance=ExtResource("EmoteHand")]
 
-[node name="EmoteFill" type="OmniLight3D" parent="Head/Camera3D/Emotes/Hand"]
-position = Vector3(0.08, 0.16, 0.16)
+[node name="EmoteFill" type="OmniLight3D" parent="Head/Camera3D/Emotes/Hand" unique_id=1017481871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.16, 0.16)
 light_color = Color(0.79, 0.88, 1, 1)
 light_energy = 0.14
 light_cull_mask = 4
 omni_range = 0.62
 
-[node name="Exhale" parent="Head/Camera3D/Emotes" instance=ExtResource("Exhale")]
+[node name="Exhale" parent="Head/Camera3D/Emotes" unique_id=450023409 instance=ExtResource("Exhale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.115, -0.17)
 
-[node name="PotionInHand" parent="Head/Camera3D" instance=ExtResource("DespairBottle")]
+[node name="PotionInHand" parent="Head/Camera3D" unique_id=1558802784 instance=ExtResource("DespairBottle")]
+transform = Transform3D(0.5160431, 0.120828085, 0, -0.120677084, 0.5153982, -0.026488958, -0.006038887, 0.025791407, 0.5293376, -0.27, -0.28, -0.5)
 visible = false
-position = Vector3(-0.27, -0.28, -0.50)
-rotation = Vector3(0.05, 0, -0.23)
-scale = Vector3(0.53, 0.53, 0.53)
 
-[node name="Caretaker" type="Node3D" parent="."]
+[node name="Caretaker" type="Node3D" parent="." unique_id=813231689]
 script = ExtResource("Appearance")
 
-[node name="Model" parent="Caretaker" instance=ExtResource("Character")]
-position = Vector3(0, -0.9962, 0)
-rotation = Vector3(0, 3.1415927, 0)
+[node name="Model" parent="Caretaker" unique_id=77249576 instance=ExtResource("Character")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -0.9962, 0)
 
-[node name="FlashlightMount" type="Node3D" parent="Caretaker"]
+[node name="FlashlightMount" type="Node3D" parent="Caretaker" unique_id=1477357510]
 
-[node name="Flashlight" parent="Caretaker/FlashlightMount" instance=ExtResource("Torch")]
+[node name="Flashlight" parent="Caretaker/FlashlightMount" unique_id=425905249 instance=ExtResource("Torch")]
 visible = false
 
-[node name="Beam" type="SpotLight3D" parent="Caretaker/FlashlightMount/Flashlight" groups=["player_flashlight"]]
-position = Vector3(-0.019, 0.051, -0.164)
+[node name="Beam" type="SpotLight3D" parent="Caretaker/FlashlightMount/Flashlight" unique_id=530715515 groups=["player_flashlight"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 0.051, -0.164)
 visible = false
 light_color = Color(1, 0.94, 0.82, 1)
 shadow_enabled = true
 script = ExtResource("LightControl")
 
-[node name="DamageSound" type="AudioStreamPlayer" parent="."]
+[node name="DamageSound" type="AudioStreamPlayer3D" parent="." unique_id=856279355]
 process_mode = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 stream = ExtResource("DamageSound")
+unit_size = 1.7
+max_distance = 9.0
 
-[node name="HealthHUD" type="CanvasLayer" parent="."]
+[node name="HealthHUD" type="CanvasLayer" parent="." unique_id=1161722183]
 
-[node name="HealthBar" type="ProgressBar" parent="HealthHUD"]
+[node name="HealthBar" type="ProgressBar" parent="HealthHUD" unique_id=736020065]
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 244.0
@@ -131,14 +137,13 @@ theme_override_styles/fill = SubResource("HealthFill")
 value = 100.0
 show_percentage = false
 
-[node name="HealthLabel" type="Label" parent="HealthHUD/HealthBar"]
+[node name="HealthLabel" type="Label" parent="HealthHUD/HealthBar" unique_id=2139004064]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.07, 0.03, 0.04, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
@@ -146,8 +151,7 @@ text = "HEALTH   100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-
-[node name="MentalHealthBar" type="ProgressBar" parent="HealthHUD"]
+[node name="MentalHealthBar" type="ProgressBar" parent="HealthHUD" unique_id=919125819]
 offset_left = 24.0
 offset_top = 60.0
 offset_right = 244.0
@@ -159,10 +163,10 @@ step = 0.1
 value = 50.0
 show_percentage = false
 
-[node name="MentalHealthLabel" type="Label" parent="HealthHUD/MentalHealthBar"]
+[node name="MentalHealthLabel" type="Label" parent="HealthHUD/MentalHealthBar" unique_id=169411745]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.03, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
@@ -170,7 +174,8 @@ text = "MENTAL HEALTH   50.0 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Crosshair" type="Panel" parent="HealthHUD"]
+[node name="Crosshair" type="Panel" parent="HealthHUD" unique_id=178150010]
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -182,8 +187,9 @@ offset_bottom = 2.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("CrosshairDot")
 
-[node name="PickupPrompt" type="Label" parent="HealthHUD"]
+[node name="PickupPrompt" type="Label" parent="HealthHUD" unique_id=1883877345]
 visible = false
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -192,7 +198,6 @@ offset_left = -250.0
 offset_top = -160.0
 offset_right = 250.0
 offset_bottom = -130.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
@@ -200,7 +205,8 @@ theme_override_font_sizes/font_size = 22
 text = "press E"
 horizontal_alignment = 1
 
-[node name="Inventory" type="HBoxContainer" parent="HealthHUD"]
+[node name="Inventory" type="HBoxContainer" parent="HealthHUD" unique_id=365478084]
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -211,19 +217,21 @@ offset_right = 202.0
 offset_bottom = -28.0
 mouse_filter = 2
 theme_override_constants/separation = 8
-[node name="Slot1" type="PanelContainer" parent="HealthHUD/Inventory"]
+
+[node name="Slot1" type="PanelContainer" parent="HealthHUD/Inventory" unique_id=924695876]
 custom_minimum_size = Vector2(74, 72)
+layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HealthBackground")
 
-[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot1"]
+[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot1" unique_id=1958015404]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
 text = "1"
-[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot1"]
+
+[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot1" unique_id=1962140559]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -231,28 +239,28 @@ texture = ExtResource("CigaretteIcon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot1"]
+[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot1" unique_id=1928652117]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Slot2" type="PanelContainer" parent="HealthHUD/Inventory"]
+[node name="Slot2" type="PanelContainer" parent="HealthHUD/Inventory" unique_id=1039604126]
 custom_minimum_size = Vector2(74, 72)
+layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HealthBackground")
 
-[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot2"]
+[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot2" unique_id=616375339]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
 text = "2"
-[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot2"]
+
+[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot2" unique_id=517055166]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -260,28 +268,28 @@ texture = ExtResource("CigaretteIcon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot2"]
+[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot2" unique_id=1144894229]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Slot3" type="PanelContainer" parent="HealthHUD/Inventory"]
+[node name="Slot3" type="PanelContainer" parent="HealthHUD/Inventory" unique_id=499478692]
 custom_minimum_size = Vector2(74, 72)
+layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HealthBackground")
 
-[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot3"]
+[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot3" unique_id=1563052107]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
 text = "3"
-[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot3"]
+
+[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot3" unique_id=15055497]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -289,28 +297,28 @@ texture = ExtResource("CigaretteIcon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot3"]
+[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot3" unique_id=2034557598]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Slot4" type="PanelContainer" parent="HealthHUD/Inventory"]
+[node name="Slot4" type="PanelContainer" parent="HealthHUD/Inventory" unique_id=302978835]
 custom_minimum_size = Vector2(74, 72)
+layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HealthBackground")
 
-[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot4"]
+[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot4" unique_id=682570048]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
 text = "4"
-[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot4"]
+
+[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot4" unique_id=146392306]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -318,28 +326,28 @@ texture = ExtResource("CigaretteIcon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot4"]
+[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot4" unique_id=1440077131]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Slot5" type="PanelContainer" parent="HealthHUD/Inventory"]
+[node name="Slot5" type="PanelContainer" parent="HealthHUD/Inventory" unique_id=1628786417]
 custom_minimum_size = Vector2(74, 72)
+layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HealthBackground")
 
-[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot5"]
+[node name="Key" type="Label" parent="HealthHUD/Inventory/Slot5" unique_id=46128895]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
 text = "5"
-[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot5"]
+
+[node name="Icon" type="TextureRect" parent="HealthHUD/Inventory/Slot5" unique_id=810963638]
 visible = false
 layout_mode = 2
 mouse_filter = 2
@@ -347,17 +355,17 @@ texture = ExtResource("CigaretteIcon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot5"]
+[node name="Item" type="Label" parent="HealthHUD/Inventory/Slot5" unique_id=1864993502]
 layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="Struggle" type="VBoxContainer" parent="HealthHUD"]
+[node name="Struggle" type="VBoxContainer" parent="HealthHUD" unique_id=870651145]
 visible = false
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -369,16 +377,15 @@ offset_bottom = -153.0
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="HealthHUD/Struggle"]
+[node name="Title" type="Label" parent="HealthHUD/Struggle" unique_id=1015024119]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.07, 0.03, 0.04, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 22
 text = "STRUGGLE"
 horizontal_alignment = 1
 
-[node name="Meter" type="ProgressBar" parent="HealthHUD/Struggle"]
+[node name="Meter" type="ProgressBar" parent="HealthHUD/Struggle" unique_id=2088465372]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 2
@@ -388,16 +395,15 @@ max_value = 1.0
 step = 0.0
 show_percentage = false
 
-[node name="Prompt" type="Label" parent="HealthHUD/Struggle"]
+[node name="Prompt" type="Label" parent="HealthHUD/Struggle" unique_id=1155677570]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.07, 0.03, 0.04, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 18
 text = "Alternate A / D or ← / →"
 horizontal_alignment = 1
 
-[node name="DeathScreen" type="ColorRect" parent="HealthHUD"]
+[node name="DeathScreen" type="ColorRect" parent="HealthHUD" unique_id=1899487728]
 process_mode = 2
 visible = false
 anchors_preset = 15
@@ -405,9 +411,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.043, 0.016, 0.020, 0.97)
+color = Color(0.043, 0.016, 0.02, 0.97)
 
-[node name="Content" type="CenterContainer" parent="HealthHUD/DeathScreen"]
+[node name="Content" type="CenterContainer" parent="HealthHUD/DeathScreen" unique_id=1427897169]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -415,34 +421,35 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Message" type="VBoxContainer" parent="HealthHUD/DeathScreen/Content"]
+[node name="Message" type="VBoxContainer" parent="HealthHUD/DeathScreen/Content" unique_id=416187625]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Title" type="Label" parent="HealthHUD/DeathScreen/Content/Message"]
+[node name="Title" type="Label" parent="HealthHUD/DeathScreen/Content/Message" unique_id=433885986]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.31, 0.33, 1)
 theme_override_font_sizes/font_size = 60
 text = "Game Over!"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="HealthHUD/DeathScreen/Content/Message"]
+[node name="Subtitle" type="Label" parent="HealthHUD/DeathScreen/Content/Message" unique_id=650183811]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.76, 0.77, 1)
 theme_override_font_sizes/font_size = 24
 text = "you died..."
 horizontal_alignment = 1
 
-[node name="Retry" type="Button" parent="HealthHUD/DeathScreen/Content/Message"]
+[node name="Retry" type="Button" parent="HealthHUD/DeathScreen/Content/Message" unique_id=2106017278]
 custom_minimum_size = Vector2(144, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Try Again"
 
-[node name="AdventureHUD" type="CanvasLayer" parent="."]
+[node name="AdventureHUD" type="CanvasLayer" parent="." unique_id=481247410]
 layer = 2
 
-[node name="AdventureMenu" type="Control" parent="AdventureHUD"]
+[node name="AdventureMenu" type="Control" parent="AdventureHUD" unique_id=77452620]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

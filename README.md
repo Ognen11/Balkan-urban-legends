@@ -2,9 +2,20 @@
 
 A Godot 4.7 horror game with two levels. Open `baba_roga.tscn` or `Drekavac.tscn` in Godot and press **F6** to play that level. Both instance `player.tscn`. Edit that scene to update the player and flashlight across both levels.
 
-## Baba Roga lighting
+## Baba Roga level
 
-`baba_roga.tscn` uses Godot’s built-in `WorldEnvironment` for its fog and background. To adjust the fog, select the scene’s `WorldEnvironment` node and edit its `Environment` resource in the Inspector.
+Open the summit chest for the flashlight and scroll. Equip Blinding Despair from the basement and throw it near Baba Roga. The bottle shatters on impact and leaves vapor that can blind her if she walks into it. Use the flashlight's high beam while she's blinded. After she drops her eye, take it to the glowing hollow on the smaller mountain to enter Drekavac.
+
+Baba Roga investigates sounds, searches where she last saw the player, and can follow the player through the house. She checks the basement cauldron on a 90-second schedule. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry.
+
+Doors, footsteps, ambient sounds, and Baba Roga's voice use spatial audio. Walls and closed doors muffle sounds. The settings menu has independent volume controls for Master, SFX, Ambience, Music, and Voice/Monster.
+
+### Editing the house and grounds
+
+- In `baba_roga.tscn`, expand **BabaRogasHouse → YardDressing** for exterior props, vegetation, lighting, and decals. Open **WallDetails** inside that branch for chipped plaster, exposed masonry, stone door and window trim, and damp stains.
+- Open **BabaRogasHouse → HouseDread** for interior props, including the refuge screen, rocking chair, table settings, and family photos. The scenery is saved as editable nodes. At runtime, compatible static props and vegetation are batched and Terrain3D trunk collision is streamed around the player.
+- Select **WorldEnvironment** and open its **Environment** resource to edit fog and background lighting. The outdoor depth-of-field settings are in `Models/BabaRoga/baba_roga_exterior.gd` and take effect with **Graphics → Volumetric fog** enabled.
+- Shared materials live in `materials/`. The front door and the stone beside it have editable height maps that activate within 11 metres. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
 
 ## Working on different levels
 
@@ -27,15 +38,18 @@ GitHub Actions refreshes the list below after pushes to main. Each entry links t
 | Space | Jump |
 | Mouse | Look |
 | E | Pick up the aimed item or open/close the aimed door |
-| 1–5 | Use the item in that inventory slot |
+| Tab | Open or close the 15-slot inventory |
+| 1–5 | Use or equip the item in that hotbar slot |
+| Left mouse button | Hold to preview and release to throw the equipped potion |
+| A / D or ← / → | Alternate directions to break free when grabbed |
 | F | Cycle the flashlight through close range, far range, and off |
 | F1 | Thumbs-up gesture, restores 0.1 mental health on completion |
 | F2 | Middle-finger gesture, removes 0.1 mental health on completion |
-| Escape | Release/capture the mouse |
+| Escape | Open the pause menu or close the inventory |
 
 Using the flashlight's inventory slot also cycles its modes. Using a cigarette slot starts the smoking animation and consumes one cigarette immediately. Using a battery slot consumes the battery and fully recharges the flashlight when its charge is below 100%.
 
-## Gameplay update — 2026-11-27
+## Gameplay history — 2026-11-27
 
 - Rebuilt the shared player with the caretaker model, a connected rigged left hand, and reference-guided thumbs-up, middle-finger, and two-hand cigarette-lighting animations. Added a separate flashlight model with an arm that raises and lowers as its mode changes.
 - Added a white health bar starting at 100, a mental-health bar starting at 50/100, a dot crosshair, and five inventory slots with item icons, number-key labels, and remaining counts.

@@ -5,10 +5,7 @@ signal health_changed(current_health: int)
 const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn")
 
 const MAX_HEALTH := 100
-const GRIP_TIGHTEN_TIME := 8.0
-const STRUGGLE_DRAIN_DELAY := 0.32
-const STRUGGLE_GAIN := Vector2(0.16, 0.08)
-const STRUGGLE_DRAIN := Vector2(0.09, 0.15)
+const CAPTOR_BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 var health := MAX_HEALTH
 var mental_health := 50.0
 var aimed_door: Node3D
@@ -24,6 +21,8 @@ const PICKUP_DISTANCE := 2.5
 @onready var flashlight: SpotLight3D = $Caretaker/FlashlightMount/Flashlight/Beam
 @onready var caretaker: Node3D = $Caretaker
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var camera_rest := camera.position
+@onready var emotes: Node3D = $Head/Camera3D/Emotes
 @onready var capture_light: OmniLight3D = $Head/Camera3D/CaptureLight
 @onready var mental_health_bar: ProgressBar = $HealthHUD/MentalHealthBar
 @onready var mental_health_label: Label = $HealthHUD/MentalHealthBar/MentalHealthLabel
@@ -32,11 +31,12 @@ const PICKUP_DISTANCE := 2.5
 @onready var inventory_menu = $AdventureHUD/AdventureMenu
 @onready var potion_in_hand: Node3D = $Head/Camera3D/PotionInHand
 
-@onready var damage_sound: AudioStreamPlayer = $DamageSound
+@onready var damage_sound: AudioStreamPlayer3D = $DamageSound
 @onready var health_bar: ProgressBar = $HealthHUD/HealthBar
 @onready var health_label: Label = $HealthHUD/HealthBar/HealthLabel
 @onready var death_screen: Control = $HealthHUD/DeathScreen
 @onready var struggle_hud: VBoxContainer = $HealthHUD/Struggle
+@onready var struggle_title: Label = $HealthHUD/Struggle/Title
 @onready var struggle_prompt: Label = $HealthHUD/Struggle/Prompt
 @onready var struggle_meter: ProgressBar = $HealthHUD/Struggle/Meter
 @onready var death_subtitle: Label = $HealthHUD/DeathScreen/Content/Message/Subtitle
@@ -44,16 +44,64 @@ const PICKUP_DISTANCE := 2.5
 
 @export var walk_speed: float = 4.0
 @export var sprint_speed: float = 7.0
+@export var sprint_duration: float = 8.0
 @export var jump_velocity: float = 4.5
 @export var mouse_sensitivity: float = 0.002
 var invert_mouse_y := false
 @export var ground_acceleration: float = 12.0
 @export var air_acceleration: float = 3.0
+@export_group("Potion Aim")
+## Turn off to throw immediately on left-click without a trajectory guide.
+@export var show_potion_arc := true
+@export var trajectory_steps := 16
+@export var trajectory_refresh := 0.075
+
+@export_group("Capture Difficulty")
+## Entries are catches 1, 2, 3, and 4+. Shorter arrays use their last entry as the cap.
+@export var struggle_limits := PackedFloat32Array([11.0, 8.0, 6.5, 5.3])
+@export var struggle_input_gains := PackedFloat32Array([0.37, 0.25, 0.20, 0.16])
+@export var struggle_drains := PackedFloat32Array([0.025, 0.11, 0.16, 0.21])
+@export var struggle_grace_periods := PackedFloat32Array([0.60, 0.39, 0.29, 0.22])
+@export var escape_stuns := PackedFloat32Array([4.2, 3.1, 2.5, 1.82])
+## Positive values force the capture number in debug builds. Zero uses the run counter.
+@export_range(0, 20) var debug_catch_count_override := 0
+@export var escape_shove_speed := 4.0
+@export var capture_roll := 0.105
+@export_group("Capture Finish")
+@export var bite_fov_reduction := 24.0
+@export var bite_camera_pull := 0.32
+@export var bite_camera_roll := 0.13
+@export var bite_face_clearance := 0.72
+var struggle_limit := 11.0
+var struggle_gain := 0.37
+var struggle_drain := 0.025
+var struggle_grace := 0.60
+var capture_escape_stun := 4.2
+var capture_pressure := 0.0
+var struggle_expired := false
+var timer_tenths := -1
+var escape_velocity := Vector3.ZERO
+var escape_left := 0.0
+var captured_fov := 75.0
+var capture_committed := false
+var bite_curtain: ColorRect
+var potion_held := false
+var preview_left := 0.0
+var preview_projectile: Node3D
+var preview_node: MeshInstance3D
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 const STEP_HEIGHT := 0.3
 @onready var head: Node3D = $Head
 @onready var standing_head_height := head.position.y
+var sprint_energy := 1.0
+var exhausted := false
+var movement_phase := 0.0
+var breath_phase := 0.0
+var camera_sway := Vector2.ZERO
+var sanity_check_left := 0.0
+var pickup_check_left := 0.0
+var watching_witch := false
 
 
 func _ready() -> void:
@@ -75,7 +123,7 @@ func take_damage(amount: int) -> void:
 	if remaining != health:
 		health = remaining
 		health_changed.emit(health)
-		if amount > 0:
+		if amount > 0 and not capture_committed:
 			damage_sound.play()
 		if health == 0:
 			inventory_menu.close()
@@ -120,19 +168,29 @@ func _add_key(action: String, key: Key) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
+		camera_sway.x = clampf(camera_sway.x - event.relative.x * 0.00045, -0.035, 0.035)
 		var vertical_direction := 1.0 if invert_mouse_y else -1.0
 		head.rotate_x(vertical_direction * event.relative.y * mouse_sensitivity)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
 func _physics_process(delta: float) -> void:
+	if potion_held:
+		_update_potion_preview(delta)
 	if is_instance_valid(captor):
 		return
 	if capture_light.visible:
 		end_capture()
 	head.position.y = move_toward(head.position.y, standing_head_height, 4.0 * delta)
-	_update_pickup_target()
-	if _is_looking_at_baba_roga():
+	pickup_check_left -= delta
+	if pickup_check_left <= 0.0:
+		pickup_check_left = 0.05
+		_update_pickup_target()
+	sanity_check_left -= delta
+	if sanity_check_left <= 0.0:
+		sanity_check_left = 0.10
+		watching_witch = _is_looking_at_baba_roga()
+	if watching_witch:
 		change_mental_health(-2.0 * delta)
 	# Gravity
 	if not is_on_floor():
@@ -147,25 +205,76 @@ func _physics_process(delta: float) -> void:
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Sprint only while moving forward
-	var is_sprinting := Input.is_action_pressed("sprint") and input_dir.y < 0.0
+	var wants_sprint := Input.is_action_pressed("sprint") and input_dir.y < 0.0
+	var is_sprinting := wants_sprint and not exhausted
+	if is_sprinting:
+		sprint_energy = maxf(0.0, sprint_energy - delta / maxf(1.0, sprint_duration))
+		exhausted = is_zero_approx(sprint_energy)
+	else:
+		sprint_energy = minf(1.0, sprint_energy + delta * (0.12 if wants_sprint else 0.22))
+		if sprint_energy > 0.28 and not wants_sprint:
+			exhausted = false
 	var target_speed := sprint_speed if is_sprinting else walk_speed
 
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
 	var target_velocity := direction * target_speed
 	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta * target_speed)
 	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta * target_speed)
+	if escape_left > 0.0:
+		escape_left -= delta
+		velocity.x += escape_velocity.x * escape_left
+		velocity.z += escape_velocity.z * escape_left
 
 	# Step up onto stairs before moving
 	var horizontal_motion := Vector3(velocity.x, 0.0, velocity.z) * delta
 	try_step_up(horizontal_motion)
 
 	move_and_slide()
+	_update_camera_feel(delta)
+
+
+func _update_camera_feel(delta: float) -> void:
+	var speed := velocity.slide(Vector3.UP).length()
+	var motion := clampf(speed / sprint_speed, 0.0, 1.0) if is_on_floor() else 0.0
+	movement_phase += speed * delta * 1.65
+	breath_phase += delta * lerpf(1.4, 3.2, 1.0 - sprint_energy)
+	camera_sway.x = move_toward(camera_sway.x, 0.0, delta * 0.17)
+	var offset := Vector3(sin(movement_phase * 0.5) * motion * 0.021,
+		cos(movement_phase) * motion * 0.023 + sin(breath_phase) * lerpf(0.013, 0.004, sprint_energy), 0.0)
+	var blend := 1.0 - exp(-delta * 10.0)
+	camera.position = camera.position.lerp(camera_rest + offset, blend)
+	camera.rotation.z = lerpf(camera.rotation.z, camera_sway.x + sin(movement_phase * 0.5) * motion * 0.011, blend)
 
 
 func begin_capture(by: Node3D) -> bool:
 	if health == 0 or is_instance_valid(captor):
 		return false
 	captor = by
+	captured_fov = camera.fov
+	capture_committed = false
+	if not bite_curtain:
+		var layer := CanvasLayer.new()
+		layer.layer = 9
+		add_child(layer)
+		bite_curtain = ColorRect.new()
+		bite_curtain.color = Color.BLACK
+		bite_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bite_curtain.hide()
+		layer.add_child(bite_curtain)
+		bite_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_end_potion_preview()
+	var count := AdventureInventory.catch_count + 1
+	if OS.is_debug_build() and debug_catch_count_override > 0:
+		count = debug_catch_count_override
+	AdventureInventory.catch_count = count
+	struggle_limit = maxf(1.0, _capture_tier(struggle_limits, count, 11.0))
+	struggle_gain = clampf(_capture_tier(struggle_input_gains, count, 0.37), 0.07, 1.0)
+	struggle_drain = maxf(0.0, _capture_tier(struggle_drains, count, 0.025))
+	struggle_grace = maxf(0.0, _capture_tier(struggle_grace_periods, count, 0.60))
+	capture_escape_stun = maxf(0.3, _capture_tier(escape_stuns, count, 4.2))
+	capture_pressure = 0.0
+	struggle_expired = false
+	timer_tenths = -1
 	inventory_menu.close()
 	_update_equipped_model()
 	velocity = Vector3.ZERO
@@ -181,27 +290,34 @@ func begin_capture(by: Node3D) -> bool:
 	struggle_prompt.text = "Alternate A / D or ← / →"
 	struggle_meter.value = 0.0
 	struggle_hud.show()
+	get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, by.global_position + Vector3.UP * 1.4, &"Voice/Monster", -13.0, 9.0, 0.77)
 	return true
+
+
+func _capture_tier(values: PackedFloat32Array, count: int, fallback: float) -> float:
+	return fallback if values.is_empty() else values[clampi(count - 1, 0, values.size() - 1)]
 
 
 func update_struggle(delta: float) -> bool:
 	if struggle_progress >= 1.0:
 		return true
 	struggle_time += delta
+	var remaining := ceili(maxf(0.0, struggle_limit - struggle_time) * 10.0)
+	if remaining != timer_tenths:
+		timer_tenths = remaining
+		struggle_title.text = "STRUGGLE  %.1f s" % (remaining * 0.1)
+	capture_pressure = clampf(struggle_time / struggle_limit, 0.0, 1.0) * (1.0 - struggle_progress * 0.52)
+	struggle_expired = struggle_time >= struggle_limit
+	struggle_meter.modulate = Color.WHITE.lerp(Color(1.0, 0.35, 0.28), capture_pressure)
 	struggle_drain_delay -= delta
 	if struggle_drain_delay <= 0.0:
-		var drain := lerpf(STRUGGLE_DRAIN.x, STRUGGLE_DRAIN.y, _grip_strength())
-		struggle_progress = move_toward(struggle_progress, 0.0, drain * delta)
+		struggle_progress = move_toward(struggle_progress, 0.0, struggle_drain * delta)
 		struggle_meter.value = struggle_progress
 	return false
 
 
-func _grip_strength() -> float:
-	return clampf(struggle_time / GRIP_TIGHTEN_TIME, 0.0, 1.0)
-
-
 func _handle_struggle(event: InputEvent) -> void:
-	if event.is_echo() or struggle_progress >= 1.0:
+	if event.is_echo() or struggle_progress >= 1.0 or struggle_expired:
 		return
 	var arrow := KEY_NONE
 	if event is InputEventKey and event.pressed:
@@ -214,9 +330,8 @@ func _handle_struggle(event: InputEvent) -> void:
 	if direction == 0 or direction == last_struggle_direction:
 		return
 	last_struggle_direction = direction
-	struggle_drain_delay = STRUGGLE_DRAIN_DELAY
-	var gain := lerpf(STRUGGLE_GAIN.x, STRUGGLE_GAIN.y, _grip_strength())
-	struggle_progress = minf(struggle_progress + gain, 1.0)
+	struggle_drain_delay = struggle_grace
+	struggle_progress = minf(struggle_progress + struggle_gain, 1.0)
 	struggle_meter.value = struggle_progress
 	struggle_prompt.text = "Tap D or →" if direction < 0 else "Tap A or ←"
 
@@ -229,19 +344,63 @@ func follow_capture(feet: Vector3, focus: Vector3, delta: float) -> void:
 		var blend := 1.0 - exp(-9.0 * delta)
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), blend)
 		head.rotation.x = lerp_angle(head.rotation.x, asin(clampf(direction.y, -1.0, 1.0)), blend)
+	camera.position = camera_rest + Vector3(sin(struggle_time * 39.0), cos(struggle_time * 33.0), 0.0) * capture_pressure * 0.025
+	camera.rotation.z = sin(struggle_time * 24.0) * capture_pressure * capture_roll
+
+
+func escape_capture(from: Node3D) -> void:
+	var side := (global_position - from.global_position).slide(Vector3.UP).normalized()
+	escape_velocity = side * escape_shove_speed
+	escape_left = 0.32
+	camera_sway.x = -0.055
+	get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, camera.global_position, &"SFX", -9.0, 6.0, 1.23)
 
 
 func end_capture() -> void:
 	captor = null
+	capture_pressure = 0.0
+	camera.fov = captured_fov
+	if bite_curtain:
+		bite_curtain.hide()
+	camera.position = camera_rest
+	camera.rotation.z = 0.0
 	_update_equipped_model()
 	caretaker.show()
 	capture_light.hide()
 	struggle_hud.hide()
 
 
+func follow_bite_capture(feet: Vector3, mouth: Vector3, lunge: float, delta: float) -> void:
+	follow_capture(feet, mouth, delta)
+	var position_before := camera.global_position
+	var distance := position_before.distance_to(mouth)
+	var pull := clampf(distance - bite_face_clearance, -0.32, bite_camera_pull * lunge)
+	if absf(pull) > 0.005:
+		var direction := position_before.direction_to(mouth)
+		var destination := position_before + direction * pull
+		var sweep := PhysicsRayQueryParameters3D.create(position_before, destination, 1, [get_rid(), captor.get_rid()])
+		if get_world_3d().direct_space_state.intersect_ray(sweep).is_empty():
+			camera.global_position = destination
+	var shake := sin(struggle_time * 11.0 + lunge * 34.0) * 0.035 * lunge
+	camera.rotation.z = -bite_camera_roll * lunge + shake
+	camera.fov = lerpf(captured_fov, maxf(38.0, captured_fov - bite_fov_reduction), lunge)
+
+
+func cut_to_bite_impact() -> void:
+	struggle_hud.hide()
+	bite_curtain.show()
+	capture_pressure = 1.0
+	get_tree().call_group("world_audio", "bite_silence")
+
+
 func finish_capture() -> void:
+	if capture_committed or health <= 0:
+		return
+	capture_committed = true
 	struggle_hud.hide()
 	death_subtitle.text = "Baba Roga ate you."
+	if bite_curtain:
+		bite_curtain.hide()
 	take_damage(health)
 
 
@@ -338,6 +497,55 @@ func _throw_equipped_potion() -> void:
 	_refresh_inventory()
 
 
+func _end_potion_preview() -> void:
+	potion_held = false
+	if preview_node:
+		preview_node.hide()
+	if preview_projectile:
+		preview_projectile.free()
+		preview_projectile = null
+
+
+func _update_potion_preview(delta: float) -> void:
+	if not is_gameplay_input_available() or AdventureInventory.item_at(AdventureInventory.equipped_slot) != &"blinding_despair":
+		_end_potion_preview()
+		return
+	preview_left -= delta
+	if preview_left > 0.0:
+		return
+	preview_left = trajectory_refresh
+	if not preview_projectile:
+		preview_projectile = PotionProjectile.instantiate()
+	if not preview_node:
+		preview_node = MeshInstance3D.new()
+		preview_node.mesh = ImmediateMesh.new()
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color(0.67, 0.86, 0.43)
+		preview_node.material_override = material
+		preview_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(preview_node)
+		preview_node.top_level = true
+		preview_node.global_transform = Transform3D.IDENTITY
+	var points: PackedVector3Array = preview_projectile.preview(self, camera.global_position, -camera.global_basis.z, trajectory_steps)
+	var guide := preview_node.mesh as ImmediateMesh
+	guide.clear_surfaces()
+	if points.size() < 3:
+		preview_node.hide()
+		return
+	guide.surface_begin(Mesh.PRIMITIVE_LINES)
+	for index in range(2, points.size()):
+		guide.surface_add_vertex(points[index - 1])
+		guide.surface_add_vertex(points[index - 1].lerp(points[index], 0.55))
+	guide.surface_end()
+	preview_node.show()
+
+
+func _exit_tree() -> void:
+	if preview_projectile:
+		preview_projectile.free()
+
+
 func _update_pickup_target() -> void:
 	aimed_pickup = null
 	aimed_door = null
@@ -386,9 +594,14 @@ func _input(event: InputEvent) -> void:
 			return
 	if not is_gameplay_input_available():
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if AdventureInventory.equipped_slot >= 0:
-			_throw_equipped_potion()
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if AdventureInventory.item_at(AdventureInventory.equipped_slot) == &"blinding_despair":
+			if show_potion_arc and event.pressed:
+				potion_held = true
+				preview_left = 0.0
+			elif potion_held or (not show_potion_arc and event.pressed):
+				_end_potion_preview()
+				_throw_equipped_potion()
 			get_viewport().set_input_as_handled()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -410,6 +623,7 @@ func _input(event: InputEvent) -> void:
 			aimed_interaction.interact(self)
 			return
 		elif is_instance_valid(aimed_door) and not aimed_door.locked:
+			emotes.reach_for_door()
 			aimed_door.toggle()
 		else:
 			return
@@ -439,7 +653,7 @@ func use_inventory_slot(slot: int) -> void:
 		&"blinding_despair":
 			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
 			if AdventureInventory.equipped_slot >= 0:
-				show_interaction_message("Blinding Despair equipped. Left-click to throw.")
+				show_interaction_message("Blinding Despair equipped. Hold and release left-click to throw." if show_potion_arc else "Blinding Despair equipped. Left-click to throw.")
 		&"field_scroll":
 			read_scroll()
 		&"baba_roga_eye":

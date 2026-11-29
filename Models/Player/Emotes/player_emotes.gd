@@ -83,6 +83,13 @@ func smoke_from_slot(slot: int) -> bool:
 	return true
 
 
+func reach_for_door() -> void:
+	if sequence and sequence.is_running():
+		return
+	mental_health_reward = 0.0
+	_gesture(GRIP, 0.12, Vector3(-0.32, -0.15, -0.45))
+
+
 func _process(delta: float) -> void:
 	if flame.is_visible_in_tree():
 		flame_time += delta

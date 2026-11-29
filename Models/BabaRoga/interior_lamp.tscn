@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wax"]
+albedo_color = Color(0.44, 0.30, 0.15, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="Candle"]
+material = SubResource("Wax")
+top_radius = 0.045
+bottom_radius = 0.053
+height = 0.18
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Ember"]
+shading_mode = 0
+albedo_color = Color(2.2, 1.12, 0.24, 1)
+
+[sub_resource type="SphereMesh" id="Flame"]
+material = SubResource("Ember")
+radius = 0.025
+height = 0.095
+radial_segments = 6
+rings = 3
+
+[node name="InteriorLamp" type="Node3D"]
+
+[node name="Candle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("Candle")
+cast_shadow = 0
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.218, 0)
+mesh = SubResource("Flame")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="." groups=["baba_room_light"]]
+position = Vector3(0, 0.32, 0)
+light_color = Color(1, 0.61, 0.34, 1)
+light_energy = 1.25
+light_volumetric_fog_energy = 0.25
+omni_range = 5.5
+omni_attenuation = 1.52
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 9.0

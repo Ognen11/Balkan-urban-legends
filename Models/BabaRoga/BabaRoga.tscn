@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/BabaRoga.glb" id="Rig"]
 [ext_resource type="Script" path="res://Models/BabaRoga/baba_roga.gd" id="Reaction"]
+[ext_resource type="Script" path="res://Models/BabaRoga/baba_roga_appearance.gd" id="Appearance"]
 
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/universfield-eerie-sudden-shock-454675.mp3" id="ChaseSound"]
 
@@ -14,11 +15,21 @@ floor_snap_length = 0.5
 script = ExtResource("Reaction")
 
 [node name="Model" parent="." instance=ExtResource("Rig")]
-scale = Vector3(1.5, 1.5, 1.5)
+scale = Vector3(1.36, 1.57, 1.46)
+
+[node name="CreatureAppearance" type="Node3D" parent="."]
+script = ExtResource("Appearance")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.025, 0)
 shape = SubResource("BabaRogaShape")
+
+[node name="Visibility" type="VisibleOnScreenNotifier3D" parent="."]
+aabb = AABB(-0.75, 0, -0.65, 1.5, 3.3, 1.3)
+
+[node name="ActivityTimer" type="Timer" parent="."]
+wait_time = 0.25
+autostart = true
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.6
@@ -27,4 +38,7 @@ target_desired_distance = 0.5
 [node name="ChaseSound" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 1.7, 0)
 stream = ExtResource("ChaseSound")
-unit_size = 6.0
+unit_size = 3.0
+max_distance = 26.0
+volume_db = -7.0
+bus = &"Voice/Monster"

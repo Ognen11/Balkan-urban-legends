@@ -12,6 +12,8 @@ var baba_roga_defeated := false
 var baba_roga_drop_position := Vector3.ZERO
 var eye_offered := false
 var checkpoint: Dictionary
+## Session-only. Checkpoint retries deliberately do not rewind captures.
+var catch_count := 0
 
 
 func _ready() -> void:

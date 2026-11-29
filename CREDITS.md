@@ -1,0 +1,26 @@
+# Asset credits
+
+The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.com/license). Models use the published 1K glTF bundles. The desktop Blender archives are represented here by their game-ready equivalents.
+
+| Asset | License | Local category |
+| --- | --- | --- |
+| [Brown Mud 02](https://polyhaven.com/a/brown_mud_02) | CC0 | `Textures/ground` |
+| [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | CC0 | `Textures/roof` |
+| [Coral Fort Wall 02](https://polyhaven.com/a/coral_fort_wall_02) | CC0 | `Textures/walls` |
+| [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) | CC0 | `Textures/walls` |
+| [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) | CC0 | `Textures/wood` |
+| [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01) | CC0 | `Models/polyhaven` |
+| [Dry River Pebbles](https://polyhaven.com/a/dry_river_pebbles) | CC0 | `Textures/ground` |
+| [Farm Soil](https://polyhaven.com/a/farm_soil) | CC0 | `Textures/ground` |
+| [Fern 02](https://polyhaven.com/a/fern_02) | CC0 | `Models/polyhaven` |
+| [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | CC0 | `Textures/ground` |
+| [Kloppenheim 02 Puresky](https://polyhaven.com/a/kloppenheim_02_puresky) | CC0 | `Textures/sky` |
+| [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven` |
+| [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
+| [Raw Wooden Floor 01](https://polyhaven.com/a/raw_wooden_floor_01) | CC0 | `Textures/wood` |
+| [Rusty Metal](https://polyhaven.com/a/rusty_metal) | CC0 | `Textures/props` |
+| [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) | CC0 | `Models/polyhaven` |
+| [Weathered Peeling Timber](https://polyhaven.com/a/weathered_peeling_timber) | CC0 | `Textures/wood` |
+| [Weathered Planks](https://polyhaven.com/a/weathered_planks) | CC0 | `Textures/wood` |
+| [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01) | CC0 | `Models/polyhaven` |
+| [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) | CC0 | `Models/polyhaven` |

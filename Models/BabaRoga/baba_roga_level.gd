@@ -1,0 +1,264 @@
+extends Node3D
+
+const LAMP_CELL_SIZE := 24.0
+const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
+const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
+
+@export_group("House Dread")
+@export var candle_dread_radius := 6.0
+@export var candle_flicker_rate := 1.65
+@export var candle_energy := 0.92
+@export var refuge_wait := 5.0
+@export var refuge_blackout_seconds := 8.0
+@export var refuge_center := Vector3(13.4, 1.75, 3.65)
+@export var bedroom_refuge_center := Vector3(10.40, 5.75, 5.1)
+@export var refuge_radius := 1.85
+@export var cold_presence_radius := 8.0
+@export var cold_breath_interval := 1.9
+
+@export_group("Scene Nodes")
+@export var dust: CPUParticles3D
+@export var breath: CPUParticles3D
+@export var post: ColorRect
+@export var apparition: MeshInstance3D
+
+@onready var house: Node3D = $BabaRogasHouse
+@onready var player: CharacterBody3D = $CharacterBody3D
+@onready var witch: CharacterBody3D = $BabaRogasHouse/BabaRoga
+@onready var environment: Environment = $WorldEnvironment.environment
+@onready var settings: CanvasLayer = $CharacterBody3D/SettingsMenu
+@onready var audio: Node3D = $CharacterBody3D/WorldAudio
+@onready var front_door: Node3D = $BabaRogasHouse/Door
+@onready var dressing: Node3D = $BabaRogasHouse/HouseDread
+@onready var window_moonlight: SpotLight3D = $BabaRogasHouse/WindowMoonlight
+@onready var stool: Node3D = $BabaRogasHouse/Furniture/BedsideStool
+@onready var terrain: Node3D = $Terrain3D
+@onready var chest: Node3D = $SummitChest
+var candle_lights: Array[Node] = []
+var candle_flames: Array[Node3D] = []
+var post_material: ShaderMaterial
+var post_enabled := false
+var noise := FastNoiseLite.new()
+var elapsed := 0.0
+var update_left := 0.0
+var breath_left := 0.0
+var beat_age := 0.0
+var fear := 0.0
+var apparition_stage := 0
+var apparition_look_time := 0.0
+var door_scare_played := false
+var furniture_scare_played := false
+var refuge_seconds := 0.0
+var refuge_spent := false
+var refuge_dark_until := 0.0
+var bedroom_refuge_seconds := 0.0
+var bedroom_refuge_spent := false
+var bedroom_dark_until := 0.0
+
+func _ready() -> void:
+	_batch_lamps()
+	_setup_atmosphere()
+
+
+func _batch_lamps() -> void:
+	var meshes := {}
+	var batches := {}
+	for child in get_children():
+		if not child.name.begins_with("Lamp"):
+			continue
+		var source := child.get_node_or_null("MeshInstance3D") as MeshInstance3D
+		if not source:
+			continue
+		var light := child.get_node_or_null("SpotLight3D") as SpotLight3D
+		if light:
+			light.light_color = Color(1.0, 0.69, 0.39)
+			light.light_energy = clampf(light.light_energy * 0.58, 0.14, 1.14)
+			light.spot_attenuation = maxf(light.spot_attenuation, 1.2)
+			light.light_volumetric_fog_energy = 0.45
+			light.distance_fade_enabled = true
+			light.distance_fade_begin = 35.0
+			light.distance_fade_length = 15.0
+			if light.global_position.distance_squared_to(house.to_global(Vector3(8, 1, 10))) < 28.0 * 28.0:
+				# The porch lantern is the only warm exterior source immediately around the house.
+				light.hide()
+		var materials: Array[Material] = []
+		for surface in source.mesh.get_surface_count():
+			materials.append(source.get_active_material(surface))
+		var key := [source.mesh, materials]
+		if not meshes.has(key):
+			meshes[key] = _merge_surfaces(source.mesh, materials)
+		var location := source.global_position / LAMP_CELL_SIZE
+		var cell := Vector2i(floori(location.x), floori(location.z))
+		var batch_key := [key, cell]
+		if not batches.has(batch_key):
+			batches[batch_key] = []
+		batches[batch_key].append(global_transform.affine_inverse() * source.global_transform)
+		source.hide()
+		source.queue_free()
+	for key: Array in batches:
+		var instances: Array = batches[key]
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = meshes[key[0]]
+		multimesh.instance_count = instances.size()
+		for index in instances.size():
+			multimesh.set_instance_transform(index, instances[index])
+		var batch := MultiMeshInstance3D.new()
+		batch.multimesh = multimesh
+		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		batch.visibility_range_end = 70.0
+		batch.visibility_range_end_margin = 10.0
+		batch.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(batch)
+
+
+func _merge_surfaces(mesh: Mesh, materials: Array[Material]) -> ArrayMesh:
+	var by_material := {}
+	for surface in materials.size():
+		var material := materials[surface]
+		if not by_material.has(material):
+			var builder := SurfaceTool.new()
+			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+			by_material[material] = builder
+		by_material[material].append_from(mesh, surface, Transform3D.IDENTITY)
+	var result := ArrayMesh.new()
+	for material: Material in by_material:
+		var builder: SurfaceTool = by_material[material]
+		builder.set_material(material)
+		builder.commit(result)
+	return result
+
+
+func _setup_atmosphere() -> void:
+	candle_lights = get_tree().get_nodes_in_group("baba_room_light")
+	for lamp: Node in candle_lights:
+		candle_flames.append(lamp.get_parent().get_node("Flame") as Node3D)
+	noise.frequency = 0.7
+	if post:
+		post_enabled = post.visible
+		post_material = post.material as ShaderMaterial
+
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	update_left -= delta
+	beat_age += delta
+	if update_left <= 0.0:
+		update_left = 0.09
+		_update_atmosphere()
+	if post_material and post.visible:
+		post_material.set_shader_parameter("heartbeat", exp(-beat_age * 13.0))
+
+
+func _update_atmosphere() -> void:
+	var point := house.to_local(player.global_position)
+	var inside := point.x > 4.1 and point.x < 16.0 and point.z > -4.0 and point.z < 8.4 and point.y < 8.4
+	var quality: int = settings.values.get("world_detail", 2)
+	var particles: int = settings.values.get("particles", 1)
+	var capture: float = player.capture_pressure
+	var near_house := point.distance_squared_to(Vector3(10, 2, 4)) < 34.0 * 34.0
+	if dust:
+		dust.emitting = near_house and particles > 0
+	if post:
+		post.visible = post_enabled and (quality >= 2 or capture > 0.0)
+	environment.ssil_enabled = inside and environment.volumetric_fog_enabled and environment.ssao_enabled
+	window_moonlight.shadow_enabled = inside and environment.volumetric_fog_enabled and settings.values.get("shadows", true)
+	dressing.animate_dressing(0.09, near_house)
+	for index in candle_lights.size():
+		var lamp := candle_lights[index] as OmniLight3D
+		if near_house:
+			var threat_distance := witch.global_position.distance_to(lamp.global_position)
+			var lit := 1.0
+			if witch.is_in_group("baba_roga") and not AdventureInventory.baba_roga_blinded:
+				lit = smoothstep(candle_dread_radius * 0.42, candle_dread_radius, threat_distance)
+			var fixture := lamp.get_parent().name
+			if (fixture == &"ParlorCandle" and elapsed < refuge_dark_until) or (fixture == &"BedroomCandle" and elapsed < bedroom_dark_until):
+				lit *= 0.04
+			lamp.light_energy = lerpf(lamp.light_energy, (candle_energy + noise.get_noise_1d(elapsed * candle_flicker_rate + index * 13.0) * 0.22) * lit, 0.16)
+			candle_flames[index].visible = lamp.light_energy > 0.065
+	var close_chill := witch.is_in_group("baba_roga") and player.global_position.distance_squared_to(witch.global_position) < cold_presence_radius * cold_presence_radius
+	if breath and (not inside or close_chill) and particles > 0 and elapsed >= breath_left:
+		breath_left = elapsed + (cold_breath_interval if close_chill else 3.8)
+		breath.restart()
+		breath.emitting = true
+	var threat := 0.0
+	if witch.is_in_group("baba_roga") and not AdventureInventory.baba_roga_blinded:
+		threat = 1.0 - smoothstep(3.5, 18.0, player.global_position.distance_to(witch.global_position))
+	var sanity: float = player.mental_health
+	fear = lerpf(fear, maxf(threat, (1.0 - sanity / 100.0) * 0.3), 0.18)
+	if post_material:
+		post_material.set_shader_parameter("fear", fear)
+		post_material.set_shader_parameter("capture", capture)
+	var pulse := maxf(fear, capture)
+	if pulse > 0.33 and beat_age >= lerpf(1.1, 0.34, pulse):
+		beat_age = 0.0
+		audio.heartbeat(pulse)
+	_update_scares(point, inside)
+
+
+func _update_scares(point: Vector3, inside: bool) -> void:
+	if apparition and not inside and apparition_stage < 3 and chest.opened and elapsed > 6.0:
+		_update_apparition()
+	if inside and not door_scare_played and front_door.is_open and point.z < 6.0 and point.y < 3.6:
+		var view: Camera3D = player.camera
+		var facing_door := (-view.global_basis.z).dot(view.global_position.direction_to(front_door.global_position + Vector3.UP))
+		if player.global_position.distance_to(front_door.global_position) > 3.2 and fear < 0.49 and facing_door < 0.2:
+			door_scare_played = true
+			front_door.toggle(false)
+	if inside and not refuge_spent and point.distance_to(refuge_center) < refuge_radius:
+		refuge_seconds += 0.09
+		if refuge_seconds >= refuge_wait:
+			refuge_spent = true
+			refuge_dark_until = elapsed + refuge_blackout_seconds
+			audio.play_at(CREAK, house.to_global(Vector3(13.0, 4.82, 4.9)), &"Ambience", -26.0, 15.0)
+	else:
+		refuge_seconds = 0.0
+	if inside and not bedroom_refuge_spent and point.distance_to(bedroom_refuge_center) < refuge_radius:
+		bedroom_refuge_seconds += 0.09
+		if bedroom_refuge_seconds >= refuge_wait:
+			bedroom_refuge_spent = true
+			bedroom_dark_until = elapsed + refuge_blackout_seconds
+			audio.play_at(CREAK, house.to_global(Vector3(9.4, 5.6, 1.1)), &"Ambience", -29.0, 12.0, 0.66)
+	else:
+		bedroom_refuge_seconds = 0.0
+	if inside and not furniture_scare_played and point.y > 4.0:
+		var distance := player.global_position.distance_to(stool.global_position)
+		if distance > 2.0 and distance < 5.5:
+			furniture_scare_played = true
+			var move := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			move.tween_property(stool, "position:z", stool.position.z - 0.22, 0.29)
+			move.tween_property(stool, "rotation:y", stool.rotation.y + 0.27, 0.35)
+			audio.play_at(CREAK, stool.global_position, &"Ambience", -14.0, 15.0)
+
+
+func _update_apparition() -> void:
+	var camera: Camera3D = player.camera
+	var forward := -camera.global_basis.z
+	if apparition_stage == 0:
+		if absf(forward.y) > 0.55 or player.inventory_menu.is_open():
+			return
+		var point := player.global_position + forward.slide(Vector3.UP).normalized() * 24.0
+		var height: float = terrain.get("data").get_height(point)
+		if not is_finite(height) or absf(height - player.global_position.y) > 7.0:
+			return
+		point.y = height
+		apparition.global_position = point
+		apparition.show()
+		apparition_stage = 1
+		return
+	var to_figure := camera.global_position.direction_to(apparition.global_position + Vector3.UP)
+	var facing := to_figure.dot(forward)
+	if player.global_position.distance_squared_to(apparition.global_position) < 49.0:
+		apparition_stage = 3
+		apparition.hide()
+		return
+	if apparition_stage == 1 and facing > 0.975:
+		apparition_look_time += 0.09
+	elif apparition_stage == 1 and apparition_look_time > 0.28 and facing < 0.75:
+		apparition.hide()
+		apparition_stage = 2
+	elif apparition_stage == 2 and facing > 0.94:
+		var behind := camera.global_position + camera.global_basis.z * 2.8 + camera.global_basis.x * 1.1
+		audio.play_at(WHISPERS, behind, &"Voice/Monster", -21.0, 10.0)
+		apparition_stage = 3
+		apparition.hide()

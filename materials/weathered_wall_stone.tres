@@ -1,0 +1,15 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_diff_1k.jpg" id="Diffuse"]
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_nor_gl_1k.jpg" id="Normal"]
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_arm_1k.jpg" id="ORM"]
+
+[resource]
+albedo_color = Color(0.75, 0.73, 0.64, 1)
+albedo_texture = ExtResource("Diffuse")
+orm_texture = ExtResource("ORM")
+normal_enabled = true
+normal_scale = 1.05
+normal_texture = ExtResource("Normal")
+vertex_color_use_as_albedo = true
+texture_filter = 5

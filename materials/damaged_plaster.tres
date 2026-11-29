@@ -1,0 +1,23 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://bjqey2bhg083x"]
+
+[ext_resource type="Texture2D" uid="uid://dwx4h86x2attt" path="res://Textures/walls/damaged_plaster_diff_2k.jpg" id="Diffuse"]
+[ext_resource type="Texture2D" path="res://materials/plaster_grain_normal.tres" id="Grain"]
+[ext_resource type="Texture2D" uid="uid://dpycrojcl1fhx" path="res://materials/plaster_macro_noise.tres" id="Macro"]
+[ext_resource type="Texture2D" uid="uid://dw0lgl3y45j7t" path="res://Textures/walls/damaged_plaster_nor_gl_2k.jpg" id="Normal"]
+[ext_resource type="Texture2D" uid="uid://bagyi2a4t2ekh" path="res://Textures/walls/damaged_plaster_arm_2k.jpg" id="ORM"]
+
+[resource]
+albedo_color = Color(0.77, 0.79, 0.72, 1)
+albedo_texture = ExtResource("Diffuse")
+orm_texture = ExtResource("ORM")
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("Normal")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("Macro")
+detail_normal = ExtResource("Grain")
+uv1_scale = Vector3(0.49, 0.49, 0.49)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

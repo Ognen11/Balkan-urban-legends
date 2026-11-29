@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/ground/forest_leaves_02_diff_1k.jpg" id="Diffuse"]
+[ext_resource type="Texture2D" path="res://Textures/ground/forest_leaves_02_nor_gl_1k.jpg" id="Normal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/forest_leaves_02_arm_1k.jpg" id="ORM"]
+
+[resource]
+albedo_color = Color(0.72, 0.72, 0.68, 1)
+albedo_texture = ExtResource("Diffuse")
+texture_filter = 5
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+normal_enabled = true
+normal_scale = 0.82
+normal_texture = ExtResource("Normal")
+orm_texture = ExtResource("ORM")

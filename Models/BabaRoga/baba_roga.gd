@@ -5,22 +5,20 @@ const Flashlight := preload("res://Models/Flashlight/flashlight.gd")
 const EyeDrop := preload("res://Items/baba_roga_eye.tscn")
 const EyeModel := preload("res://Items/baba_roga_eye_model.tscn")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
+const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
 const GRAB_RANGE := 1.75
 const GRAB_TIME := 0.28
 const DRAG_SPEED := 2.35
 const DRAG_DISTANCE := 1.15
 const DRAG_STALL_TIME := 5.0
-const EAT_TIME := 1.15
-const ESCAPE_STAGGER_TIME := 0.7
 const RETARGET_INTERVAL := 0.25
-const DETECTION_RANGE := 10.0
+const REST_DISTANCE := 72.0
 const FLEE_DURATION := 5.0
-const DEFEAT_EXPOSURE := 3.0
 const EYE_FLIGHT_TIME := 0.95
 const CAULDRON_INTERVAL := 90.0
 const STIR_DURATION := 5.0
-enum State { SEARCH, CHASE, FLEE, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR }
-var state := State.SEARCH
+enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR }
+var state := State.PATROL
 var flee_time := 0.0
 var search_time := 0.0
 var roam_stage := 0
@@ -28,7 +26,6 @@ var navigation_ready := false
 var stuck_time := 0.0
 var progress_position := Vector3.ZERO
 var flee_goal := Vector3.ZERO
-var detection_cooldown := 0.0
 var search_goal := Vector3.ZERO
 var flee_direction := Vector3.FORWARD
 # The model's default pose already adds 25 degrees of forward chest pitch.
@@ -37,7 +34,41 @@ const BITE_OPEN_ANGLE := 0.82
 const STEP_HEIGHT := 0.45
 
 @export var chase_speed: float = 3.0
+@export var patrol_speed: float = 1.95
+@export var sight_range: float = 13.0
+@export_range(30.0, 170.0) var vision_cone_degrees: float = 105.0
+@export var hearing_range: float = 23.0
+@export var search_duration: float = 13.0
+@export var attack_windup: float = 0.65
 @export var basement: Node3D
+
+@export_group("Blinding Despair")
+@export_range(0.0, 1.0) var lasting_dose := 0.67
+@export var weak_blind_min := 6.0
+@export var weak_blind_max := 11.0
+@export var potion_stagger_seconds := 0.52
+@export var strong_beam_seconds := 3.0
+@export var weak_beam_seconds := 4.4
+var temporary_blind_left := 0.0
+var potion_stagger_left := 0.0
+@export_group("Capture Recoil")
+@export var escape_recoil_time := 0.26
+var escape_recoil_left := 0.0
+
+@export_group("Bite")
+## Ratio through the sequence at which the attack hits and the screen cuts to black.
+@export_range(0.25, 0.85) var bite_impact_fraction := 0.55
+@export var bite_duration := 0.63
+@export var bite_pitch := 0.76
+var bite_has_hit := false
+
+@export_group("Creature Presence")
+@export var hunt_speed := 1.55
+@export var idle_head_tilt := 0.17
+@export var mesh_distance := 42.0
+@export var mesh_fade_distance := 7.0
+@onready var appearance: Node3D = $CreatureAppearance
+var presence_clock := 0.0
 
 @onready var skeleton: Skeleton3D = $Model/BabaRogaRig/Skeleton3D
 @onready var navigation: NavigationAgent3D = $NavigationAgent3D
@@ -74,6 +105,33 @@ var defeat_eye: Node3D
 var eye_velocity := Vector3.ZERO
 var eye_flight_time := 0.0
 var eye_exclusions: Array[RID] = []
+var observer: Player
+var observer_settings: CanvasLayer
+var cached_doors: Array[Node3D] = []
+var beam_panes: Array[RID] = []
+var perception_time := 0.0
+var beam_hit: SpotLight3D
+var distance_to_observer := INF
+var near_pose := true
+var pose_elapsed := 0.0
+var seen_player: Player
+var last_known_position := Vector3.ZERO
+var since_seen := INF
+var state_left := 0.0
+var pending_noise := Vector3.INF
+var pending_noise_radius := 0.0
+var room_search_points: Array[Vector3] = []
+var search_index := 0
+var search_move_goal := Vector3.ZERO
+var search_pause := 0.0
+var travel_progress := Vector3.INF
+var travel_stuck := 0.0
+var travel_goal := Vector3.INF
+var clue_goal := Vector3.INF
+var door_pose_left := 0.0
+@onready var model: Node3D = $Model
+@onready var visibility: VisibleOnScreenNotifier3D = $Visibility
+@onready var activity_timer: Timer = $ActivityTimer
 
 @onready var grab_arm := skeleton.find_bone("UpperArm_R")
 @onready var grab_arm_rest := skeleton.get_bone_pose_rotation(grab_arm)
@@ -87,6 +145,16 @@ var eye_exclusions: Array[RID] = []
 
 
 func _ready() -> void:
+	_cache_scene.call_deferred()
+	activity_timer.timeout.connect(_update_activity)
+	var locomotion := Locomotion.new()
+	locomotion.actor = self
+	skeleton.add_child(locomotion)
+	appearance.configure(skeleton, model, mesh_distance, mesh_fade_distance)
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.visibility_range_end = mesh_distance
+		mesh.visibility_range_end_margin = mesh_fade_distance
+		mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	if AdventureInventory.baba_roga_defeated:
 		_set_defeated()
 		$Model.hide()
@@ -95,14 +163,59 @@ func _ready() -> void:
 		state = State.BLINDED
 
 
-func apply_blinding_despair() -> bool:
-	if state == State.BLINDED or state == State.DEFEATED:
+func _cache_scene() -> void:
+	observer = get_tree().get_first_node_in_group("player") as Player
+	if observer:
+		observer_settings = observer.get_node_or_null("SettingsMenu") as CanvasLayer
+	cached_doors.assign(get_tree().get_nodes_in_group("interactable_door"))
+	for pane: CollisionObject3D in get_tree().get_nodes_in_group("flashlight_transparent"):
+		beam_panes.append(pane.get_rid())
+
+
+func _update_activity() -> void:
+	if state == State.DEFEATED or not is_instance_valid(observer):
+		return
+	distance_to_observer = global_position.distance_to(observer.global_position)
+	appearance.update_lighting(distance_to_observer, observer_settings != null and observer_settings.values.get("volumetric_fog", false))
+	near_pose = distance_to_observer < 15.0 or visibility.is_on_screen()
+	model.process_mode = Node.PROCESS_MODE_INHERIT if near_pose else Node.PROCESS_MODE_DISABLED
+	var house := get_parent() as Node3D
+	var crossing_house := house and global_position.distance_squared_to(house.global_position) < 20.0 * 20.0
+	var can_rest := state == State.BLINDED or (state == State.PATROL and not crossing_house and not leaving_cauldron)
+	var resting := can_rest and not near_pose and distance_to_observer > REST_DISTANCE
+	if resting and not is_physics_processing() and state != State.BLINDED:
+		cauldron_time = maxf(0.0, cauldron_time - activity_timer.wait_time)
+		resting = cauldron_time > 0.0
+	set_physics_process(not resting)
+
+
+func hear_noise(origin: Vector3, radius: float) -> void:
+	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.EAT, State.FLEE, State.ATTACK, State.COOLDOWN]:
+		return
+	radius = minf(radius, hearing_range)
+	if global_position.distance_squared_to(origin) > radius * radius:
+		return
+	if pending_noise.is_finite() and pending_noise_radius > radius:
+		return
+	pending_noise = origin
+	pending_noise_radius = radius
+	set_physics_process(true)
+
+
+func apply_blinding_despair(dose: float = 1.0) -> bool:
+	if AdventureInventory.baba_roga_blinded or state == State.DEFEATED or (state == State.EAT and bite_has_hit):
 		return false
 	if state == State.DRAG or state == State.EAT:
 		_release_player()
 	_interrupt_cauldron_visit()
-	AdventureInventory.baba_roga_blinded = true
+	var first_hit := state != State.BLINDED
+	AdventureInventory.baba_roga_blinded = dose >= lasting_dose
+	temporary_blind_left = maxf(temporary_blind_left, lerpf(weak_blind_min, weak_blind_max, dose))
+	if first_hit:
+		potion_stagger_left = potion_stagger_seconds
+		get_tree().call_group("world_audio", "play_effect_at", &"screech", _head_position(), &"Voice/Monster", -11.0, 23.0)
 	state = State.BLINDED
+	set_physics_process(true)
 	target = null
 	chase_sound.stop()
 	velocity.x = 0.0
@@ -111,13 +224,33 @@ func apply_blinding_despair() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	presence_clock += delta
+	door_pose_left = maxf(0.0, door_pose_left - delta)
+	pose_elapsed += delta
+	perception_time -= delta
+	var perception_tick := perception_time <= 0.0
+	if perception_tick:
+		perception_time = 0.06 if distance_to_observer < 22.0 else 0.25
+		beam_hit = _find_illuminating_beam(state == State.BLINDED)
+		seen_player = _find_nearby_player() if state != State.BLINDED else null
 	if state == State.BLINDED:
 		_move_body(Vector3.ZERO, delta)
 		_rest_upper_body(delta)
-		var strong_beam := _find_illuminating_beam(true)
+		if potion_stagger_left > 0.0:
+			potion_stagger_left -= delta
+			var twitch := sin(potion_stagger_left * 38.0) * clampf(potion_stagger_left, 0.0, 0.42)
+			_rotate_bone(head_bone, Quaternion(Vector3.FORWARD, twitch) * head_rest, 0.56)
+		if not AdventureInventory.baba_roga_blinded:
+			temporary_blind_left -= delta
+			if temporary_blind_left <= 0.0:
+				flashlight_exposure = 0.0
+				_enter_state(State.COOLDOWN, 0.9)
+				return
+		var strong_beam := beam_hit if _beam_is_on(beam_hit) and (beam_hit as Flashlight).mode == Flashlight.Mode.HIGH else null
 		if strong_beam:
 			flashlight_exposure += delta
-			if flashlight_exposure >= DEFEAT_EXPOSURE:
+			var required := strong_beam_seconds if AdventureInventory.baba_roga_blinded else weak_beam_seconds
+			if flashlight_exposure >= required:
 				_defeat(strong_beam.owner as Player)
 		else:
 			flashlight_exposure = move_toward(flashlight_exposure, 0.0, delta * 2.0)
@@ -126,14 +259,14 @@ func _physics_process(delta: float) -> void:
 	if state == State.DRAG or state == State.EAT:
 		_update_capture(delta)
 		return
-	detection_cooldown = maxf(0.0, detection_cooldown - delta)
 	grab_cooldown = maxf(0.0, grab_cooldown - delta)
 	if escape_stagger > 0.0:
 		escape_stagger -= delta
-		_move_body(Vector3.ZERO, delta)
+		escape_recoil_left -= delta
+		_move_body(-global_basis.z * 0.58 if escape_recoil_left > 0.0 else Vector3.ZERO, delta)
 		_rest_upper_body(delta)
 		return
-	var beam := _find_illuminating_beam()
+	var beam := beam_hit if _beam_is_on(beam_hit) else null
 	if beam:
 		target = beam.owner as Player
 		flee_direction = global_position - target.global_position
@@ -153,50 +286,163 @@ func _physics_process(delta: float) -> void:
 		_travel_to(flee_goal, delta)
 		_rest_upper_body(delta)
 		if flee_time <= 0.0:
-			_start_search()
-			detection_cooldown = 1.0
+			_enter_state(State.COOLDOWN, 1.0)
 		return
 
-	if state == State.CHASE and (not is_instance_valid(target) or target.health == 0):
-		_start_search()
-
-	if state == State.SEARCH or state == State.CHECK_CAULDRON or state == State.STIR:
-		var nearby := _find_nearby_player()
-		if nearby and detection_cooldown == 0.0:
+	state_left -= delta
+	since_seen += delta
+	if perception_tick and state != State.COOLDOWN and is_instance_valid(seen_player) and seen_player.health > 0:
+		last_known_position = seen_player.global_position - Vector3.UP
+		since_seen = 0.0
+		if state != State.CHASE and state != State.ATTACK:
 			_interrupt_cauldron_visit()
-			target = nearby
-			state = State.CHASE
-			retarget_time = 0.0
+			_enter_state(State.CHASE)
+			target = seen_player
 			chase_sound.play()
-		else:
-			if state == State.SEARCH and cauldron_time == 0.0 and cauldron and cauldron_spot:
-				state = State.CHECK_CAULDRON
+	if pending_noise.is_finite() and perception_tick:
+		_check_noise()
+	match state:
+		State.PATROL:
+			if cauldron_time == 0.0 and cauldron and cauldron_spot:
+				_enter_state(State.CHECK_CAULDRON)
 				cauldron_time = CAULDRON_INTERVAL
 				cauldron_checkpoint = global_position
 				cauldron_stall_time = 0.0
-				retarget_time = 0.0
-			match state:
-				State.CHECK_CAULDRON:
-					_check_cauldron(delta)
-				State.STIR:
-					_stir_cauldron(delta)
-				_:
-					_search(delta)
-			return
+			else:
+				_patrol(delta)
+		State.CHECK_CAULDRON:
+			_check_cauldron(delta)
+		State.STIR:
+			_stir_cauldron(delta)
+		State.CHASE:
+			_chase(delta, perception_tick)
+		State.ATTACK:
+			_attack(delta)
+		State.HUNT, State.INVESTIGATE:
+			_follow_clue(delta)
+		State.SEARCH:
+			_search_rooms(delta)
+		State.COOLDOWN:
+			_move_body(Vector3.ZERO, delta)
+			_rest_upper_body(delta)
+			if state_left <= 0.0:
+				_start_patrol()
 
-	if grab_cooldown == 0.0 and is_instance_valid(basement) and _can_grab_player():
-		if _begin_drag():
-			return
-	_follow_player(delta)
+
+func _enter_state(next: State, seconds: float = 0.0) -> void:
+	state = next
+	state_left = seconds
+	retarget_time = 0.0
+	travel_goal = Vector3.INF
+	clue_goal = Vector3.INF
+	travel_stuck = 0.0
+
+
+func _start_patrol() -> void:
+	_enter_state(State.PATROL)
+	target = null
+	search_time = 0.0
+	chase_sound.stop()
+
+
+func _check_noise() -> void:
+	var origin := pending_noise
+	pending_noise = Vector3.INF
+	if state == State.CHASE or state == State.ATTACK or state == State.COOLDOWN:
+		return
+	var query := PhysicsRayQueryParameters3D.create(_head_position(), origin + Vector3.UP * 0.18, 1, [get_rid(), observer.get_rid()] if is_instance_valid(observer) else [get_rid()])
+	var blocked := not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var reach := pending_noise_radius * (0.66 if blocked else 1.0)
+	if global_position.distance_squared_to(origin) > reach * reach:
+		return
+	_interrupt_cauldron_visit()
+	last_known_position = origin
+	_enter_state(State.INVESTIGATE, 17.0)
+
+
+func _chase(delta: float, perception_tick: bool) -> void:
+	if not is_instance_valid(target) or target.health == 0 or since_seen > 0.85:
+		chase_sound.stop()
+		_enter_state(State.HUNT, 15.0)
+		return
+	if perception_tick and grab_cooldown == 0.0 and basement and _can_grab_player():
+		_enter_state(State.ATTACK, attack_windup)
+		chase_sound.play()
+		return
+	_travel_to(last_known_position, delta)
 	_pose_upper_body(delta, 16.0)
 
 
-func _start_search() -> void:
-	state = State.SEARCH
-	target = null
-	search_time = 0.0
-	retarget_time = 0.0
+func _attack(delta: float) -> void:
+	_move_body(Vector3.ZERO, delta)
+	if not is_instance_valid(target) or target.health == 0:
+		_start_patrol()
+		return
+	_face_toward(target.global_position, delta)
+	_pose_upper_body(delta, 12.0)
+	var arm := grab_arm_rest * Quaternion(Vector3.RIGHT, deg_to_rad(-49.0))
+	skeleton.set_bone_pose_rotation(grab_arm, skeleton.get_bone_pose_rotation(grab_arm).slerp(arm, minf(delta * 7.0, 1.0)))
+	if state_left > 0.0:
+		return
+	if _can_grab_player() and _begin_drag():
+		return
+	skeleton.set_bone_pose_rotation(grab_arm, grab_arm_rest)
 	chase_sound.stop()
+	grab_cooldown = 1.6
+	if since_seen > 0.3:
+		_enter_state(State.HUNT, 12.0)
+	else:
+		_enter_state(State.COOLDOWN, 0.8)
+
+
+func _follow_clue(delta: float) -> void:
+	if not clue_goal.is_finite():
+		clue_goal = NavigationServer3D.map_get_closest_point(navigation.get_navigation_map(), last_known_position)
+	if global_position.distance_to(clue_goal) < 0.8 or state_left <= 0.0 or travel_stuck > 4.0:
+		_begin_room_search()
+		return
+	_travel_to(clue_goal, delta)
+	_rest_upper_body(delta)
+	if near_pose:
+		var direction := (skeleton.to_local(last_known_position + Vector3.UP) - skeleton.get_bone_global_pose(head_bone).origin).normalized()
+		var yaw := clampf(atan2(direction.x, direction.z), -0.8, 0.8)
+		_rotate_bone(head_bone, Quaternion(Vector3.UP, yaw) * head_rest, 0.16)
+
+
+func _begin_room_search() -> void:
+	_enter_state(State.SEARCH, search_duration)
+	room_search_points.clear()
+	var markers := get_parent().get_node_or_null("SearchSpots")
+	var map := navigation.get_navigation_map()
+	if markers:
+		for marker: Marker3D in markers.get_children():
+			if marker.global_position.distance_to(last_known_position) < 14.0:
+				room_search_points.append(marker.global_position)
+	for offset: Vector3 in [Vector3(2.5, 0, 0), Vector3(0, 0, -3.0), Vector3(-3.0, 0, 1.0)]:
+		room_search_points.append(NavigationServer3D.map_get_closest_point(map, last_known_position + offset))
+	room_search_points.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return a.distance_squared_to(last_known_position) < b.distance_squared_to(last_known_position))
+	search_index = 0
+	search_move_goal = room_search_points[0]
+	search_pause = 0.0
+
+
+func _search_rooms(delta: float) -> void:
+	if state_left <= 0.0 or search_index >= room_search_points.size():
+		_enter_state(State.COOLDOWN, 1.3)
+		return
+	if global_position.distance_to(search_move_goal) < 0.8 or travel_stuck > 2.7:
+		search_pause += delta
+		_move_body(Vector3.ZERO, delta)
+		_face_toward(global_position + global_basis.z.rotated(Vector3.UP, 0.7), delta, 3.0)
+		if search_pause > 0.7:
+			search_pause = 0.0
+			search_index += 1
+			if search_index < room_search_points.size():
+				search_move_goal = room_search_points[search_index]
+	else:
+		_travel_to(search_move_goal, delta)
+	_rest_upper_body(delta)
 
 
 func _check_cauldron(delta: float) -> void:
@@ -214,7 +460,7 @@ func _check_cauldron(delta: float) -> void:
 	cauldron_stall_time += delta
 	if cauldron_stall_time >= 5.0:
 		cauldron_time = 5.0
-		_start_search()
+		_start_patrol()
 
 
 func _stir_cauldron(delta: float) -> void:
@@ -234,7 +480,7 @@ func _stir_cauldron(delta: float) -> void:
 	if stir_time >= STIR_DURATION:
 		_stop_stirring()
 		leaving_cauldron = is_instance_valid(cauldron_exit)
-		_start_search()
+		_start_patrol()
 
 
 func _pose_right_arm(grip: Vector3, hand_direction: Vector3, blend: float) -> void:
@@ -275,20 +521,21 @@ func _interrupt_cauldron_visit() -> void:
 
 
 func _find_nearby_player() -> Player:
-	for node in get_tree().get_nodes_in_group("player"):
-		var player := node as Player
-		if player == null or player.health == 0:
-			continue
-		var feet := player.global_position - Vector3.UP
-		if global_position.distance_squared_to(feet) > DETECTION_RANGE * DETECTION_RANGE:
-			continue
-		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, player.global_position, 1, [get_rid(), player.get_rid()])
-		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-			return player
-	return null
+	if not is_instance_valid(observer) or observer.health == 0:
+		return null
+	var eye := _head_position() + Vector3.UP * 0.1
+	var offset := observer.camera.global_position - eye
+	var distance := offset.length_squared()
+	if distance > sight_range * sight_range or absf(offset.y) > 4.5:
+		return null
+	var forward := global_basis.z
+	if distance > 3.24 and forward.dot(offset.normalized()) < cos(deg_to_rad(vision_cone_degrees * 0.5)):
+		return null
+	var ray := PhysicsRayQueryParameters3D.create(eye, observer.camera.global_position, 1, [get_rid(), observer.get_rid()])
+	return observer if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else null
 
 
-func _search(delta: float) -> void:
+func _patrol(delta: float) -> void:
 	var map := navigation.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
 		_move_body(Vector3.ZERO, delta)
@@ -322,7 +569,7 @@ func _choose_roaming_goal(map: RID) -> Vector3:
 			return NavigationServer3D.map_get_closest_point(map, global_position - Vector3.UP * 4.0)
 		roam_stage = 1
 	if roam_stage == 1:
-		for door in get_tree().get_nodes_in_group("interactable_door"):
+		for door: Node3D in cached_doors:
 			var exit_goal := NavigationServer3D.map_get_closest_point(map, door.to_global(Vector3(0.65, 0, 5.0)))
 			if global_position.distance_to(exit_goal) > 1.5:
 				return exit_goal
@@ -339,9 +586,13 @@ func _choose_roaming_goal(map: RID) -> Vector3:
 	return NavigationServer3D.map_get_closest_point(map, global_position)
 
 func _rest_upper_body(delta: float) -> void:
-	var blend := 1.0 - exp(-8.0 * delta)
+	if not near_pose or pose_elapsed < delta:
+		return
+	var blend := 1.0 - exp(-8.0 * minf(pose_elapsed, 0.15))
+	pose_elapsed = 0.0
 	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE) * chest_rest, blend)
-	_rotate_bone(head_bone, head_rest, blend)
+	var tilt := idle_head_tilt * (0.76 + cos(floorf(presence_clock * 1.4) * 1.73) * 0.24)
+	_rotate_bone(head_bone, Quaternion(Vector3.BACK, tilt) * head_rest, blend * 0.55)
 
 func _beam_is_on(beam: SpotLight3D) -> bool:
 	return is_instance_valid(beam) and beam.is_visible_in_tree() and beam.light_energy > 0.0
@@ -357,8 +608,7 @@ func _find_illuminating_beam(high_only := false) -> SpotLight3D:
 			continue
 
 		var exclusions: Array[RID] = [player.get_rid(), get_rid()]
-		for pane in get_tree().get_nodes_in_group("flashlight_transparent"):
-			exclusions.append(pane.get_rid())
+		exclusions.append_array(beam_panes)
 		var forward := -beam.global_basis.z.normalized()
 		var cone_edge := cos(deg_to_rad(beam.spot_angle))
 		var head_pose := skeleton.get_bone_global_pose(head_bone)
@@ -524,8 +774,7 @@ func _spawn_eye() -> void:
 
 
 func _pose_upper_body(delta: float, turn_speed: float) -> void:
-	var eyes := target.get_node_or_null("Head") as Node3D
-	var look_at_position := eyes.global_position if eyes else target.global_position
+	var look_at_position := target.camera.global_position
 	var direction := skeleton.to_local(look_at_position) - skeleton.get_bone_global_pose(chest_bone).origin
 	if direction.is_zero_approx():
 		return
@@ -593,12 +842,22 @@ func _update_capture(delta: float) -> void:
 	if not is_instance_valid(target) or target.health == 0:
 		_release_player()
 		return
-	if target.update_struggle(delta):
-		_release_player()
-		escape_stagger = ESCAPE_STAGGER_TIME
-		return
 	if state == State.EAT:
 		_eat_player(delta)
+		return
+	if target.update_struggle(delta):
+		var stun: float = target.capture_escape_stun
+		target.escape_capture(self)
+		_release_player()
+		escape_stagger = stun
+		escape_recoil_left = escape_recoil_time
+		grab_cooldown = maxf(grab_cooldown, stun)
+		return
+	if target.struggle_expired:
+		state = State.EAT
+		eat_time = 0.0
+		bite_has_hit = false
+		get_tree().call_group("world_audio", "play_effect_at", &"rasp", _head_position(), &"Voice/Monster", -10.0, 12.0)
 		return
 	var arm_pose := grab_arm_rest * Quaternion(Vector3.RIGHT, deg_to_rad(-68.0))
 	skeleton.set_bone_pose_rotation(grab_arm, skeleton.get_bone_pose_rotation(grab_arm).slerp(arm_pose, minf(delta * 9.0, 1.0)))
@@ -611,14 +870,16 @@ func _update_capture(delta: float) -> void:
 		return
 
 	_rest_upper_body(delta)
+	if drag_waypoint >= drag_route.size():
+		_move_body(Vector3.ZERO, delta)
+		target.follow_capture(dragged_feet, _head_position(), delta)
+		return
 	var goal := drag_route[drag_waypoint].global_position
 	var arrival_radius := 0.65 if drag_waypoint == 0 else 0.24
 	if global_position.distance_to(goal) < arrival_radius:
 		drag_waypoint += 1
 		drag_stall_time = 0.0
 		if drag_waypoint == drag_route.size():
-			state = State.EAT
-			eat_time = 0.0
 			return
 		goal = drag_route[drag_waypoint].global_position
 
@@ -656,18 +917,24 @@ func _update_drag_trail() -> void:
 
 func _eat_player(delta: float) -> void:
 	eat_time += delta
-	var lunge := smoothstep(0.55, EAT_TIME, eat_time)
-	var toward_player := (dragged_feet - global_position).slide(Vector3.UP).normalized()
-	_move_body(toward_player * lunge * 0.65, delta)
+	var phase := clampf(eat_time / maxf(0.22, bite_duration), 0.0, 1.0)
+	var lunge := smoothstep(0.18, bite_impact_fraction, phase)
+	_move_body(Vector3.ZERO, delta)
 	_face_toward(target.global_position, delta)
-	var blend := 1.0 - exp(-10.0 * delta)
-	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE + lunge * 0.72) * chest_rest, blend)
-	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, lunge * 0.55) * head_rest, blend)
-	var bite := smoothstep(0.35, 0.85, eat_time) * (1.0 - smoothstep(1.02, EAT_TIME, eat_time))
-	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest * Quaternion(Vector3.RIGHT, BITE_OPEN_ANGLE * bite))
+	var anticipation := smoothstep(0.0, 0.16, phase) * (1.0 - lunge)
+	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE - anticipation * 0.19 + lunge * bite_pitch) * chest_rest, 0.74)
+	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, lunge * 0.48 - anticipation * 0.22) * Quaternion(Vector3.BACK, -0.18 * anticipation) * head_rest, 0.85)
+	var open := smoothstep(0.04, 0.29, phase) * (1.0 - smoothstep(bite_impact_fraction - 0.06, bite_impact_fraction, phase))
+	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest * Quaternion(Vector3.RIGHT, BITE_OPEN_ANGLE * open))
 	var mouth := skeleton.to_global(skeleton.get_bone_global_pose(jaw_bone).origin)
-	target.follow_capture(dragged_feet, mouth, delta)
-	if eat_time >= EAT_TIME:
+	if not bite_has_hit:
+		target.follow_bite_capture(dragged_feet, mouth, lunge, delta)
+		if phase >= bite_impact_fraction:
+			bite_has_hit = true
+			get_tree().call_group("world_audio", "play_effect_at", &"crunch", mouth, &"Voice/Monster", -5.0, 12.0)
+			get_tree().call_group("world_audio", "play_effect_at", &"crack", mouth, &"SFX", -6.0, 10.0)
+			target.cut_to_bite_impact()
+	if phase >= 1.0:
 		target.finish_capture()
 
 
@@ -690,7 +957,7 @@ func _release_player() -> void:
 	skeleton.set_bone_pose_rotation(grab_arm, grab_arm_rest)
 	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest)
 	grab_cooldown = 2.0
-	_start_search()
+	_start_patrol()
 
 
 func _current_chase_speed() -> float:
@@ -706,15 +973,12 @@ func _current_chase_speed() -> float:
 	return chase_speed
 
 
-func _follow_player(delta: float) -> void:
-	_travel_to(_player_feet(), delta)
-
-
 func _travel_to(goal: Vector3, delta: float) -> void:
-	for door in get_tree().get_nodes_in_group("interactable_door"):
+	for door: Node3D in cached_doors:
 		var center: Vector3 = door.pivot.to_global(Vector3(0.65, 1.0, -0.1))
 		if not door.is_open and not door.locked and center.distance_to(global_position + Vector3.UP) < 2.0:
-			door.toggle()
+			door.toggle(false)
+			door_pose_left = 0.52
 	var map := navigation.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
 		_move_body(Vector3.ZERO, delta)
@@ -723,13 +987,21 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	var target_tolerance := 0.05 if state == State.CHECK_CAULDRON else 0.4
 	# Follow the ground-floor corner closely, while allowing for height changes on the steps.
 	var near_stair_corner := false
-	if basement_approach and (state == State.SEARCH or state == State.CHECK_CAULDRON):
+	if basement_approach:
 		var offset := global_position - basement_approach.global_position
 		near_stair_corner = absf(offset.y) < 0.35 and offset.length_squared() < 16.0
 	navigation.path_desired_distance = 0.28 if near_stair_corner else roam_path_distance
 	if retarget_time <= 0.0 and navigation.target_position.distance_to(goal) > target_tolerance:
 		navigation.target_position = goal
-		retarget_time = RETARGET_INTERVAL
+		retarget_time = RETARGET_INTERVAL if distance_to_observer < 20.0 else 0.65
+	# Retry blocked paths once without teleporting the enemy past a door or obstacle.
+	if travel_goal.distance_squared_to(goal) > 1.0 or travel_progress.distance_squared_to(global_position) > 0.16:
+		travel_goal = goal
+		travel_progress = global_position
+		travel_stuck = 0.0
+	travel_stuck += delta
+	if travel_stuck - delta < 2.0 and travel_stuck >= 2.0:
+		navigation.target_position = goal
 	var next := navigation.get_next_path_position()
 	var movement := next - global_position
 	movement.y = 0.0
@@ -745,7 +1017,9 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 func _movement_speed() -> float:
 	if state == State.DRAG or state == State.EAT:
 		return DRAG_SPEED
-	var speed := chase_speed * 0.65 if state == State.SEARCH or state == State.CHECK_CAULDRON else _current_chase_speed()
+	var speed := _current_chase_speed() if state == State.CHASE else patrol_speed
+	if state == State.HUNT or state == State.INVESTIGATE:
+		speed = hunt_speed
 	if state == State.FLEE:
 		speed = maxf(speed, 8.0)
 	return speed

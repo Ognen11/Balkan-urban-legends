@@ -1,0 +1,16 @@
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://dpycrojcl1fhx"]
+
+[sub_resource type="Gradient" id="Tone"]
+colors = PackedColorArray(0.73, 0.76, 0.67, 1, 0.97, 0.96, 0.89, 1)
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+seed = 2813
+frequency = 0.026
+fractal_octaves = 3
+
+[resource]
+width = 128
+height = 128
+noise = SubResource("Noise")
+color_ramp = SubResource("Tone")
+seamless = true

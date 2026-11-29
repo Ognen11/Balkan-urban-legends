@@ -137,6 +137,7 @@ func _initialize() -> void:
 		"fog":env.fog_enabled if env else false, "volumetric_fog":env.volumetric_fog_enabled if env else false,
 		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
+		"ambience_volume":100, "monster_volume":100,
 		"brightness":100, "show_fps":false, "crosshair":true, "hud":true}
 	defaults.merge(QUALITY_PRESETS[2],true)
 	defaults.quality_preset = 2
@@ -176,7 +177,7 @@ func _on_node_added(node: Node) -> void:
 
 func _route_audio(source: Node) -> void:
 	if is_instance_valid(source) and source.bus == &"Master":
-		source.bus = &"Music" if "music" in String(source.name).to_lower() or "ambient" in String(source.name).to_lower() else &"Effects"
+		source.bus = &"SFX"
 
 
 func _register_particle(effect: Node) -> void:
@@ -204,7 +205,7 @@ func _setup_actions() -> void:
 
 
 func _setup_audio() -> void:
-	for bus in ["Music","Effects"]:
+	for bus in ["Music","SFX","Ambience","Voice/Monster"]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count-1,bus)
@@ -433,8 +434,10 @@ func _build_menu() -> void:
 		widgets["key_"+action] = button
 	var audio := _tab("Audio")
 	_slider(audio,"Master volume (%)","master_volume",0,100,1)
-	_slider(audio,"Music / ambience volume (%)","music_volume",0,100,1)
-	_slider(audio,"Effects volume (%)","effects_volume",0,100,1)
+	_slider(audio,"Music volume (%)","music_volume",0,100,1)
+	_slider(audio,"SFX volume (%)","effects_volume",0,100,1)
+	_slider(audio,"Ambience volume (%)","ambience_volume",0,100,1)
+	_slider(audio,"Monster / voice volume (%)","monster_volume",0,100,1)
 	var accessibility := _tab("Accessibility")
 	_slider(accessibility,"Brightness (%)","brightness",60,150,5)
 	_toggle(accessibility,"Crosshair","crosshair")
@@ -744,8 +747,10 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	player.get_node("HealthHUD").visible = settings.hud
 	player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	fps_label.visible = settings.show_fps
-	for key in ["master_volume","music_volume","effects_volume"]:
-		var bus: String = {"master_volume":"Master","music_volume":"Music","effects_volume":"Effects"}[key]
+	var volume_buses := {"master_volume":"Master", "music_volume":"Music", "effects_volume":"SFX",
+		"ambience_volume":"Ambience", "monster_volume":"Voice/Monster"}
+	for key: String in volume_buses:
+		var bus: String = volume_buses[key]
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus),linear_to_db(clampf(float(settings[key])/100,0.0001,1)))
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus),float(settings[key]) <= 0)
 	for action in ACTIONS:
