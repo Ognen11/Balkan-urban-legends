@@ -50,12 +50,16 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
-<details><summary>Add simmering cauldron to Baba Roga's basement</summary>
+<details><summary>Merge latest main while preserving Drekavac settings and river updates</summary>
 
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/3deaec73df842b1268d28b1b5dba544d72981140)
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/6c0962f7820c5dc0225e1eb10b687347240f3841)
 
-<pre>Added  Models/BabaRoga/Cauldron.glb
+<pre>Modified  Models/BabaRoga/BabaRoga.glb
+Added  Models/BabaRoga/BlenderSource/.gdignore
+Added  Models/BabaRoga/BlenderSource/BabaRoga_Hunched.blend
+Added  Models/BabaRoga/Cauldron.glb
 Added  Models/BabaRoga/Cauldron.glb.import
+Modified  Models/BabaRoga/baba_roga.gd
 Added  Models/BabaRoga/cauldron.gd
 Added  Models/BabaRoga/cauldron.gd.uid
 Added  Models/BabaRoga/cauldron.tscn
@@ -63,17 +67,7 @@ Added  Models/BabaRoga/cauldron_broth.gdshader
 Added  Models/BabaRoga/cauldron_broth.gdshader.uid
 Added  Models/BabaRoga/cauldron_flame.gdshader
 Added  Models/BabaRoga/cauldron_flame.gdshader.uid
-Modified  baba_roga.tscn</pre>
-</details>
-
-<details><summary>Update playable Caretaker and Baba Roga basement scene</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/60a9dbccaf2e3f3befe802e0bbcc62ba37a105d2)
-
-<pre>Modified  Models/BabaRoga/BabaRoga.glb
-Added  Models/BabaRoga/BlenderSource/.gdignore
-Added  Models/BabaRoga/BlenderSource/BabaRoga_Hunched.blend
-Modified  Models/BabaRoga/baba_roga.gd
+Modified  Models/BabaRoga/house_navigation.tres
 Modified  Models/Flashlight/flashlight.gd
 Added  Models/Player/BlenderSource/.gdignore
 Added  Models/Player/BlenderSource/PlayableCharacter.blend
@@ -83,21 +77,52 @@ Modified  Models/Player/Emotes/first_person_hand.tscn
 Modified  Models/Player/Emotes/player_emotes.gd
 Modified  Models/Player/caretaker.tscn
 Modified  Models/Player/player_appearance.gd
+Modified  TerrainData/terrain3d-01-01.res
 Modified  baba_roga.tscn
 Modified  character_body_3d.gd
 Modified  player.tscn</pre>
 </details>
 
-<details><summary>Add Baba Roga basement capture and struggle mechanic</summary>
+<details><summary>Improve Drekavac river, forest performance and in-game settings</summary>
 
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/86feab8b524d71ef1e1abb43f1ecb7f2ef37122a)
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/8bf1788ad06f5444f2a7aaddd05d051b51fb46e9)
 
-<pre>Modified  Models/BabaRoga/baba_roga.gd
-Modified  Models/BabaRoga/house_navigation.tres
-Modified  TerrainData/terrain3d-01-01.res
+<pre>Modified  Drekavac.tscn
+Modified  DrekavacTerrainData/drekavac_river.res
+Modified  DrekavacTerrainData/fir_forest.scn
+Added  DrekavacTerrainData/fir_forest_detail.gd
+Added  DrekavacTerrainData/fir_forest_detail.gd.uid
+Added  DrekavacTerrainData/river_ripples.tres
+Added  DrekavacTerrainData/river_underside.gdshader
+Added  DrekavacTerrainData/river_underside.gdshader.uid
+Added  DrekavacTerrainData/river_underwater.gd
+Added  DrekavacTerrainData/river_underwater.gd.uid
+Modified  DrekavacTerrainData/river_water.gdshader
+Modified  DrekavacTerrainData/riverbed_rocks.tscn
+Modified  DrekavacTerrainData/terrain3d-01-01.res
+Modified  DrekavacTerrainData/terrain3d_00-01.res
+Modified  DrekavacTerrainData/terrain3d_00-02.res
+Modified  DrekavacTerrainData/terrain3d_00-03.res
+Modified  DrekavacTerrainData/terrain3d_00_00.res
+Modified  Models/Flashlight/flashlight.gd
+Modified  Models/Vegetation/FirTree01/fir_a_distant.png
+Modified  Models/Vegetation/FirTree01/fir_a_wide.res
+Modified  Models/Vegetation/FirTree01/fir_b_distant.png
+Modified  Models/Vegetation/FirTree01/fir_b_wide.res
+Modified  Models/Vegetation/FirTree01/fir_c_distant.png
+Modified  Models/Vegetation/FirTree01/fir_c_wide.res
+Added  Models/Vegetation/FirTree01/fir_trunk_bark.tres
+Modified  Textures/Ground037_1K-JPG_Color.jpg.import
+Modified  Textures/grass_ground_diff_1k.jpg.import
+Modified  Textures/gray_rocks_diff_1k.jpg.import
+Modified  Textures/leaf_scattered_gravel_diff_1k.jpg.import
+Modified  Textures/rock_face_04_diff_1k.jpg.import
+Added  UI/game_settings.gd
+Added  UI/game_settings.gd.uid
 Modified  baba_roga.tscn
 Modified  character_body_3d.gd
-Modified  player.tscn</pre>
+Modified  player.tscn
+Modified  project.godot</pre>
 </details>
 
 <details><summary>Merge remote-tracking branch 'origin/main'</summary>
@@ -391,14 +416,3 @@ Modified  character_body_3d.gd</pre>
 <pre>Removed  addons/terrain_3d/bin/~libterrain.windows.debug.x86_64.dll
 Modified  baba_roga.tscn</pre>
 </details>
-
-## Drekavac visuals, performance and settings update
-
-- Widened the river and reshaped the riverbed and banks, repositioned river rocks, and cleared trees from the channel.
-- Added animated seamless ripple normals, depth-based river colour, softer shoreline blending, underwater fog, and an opaque underside to the water surface.
-- Improved fir bark materials, widened whole trees and matching collisions, and removed unsupported trees outside the terrain. The forest contains 55,214 firs.
-- Added camera-dependent tree detail and editor visibility controls, with separate gameplay visibility and cached, budgeted updates for nearby groves.
-- Added the shared Escape pause menu and persistent in-game settings with display confirmation, graphics presets, FOV, mouse controls, key rebinding, audio and accessibility options.
-- Rebalanced Low, Medium, High and Ultra for sharp textures and fog across presets. Added anisotropic filtering, terrain mipmaps, cheaper lighting and bounded volumetric fog work.
-- Simplified the settings menu by removing manual tree-distance and shadow-resolution controls. FPS limit ranges from 30 to Uncapped.
-- Tested both levels' settings, saved preferences, water entry and exit, tree transforms and collisions, and short 1080p and 720p performance comparisons.
