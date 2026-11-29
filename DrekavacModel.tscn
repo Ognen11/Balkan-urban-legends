@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://cmj3k4e0x3mg1"]
+
+[ext_resource type="Script" uid="uid://dussiejq1l8tg" path="res://Models/Drekavac/drekavac_model.gd" id="1_controller"]
+[ext_resource type="PackedScene" uid="uid://cp08h2i3ri87j" path="res://Models/Drekavac/drekavac.glb" id="2_creature"]
+[ext_resource type="AudioStream" uid="uid://b4qjuqlvm5h4e" path="res://SFX/DrekavacSFX/audiopapkin-monster-roar-ps-o23-326996.mp3" id="3_tgycu"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+resource_local_to_scene = true
+radius = 0.37
+height = 1.4
+
+[node name="DrekavacModel" type="CharacterBody3D" unique_id=1084046754]
+floor_snap_length = 0.4
+script = ExtResource("1_controller")
+
+[node name="Visual" parent="." unique_id=1491190339 instance=ExtResource("2_creature")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="BodyCollision" type="CollisionShape3D" parent="." unique_id=396631963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Capsule_body")
+
+[node name="ScreamSound" type="AudioStreamPlayer3D" parent="." unique_id=158068071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.6)
+stream = ExtResource("3_tgycu")
+volume_db = -12.0
+max_distance = 50.0

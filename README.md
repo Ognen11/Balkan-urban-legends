@@ -74,6 +74,13 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 - Saved the Drekavac scene and river ripple resource, including water material values and resource UID references.
 - Verified pause/settings behavior, saved preferences, rebinding, display rollback, and compatibility with the new Tab inventory in both levels. Checked all 55,214 tree positions through detail changes with interpolation enabled.
 
+## Drekavac creature and river update — 2026-11-29
+
+- Added the rigged creature in `DrekavacModel.tscn` with weathered 2K skin, defined muscles and tendons, torn wings, claws, and a jointed tail. It walks on all fours with its jaw closed, then rises, spreads its wings, and opens its jaw to scream. Open the model scene and press **F6** to preview it, **Space** to scream, or **W** to switch between walking and idle.
+- Added a walkable fallen trunk bridge spanning both riverbanks, with repeating bark textures and matching collision. Moved the Drekavac player start near the crossing.
+- Updated the water shader so ripples follow the river’s bends, with transparent water, softer shoreline blending, and refraction that fades near the banks.
+- Smoothed the riverbed and both banks, including the small grass peaks along the left bank. Repositioned nearby firs and their collisions to follow the new slopes.
+
 <!-- game-changes -->
 
 <details><summary>Rework Baba Roga gameplay and house atmosphere</summary>

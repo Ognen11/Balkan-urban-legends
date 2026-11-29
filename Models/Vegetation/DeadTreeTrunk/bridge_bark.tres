@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/Vegetation/DeadTreeTrunk/BridgeBark/diff.jpg" id="1_5fse5"]
+[ext_resource type="Texture2D" path="res://Models/Vegetation/DeadTreeTrunk/BridgeBark/nor_gl.jpg" id="2_i8hq8"]
+[ext_resource type="Texture2D" path="res://Models/Vegetation/DeadTreeTrunk/BridgeBark/rough.jpg" id="3_5i2mo"]
+
+[resource]
+resource_name = "Bridge bark - repeats every 1.5 metres"
+cull_mode = 2
+albedo_texture = ExtResource("1_5fse5")
+roughness_texture = ExtResource("3_5i2mo")
+normal_enabled = true
+normal_texture = ExtResource("2_i8hq8")
+texture_filter = 5

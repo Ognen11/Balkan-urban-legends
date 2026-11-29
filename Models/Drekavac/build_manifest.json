@@ -1,0 +1,15 @@
+{
+  "bones": 23,
+  "vertices": 130128,
+  "polygons": 129045,
+  "animations": {
+    "Idle": 3.2,
+    "Walk": 1.2,
+    "Scream": 4.0
+  },
+  "reference": "User-supplied creature reference images",
+  "mouth_closed": [
+    "Idle",
+    "Walk"
+  ]
+}

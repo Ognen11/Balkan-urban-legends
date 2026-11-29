@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dop5g8fmncw2x"]
 
+[ext_resource type="Shader" uid="uid://c6rjdpurnjt3v" path="res://waterShader.gdshader" id="2_656q3"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="2_arfam"]
 [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="3_5y4vh"]
 [ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="4_g8ltq"]
@@ -11,14 +12,14 @@
 [ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="10_5ocrs"]
 [ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="11_656q3"]
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="12_hyns0"]
-[ext_resource type="ArrayMesh" path="res://DrekavacTerrainData/drekavac_river.res" id="15_river"]
-[ext_resource type="Shader" uid="uid://d3mvqxjf4u8pw" path="res://DrekavacTerrainData/river_water.gdshader" id="16_water"]
+[ext_resource type="ArrayMesh" uid="uid://chdems488bwy5" path="res://DrekavacTerrainData/drekavac_river.res" id="15_river"]
 [ext_resource type="Terrain3DAssets" uid="uid://c55i0irbls4hc" path="res://DrekavacTerrainData/terrain_assets.tres" id="20_terrain_assets"]
 [ext_resource type="PackedScene" path="res://DrekavacTerrainData/fir_forest.scn" id="21_fir_forest"]
 [ext_resource type="Script" uid="uid://d0g4bev2gptv4" path="res://DrekavacTerrainData/fir_forest_detail.gd" id="22_fir_detail"]
 [ext_resource type="Texture2D" uid="uid://c1dicdvsy1hhj" path="res://DrekavacTerrainData/river_ripples.tres" id="23_water_ripples"]
 [ext_resource type="Script" uid="uid://c00itugxfx13r" path="res://DrekavacTerrainData/river_underwater.gd" id="24_underwater"]
 [ext_resource type="Shader" uid="uid://bd1m0r507iwrm" path="res://DrekavacTerrainData/river_underside.gdshader" id="25_underwater_surface"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/DeadTreeTrunk/log_bridge.tscn" id="26_dead_tree"]
 
 [sub_resource type="Shader" id="Shader_20oww"]
 code = "shader_type spatial;
@@ -701,19 +702,52 @@ _shader_parameters = {
 world_background = 0
 shader_override = SubResource("Shader_20oww")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_river"]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_bs2ag"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m1una"]
+noise = SubResource("FastNoiseLite_bs2ag")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.429
+bump_strength = 12.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_5ocrs"]
+noise = SubResource("FastNoiseLite_bs2ag")
+seamless = true
+as_normal_map = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hyns0"]
 render_priority = 0
-shader = ExtResource("16_water")
-shader_parameter/ripple_normal = ExtResource("23_water_ripples")
-shader_parameter/shallow_color = Color(0.1, 0.3, 0.27, 1)
-shader_parameter/deep_color = Color(0.025, 0.14, 0.18, 1)
-shader_parameter/shore_blend_distance = 1.2
+shader = ExtResource("2_656q3")
+shader_parameter/albedo = Color(0.20392157, 0.3529412, 0.3137255, 0.05882353)
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 1.0
+shader_parameter/roughness = 0.150000007125
+shader_parameter/metallic_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/specular = 0.7999999821184
+shader_parameter/metallic = 0.0
+shader_parameter/texture_refraction = SubResource("NoiseTexture2D_5ocrs")
+shader_parameter/refraction = 0.05
+shader_parameter/refraction_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/texture_normal = SubResource("NoiseTexture2D_m1una")
+shader_parameter/normal_scale = 2.0000008549999997
+shader_parameter/uv1_blend_sharpness = 1.0
+shader_parameter/uv1_scale = Vector3(0.04, 0.04, 0.04)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/shore_fade_distance = 0.4
+shader_parameter/stream_length = 1498.535
+shader_parameter/stream_width = 32.0
+shader_parameter/bank_blend_distance = 1.5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_river_underside"]
 render_priority = 0
 shader = ExtResource("25_underwater_surface")
 shader_parameter/ripple_normal = ExtResource("23_water_ripples")
 shader_parameter/water_color = Color(0.045, 0.23, 0.26, 1)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_rgbed"]
 
 [sub_resource type="Environment" id="Environment_36ypy"]
 background_mode = 2
@@ -779,8 +813,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.0030641265, 0.0030641265)
-shader_parameter/cirrus_position2 = Vector2(0.0030641265, 0.0030641265)
+shader_parameter/cirrus_position1 = Vector2(0.0017441974, 0.0017441974)
+shader_parameter/cirrus_position2 = Vector2(0.0017441974, 0.0017441974)
 shader_parameter/cirrus_texture = ExtResource("4_g8ltq")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 1.045
@@ -790,7 +824,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(0.0153206615, 0.0153206615)
+shader_parameter/cumulus_position = Vector2(0.008720982, 0.008720982)
 shader_parameter/cumulus_texture = ExtResource("5_d8yau")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -833,15 +867,27 @@ top_level = true
 metadata/_edit_lock_ = true
 
 [node name="River" type="MeshInstance3D" parent="." unique_id=1186364843]
-material_override = SubResource("ShaderMaterial_river")
+layers = 524289
+material_override = SubResource("ShaderMaterial_hyns0")
 cast_shadow = 0
 mesh = ExtResource("15_river")
 script = ExtResource("24_underwater")
+
+[node name="RiverSurfaceLight" type="DirectionalLight3D" parent="River" unique_id=1143616597]
+transform = Transform3D(-0.8011436, -0.2046895, 0.56237984, 0, 0.9396926, 0.34202012, -0.5984721, 0.27400723, -0.7528287, 0, 0, 0)
+light_color = Color(0.78, 0.86, 0.9, 1)
+light_cull_mask = 524288
 
 [node name="UnderwaterSurface" type="MeshInstance3D" parent="River" unique_id=1356728367]
 material_override = SubResource("ShaderMaterial_river_underside")
 cast_shadow = 0
 mesh = ExtResource("15_river")
+
+[node name="DeadTreeTrunkExample" parent="." unique_id=360751463 instance=ExtResource("26_dead_tree")]
+transform = Transform3D(0.9999941, 0.0034355635, 0, -0.0034355635, 0.9999941, 0, 0, 0, 1, 87.88545, 0.9041973, 4.469)
+
+[node name="TrunkCollision" parent="DeadTreeTrunkExample" index="1"]
+physics_material_override = SubResource("PhysicsMaterial_rgbed")
 
 [node name="FirForest" parent="." unique_id=1003853986 instance=ExtResource("21_fir_forest")]
 physics_interpolation_mode = 2
@@ -850,7 +896,7 @@ render_distance = 500.0
 game_render_distance = 200.0
 
 [node name="CharacterBody3D" parent="." unique_id=1072620477 instance=ExtResource("2_arfam")]
-transform = Transform3D(0.9510565, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.9510565, 98.32345, 3.382498, 149.4141)
+transform = Transform3D(0.9510565, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.9510565, 72.437485, 1.8625575, 6.3745747)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="CharacterBody3D" unique_id=1339899371]
 environment = SubResource("Environment_36ypy")
@@ -897,3 +943,5 @@ editor_time_enabled = false
 game_time_enabled = false
 dome_path = NodePath("../SkyDome")
 current_time = 0.0
+
+[editable path="DeadTreeTrunkExample"]

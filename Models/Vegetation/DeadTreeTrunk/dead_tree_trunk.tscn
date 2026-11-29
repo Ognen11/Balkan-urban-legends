@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Vegetation/DeadTreeTrunk/dead_tree_trunk_1k.gltf" id="1_model"]
+[ext_resource type="Shape3D" path="res://Models/Vegetation/DeadTreeTrunk/dead_tree_collision.res" id="2_collision"]
+
+[node name="DeadTreeTrunk" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="TrunkCollision" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrunkCollision"]
+shape = ExtResource("2_collision")

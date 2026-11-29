@@ -1,0 +1,3 @@
+Bark Willow 02 by Rob Tuytel, Poly Haven. CC0.
+https://polyhaven.com/a/bark_willow_02
+2K diffuse, OpenGL normal and roughness maps. Seamless bark for the log bridge.

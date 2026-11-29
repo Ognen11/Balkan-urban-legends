@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/Vegetation/DeadTreeTrunk/log_bridge_mesh.res" id="1_mesh"]
+[ext_resource type="Shape3D" path="res://Models/Vegetation/DeadTreeTrunk/log_bridge_collision.res" id="2_shape"]
+
+[node name="LogBridge" type="Node3D"]
+physics_interpolation_mode = 2
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="dead_tree_trunk" type="MeshInstance3D" parent="Model"]
+mesh = ExtResource("1_mesh")
+
+[node name="TrunkCollision" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrunkCollision"]
+shape = ExtResource("2_shape")
