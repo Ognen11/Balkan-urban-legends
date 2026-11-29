@@ -2,6 +2,10 @@
 
 A Godot 4.7 horror game with two levels. Open `baba_roga.tscn` or `Drekavac.tscn` in Godot and press **F6** to play that level. Both instance `player.tscn`. Edit that scene to update the player and flashlight across both levels.
 
+## Baba Roga lighting
+
+`baba_roga.tscn` uses Godot’s built-in `WorldEnvironment` for its fog and background. To adjust the fog, select the scene’s `WorldEnvironment` node and edit its `Environment` resource in the Inspector.
+
 ## Working on different levels
 
 Clone the repository once and use that same folder for future updates. Before starting work, save your scenes and run `git pull --ff-only origin main` on your local `main`. Git applies the differences since your last update, including added or deleted assets. Godot imports changed assets when it opens the project.
