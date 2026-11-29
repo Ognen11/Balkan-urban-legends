@@ -62,6 +62,25 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Restyle pause and settings menus and fix forest interpolation</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/b6501c09afcffbba5e8cb6401a8c1e1537b07acd)
+
+<pre>Modified  Drekavac.tscn
+Modified  DrekavacTerrainData/fir_forest_detail.gd
+Modified  DrekavacTerrainData/river_ripples.tres
+Modified  UI/game_settings.gd
+Added  UI/menu_backdrop.gdshader
+Added  UI/menu_backdrop.gdshader.uid
+Added  UI/slider_dot.svg
+Added  UI/slider_dot.svg.import
+Added  UI/toggle_off.svg
+Added  UI/toggle_off.svg.import
+Added  UI/toggle_on.svg
+Added  UI/toggle_on.svg.import
+Modified  project.godot</pre>
+</details>
+
 <details><summary>Use WorldEnvironment for Baba Roga fog</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/ef95f3e3dbceaa9f27bf596412077311c9ded38a)
@@ -465,16 +484,4 @@ Added  player.tscn</pre>
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/581987512547f1f1fac42bd5a042bb2b4c7c1aa7)
 
 <pre>Modified  baba_roga.tscn</pre>
-</details>
-
-<details><summary>Update Baba Roga level and stair movement</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/22f8b9d9fe92abdfbda711617c6d91ba6edb7ed1)
-
-<pre>Modified  TerrainData/terrain3d-01-01.res
-Modified  Textures/Street_lamp_7_BaseColor.png.import
-Added  Textures/hinoki_planks_diff_1k.jpg
-Added  Textures/hinoki_planks_diff_1k.jpg.import
-Modified  baba_roga.tscn
-Modified  character_body_3d.gd</pre>
 </details>
