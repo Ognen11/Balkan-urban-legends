@@ -50,6 +50,57 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Add Baba Roga quest, cauldron routine, and eye throw</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/c606b58f79bfb8f9d8a0c6573efd4418ea52fb38)
+
+<pre>Added  Items/adventure_inventory.gd
+Added  Items/adventure_inventory.gd.uid
+Added  Items/adventure_menu.gd
+Added  Items/adventure_menu.gd.uid
+Added  Items/baba_roga_eye.gdshader
+Added  Items/baba_roga_eye.gdshader.uid
+Added  Items/baba_roga_eye.tscn
+Added  Items/baba_roga_eye_icon.png
+Added  Items/baba_roga_eye_icon.png.import
+Added  Items/baba_roga_eye_model.tscn
+Added  Items/baba_roga_scroll_portrait.png
+Added  Items/baba_roga_scroll_portrait.png.import
+Added  Items/blinding_despair.tscn
+Added  Items/blinding_despair_bottle.tscn
+Added  Items/blinding_despair_icon.png
+Added  Items/blinding_despair_icon.png.import
+Added  Items/blinding_despair_projectile.gd
+Added  Items/blinding_despair_projectile.gd.uid
+Added  Items/blinding_despair_projectile.tscn
+Added  Items/field_scroll_icon.png
+Added  Items/field_scroll_icon.png.import
+Added  Items/mountain_eye_glow.gdshader
+Added  Items/mountain_eye_glow.gdshader.uid
+Added  Items/mountain_eye_socket.gd
+Added  Items/mountain_eye_socket.gd.uid
+Added  Items/mountain_eye_socket.tscn
+Added  Items/parchment.gdshader
+Added  Items/parchment.gdshader.uid
+Modified  Items/pickup.gd
+Added  Items/summit_chest.gd
+Added  Items/summit_chest.gd.uid
+Added  Items/summit_chest.tscn
+Modified  Models/BabaRoga/baba_roga.gd
+Modified  Models/BabaRoga/cauldron.gd
+Modified  Models/BabaRoga/cauldron.tscn
+Modified  Models/BabaRoga/cauldron_broth.gdshader
+Added  Models/BabaRoga/potion_shelf.tscn
+Modified  Models/Flashlight/flashlight.gd
+Modified  Models/Player/Emotes/player_emotes.gd
+Modified  Textures/gray_rocks_diff_1k.jpg.import
+Modified  UI/game_settings.gd
+Modified  baba_roga.tscn
+Modified  character_body_3d.gd
+Modified  player.tscn
+Modified  project.godot</pre>
+</details>
+
 <details><summary>Merge latest main while preserving Drekavac settings and river updates</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/6c0962f7820c5dc0225e1eb10b687347240f3841)
