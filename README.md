@@ -54,6 +54,13 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Use WorldEnvironment for Baba Roga fog</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/ef95f3e3dbceaa9f27bf596412077311c9ded38a)
+
+<pre>Modified  baba_roga.tscn</pre>
+</details>
+
 <details><summary>Add Baba Roga quest, cauldron routine, and eye throw</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/c606b58f79bfb8f9d8a0c6573efd4418ea52fb38)
@@ -462,12 +469,4 @@ Added  Textures/hinoki_planks_diff_1k.jpg
 Added  Textures/hinoki_planks_diff_1k.jpg.import
 Modified  baba_roga.tscn
 Modified  character_body_3d.gd</pre>
-</details>
-
-<details><summary>Update Baba Roga house and lighting</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/3007644e2c961d349bf8fb9a075e32aff6458975)
-
-<pre>Removed  addons/terrain_3d/bin/~libterrain.windows.debug.x86_64.dll
-Modified  baba_roga.tscn</pre>
 </details>
