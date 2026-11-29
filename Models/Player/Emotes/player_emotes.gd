@@ -51,6 +51,8 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not owner.is_gameplay_input_available():
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if sequence and sequence.is_valid() and sequence.is_running():
@@ -64,13 +66,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_gesture(MIDDLE, 0.08, Vector3(0.08, -0.48, -0.55))
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 			var slot: int = event.physical_keycode - KEY_1
-			if not owner.consume_cigarette(slot):
+			if not smoke_from_slot(slot):
 				return
-			mental_health_reward = 20.0
-			_smoke_cigarette()
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+func smoke_from_slot(slot: int) -> bool:
+	if sequence and sequence.is_valid() and sequence.is_running():
+		return false
+	if not owner.consume_cigarette(slot):
+		return false
+	mental_health_reward = 20.0
+	_smoke_cigarette()
+	return true
 
 
 func _process(delta: float) -> void:

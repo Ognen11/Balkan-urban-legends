@@ -172,8 +172,8 @@ func _input(event: InputEvent) -> void:
 		if not listening_action.is_empty():
 			if event.keycode != KEY_ESCAPE:
 				var key := int(event.physical_keycode)
-				if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F1,KEY_F2]:
-					status.text = "Keys 1–5 and F1–F2 are reserved for inventory and gestures."
+				if key in [KEY_TAB,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_F1,KEY_F2]:
+					status.text = "Tab, 1–5, and F1–F2 are reserved for inventory and gestures."
 					listening_action = ""
 					get_viewport().set_input_as_handled()
 					return
@@ -191,6 +191,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and player.health > 0 and confirm and not confirm.visible:
+			if player.inventory_menu.is_open():
+				return
 			if menu_open:
 				if settings_panel.visible:
 					_show_pause()

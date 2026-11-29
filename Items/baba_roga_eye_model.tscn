@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Items/baba_roga_eye.gdshader" id="Iris"]
+
+[sub_resource type="ShaderMaterial" id="EyeSurface"]
+shader = ExtResource("Iris")
+
+[sub_resource type="SphereMesh" id="Eye"]
+material = SubResource("EyeSurface")
+radius = 0.125
+height = 0.25
+radial_segments = 48
+rings = 27
+
+[node name="EyeModel" type="Node3D"]
+
+[node name="Globe" type="MeshInstance3D" parent="."]
+mesh = SubResource("Eye")

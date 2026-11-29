@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
+[ext_resource type="PackedScene" path="res://Items/baba_roga_eye_model.tscn" id="Model"]
+
+[sub_resource type="SphereShape3D" id="Reach"]
+radius = 0.226
+
+[node name="BabaRogasEye" type="Area3D" groups=["pickup"]]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("Pickup")
+item_id = &"baba_roga_eye"
+display_name = "Baba Roga's Eye"
+pickup_message = "Take the eye to the glowing hollow on the smaller mountain, west of the house."
+
+[node name="EyeModel" parent="." instance=ExtResource("Model")]
+position = Vector3(0, 0.13, 0)
+rotation = Vector3(-1.16, 0.07, 0)
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.14, 0)
+shape = SubResource("Reach")
+
+[node name="IrisGlow" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.26, 0.02)
+light_color = Color(0.29, 0.64, 1.0, 1)
+light_energy = 0.33
+omni_range = 1.1

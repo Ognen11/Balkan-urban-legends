@@ -5,9 +5,14 @@ const BUBBLE_COUNT := 12
 const STEW_SURFACE := 1.24
 
 @onready var hearth_light: OmniLight3D = $HearthLight
+@onready var spoon: Node3D = $StirringSpoon
+@onready var spoon_handle: MeshInstance3D = $StirringSpoon/Handle
+@onready var resting_ladle := $Model.find_child("Old beech ladle", true, false) as MeshInstance3D
+@onready var broth_material := $Broth.get_active_material(0) as ShaderMaterial
 
 var bubbles: Array[MeshInstance3D] = []
 var cycles: Array[Vector2] = []
+var stir_strength := 0.0
 
 
 func _ready() -> void:
@@ -45,9 +50,37 @@ func _ready() -> void:
 		cycles.append(Vector2(rng.randf_range(0.9, 2.6), rng.randf()))
 
 
-func _process(_delta: float) -> void:
+func stir_point(angle: float) -> Vector3:
+	return to_global(Vector3(cos(angle) * 0.36, STEW_SURFACE - 0.025, sin(angle) * 0.36))
+
+
+func stir(grip: Vector3, tip: Vector3) -> void:
+	var handle_direction := tip.direction_to(grip)
+	var handle_length := tip.distance_to(grip)
+	spoon.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, handle_direction)), tip)
+	spoon_handle.position.y = handle_length * 0.5
+	spoon_handle.scale.y = handle_length
+	if resting_ladle:
+		resting_ladle.hide()
+	spoon.show()
+	stir_strength = 1.0
+	var surface := to_local(tip)
+	broth_material.set_shader_parameter("stir_position", Vector2(surface.x, surface.z))
+
+
+func stop_stirring() -> void:
+	spoon.hide()
+	if resting_ladle:
+		resting_ladle.show()
+
+
+func _process(delta: float) -> void:
 	var time := Time.get_ticks_msec() * 0.001
 	hearth_light.light_energy = 1.65 + sin(time * 8.3) * 0.23 + sin(time * 17.4) * 0.16
+	if stir_strength > 0.0:
+		if not spoon.visible:
+			stir_strength = move_toward(stir_strength, 0.0, delta * 0.75)
+		broth_material.set_shader_parameter("stir_strength", stir_strength)
 	for i in bubbles.size():
 		var cycle := cycles[i]
 		var phase := fposmod(time / cycle.x + cycle.y, 1.0)

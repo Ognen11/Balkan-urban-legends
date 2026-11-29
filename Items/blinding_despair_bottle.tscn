@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.16, 0.41, 0.24, 0.54)
+transparency = 1
+roughness = 0.18
+metallic = 0.12
+rim_enabled = true
+rim = 0.48
+emission_enabled = true
+emission = Color(0.05, 0.19, 0.09, 1)
+emission_energy_multiplier = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Despair"]
+albedo_color = Color(0.30, 0.75, 0.066, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.18, 0.57, 0.039, 1)
+emission_energy_multiplier = 0.66
+
+[sub_resource type="StandardMaterial3D" id="Cork"]
+albedo_color = Color(0.39, 0.24, 0.126, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Collar"]
+albedo_color = Color(0.24, 0.16, 0.07, 1)
+metallic = 0.68
+roughness = 0.44
+
+[sub_resource type="SphereMesh" id="Bottle"]
+material = SubResource("Glass")
+radius = 0.112
+height = 0.219
+radial_segments = 32
+rings = 16
+
+[sub_resource type="SphereMesh" id="Liquid"]
+material = SubResource("Despair")
+radius = 0.099
+height = 0.139
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="Neck"]
+material = SubResource("Glass")
+top_radius = 0.029
+bottom_radius = 0.043
+height = 0.105
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="CorkMesh"]
+material = SubResource("Cork")
+top_radius = 0.028
+bottom_radius = 0.023
+height = 0.051
+radial_segments = 12
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Collar")
+inner_radius = 0.026
+outer_radius = 0.037
+rings = 18
+ring_segments = 10
+
+[node name="Bottle" type="Node3D"]
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.111, 0)
+mesh = SubResource("Bottle")
+
+[node name="Liquid" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.083, 0)
+mesh = SubResource("Liquid")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.228, 0)
+mesh = SubResource("Neck")
+
+[node name="Cork" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.284, 0)
+mesh = SubResource("CorkMesh")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.259, 0)
+mesh = SubResource("Ring")

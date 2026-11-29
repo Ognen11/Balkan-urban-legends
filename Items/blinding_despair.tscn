@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
+[ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="Bottle"]
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.29, 0.34, 0.27)
+
+[node name="BlindingDespair" type="Area3D" groups=["pickup"]]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("Pickup")
+item_id = &"blinding_despair"
+display_name = "Blinding Despair"
+
+[node name="Bottle" parent="." instance=ExtResource("Bottle")]
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.16, 0)
+shape = SubResource("Reach")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.18, -0.13)
+light_color = Color(0.48, 0.97, 0.23, 1)
+light_energy = 0.32
+omni_range = 0.78

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/blinding_despair_projectile.gd" id="Projectile"]
+[ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="Bottle"]
+
+[sub_resource type="StandardMaterial3D" id="Acid"]
+shading_mode = 0
+transparency = 1
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="Drop"]
+material = SubResource("Acid")
+radius = 0.037
+height = 0.074
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 0.33, 1)
+colors = PackedColorArray(0.75, 1, 0.32, 1, 0.38, 0.81, 0.10, 0.78, 0.09, 0.28, 0.04, 0)
+
+[node name="BlindingDespairProjectile" type="Node3D"]
+script = ExtResource("Projectile")
+
+[node name="Bottle" parent="." instance=ExtResource("Bottle")]
+position = Vector3(0, -0.10, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="Burst" type="CPUParticles3D" parent="."]
+emitting = false
+one_shot = true
+amount = 42
+lifetime = 0.72
+explosiveness = 1.0
+direction = Vector3(0, 1, 0)
+spread = 179.0
+gravity = Vector3(0, -5, 0)
+initial_velocity_min = 0.9
+initial_velocity_max = 3.8
+scale_amount_min = 0.45
+scale_amount_max = 1.45
+color_ramp = SubResource("Fade")
+mesh = SubResource("Drop")
+cast_shadow = 0
+
+[node name="ImpactLight" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(0.47, 1, 0.19, 1)
+light_energy = 2.0
+omni_range = 2.0

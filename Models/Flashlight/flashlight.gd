@@ -11,10 +11,13 @@ var displayed_battery := -1
 
 
 func _ready() -> void:
+	battery = AdventureInventory.flashlight_charge
 	_set_mode(Mode.OFF)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not owner.is_gameplay_input_available():
+		return
 	if event.is_action_pressed("flashlight_toggle") and not event.is_echo():
 		cycle_mode()
 		get_viewport().set_input_as_handled()
@@ -45,6 +48,7 @@ func recharge() -> void:
 
 
 func _update_battery_display() -> void:
+	AdventureInventory.flashlight_charge = battery
 	var percentage := ceili(battery)
 	if percentage != displayed_battery:
 		displayed_battery = percentage

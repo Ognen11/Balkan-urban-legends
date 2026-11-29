@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://Models/Player/Emotes/player_emotes.gd" id="Emotes"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/first_person_hand.tscn" id="EmoteHand"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/exhale_smoke.tscn" id="Exhale"]
+[ext_resource type="Script" path="res://Items/adventure_menu.gd" id="AdventureMenu"]
+[ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="DespairBottle"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 radius = 0.5
@@ -86,6 +88,12 @@ light_cull_mask = 4
 omni_range = 0.62
 
 [node name="Exhale" parent="Head/Camera3D/Emotes" instance=ExtResource("Exhale")]
+
+[node name="PotionInHand" parent="Head/Camera3D" instance=ExtResource("DespairBottle")]
+visible = false
+position = Vector3(-0.27, -0.28, -0.50)
+rotation = Vector3(0.05, 0, -0.23)
+scale = Vector3(0.53, 0.53, 0.53)
 
 [node name="Caretaker" type="Node3D" parent="."]
 script = ExtResource("Appearance")
@@ -180,9 +188,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -100.0
+offset_left = -250.0
 offset_top = -160.0
-offset_right = 100.0
+offset_right = 250.0
 offset_bottom = -130.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -430,3 +438,15 @@ custom_minimum_size = Vector2(144, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Try Again"
+
+[node name="AdventureHUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="AdventureMenu" type="Control" parent="AdventureHUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("AdventureMenu")

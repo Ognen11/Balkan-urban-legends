@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 signal health_changed(current_health: int)
 
+const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn")
+
 const MAX_HEALTH := 100
 const GRIP_TIGHTEN_TIME := 8.0
 const STRUGGLE_DRAIN_DELAY := 0.32
@@ -9,12 +11,9 @@ const STRUGGLE_GAIN := Vector2(0.16, 0.08)
 const STRUGGLE_DRAIN := Vector2(0.09, 0.15)
 var health := MAX_HEALTH
 var mental_health := 50.0
-var inventory: Array[StringName] = []
-var inventory_counts: Array[int] = []
-var inventory_sources: Array[WeakRef] = []
-var inventory_names: Array[String] = []
 var aimed_door: Node3D
 var aimed_pickup: Area3D
+var aimed_interaction: Node3D
 var captor: Node3D
 var struggle_progress := 0.0
 var struggle_time := 0.0
@@ -29,6 +28,9 @@ const PICKUP_DISTANCE := 2.5
 @onready var mental_health_bar: ProgressBar = $HealthHUD/MentalHealthBar
 @onready var mental_health_label: Label = $HealthHUD/MentalHealthBar/MentalHealthLabel
 @onready var pickup_prompt: Label = $HealthHUD/PickupPrompt
+
+@onready var inventory_menu = $AdventureHUD/AdventureMenu
+@onready var potion_in_hand: Node3D = $Head/Camera3D/PotionInHand
 
 @onready var damage_sound: AudioStreamPlayer = $DamageSound
 @onready var health_bar: ProgressBar = $HealthHUD/HealthBar
@@ -59,7 +61,10 @@ func _ready() -> void:
 	retry_button.pressed.connect(_retry_level)
 	_update_health_display(health)
 	change_mental_health(0.0)
-	add_inventory_item(&"flashlight", "Flashlight")
+	if get_parent().has_node("SummitChest") and not has_inventory_item(&"flashlight"):
+		show_interaction_message("The chest ahead holds a flashlight.")
+	AdventureInventory.save_checkpoint()
+	_refresh_inventory()
 	_setup_input()
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -73,6 +78,8 @@ func take_damage(amount: int) -> void:
 		if amount > 0:
 			damage_sound.play()
 		if health == 0:
+			inventory_menu.close()
+			_update_equipped_model()
 			get_node("HealthHUD").show()
 			death_screen.show()
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -86,6 +93,7 @@ func _update_health_display(current_health: int) -> void:
 
 
 func _retry_level() -> void:
+	AdventureInventory.restore_checkpoint()
 	var tree := get_tree()
 	if tree.reload_current_scene() == OK:
 		tree.paused = false
@@ -131,11 +139,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	# Jump
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if is_gameplay_input_available() and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
 	# Movement direction relative to where the player is facing
-	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if is_gameplay_input_available() else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Sprint only while moving forward
@@ -158,6 +166,8 @@ func begin_capture(by: Node3D) -> bool:
 	if health == 0 or is_instance_valid(captor):
 		return false
 	captor = by
+	inventory_menu.close()
+	_update_equipped_model()
 	velocity = Vector3.ZERO
 	aimed_door = null
 	aimed_pickup = null
@@ -223,6 +233,7 @@ func follow_capture(feet: Vector3, focus: Vector3, delta: float) -> void:
 
 func end_capture() -> void:
 	captor = null
+	_update_equipped_model()
 	caretaker.show()
 	capture_light.hide()
 	struggle_hud.hide()
@@ -256,66 +267,83 @@ func change_mental_health(amount: float) -> void:
 
 
 func has_inventory_item(item_id: StringName) -> bool:
-	return item_id in inventory
+	return AdventureInventory.find(item_id) >= 0
 
 
-func add_inventory_item(item_id: StringName, display_name: String, source: Node = null) -> bool:
-	if inventory.size() >= 5:
+func add_inventory_item(item_id: StringName, display_name: String, source: Node = null, key: String = "") -> bool:
+	if is_instance_valid(source):
+		key = AdventureInventory.source_key(source)
+	if not AdventureInventory.take(item_id, display_name, key, source):
 		return false
-	inventory.append(item_id)
-	inventory_counts.append(20 if item_id == &"cigarette_box" else 1)
-	inventory_sources.append(weakref(source))
-	inventory_names.append(display_name)
 	_refresh_inventory()
 	return true
 
 
 func consume_cigarette(slot: int = -1) -> bool:
 	if slot == -1:
-		slot = inventory.find(&"cigarette_box")
-	if slot < 0 or slot >= inventory.size() or inventory[slot] != &"cigarette_box":
+		slot = AdventureInventory.find(&"cigarette_box")
+	if AdventureInventory.item_at(slot) != &"cigarette_box":
 		return false
-	inventory_counts[slot] -= 1
-	if inventory_counts[slot] == 0:
-		var source: Node = inventory_sources[slot].get_ref()
-		inventory.remove_at(slot)
-		inventory_counts.remove_at(slot)
-		inventory_sources.remove_at(slot)
-		inventory_names.remove_at(slot)
-		if is_instance_valid(source):
-			source.respawn()
+	AdventureInventory.consume(slot, true)
 	_refresh_inventory()
 	return true
 
 
 func _refresh_inventory() -> void:
-	for i in 5:
-		var slot := get_node("HealthHUD/Inventory/Slot%d" % (i + 1))
+	for index in AdventureInventory.HOTBAR_COUNT:
+		var slot := get_node("HealthHUD/Inventory/Slot%d" % (index + 1))
 		var icon := slot.get_node("Icon") as TextureRect
 		var count := slot.get_node("Item") as Label
-		var occupied := i < inventory.size()
-		icon.visible = occupied
-		if occupied:
-			match inventory[i]:
-				&"cigarette_box":
-					icon.texture = preload("res://Items/cigarette_box_icon.png")
-				&"flashlight":
-					icon.texture = preload("res://Items/flashlight_icon.png")
-				&"battery":
-					icon.texture = preload("res://Items/battery_icon.png")
-				_:
-					icon.visible = false
-		count.text = str(inventory_counts[i]) if occupied else ""
-		if occupied and inventory[i] == &"flashlight":
-			count.text = "%d%%" % ceili(flashlight.battery)
-		slot.tooltip_text = inventory_names[i] if occupied else ""
+		var entry: Dictionary = AdventureInventory.slots[index]
+		var item_id := AdventureInventory.item_at(index)
+		icon.texture = inventory_menu.icon_for(item_id)
+		icon.visible = icon.texture != null
+		count.text = inventory_menu.count_for(entry)
+		slot.tooltip_text = entry.get("name", "")
+		slot.modulate = Color(0.76, 1.0, 0.70) if index == AdventureInventory.equipped_slot else Color.WHITE
+	_update_equipped_model()
+	inventory_menu.refresh()
+
+
+func _update_equipped_model() -> void:
+	potion_in_hand.visible = (
+		AdventureInventory.item_at(AdventureInventory.equipped_slot) == &"blinding_despair"
+		and not inventory_menu.is_open()
+		and not is_instance_valid(captor)
+		and health > 0
+	)
+
+
+func is_gameplay_input_available() -> bool:
+	return health > 0 and not is_instance_valid(captor) and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+func show_interaction_message(message: String) -> void:
+	inventory_menu.show_status(message)
+
+
+func read_scroll() -> void:
+	inventory_menu.open_scroll()
+	_update_equipped_model()
+
+
+func _throw_equipped_potion() -> void:
+	var slot := AdventureInventory.equipped_slot
+	if AdventureInventory.item_at(slot) != &"blinding_despair":
+		return
+	var potion := PotionProjectile.instantiate()
+	get_parent().add_child(potion)
+	potion.launch(camera.global_position, -camera.global_basis.z, self)
+	AdventureInventory.consume(slot)
+	_refresh_inventory()
 
 
 func _update_pickup_target() -> void:
 	aimed_pickup = null
 	aimed_door = null
+	aimed_interaction = null
 	pickup_prompt.hide()
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not is_gameplay_input_available():
 		return
 	var start := camera.global_position
 	var query := PhysicsRayQueryParameters3D.create(start, start - camera.global_basis.z * PICKUP_DISTANCE, 129, [get_rid()])
@@ -324,15 +352,23 @@ func _update_pickup_target() -> void:
 	if hit.is_empty():
 		return
 	var target := hit.collider as Node
+	var interact_keys := InputMap.action_get_events("interact")
+	var binding := interact_keys[0] as InputEventKey if not interact_keys.is_empty() else null
+	var key := OS.get_keycode_string(binding.physical_keycode) if binding else "E"
 	if target.is_in_group("pickup"):
 		aimed_pickup = target
-		pickup_prompt.text = "press E"
-		pickup_prompt.visible = inventory.size() < 5
+		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if AdventureInventory.has_space() else "Inventory full"
+		pickup_prompt.show()
 		return
 	while target:
+		if target.is_in_group("interactable"):
+			aimed_interaction = target
+			pickup_prompt.text = target.interaction_prompt(key)
+			pickup_prompt.show()
+			return
 		if target.is_in_group("interactable_door"):
 			aimed_door = target
-			pickup_prompt.text = "press E to close" if aimed_door.is_open else "press E to open"
+			pickup_prompt.text = "Press %s to %s" % [key, "close" if aimed_door.is_open else "open"]
 			pickup_prompt.visible = not aimed_door.locked
 			return
 		target = target.get_parent()
@@ -343,26 +379,46 @@ func _input(event: InputEvent) -> void:
 		_handle_struggle(event)
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
-		var slot: int = event.physical_keycode - KEY_1
-		if slot < inventory.size() and inventory[slot] != &"cigarette_box":
-			use_inventory_slot(slot)
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_TAB or (event.physical_keycode == KEY_ESCAPE and inventory_menu.is_open()):
+			inventory_menu.toggle()
 			get_viewport().set_input_as_handled()
 			return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+	if not is_gameplay_input_available():
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if AdventureInventory.equipped_slot >= 0:
+			_throw_equipped_potion()
+			get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
+		var slot: int = event.physical_keycode - KEY_1
+		var item := AdventureInventory.item_at(slot)
+		if item != &"" and item != &"cigarette_box":
+			use_inventory_slot(slot)
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("interact"):
 		_update_pickup_target()
 		if is_instance_valid(aimed_pickup):
 			aimed_pickup.collect(self)
-			aimed_pickup = null
+		elif is_instance_valid(aimed_interaction):
 			pickup_prompt.hide()
 			get_viewport().set_input_as_handled()
+			aimed_interaction.interact(self)
+			return
 		elif is_instance_valid(aimed_door) and not aimed_door.locked:
 			aimed_door.toggle()
-			_update_pickup_target()
-			get_viewport().set_input_as_handled()
+		else:
+			return
+		pickup_prompt.hide()
+		get_viewport().set_input_as_handled()
+
 
 func _is_looking_at_baba_roga() -> bool:
-	if health == 0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not is_gameplay_input_available():
 		return false
 	var start := camera.global_position
 	var query := PhysicsRayQueryParameters3D.create(start, start - camera.global_basis.z * camera.far, 1, [get_rid()])
@@ -371,20 +427,21 @@ func _is_looking_at_baba_roga() -> bool:
 
 
 func use_inventory_slot(slot: int) -> void:
-	if slot < 0 or slot >= inventory.size():
-		return
-	match inventory[slot]:
+	match AdventureInventory.item_at(slot):
 		&"flashlight":
 			flashlight.cycle_mode()
 		&"battery":
-			if flashlight.battery >= 100.0:
+			if not has_inventory_item(&"flashlight") or flashlight.battery >= 100.0:
+				show_interaction_message("The flashlight does not need a battery.")
 				return
 			flashlight.recharge()
-			var source: Node = inventory_sources[slot].get_ref()
-			inventory.remove_at(slot)
-			inventory_counts.remove_at(slot)
-			inventory_sources.remove_at(slot)
-			inventory_names.remove_at(slot)
-			if is_instance_valid(source):
-				source.queue_free()
-			_refresh_inventory()
+			AdventureInventory.consume(slot)
+		&"blinding_despair":
+			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
+			if AdventureInventory.equipped_slot >= 0:
+				show_interaction_message("Blinding Despair equipped. Left-click to throw.")
+		&"field_scroll":
+			read_scroll()
+		&"baba_roga_eye":
+			show_interaction_message("Take the eye to the glowing hollow on the smaller mountain, west of the house.")
+	_refresh_inventory()

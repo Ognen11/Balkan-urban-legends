@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/mountain_eye_socket.gd" id="Socket"]
+[ext_resource type="Shader" path="res://Items/mountain_eye_glow.gdshader" id="Glow"]
+[ext_resource type="Texture2D" path="res://Textures/gray_rocks_diff_1k.jpg" id="Stone"]
+[ext_resource type="Texture2D" path="res://Models/Player/Emotes/smoke_puff.png" id="Wisp"]
+
+[sub_resource type="StandardMaterial3D" id="WeatheredStone"]
+albedo_color = Color(0.56, 0.59, 0.65, 1)
+albedo_texture = ExtResource("Stone")
+roughness = 0.94
+uv1_scale = Vector3(1.7, 1.7, 1.7)
+
+[sub_resource type="StandardMaterial3D" id="DarkStone"]
+albedo_color = Color(0.13, 0.16, 0.19, 1)
+albedo_texture = ExtResource("Stone")
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Inlay"]
+albedo_color = Color(0.20, 0.59, 0.90, 1)
+roughness = 0.41
+emission_enabled = true
+emission = Color(0.07, 0.37, 0.72, 1)
+emission_energy_multiplier = 0.64
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(2.18, 0.72, 2.18)
+
+[sub_resource type="TorusMesh" id="CutLip"]
+material = SubResource("DarkStone")
+inner_radius = 0.556
+outer_radius = 0.765
+rings = 52
+ring_segments = 16
+
+[sub_resource type="TorusMesh" id="GlowingRing"]
+material = SubResource("Inlay")
+inner_radius = 0.585
+outer_radius = 0.605
+rings = 50
+ring_segments = 10
+
+[sub_resource type="ShaderMaterial" id="Depth"]
+shader = ExtResource("Glow")
+
+[sub_resource type="CylinderMesh" id="BluePool"]
+material = SubResource("Depth")
+top_radius = 0.593
+bottom_radius = 0.593
+height = 0.018
+radial_segments = 52
+
+[sub_resource type="PrismMesh" id="RimFragment"]
+material = SubResource("WeatheredStone")
+size = Vector3(0.31, 0.20, 0.24)
+left_to_right = 0.36
+
+[sub_resource type="StandardMaterial3D" id="WispMaterial"]
+transparency = 1
+shading_mode = 0
+billboard_mode = 1
+billboard_keep_scale = true
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("Wisp")
+
+[sub_resource type="QuadMesh" id="WispQuad"]
+material = SubResource("WispMaterial")
+size = Vector2(1, 1)
+
+[sub_resource type="Gradient" id="WispFade"]
+offsets = PackedFloat32Array(0, 0.24, 0.63, 1)
+colors = PackedColorArray(0.15, 0.55, 1, 0, 0.21, 0.70, 1, 0.56, 0.29, 0.68, 1, 0.29, 0.32, 0.62, 1, 0)
+
+[node name="MountainEyeSocket" type="Area3D" groups=["interactable"]]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("Socket")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.36, 0)
+shape = SubResource("Reach")
+
+[node name="Pedestal" type="CSGCylinder3D" parent="."]
+position = Vector3(0, 0.21, 0)
+use_collision = true
+radius = 0.99
+height = 0.64
+sides = 28
+smooth_faces = false
+material = SubResource("WeatheredStone")
+
+[node name="Bore" type="CSGCylinder3D" parent="Pedestal"]
+position = Vector3(0, 0.11, 0)
+operation = 2
+radius = 0.585
+height = 1.06
+sides = 36
+material = SubResource("DarkStone")
+
+[node name="CarvedLip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.54, 0)
+scale = Vector3(1, 0.64, 1)
+mesh = SubResource("CutLip")
+
+[node name="BlueInlay" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.527, 0)
+mesh = SubResource("GlowingRing")
+cast_shadow = 0
+
+[node name="HollowDepth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("BluePool")
+cast_shadow = 0
+
+[node name="BlueLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.74, 0)
+light_color = Color(0.19, 0.52, 1.0, 1)
+light_energy = 1.0
+omni_range = 3.1
+omni_attenuation = 1.32
+
+[node name="BlueWisps" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.56, 0)
+amount = 18
+lifetime = 2.2
+preprocess = 2.2
+emission_shape = 1
+emission_sphere_radius = 0.29
+direction = Vector3(0, 1, 0)
+spread = 14.0
+gravity = Vector3(0.06, 0.09, 0)
+initial_velocity_min = 0.38
+initial_velocity_max = 0.62
+scale_amount_min = 0.24
+scale_amount_max = 0.43
+color_ramp = SubResource("WispFade")
+mesh = SubResource("WispQuad")
+cast_shadow = 0
+
+[node name="RimStone1" type="MeshInstance3D" parent="."]
+position = Vector3(0.834, 0.530, 0.101)
+rotation = Vector3(0.07, 1.451, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone2" type="MeshInstance3D" parent="."]
+position = Vector3(0.542, 0.532, 0.642)
+rotation = Vector3(0.07, 0.701, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.117, 0.527, 0.832)
+rotation = Vector3(0.07, -0.139, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.711, 0.535, 0.447)
+rotation = Vector3(0.07, -1.009, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.837, 0.524, -0.066)
+rotation = Vector3(0.07, -1.649, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.523, 0.537, -0.657)
+rotation = Vector3(0.07, -2.469, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone7" type="MeshInstance3D" parent="."]
+position = Vector3(0.206, 0.522, -0.814)
+rotation = Vector3(0.07, -3.389, -0.09)
+mesh = SubResource("RimFragment")
+
+[node name="RimStone8" type="MeshInstance3D" parent="."]
+position = Vector3(0.667, 0.539, -0.510)
+rotation = Vector3(0.07, -4.059, -0.09)
+mesh = SubResource("RimFragment")
