@@ -83,6 +83,63 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Add Drekavac creature and improve river crossing</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/23550f93ca6f2d4df0240935ef0b2b48969ebbe3)
+
+<pre>Modified  Drekavac.tscn
+Added  DrekavacModel.tscn
+Modified  DrekavacTerrainData/drekavac_river.res
+Modified  DrekavacTerrainData/fir_forest.scn
+Modified  DrekavacTerrainData/terrain3d-01-01.res
+Modified  DrekavacTerrainData/terrain3d_00-01.res
+Modified  DrekavacTerrainData/terrain3d_00-02.res
+Modified  DrekavacTerrainData/terrain3d_00-03.res
+Modified  DrekavacTerrainData/terrain3d_00_00.res
+Added  Models/Drekavac/BlenderSource/.gdignore
+Added  Models/Drekavac/BlenderSource/build_drekavac.py
+Added  Models/Drekavac/BlenderSource/drekavac.blend
+Added  Models/Drekavac/build_manifest.json
+Added  Models/Drekavac/drekavac.glb
+Added  Models/Drekavac/drekavac.glb.import
+Added  Models/Drekavac/drekavac_drekavac_skin_color.png
+Added  Models/Drekavac/drekavac_drekavac_skin_color.png.import
+Added  Models/Drekavac/drekavac_drekavac_skin_normal.png
+Added  Models/Drekavac/drekavac_drekavac_skin_normal.png.import
+Added  Models/Drekavac/drekavac_drekavac_skin_roughness.png
+Added  Models/Drekavac/drekavac_drekavac_skin_roughness.png.import
+Added  Models/Drekavac/drekavac_model.gd
+Added  Models/Drekavac/drekavac_model.gd.uid
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/SOURCE.txt
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/diff.jpg
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/diff.jpg.import
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/nor_gl.jpg
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/nor_gl.jpg.import
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/rough.jpg
+Added  Models/Vegetation/DeadTreeTrunk/BridgeBark/rough.jpg.import
+Added  Models/Vegetation/DeadTreeTrunk/SOURCE.txt
+Added  Models/Vegetation/DeadTreeTrunk/bridge_bark.tres
+Added  Models/Vegetation/DeadTreeTrunk/bridge_broken_wood.tres
+Added  Models/Vegetation/DeadTreeTrunk/dead_tree_collision.res
+Added  Models/Vegetation/DeadTreeTrunk/dead_tree_trunk.bin
+Added  Models/Vegetation/DeadTreeTrunk/dead_tree_trunk.tscn
+Added  Models/Vegetation/DeadTreeTrunk/dead_tree_trunk_1k.gltf
+Added  Models/Vegetation/DeadTreeTrunk/dead_tree_trunk_1k.gltf.import
+Added  Models/Vegetation/DeadTreeTrunk/log_bridge.tscn
+Added  Models/Vegetation/DeadTreeTrunk/log_bridge_collision.res
+Added  Models/Vegetation/DeadTreeTrunk/log_bridge_mesh.res
+Added  Models/Vegetation/DeadTreeTrunk/textures/dead_tree_trunk_arm_1k.jpg
+Added  Models/Vegetation/DeadTreeTrunk/textures/dead_tree_trunk_arm_1k.jpg.import
+Added  Models/Vegetation/DeadTreeTrunk/textures/dead_tree_trunk_diff_1k.jpg
+Added  Models/Vegetation/DeadTreeTrunk/textures/dead_tree_trunk_diff_1k.jpg.import
+Added  Models/Vegetation/DeadTreeTrunk/textures/dead_tree_trunk_nor_gl_1k.jpg
+Added  Models/Vegetation/DeadTreeTrunk/textures/dead_tree_trunk_nor_gl_1k.jpg.import
+Added  SFX/DrekavacSFX/audiopapkin-monster-roar-ps-o23-326996.mp3
+Added  SFX/DrekavacSFX/audiopapkin-monster-roar-ps-o23-326996.mp3.import
+Added  waterShader.gdshader
+Added  waterShader.gdshader.uid</pre>
+</details>
+
 <details><summary>Rework Baba Roga gameplay and house atmosphere</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/16293287b899a4cf22ccd7f1187f8567061670e6)
@@ -722,23 +779,4 @@ Added  Models/Player/villager.glb
 Added  Models/Player/villager.glb.import
 Modified  baba_roga.tscn
 Modified  player.tscn</pre>
-</details>
-
-<details><summary>Update Baba Roga and share the player and flashlight across both levels</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/708acca094cfb329694e8ae9c92d8db336a252bb)
-
-<pre>Added  Drekavac.tscn
-Added  DrekavacTerrainData/terrain3d-01-01.res
-Added  DrekavacTerrainData/terrain3d-01_00.res
-Added  DrekavacTerrainData/terrain3d_00-01.res
-Added  DrekavacTerrainData/terrain3d_00_00.res
-Added  Models/Flashlight/flashlight.gd
-Added  Models/Flashlight/flashlight.gd.uid
-Added  Models/Flashlight/hand_flashlight.glb
-Added  Models/Flashlight/hand_flashlight.glb.import
-Added  Textures/Ground037_1K-JPG_Color.jpg
-Added  Textures/Ground037_1K-JPG_Color.jpg.import
-Modified  baba_roga.tscn
-Added  player.tscn</pre>
 </details>
