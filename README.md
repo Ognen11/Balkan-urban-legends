@@ -50,6 +50,56 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Add simmering cauldron to Baba Roga's basement</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/3deaec73df842b1268d28b1b5dba544d72981140)
+
+<pre>Added  Models/BabaRoga/Cauldron.glb
+Added  Models/BabaRoga/Cauldron.glb.import
+Added  Models/BabaRoga/cauldron.gd
+Added  Models/BabaRoga/cauldron.gd.uid
+Added  Models/BabaRoga/cauldron.tscn
+Added  Models/BabaRoga/cauldron_broth.gdshader
+Added  Models/BabaRoga/cauldron_broth.gdshader.uid
+Added  Models/BabaRoga/cauldron_flame.gdshader
+Added  Models/BabaRoga/cauldron_flame.gdshader.uid
+Modified  baba_roga.tscn</pre>
+</details>
+
+<details><summary>Update playable Caretaker and Baba Roga basement scene</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/60a9dbccaf2e3f3befe802e0bbcc62ba37a105d2)
+
+<pre>Modified  Models/BabaRoga/BabaRoga.glb
+Added  Models/BabaRoga/BlenderSource/.gdignore
+Added  Models/BabaRoga/BlenderSource/BabaRoga_Hunched.blend
+Modified  Models/BabaRoga/baba_roga.gd
+Modified  Models/Flashlight/flashlight.gd
+Added  Models/Player/BlenderSource/.gdignore
+Added  Models/Player/BlenderSource/PlayableCharacter.blend
+Added  Models/Player/Caretaker.glb
+Added  Models/Player/Caretaker.glb.import
+Modified  Models/Player/Emotes/first_person_hand.tscn
+Modified  Models/Player/Emotes/player_emotes.gd
+Modified  Models/Player/caretaker.tscn
+Modified  Models/Player/player_appearance.gd
+Modified  baba_roga.tscn
+Modified  character_body_3d.gd
+Modified  player.tscn</pre>
+</details>
+
+<details><summary>Add Baba Roga basement capture and struggle mechanic</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/86feab8b524d71ef1e1abb43f1ecb7f2ef37122a)
+
+<pre>Modified  Models/BabaRoga/baba_roga.gd
+Modified  Models/BabaRoga/house_navigation.tres
+Modified  TerrainData/terrain3d-01-01.res
+Modified  baba_roga.tscn
+Modified  character_body_3d.gd
+Modified  player.tscn</pre>
+</details>
+
 <details><summary>Merge remote-tracking branch 'origin/main'</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/cc86a106d62b9f671afc69f848d47ac44bac7e26)

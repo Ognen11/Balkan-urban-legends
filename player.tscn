@@ -4,7 +4,8 @@
 
 [ext_resource type="Script" path="res://character_body_3d.gd" id="Movement"]
 [ext_resource type="Script" path="res://UI/game_settings.gd" id="SettingsMenu"]
-[ext_resource type="PackedScene" path="res://Models/Player/caretaker.tscn" id="Character"]
+[ext_resource type="PackedScene" path="res://Models/Player/Caretaker.glb" id="Character"]
+[ext_resource type="Script" path="res://Models/Player/player_appearance.gd" id="Appearance"]
 [ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
 [ext_resource type="Script" path="res://Models/Flashlight/flashlight.gd" id="LightControl"]
 
@@ -44,6 +45,13 @@ corner_radius_top_right = 2
 corner_radius_bottom_left = 2
 corner_radius_bottom_right = 2
 
+[sub_resource type="StyleBoxFlat" id="StruggleFill"]
+bg_color = Color(0.85, 0.24, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
 [node name="CharacterBody3D" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("Movement")
 
@@ -54,10 +62,16 @@ script = ExtResource("SettingsMenu")
 shape = SubResource("BodyShape")
 
 [node name="Head" type="Node3D" parent="."]
-position = Vector3(0, 0.72, -0.075)
+position = Vector3(0, 0.505, -0.14)
 
 [node name="Camera3D" type="Camera3D" parent="Head"]
 cull_mask = 1048573
+
+[node name="CaptureLight" type="OmniLight3D" parent="Head/Camera3D"]
+visible = false
+light_color = Color(0.68, 0.78, 1, 1)
+light_energy = 0.65
+omni_range = 3.8
 
 [node name="Emotes" type="Node3D" parent="Head/Camera3D"]
 script = ExtResource("Emotes")
@@ -73,13 +87,19 @@ omni_range = 0.62
 
 [node name="Exhale" parent="Head/Camera3D/Emotes" instance=ExtResource("Exhale")]
 
-[node name="Caretaker" parent="." instance=ExtResource("Character")]
+[node name="Caretaker" type="Node3D" parent="."]
+script = ExtResource("Appearance")
 
-[node name="Flashlight" parent="Caretaker/RightShoulder/Elbow" instance=ExtResource("Torch")]
-position = Vector3(-0.007, -0.251, 0.029)
-rotation = Vector3(-1.95477, 0, 0)
+[node name="Model" parent="Caretaker" instance=ExtResource("Character")]
+position = Vector3(0, -0.9962, 0)
+rotation = Vector3(0, 3.1415927, 0)
 
-[node name="Beam" type="SpotLight3D" parent="Caretaker/RightShoulder/Elbow/Flashlight" groups=["player_flashlight"]]
+[node name="FlashlightMount" type="Node3D" parent="Caretaker"]
+
+[node name="Flashlight" parent="Caretaker/FlashlightMount" instance=ExtResource("Torch")]
+visible = false
+
+[node name="Beam" type="SpotLight3D" parent="Caretaker/FlashlightMount/Flashlight" groups=["player_flashlight"]]
 position = Vector3(-0.019, 0.051, -0.164)
 visible = false
 light_color = Color(1, 0.94, 0.82, 1)
@@ -328,6 +348,47 @@ theme_override_constants/outline_size = 4
 horizontal_alignment = 2
 vertical_alignment = 2
 
+[node name="Struggle" type="VBoxContainer" parent="HealthHUD"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -243.0
+offset_right = 170.0
+offset_bottom = -153.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="HealthHUD/Struggle"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.07, 0.03, 0.04, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "STRUGGLE"
+horizontal_alignment = 1
+
+[node name="Meter" type="ProgressBar" parent="HealthHUD/Struggle"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("HealthBackground")
+theme_override_styles/fill = SubResource("StruggleFill")
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="Prompt" type="Label" parent="HealthHUD/Struggle"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.07, 0.03, 0.04, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "Alternate A / D or ← / →"
+horizontal_alignment = 1
+
 [node name="DeathScreen" type="ColorRect" parent="HealthHUD"]
 process_mode = 2
 visible = false
@@ -369,5 +430,3 @@ custom_minimum_size = Vector2(144, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Try Again"
-
-[editable path="Caretaker"]
