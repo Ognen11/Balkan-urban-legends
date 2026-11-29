@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://Items/cigarette_box_icon.png" id="CigaretteIcon"]
 
 [ext_resource type="Script" path="res://character_body_3d.gd" id="Movement"]
+[ext_resource type="Script" path="res://UI/game_settings.gd" id="SettingsMenu"]
 [ext_resource type="PackedScene" path="res://Models/Player/caretaker.tscn" id="Character"]
 [ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
 [ext_resource type="Script" path="res://Models/Flashlight/flashlight.gd" id="LightControl"]
@@ -45,6 +46,9 @@ corner_radius_bottom_right = 2
 
 [node name="CharacterBody3D" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("Movement")
+
+[node name="SettingsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("SettingsMenu")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BodyShape")

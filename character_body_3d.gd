@@ -29,6 +29,7 @@ const PICKUP_DISTANCE := 2.5
 @export var sprint_speed: float = 7.0
 @export var jump_velocity: float = 4.5
 @export var mouse_sensitivity: float = 0.002
+var invert_mouse_y := false
 @export var ground_acceleration: float = 12.0
 @export var air_acceleration: float = 3.0
 
@@ -56,6 +57,7 @@ func take_damage(amount: int) -> void:
 		if amount > 0:
 			damage_sound.play()
 		if health == 0:
+			get_node("HealthHUD").show()
 			death_screen.show()
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			get_tree().paused = true
@@ -94,14 +96,9 @@ func _add_key(action: String, key: Key) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
-		head.rotate_x(-event.relative.y * mouse_sensitivity)
+		var vertical_direction := 1.0 if invert_mouse_y else -1.0
+		head.rotate_x(vertical_direction * event.relative.y * mouse_sensitivity)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
-
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _physics_process(delta: float) -> void:

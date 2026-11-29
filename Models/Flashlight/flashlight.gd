@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.physical_keycode == KEY_F and event.pressed and not event.echo:
+	if event.is_action_pressed("flashlight_toggle") and not event.is_echo():
 		cycle_mode()
 		get_viewport().set_input_as_handled()
 

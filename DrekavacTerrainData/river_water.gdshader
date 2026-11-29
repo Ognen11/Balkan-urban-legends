@@ -1,7 +1,11 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
 uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D ripple_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec4 shallow_color : source_color = vec4(0.10,0.30,0.27,1.0);
+uniform vec4 deep_color : source_color = vec4(0.025,0.14,0.18,1.0);
+uniform float shore_blend_distance : hint_range(0.1,3.0) = 1.2;
 
 varying vec3 world_position;
 
@@ -21,12 +25,12 @@ vec3 riverbed_position(vec2 screen_uv, float depth, mat4 inverse_projection, mat
 
 void fragment() {
 	vec2 p = world_position.xz;
-	float current_shift = sin(p.x * 0.08 + p.y * 0.063 + TIME * 0.42);
-	float long_wave = p.x * 0.31 + p.y * 0.49 - TIME * 1.3 + current_shift * 1.6;
-	float short_wave = p.x * 1.77 - p.y * 0.86 + TIME * 1.9 + current_shift * 1.1;
-	vec2 slope = 0.071 * cos(long_wave) * vec2(0.31, 0.49)
-		+ 0.024 * cos(short_wave) * vec2(1.77, -0.86);
-	NORMAL = mat3(VIEW_MATRIX) * normalize(vec3(-slope.x, 1.0, -slope.y));
+	vec2 flow = vec2(0.012,-0.028) * TIME;
+	vec2 broad_ripples = texture(ripple_normal,p*0.075+flow).rg*2.0-1.0;
+	vec2 fine_ripples = texture(ripple_normal,p*0.19-flow*0.7).rg*2.0-1.0;
+	vec2 slope = broad_ripples*0.19+fine_ripples*0.085;
+	vec3 surface_normal = normalize(vec3(-slope.x,1.0,-slope.y));
+	NORMAL = mat3(VIEW_MATRIX) * (FRONT_FACING ? surface_normal : -surface_normal);
 
 	float depth_sample = texture(scene_depth, SCREEN_UV).r;
 	float water_depth = 7.65;
@@ -34,13 +38,13 @@ void fragment() {
 		vec3 bed = riverbed_position(SCREEN_UV, depth_sample, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 		water_depth = max(0.0, world_position.y - bed.y);
 	}
-	float depth_tint = smoothstep(0.12, 7.2, water_depth);
+	float depth_tint = 1.0-exp(-water_depth*0.38);
 	float grazing = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 4.0);
-	float shoreline = smoothstep(0.0, 0.24, water_depth);
+	float shoreline = smoothstep(0.0, shore_blend_distance, water_depth);
 
-	ALBEDO = mix(vec3(0.041, 0.082, 0.076), vec3(0.018, 0.057, 0.076), depth_tint);
-	EMISSION = ALBEDO * 0.15;
-	ROUGHNESS = mix(0.30, 0.20, depth_tint);
-	SPECULAR = 0.55;
-	ALPHA = shoreline * mix(mix(0.14, 0.50, depth_tint), 0.77, grazing);
+	ALBEDO = mix(shallow_color.rgb,deep_color.rgb,depth_tint);
+	EMISSION = ALBEDO*0.2;
+	ROUGHNESS = mix(0.25,0.16,depth_tint);
+	SPECULAR = 0.65;
+	ALPHA = shoreline*mix(mix(0.25,0.78,depth_tint),0.91,grazing);
 }

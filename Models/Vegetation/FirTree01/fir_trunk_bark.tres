@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c1pfjpuvaw6ag"]
+
+[ext_resource type="Texture2D" uid="uid://dkywhyse20faw" path="res://Models/Vegetation/FirTree01/fir_trees_fir_tree_01_bark_diff.png" id="1_bark"]
+[ext_resource type="Texture2D" uid="uid://cia85oa7fe1sd" path="res://Models/Vegetation/FirTree01/fir_trees_fir_tree_01_bark_nor_gl.png" id="2_normal"]
+
+[resource]
+resource_name = "Fir Trunk Bark"
+albedo_color = Color(0.91, 0.83, 0.74, 1)
+albedo_texture = ExtResource("1_bark")
+metallic_specular = 0.12
+roughness = 0.96
+normal_enabled = true
+normal_scale = 1.1
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(1, 1, 1.367)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+texture_filter = 5
+point_size = 43.1
+z_clip_scale = 0.67

@@ -39,19 +39,6 @@
 [ext_resource type="PackedScene" path="res://Models/House/window_glass.tscn" id="WindowGlass"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_6w4q7"]
-_shader_parameters = {
-&"bias_distance": null,
-&"blend_sharpness": null,
-&"depth_blur": null,
-&"distant_normal_scale": null,
-&"flat_terrain_normals": null,
-&"general_uniforms": null,
-&"ground_level": null,
-&"mipmap_bias": null,
-&"mipmaps": null,
-&"private": null,
-&"region_blend": null
-}
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_8bfxb"]
 name = "tree"
@@ -157,8 +144,8 @@ shader_parameter/starmap_flip_u = false
 shader_parameter/starmap_flip_v = false
 shader_parameter/starmap_alignment = Vector3(2.68288, -0.25891, 0.40101)
 shader_parameter/star_rotation_offset = 9.38899
-shader_parameter/star_rotation = -8.878962022779522
-shader_parameter/star_tilt = -1.2915436464758039
+shader_parameter/star_rotation = -13.793264739793276
+shader_parameter/star_tilt = -1.291543646475804
 shader_parameter/star_field_color = Color(1, 1, 1, 1)
 shader_parameter/star_field_texture = ExtResource("7_2a1m4")
 shader_parameter/star_scintillation = 0.75
@@ -381,14 +368,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.04661, 1.4767975, -50.485
 environment = SubResource("Environment_urcp0")
 camera_attributes = SubResource("CameraAttributesPractical_ua56w")
 script = ExtResource("9_q1ump")
-editor_time_enabled = false
-game_time_enabled = false
-current_time = 2.98
-moon_energy = 6.585
 contribution_tween_time = 6.05
 auto_exposure_scale = 0.44
 auto_exposure_min = 131.0
-wind_direction = 2.35619451204804
 metadata/_custom_type_script = "uid://deo0gxkmk2ahd"
 
 [node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1128699077]

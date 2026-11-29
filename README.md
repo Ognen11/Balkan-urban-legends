@@ -341,3 +341,14 @@ Modified  character_body_3d.gd</pre>
 <pre>Removed  addons/terrain_3d/bin/~libterrain.windows.debug.x86_64.dll
 Modified  baba_roga.tscn</pre>
 </details>
+
+## Drekavac visuals, performance and settings update
+
+- Widened the river and reshaped the riverbed and banks, repositioned river rocks, and cleared trees from the channel.
+- Added animated seamless ripple normals, depth-based river colour, softer shoreline blending, underwater fog, and an opaque underside to the water surface.
+- Improved fir bark materials, widened whole trees and matching collisions, and removed unsupported trees outside the terrain. The forest contains 55,214 firs.
+- Added camera-dependent tree detail and editor visibility controls, with separate gameplay visibility and cached, budgeted updates for nearby groves.
+- Added the shared Escape pause menu and persistent in-game settings with display confirmation, graphics presets, FOV, mouse controls, key rebinding, audio and accessibility options.
+- Rebalanced Low, Medium, High and Ultra for sharp textures and fog across presets. Added anisotropic filtering, terrain mipmaps, cheaper lighting and bounded volumetric fog work.
+- Simplified the settings menu by removing manual tree-distance and shadow-resolution controls. FPS limit ranges from 30 to Uncapped.
+- Tested both levels' settings, saved preferences, water entry and exit, tree transforms and collisions, and short 1080p and 720p performance comparisons.
