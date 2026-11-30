@@ -89,6 +89,14 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 - Updated the water shader so ripples follow the river’s bends, with transparent water, softer shoreline blending, and refraction that fades near the banks.
 - Smoothed the riverbed and both banks, including the small grass peaks along the left bank. Repositioned nearby firs and their collisions to follow the new slopes.
 
+## Drekavac level update — 2026-11-30
+
+- Added a rotating night sky with a visible moon and stars while keeping the forest fog. Adjusted the fallen log's position and the distance at which nearby firs use their detailed meshes.
+- Used the same flowing ripples on both sides of the river surface. The surface stays see-through from underwater, with a blue-green tint and fog.
+- Added a 100-point oxygen meter under Health and Sanity that appears while submerged. Hold **G** to slow oxygen loss. The breath timer counts down from 14 seconds and warns when to release. Holding through the timer causes drowning, and running out of oxygen makes the health bar drain.
+- Added the Drekavac creature to the level with random dry-ground spawns near the player's starting point. It roams on all fours, sometimes sprints or jumps between firs, and stands on two legs to scream before it gives chase. It gives up when the player escapes into the river, gets far enough away, or stays out of sight.
+- The creature can cross the fallen log while roaming or chasing, with foot placement that follows the terrain and the log. The player starts the level with an unlimited-battery flashlight. Press **F** to cycle its modes.
+
 <!-- game-changes -->
 
 <details><summary>Expand Baba Roga quests, hiding, and forest performance</summary>

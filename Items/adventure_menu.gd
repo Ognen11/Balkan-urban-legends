@@ -361,7 +361,7 @@ func count_for(entry: Dictionary) -> String:
 	if entry.is_empty():
 		return ""
 	if entry["id"] == &"flashlight":
-		return "%d%%" % ceili(AdventureInventory.flashlight_charge)
+		return "∞" if owner.permanent_flashlight else "%d%%" % ceili(AdventureInventory.flashlight_charge)
 	return "%d" % entry["count"]
 
 

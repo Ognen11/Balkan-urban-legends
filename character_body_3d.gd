@@ -7,6 +7,13 @@ const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn"
 const MAX_HEALTH := 100
 const LOW_MENTAL_HEALTH := 20.0
 const MENTAL_HEALTH_DAMAGE_PER_SECOND := 5
+const MAX_OXYGEN := 100.0
+const OXYGEN_DRAIN_PER_SECOND := 5.0
+const HELD_BREATH_DRAIN_PER_SECOND := 1.5
+const OXYGEN_RECOVERY_PER_SECOND := 35.0
+const BREATH_BLACKOUT_START := 4.0
+const BREATH_HOLD_LIMIT := 14.0
+const DROWNING_DAMAGE_PER_SECOND := 10
 const CAPTOR_BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 var health := MAX_HEALTH
 var mental_health := 50.0
@@ -36,6 +43,11 @@ const PICKUP_DISTANCE := 2.5
 @onready var emotes: Node3D = $Head/Camera3D/Emotes
 @onready var capture_light: OmniLight3D = $Head/Camera3D/CaptureLight
 @onready var vital_meters: Control = $HealthHUD/VitalMeters
+@onready var underwater_darkness: ColorRect = $UnderwaterFX/Darkness
+@onready var breath_hud: VBoxContainer = $HealthHUD/BreathHold
+@onready var breath_prompt: Label = $HealthHUD/BreathHold/Prompt
+@onready var breath_meter: ProgressBar = $HealthHUD/BreathHold/Meter
+@onready var drowning_warning: Label = $HealthHUD/BreathHold/DrowningWarning
 @onready var pickup_prompt: Label = $HealthHUD/PickupPrompt
 
 @onready var inventory_menu = $AdventureHUD/AdventureMenu
@@ -59,6 +71,7 @@ const PICKUP_DISTANCE := 2.5
 var invert_mouse_y := false
 @export var ground_acceleration: float = 12.0
 @export var air_acceleration: float = 3.0
+@export var permanent_flashlight := false
 @export_group("Potion Aim")
 ## Turn off to throw immediately on left-click without a trajectory guide.
 @export var show_potion_arc := true
@@ -113,6 +126,9 @@ var pickup_check_left := 0.0
 var watching_witch := false
 var mental_health_damage_time := 0.0
 var mental_health_effect := 0.0
+var oxygen := MAX_OXYGEN
+var breath_held_time := 0.0
+var drowning_time := 0.0
 
 
 func _ready() -> void:
@@ -120,11 +136,14 @@ func _ready() -> void:
 	retry_button.pressed.connect(_retry_level)
 	_update_health_display(health)
 	change_mental_health(0.0)
+	if permanent_flashlight and not has_inventory_item(&"flashlight"):
+		AdventureInventory.take(&"flashlight", "Flashlight")
 	if get_parent().has_node("SummitChest") and not has_inventory_item(&"flashlight"):
 		show_interaction_message("The chest ahead holds a flashlight.")
 	AdventureInventory.save_checkpoint()
 	_refresh_inventory()
 	_setup_input()
+	breath_meter.max_value = BREATH_HOLD_LIMIT
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_window().focus_exited.connect(cancel_peek)
@@ -145,6 +164,7 @@ func take_damage(amount: int) -> void:
 				bite_curtain.hide()
 			_update_equipped_model()
 			get_node("HealthHUD").show()
+			breath_hud.hide()
 			death_screen.show()
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			get_tree().paused = true
@@ -152,7 +172,54 @@ func take_damage(amount: int) -> void:
 
 
 func _update_health_display(current_health: int) -> void:
-	vital_meters.set_health(current_health)
+	vital_meters.set_health(current_health, vital_meters.oxygen_visible and oxygen <= 0.0)
+
+
+func update_underwater(delta: float, submerged: bool) -> void:
+	if health == 0:
+		return
+	var holding_breath := submerged and Input.is_action_pressed("hold_breath") and is_gameplay_input_available()
+	breath_held_time = breath_held_time + delta if holding_breath else 0.0
+	var blackout := smoothstep(BREATH_BLACKOUT_START, BREATH_HOLD_LIMIT, breath_held_time)
+	var darkness := move_toward(underwater_darkness.color.a, blackout, delta * 1.8)
+	underwater_darkness.color.a = darkness
+	underwater_darkness.visible = darkness > 0.0
+	if submerged:
+		var drain := HELD_BREATH_DRAIN_PER_SECOND if holding_breath else OXYGEN_DRAIN_PER_SECOND
+		oxygen = maxf(0.0, oxygen - drain * delta)
+	else:
+		oxygen = minf(MAX_OXYGEN, oxygen + OXYGEN_RECOVERY_PER_SECOND * delta)
+	vital_meters.set_oxygen(oxygen, submerged)
+	breath_hud.visible = submerged
+	if submerged:
+		_update_breath_display(holding_breath)
+
+	if breath_held_time >= BREATH_HOLD_LIMIT:
+		death_subtitle.text = "You drowned."
+		take_damage(health)
+	elif submerged and oxygen <= 0.0:
+		drowning_time += delta
+		var ticks := floori(drowning_time)
+		if ticks > 0:
+			drowning_time -= ticks
+			var damage := DROWNING_DAMAGE_PER_SECOND * ticks
+			if damage >= health:
+				death_subtitle.text = "You drowned."
+			take_damage(damage)
+	else:
+		drowning_time = 0.0
+
+
+func _update_breath_display(holding_breath: bool) -> void:
+	var remaining := maxf(0.0, BREATH_HOLD_LIMIT - breath_held_time)
+	breath_meter.value = remaining
+	drowning_warning.visible = oxygen <= 0.0
+	if not holding_breath:
+		breath_prompt.text = "Press and hold G to hold your breath"
+	elif remaining <= 3.0:
+		breath_prompt.text = "Release G now · %.1f s left" % remaining
+	else:
+		breath_prompt.text = "Holding breath · %.1f s left" % remaining
 
 
 func _retry_level() -> void:
@@ -170,6 +237,7 @@ func _setup_input() -> void:
 	_add_key("jump", KEY_SPACE)
 	_add_key("sprint", KEY_SHIFT)
 	_add_key("camera_mode", KEY_C)
+	_add_key("hold_breath", KEY_G)
 
 
 func _add_key(action: String, key: Key) -> void:

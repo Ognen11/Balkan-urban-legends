@@ -144,6 +144,27 @@ func _queue_nearby_batches(camera_position: Vector3, distance: float) -> void:
 		return camera_position.distance_squared_to(a.bounds.get_center()) > camera_position.distance_squared_to(b.bounds.get_center()))
 
 
+## Uses the original tree transforms so perches stay put when render LOD changes.
+func nearby_tree_trunks(position: Vector3, radius: float) -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	var seen := {}
+	var first := Vector2i(floori((position.x - radius) / CELL_SIZE), floori((position.z - radius) / CELL_SIZE))
+	var last := Vector2i(floori((position.x + radius) / CELL_SIZE), floori((position.z + radius) / CELL_SIZE))
+	for z in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			for batch: TreeBatch in spatial_cells.get(Vector2i(x, z), []):
+				if seen.has(batch):
+					continue
+				seen[batch] = true
+				_cache_tree_transforms(batch)
+				for index in batch.positions.size():
+					var tree_position := batch.positions[index]
+					var offset := Vector2(tree_position.x - position.x, tree_position.z - position.z)
+					if offset.length_squared() <= radius * radius:
+						result.append(batch.detailed.global_transform * batch.transforms[index])
+	return result
+
+
 func _update_editor_visibility(camera_position: Vector3) -> void:
 	for batch in batches:
 		var distance := camera_position.distance_to(batch.bounds.get_center())
@@ -163,13 +184,18 @@ func _exit_tree() -> void:
 				RenderingServer.instance_set_visible(batch.distant.get_instance(), batch.distant.is_visible_in_tree())
 
 
+func _cache_tree_transforms(batch: TreeBatch) -> void:
+	if not batch.transforms.is_empty():
+		return
+	for index in batch.original_detailed.instance_count:
+		var transform := batch.original_detailed.get_instance_transform(index)
+		batch.transforms.append(transform)
+		batch.positions.append(batch.detailed.to_global(transform.origin))
+	batch.uses_detail.resize(batch.transforms.size())
+
+
 func _update_batch(batch: TreeBatch, camera_position: Vector3, enter_distance_squared: float, exit_distance_squared: float) -> void:
-	if batch.transforms.is_empty():
-		for index in batch.original_detailed.instance_count:
-			var transform := batch.original_detailed.get_instance_transform(index)
-			batch.transforms.append(transform)
-			batch.positions.append(batch.detailed.to_global(transform.origin))
-		batch.uses_detail.resize(batch.transforms.size())
+	_cache_tree_transforms(batch)
 
 	var changed := false
 	var detail_count := 0

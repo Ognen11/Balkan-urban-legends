@@ -117,21 +117,23 @@ func _physics_process(delta: float) -> void:
 			scream_timer += delta
 			if scream_timer >= scream_interval:
 				scream()
-	if patrol_enabled and not standalone and not is_screaming and is_walking:
-		if global_position.distance_to(start_position) > patrol_distance:
-			rotation.y += PI
-			start_position = global_position
-		var direction := -global_basis.z
-		velocity.x = direction.x*walk_speed
-		velocity.z = direction.z*walk_speed
-	else:
-		velocity.x = 0
-		velocity.z = 0
+	var motion := Vector3.ZERO if is_screaming else _horizontal_motion(delta)
+	velocity.x = motion.x
+	velocity.z = motion.z
 	if not is_on_floor():
 		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity",9.8))*delta
 	else:
 		velocity.y = -0.1
 	move_and_slide()
+
+
+func _horizontal_motion(_delta: float) -> Vector3:
+	if not patrol_enabled or standalone or not is_walking:
+		return Vector3.ZERO
+	if global_position.distance_to(start_position) > patrol_distance:
+		rotation.y += PI
+		start_position = global_position
+	return -global_basis.z * walk_speed
 
 
 func _update_collision(standing: float) -> void:

@@ -2,24 +2,17 @@
 
 [ext_resource type="Shader" uid="uid://c6rjdpurnjt3v" path="res://waterShader.gdshader" id="2_656q3"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="2_arfam"]
-[ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="3_5y4vh"]
-[ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="4_g8ltq"]
-[ext_resource type="Texture2D" uid="uid://cecwdqjol0ckd" path="res://addons/sky_3d/assets/textures/noiseClouds.png" id="5_d8yau"]
-[ext_resource type="Texture2D" uid="uid://2r8ylu6rg5dp" path="res://addons/sky_3d/assets/thirdparty/textures/moon/MoonMap.png" id="6_nrjxv"]
-[ext_resource type="Texture2D" uid="uid://djpfuyxkryegn" path="res://addons/sky_3d/assets/textures/noise.jpg" id="7_20oww"]
-[ext_resource type="Texture2D" uid="uid://bm7dot7t7u1q4" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/StarField.jpg" id="8_5u13e"]
-[ext_resource type="Texture2D" uid="uid://c1vwcdcdvb74a" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg" id="9_ucqv1"]
-[ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="10_5ocrs"]
-[ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="11_656q3"]
-[ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="12_hyns0"]
+[ext_resource type="Shader" uid="uid://yls3gnslthxq" path="res://DrekavacTerrainData/night_sky.gdshader" id="11_night_sky"]
+[ext_resource type="Texture2D" uid="uid://2r8ylu6rg5dp" path="res://addons/sky_3d/assets/thirdparty/textures/moon/MoonMap.png" id="12_moon"]
+[ext_resource type="Script" uid="uid://c7xwdserxuyls" path="res://world_environment.gd" id="13_g8ltq"]
 [ext_resource type="ArrayMesh" uid="uid://chdems488bwy5" path="res://DrekavacTerrainData/drekavac_river.res" id="15_river"]
 [ext_resource type="Terrain3DAssets" uid="uid://c55i0irbls4hc" path="res://DrekavacTerrainData/terrain_assets.tres" id="20_terrain_assets"]
 [ext_resource type="PackedScene" path="res://DrekavacTerrainData/fir_forest.scn" id="21_fir_forest"]
 [ext_resource type="Script" uid="uid://d0g4bev2gptv4" path="res://DrekavacTerrainData/fir_forest_detail.gd" id="22_fir_detail"]
-[ext_resource type="Texture2D" uid="uid://c1dicdvsy1hhj" path="res://DrekavacTerrainData/river_ripples.tres" id="23_water_ripples"]
 [ext_resource type="Script" uid="uid://c00itugxfx13r" path="res://DrekavacTerrainData/river_underwater.gd" id="24_underwater"]
-[ext_resource type="Shader" uid="uid://bd1m0r507iwrm" path="res://DrekavacTerrainData/river_underside.gdshader" id="25_underwater_surface"]
 [ext_resource type="PackedScene" path="res://Models/Vegetation/DeadTreeTrunk/log_bridge.tscn" id="26_dead_tree"]
+[ext_resource type="PackedScene" uid="uid://cmj3k4e0x3mg1" path="res://DrekavacModel.tscn" id="27_drekavac"]
+[ext_resource type="Script" uid="uid://sln3ril7ciwv" path="res://Models/Drekavac/drekavac_ai.gd" id="28_drekavac_ai"]
 
 [sub_resource type="Shader" id="Shader_20oww"]
 code = "shader_type spatial;
@@ -741,118 +734,37 @@ shader_parameter/stream_length = 1498.535
 shader_parameter/stream_width = 32.0
 shader_parameter/bank_blend_distance = 1.5
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_river_underside"]
-render_priority = 0
-shader = ExtResource("25_underwater_surface")
-shader_parameter/ripple_normal = ExtResource("23_water_ripples")
-shader_parameter/water_color = Color(0.045, 0.23, 0.26, 1)
-
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_rgbed"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_night_sky"]
+shader = ExtResource("11_night_sky")
+shader_parameter/moon_texture = ExtResource("12_moon")
+shader_parameter/moon_azimuth = -152.513998694415
+shader_parameter/moon_elevation = 39.838001892305
+shader_parameter/moon_radius = 1.2390000469775
+shader_parameter/star_brightness = 0.16800000798
+
+[sub_resource type="Sky" id="Sky_5y4vh"]
+sky_material = SubResource("ShaderMaterial_night_sky")
 
 [sub_resource type="Environment" id="Environment_36ypy"]
 background_mode = 2
-background_energy_multiplier = 0.05
+sky = SubResource("Sky_5y4vh")
+ambient_light_source = 2
+ambient_light_color = Color(0.235, 0.279, 0.35, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.8
+reflected_light_source = 1
 ssao_enabled = true
 sdfgi_enabled = true
 fog_enabled = true
+fog_mode = 1
 fog_light_energy = 0.07
-fog_density = 0.1003
+fog_density = 1.0
+fog_sky_affect = 0.0
 volumetric_fog_density = 0.0143
 volumetric_fog_emission = Color(0.35006392, 0.35006395, 0.35006392, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_awch5"]
-shader = ExtResource("3_5y4vh")
-shader_parameter/sky_visible = true
-shader_parameter/color_correction = Vector2(0, 0.81)
-shader_parameter/ground_color = Color(0.3, 0.3, 0.3, 1)
-shader_parameter/horizon_offset = 0.0
-shader_parameter/atm_darkness = 0.5
-shader_parameter/atm_sun_intensity = 18.0
-shader_parameter/atm_day_tint = Color(0.807843, 0.909804, 1, 1)
-shader_parameter/atm_horizon_light_tint = Color(0.980392, 0.635294, 0.462745, 1)
-shader_parameter/atm_night_tint = Color(0.168627, 0.2, 0.25098, 1)
-shader_parameter/atm_level_params = Vector3(1, 0, 0)
-shader_parameter/atm_thickness = 0.7
-shader_parameter/atm_beta_ray = Vector3(5.804544e-06, 1.3562913e-05, 3.311258e-05)
-shader_parameter/atm_beta_mie = Vector3(3.038e-08, 3.038e-08, 3.038e-08)
-shader_parameter/sun_light_color = Color(0.98, 0.523, 0.294, 1)
-shader_parameter/sun_disk_color = Color(0.996094, 0.541334, 0.140076, 1)
-shader_parameter/sun_disk_intensity = 30.0
-shader_parameter/sun_disk_size = 0.02
-shader_parameter/atm_sun_mie_tint = Color(1, 1, 1, 1)
-shader_parameter/atm_sun_mie_intensity = 1.0
-shader_parameter/atm_sun_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
-shader_parameter/moon_color = Color(1, 1, 1, 1)
-shader_parameter/moon_texture = ExtResource("6_nrjxv")
-shader_parameter/moon_texture_alignment = Vector3(7, 1.4, 4.8)
-shader_parameter/moon_texture_flip_u = false
-shader_parameter/moon_texture_flip_v = false
-shader_parameter/moon_size = 0.07
-shader_parameter/atm_moon_mie_tint = Color(0.137255, 0.184314, 0.292196, 1)
-shader_parameter/atm_moon_mie_intensity = 0.7
-shader_parameter/atm_moon_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
-shader_parameter/starmap_color = Color(0.709804, 0.709804, 0.709804, 0.854902)
-shader_parameter/starmap_texture = ExtResource("9_ucqv1")
-shader_parameter/starmap_flip_u = false
-shader_parameter/starmap_flip_v = false
-shader_parameter/starmap_alignment = Vector3(2.68288, -0.25891, 0.40101)
-shader_parameter/star_rotation_offset = 9.38899
-shader_parameter/star_rotation = -8.09666383385321
-shader_parameter/star_tilt = -1.2915436464758039
-shader_parameter/star_field_color = Color(1, 1, 1, 1)
-shader_parameter/star_field_texture = ExtResource("8_5u13e")
-shader_parameter/star_scintillation = 0.75
-shader_parameter/star_scintillation_speed = 0.01
-shader_parameter/noise_tex = ExtResource("7_20oww")
-shader_parameter/clouds_night_color = Color(0.090196, 0.094118, 0.129412, 1)
-shader_parameter/cirrus_visible = true
-shader_parameter/cirrus_intensity = 2.0
-shader_parameter/cirrus_coverage = 0.5
-shader_parameter/cirrus_thickness = 1.7
-shader_parameter/cirrus_absorption = 2.0
-shader_parameter/cirrus_sky_tint_fade = 0.5
-shader_parameter/cirrus_size = 1.0
-shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.0017441974, 0.0017441974)
-shader_parameter/cirrus_position2 = Vector2(0.0017441974, 0.0017441974)
-shader_parameter/cirrus_texture = ExtResource("4_g8ltq")
-shader_parameter/cumulus_visible = true
-shader_parameter/cumulus_intensity = 1.045
-shader_parameter/cumulus_coverage = 0.55
-shader_parameter/cumulus_thickness = 0.0243
-shader_parameter/cumulus_absorption = 2.0
-shader_parameter/cumulus_noise_freq = 2.7
-shader_parameter/cumulus_sky_tint_fade = 0.0
-shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(0.008720982, 0.008720982)
-shader_parameter/cumulus_texture = ExtResource("5_d8yau")
-shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
-shader_parameter/cumulus_mie_intensity = 1.0
-shader_parameter/show_azimuthal_grid = false
-shader_parameter/azimuthal_grid_color = Color(0.87058824, 0.72156864, 0.5294118, 1)
-shader_parameter/azimuthal_grid_rotation_offset = 0.03
-shader_parameter/show_equatorial_grid = false
-shader_parameter/equatorial_grid_color = Color(0, 0.75, 1, 1)
-shader_parameter/equatorial_grid_rotation_offset = 0.03
-shader_parameter/moon_matrix = Basis(-0.98118293, 0.1856005, 0.053220082, -0.085613064, -0.17115037, -0.98151815, -0.17306162, -0.9676053, 0.1838197)
-
-[sub_resource type="Sky" id="Sky_kprb3"]
-sky_material = SubResource("ShaderMaterial_awch5")
-
-[sub_resource type="Environment" id="Environment_qgenc"]
-background_mode = 2
-sky = SubResource("Sky_kprb3")
-ambient_light_source = 3
-ambient_light_color = Color(0.23515604, 0.27890667, 0.35, 1)
-ambient_light_sky_contribution = 0.5
-ambient_light_energy = 1.51
-reflected_light_source = 2
-tonemap_mode = 3
-tonemap_exposure = 1.315
-tonemap_white = 6.0
-
-[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_ta2ha"]
-exposure_multiplier = 1.065
+volumetric_fog_sky_affect = 0.0
 
 [node name="Drekavac" type="Node3D" unique_id=404356707]
 
@@ -878,13 +790,11 @@ transform = Transform3D(-0.8011436, -0.2046895, 0.56237984, 0, 0.9396926, 0.3420
 light_color = Color(0.78, 0.86, 0.9, 1)
 light_cull_mask = 524288
 
-[node name="UnderwaterSurface" type="MeshInstance3D" parent="River" unique_id=1356728367]
-material_override = SubResource("ShaderMaterial_river_underside")
-cast_shadow = 0
-mesh = ExtResource("15_river")
-
 [node name="DeadTreeTrunkExample" parent="." unique_id=360751463 instance=ExtResource("26_dead_tree")]
-transform = Transform3D(0.9999941, 0.0034355635, 0, -0.0034355635, 0.9999941, 0, 0, 0, 1, 87.88545, 0.9041973, 4.469)
+transform = Transform3D(0.9999941, 0.0034355635, 0, -0.0034355635, 0.9999941, 0, 0, 0, 1, 87.885, 0.2, 4)
+
+[node name="dead_tree_trunk" parent="DeadTreeTrunkExample/Model" index="0"]
+visibility_range_fade_mode = 1
 
 [node name="TrunkCollision" parent="DeadTreeTrunkExample" index="1"]
 physics_material_override = SubResource("PhysicsMaterial_rgbed")
@@ -894,54 +804,25 @@ physics_interpolation_mode = 2
 script = ExtResource("22_fir_detail")
 render_distance = 500.0
 game_render_distance = 200.0
+detail_distance = 50.0
 
 [node name="CharacterBody3D" parent="." unique_id=1072620477 instance=ExtResource("2_arfam")]
 transform = Transform3D(0.9510565, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.9510565, 72.437485, 1.8625575, 6.3745747)
+permanent_flashlight = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="CharacterBody3D" unique_id=1339899371]
 environment = SubResource("Environment_36ypy")
+script = ExtResource("13_g8ltq")
 
-[node name="Sky3D" type="WorldEnvironment" parent="." unique_id=736306601]
-environment = SubResource("Environment_qgenc")
-camera_attributes = SubResource("CameraAttributesPractical_ta2ha")
-script = ExtResource("10_5ocrs")
-editor_time_enabled = false
-game_time_enabled = false
-current_time = 0.0
-camera_exposure = 1.065
-tonemap_exposure = 1.315
-skydome_energy = 0.81
-cloud_intensity = 1.045
-ambient_energy = 1.51
-night_sky_contribution = 0.5
-wind_direction = 2.35619451204804
-metadata/_custom_type_script = "uid://deo0gxkmk2ahd"
-
-[node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1396970015]
-transform = Transform3D(0.96259433, 0.26876304, 0.034329332, 0, 0.12670144, -0.9919409, -0.27094662, 0.9548367, 0.12196211, 0.034329332, -0.9919409, 0.12196211)
-light_color = Color(0.98, 0.523, 0.294, 1)
-light_energy = 0.0
-
-[node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=507891059]
-transform = Transform3D(0, -0.984911, -0.17306164, 0.18663582, 0.1700208, -0.9676053, 0.98242915, -0.0322995, 0.18381968, -0.17306164, -0.9676053, 0.18381968)
-light_color = Color(0.572549, 0.776471, 0.956863, 1)
-light_energy = 0.0
-
-[node name="SkyDome" type="Node" parent="Sky3D" unique_id=1923038596]
-script = ExtResource("11_656q3")
-exposure = 0.81
-sun_azimuth = -2.8672163
-sun_altitude = -3.0145497
-moon_azimuth = -3.8968554
-moon_altitude = -2.8863628
-wind_direction = 2.35619451204804
-cumulus_intensity = 1.045
-
-[node name="TimeOfDay" type="Node" parent="Sky3D" unique_id=1117634603]
-script = ExtResource("12_hyns0")
-editor_time_enabled = false
-game_time_enabled = false
-dome_path = NodePath("../SkyDome")
-current_time = 0.0
+[node name="DrekavacCreature" parent="." unique_id=748889625 instance=ExtResource("27_drekavac")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 4.29, 26)
+script = ExtResource("28_drekavac_ai")
+spawn_min_distance = 28.0
+spawn_max_distance = 55.0
+sight_distance = 32.0
+give_up_distance = 65.0
+chase_speed = 5.5
+automatic_screams = false
+walk_speed = 2.0
 
 [editable path="DeadTreeTrunkExample"]

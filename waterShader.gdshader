@@ -1,7 +1,7 @@
 // Water adapted from StandardMaterial3D, with flow following the river mesh's UVs.
 
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform vec4 albedo : source_color;
 uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
@@ -67,9 +67,11 @@ void fragment() {
 	// Fade against the actual terrain depth, rather than drawing a hard mesh edge.
 	vec3 bed_view = scene_view_position(SCREEN_UV, INV_PROJECTION_MATRIX);
 	vec3 bed_world = (INV_VIEW_MATRIX * vec4(bed_view, 1.0)).xyz;
-	float water_depth = max(0.0, water_world_position.y - bed_world.y);
-	float shoreline = smoothstep(0.0, shore_fade_distance, water_depth);
+	float depth_gap = max(0.0, VERTEX.z - bed_view.z);
+	float water_depth = FRONT_FACING ? max(0.0, water_world_position.y - bed_world.y) : depth_gap;
 	float bank_distance = min(UV.x, 1.0 - UV.x) * stream_width;
+	float shoreline = FRONT_FACING ? smoothstep(0.0, shore_fade_distance, water_depth)
+		: smoothstep(0.0, bank_blend_distance, bank_distance) * smoothstep(0.0, 0.14, depth_gap);
 	float stream_strength = smoothstep(0.0, bank_blend_distance, bank_distance)
 		* smoothstep(0.0, shore_fade_distance * 1.5, water_depth);
 	// Orient normal mapping to the river's curved UVs rather than fixed world axes.
@@ -111,8 +113,9 @@ void fragment() {
 	vec3 refracted_view = scene_view_position(ref_ofs, INV_PROJECTION_MATRIX);
 	vec3 refracted_world = (INV_VIEW_MATRIX * vec4(refracted_view, 1.0)).xyz;
 	// Reject dry banks and foreground objects instead of stretching them into the river.
-	float valid_refraction = step(refracted_world.y, water_world_position.y - 0.02)
-		* smoothstep(0.0, 0.3, VERTEX.z - refracted_view.z);
+	float correct_side = FRONT_FACING ? step(refracted_world.y, water_world_position.y - 0.02)
+		: step(water_world_position.y - 0.03, refracted_world.y);
+	float valid_refraction = correct_side * smoothstep(0.0, 0.3, VERTEX.z - refracted_view.z);
 
 	// If the depth buffer is lower then the model's Z position, use the refracted UV, otherwise use the normal screen UV.
 	// At low depth differences, decrease refraction intensity to avoid sudden discontinuities.
@@ -120,4 +123,12 @@ void fragment() {
 	ALBEDO *= 1.0 - ref_amount;
 	// Force transparency on the material (required for refraction).
 	ALPHA = shoreline;
+	if (!FRONT_FACING) {
+		float grazing = pow(1.0 - clamp(abs(dot(ref_normal, VIEW)), 0.0, 1.0), 3.0);
+		vec3 transmitted = textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), 0.5).rgb;
+		vec3 water_tint = mix(vec3(1.0), albedo.rgb, 0.24 + 0.26 * grazing);
+		vec3 surface_glint = albedo.rgb * (0.045 + 0.19 * grazing) * stream_strength;
+		EMISSION = (transmitted * water_tint + surface_glint) * EXPOSURE;
+		ALPHA *= mix(0.67, 0.92, grazing);
+	}
 }

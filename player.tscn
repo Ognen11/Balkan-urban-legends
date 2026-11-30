@@ -56,6 +56,13 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="BreathFill"]
+bg_color = Color(0.32, 0.72, 0.79, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=1147698803 groups=["player"]]
 script = ExtResource("Movement")
 
@@ -153,7 +160,7 @@ layer = 3
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 304.0
-offset_bottom = 130.0
+offset_bottom = 183.0
 mouse_filter = 2
 script = ExtResource("Vitals")
 
@@ -386,6 +393,48 @@ theme_override_font_sizes/font_size = 18
 text = "Alternate A / D or ← / →"
 horizontal_alignment = 1
 
+[node name="BreathHold" type="VBoxContainer" parent="HealthHUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -268.0
+offset_right = 210.0
+offset_bottom = -190.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Prompt" type="Label" parent="HealthHUD/BreathHold"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.97, 1, 1)
+theme_override_colors/font_outline_color = Color(0.025, 0.051, 0.063, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 23
+text = "Press and hold G to hold your breath"
+horizontal_alignment = 1
+
+[node name="Meter" type="ProgressBar" parent="HealthHUD/BreathHold"]
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("HealthBackground")
+theme_override_styles/fill = SubResource("BreathFill")
+step = 0.0
+show_percentage = false
+
+[node name="DrowningWarning" type="Label" parent="HealthHUD/BreathHold"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.42, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.025, 0.04, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Out of oxygen · Losing health"
+horizontal_alignment = 1
+
 [node name="DeathScreen" type="ColorRect" parent="HealthHUD" unique_id=1899487728]
 process_mode = 2
 visible = false
@@ -427,6 +476,17 @@ custom_minimum_size = Vector2(144, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Try Again"
+
+[node name="UnderwaterFX" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Darkness" type="ColorRect" parent="UnderwaterFX"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
 
 [node name="AdventureHUD" type="CanvasLayer" parent="." unique_id=481247410]
 layer = 4

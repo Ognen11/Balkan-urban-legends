@@ -14,7 +14,7 @@ var flicker := FastNoiseLite.new()
 
 
 func _ready() -> void:
-	battery = AdventureInventory.flashlight_charge
+	battery = 100.0 if owner.permanent_flashlight else AdventureInventory.flashlight_charge
 	_set_mode(Mode.OFF)
 
 
@@ -55,7 +55,8 @@ func recharge() -> void:
 
 
 func _update_battery_display() -> void:
-	AdventureInventory.flashlight_charge = battery
+	if not owner.permanent_flashlight:
+		AdventureInventory.flashlight_charge = battery
 	var percentage := ceili(battery)
 	if percentage != displayed_battery:
 		displayed_battery = percentage
@@ -64,10 +65,11 @@ func _update_battery_display() -> void:
 
 func _process(delta: float) -> void:
 	if mode != Mode.OFF:
-		var drain := 5.0 if mode == Mode.HIGH else 0.3
-		battery = maxf(0.0, battery - drain * delta)
-		if battery == 0.0:
-			_set_mode(Mode.OFF)
+		if not owner.permanent_flashlight:
+			var drain := 5.0 if mode == Mode.HIGH else 0.3
+			battery = maxf(0.0, battery - drain * delta)
+			if battery == 0.0:
+				_set_mode(Mode.OFF)
 		light_time += delta
 		var base := 4.5 if mode == Mode.HIGH else 1.8
 		var weakness := 1.0 - smoothstep(2.0, 19.0, battery)
