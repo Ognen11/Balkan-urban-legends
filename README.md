@@ -99,6 +99,62 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Update Baba Roga pursuit, ritual, and player HUD</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/f30c3e0fe1c3bd98a08cec647317f2f6f8e03fd5)
+
+<pre>Modified  Items/adventure_inventory.gd
+Modified  Items/adventure_menu.gd
+Modified  Items/basement_cake_table.tscn
+Added  Items/held_field_scroll.gd
+Added  Items/held_field_scroll.gd.uid
+Modified  Items/hiding_spot.gd
+Modified  Items/mountain_eye_socket.gd
+Modified  Items/mountain_eye_socket.tscn
+Added  Items/ritual_recess.gd
+Added  Items/ritual_recess.gd.uid
+Modified  Items/summit_chest.gd
+Modified  Models/BabaRoga/BabaRoga.tscn
+Modified  Models/BabaRoga/baba_roga.gd
+Modified  Models/BabaRoga/baba_roga_level.gd
+Modified  Models/Flashlight/flashlight.gd
+Added  Models/Hiding/photo_crate.tscn
+Added  Models/Player/Emotes/first_person_arm.gd
+Added  Models/Player/Emotes/first_person_arm.gd.uid
+Modified  Models/Player/Emotes/first_person_hand.tscn
+Modified  Models/Player/Emotes/player_emotes.gd
+Added  Models/polyhaven/grass_bermuda_01/bermuda_albedo.png
+Added  Models/polyhaven/grass_bermuda_01/bermuda_albedo.png.import
+Added  Models/polyhaven/grass_bermuda_01/bermuda_dry.glb
+Added  Models/polyhaven/grass_bermuda_01/bermuda_dry.glb.import
+Added  Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres
+Added  Models/polyhaven/grass_bermuda_01/bermuda_mixed.glb
+Added  Models/polyhaven/grass_bermuda_01/bermuda_mixed.glb.import
+Added  Models/polyhaven/grass_bermuda_01/bermuda_normal.png
+Added  Models/polyhaven/grass_bermuda_01/bermuda_normal.png.import
+Added  Models/polyhaven/grass_bermuda_01/bermuda_roughness.png
+Added  Models/polyhaven/grass_bermuda_01/bermuda_roughness.png.import
+Added  Models/polyhaven/grass_bermuda_01/bermuda_seedheads.glb
+Added  Models/polyhaven/grass_bermuda_01/bermuda_seedheads.glb.import
+Added  Models/polyhaven/grass_bermuda_01/bermuda_short.glb
+Added  Models/polyhaven/grass_bermuda_01/bermuda_short.glb.import
+Added  SFX/BabaRogaSFX/randomscream.mp3
+Added  SFX/BabaRogaSFX/randomscream.mp3.import
+Modified  SFX/world_audio.gd
+Modified  TerrainData/terrain3d-01-01.res
+Modified  TerrainData/terrain3d-01_00.res
+Modified  TerrainData/terrain3d_00-01.res
+Modified  TerrainData/terrain3d_00_00.res
+Modified  UI/baba_roga_atmosphere.gdshader
+Modified  UI/camcorder.gd
+Modified  UI/game_settings.gd
+Modified  UI/vital_meters.gd
+Modified  baba_roga.tscn
+Modified  character_body_3d.gd
+Modified  door.gd
+Modified  player.tscn</pre>
+</details>
+
 <details><summary>Add Drekavac pursuit and underwater gameplay</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/6842b53df0db4e59d2ebe6b415776e0275290203)
@@ -659,91 +715,5 @@ Added  UI/game_settings.gd.uid
 Modified  baba_roga.tscn
 Modified  character_body_3d.gd
 Modified  player.tscn
-Modified  project.godot</pre>
-</details>
-
-<details><summary>Merge remote-tracking branch 'origin/main'</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/cc86a106d62b9f671afc69f848d47ac44bac7e26)
-
-<pre>Modified  Drekavac.tscn
-Added  DrekavacTerrainData/drekavac_river.res
-Added  DrekavacTerrainData/fir_forest.scn
-Added  DrekavacTerrainData/river_water.gdshader
-Added  DrekavacTerrainData/river_water.gdshader.uid
-Added  DrekavacTerrainData/riverbed_rocks.tscn
-Modified  DrekavacTerrainData/terrain3d-01-01.res
-Added  DrekavacTerrainData/terrain3d-01-02.res
-Added  DrekavacTerrainData/terrain3d-01-03.res
-Modified  DrekavacTerrainData/terrain3d-01_00.res
-Added  DrekavacTerrainData/terrain3d-02-01.res
-Added  DrekavacTerrainData/terrain3d-02-02.res
-Added  DrekavacTerrainData/terrain3d-02-03.res
-Added  DrekavacTerrainData/terrain3d-02_00.res
-Modified  DrekavacTerrainData/terrain3d_00-01.res
-Added  DrekavacTerrainData/terrain3d_00-02.res
-Added  DrekavacTerrainData/terrain3d_00-03.res
-Modified  DrekavacTerrainData/terrain3d_00_00.res
-Added  DrekavacTerrainData/terrain3d_01-01.res
-Added  DrekavacTerrainData/terrain3d_01-02.res
-Added  DrekavacTerrainData/terrain3d_01-03.res
-Added  DrekavacTerrainData/terrain3d_01_00.res
-Added  DrekavacTerrainData/terrain_assets.tres
-Added  Models/Vegetation/FirTree01/BlenderSource/.gdignore
-Added  Models/Vegetation/FirTree01/BlenderSource/fir_tree_01_1k.blend
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_bark_diff_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_bark_disp_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_bark_nor_gl_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_bark_rough_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_a_diff_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_a_nor_gl_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_a_rough_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_b_diff_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_b_nor_gl_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_b_rough_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_c_diff_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_c_nor_gl_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_trunk_c_rough_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_twig_alpha_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_twig_diff_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_twig_mask_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_twig_nor_gl_1k.png
-Added  Models/Vegetation/FirTree01/BlenderSource/textures/fir_tree_01_twig_rough_1k.png
-Added  Models/Vegetation/FirTree01/fir_a_distant.png
-Added  Models/Vegetation/FirTree01/fir_a_distant.png.import
-Added  Models/Vegetation/FirTree01/fir_a_wide.res
-Added  Models/Vegetation/FirTree01/fir_b_distant.png
-Added  Models/Vegetation/FirTree01/fir_b_distant.png.import
-Added  Models/Vegetation/FirTree01/fir_b_wide.res
-Added  Models/Vegetation/FirTree01/fir_c_distant.png
-Added  Models/Vegetation/FirTree01/fir_c_distant.png.import
-Added  Models/Vegetation/FirTree01/fir_c_wide.res
-Added  Models/Vegetation/FirTree01/fir_trees.glb
-Added  Models/Vegetation/FirTree01/fir_trees.glb.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_bark_diff.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_bark_diff.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_bark_nor_gl.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_bark_nor_gl.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_a_diff.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_a_diff.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_a_nor_gl.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_a_nor_gl.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_b_diff.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_b_diff.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_b_nor_gl.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_b_nor_gl.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_c_diff.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_c_diff.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_c_nor_gl.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_trunk_c_nor_gl.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_twig_diff-fir_tree_01_twig_alpha.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_twig_diff-fir_tree_01_twig_alpha.png.import
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_twig_nor_gl.png
-Added  Models/Vegetation/FirTree01/fir_trees_fir_tree_01_twig_nor_gl.png.import
-Added  Textures/leaf_scattered_gravel_diff_1k.jpg
-Added  Textures/leaf_scattered_gravel_diff_1k.jpg.import
-Added  addons/terrain_3d/csharp/.gdignore
-Modified  addons/terrain_3d/src/double_slider.gd
-Added  demo/csharp/.gdignore
 Modified  project.godot</pre>
 </details>
