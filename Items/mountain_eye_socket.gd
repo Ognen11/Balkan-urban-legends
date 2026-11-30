@@ -4,6 +4,7 @@ const DREKAVAC := "res://Drekavac.tscn"
 
 @onready var ritual_light: OmniLight3D = $BlueLight
 @onready var whispers: AudioStreamPlayer3D = $RitualWhispers
+@onready var recesses := $Offerings.get_children()
 var opening := false
 
 
@@ -17,15 +18,23 @@ func _ready() -> void:
 func interaction_prompt(key_label: String) -> String:
 	if opening:
 		return "The hollow is opening…"
-	if AdventureInventory.all_scroll_quests_complete():
+	var placed := _placed_count()
+	if placed == recesses.size():
 		return "%s  Enter Drekavac" % key_label
-	return "Complete the scroll's quests (%d / %d)" % [AdventureInventory.scroll_quest_count(), AdventureInventory.SCROLL_QUESTS.size()]
+	return "Place the offerings (%d / %d)" % [placed, recesses.size()]
+
+
+func _placed_count() -> int:
+	var placed := 0
+	for recess in recesses:
+		placed += int(recess.filled)
+	return placed
 
 
 func interact(player: CharacterBody3D) -> void:
 	if opening:
 		return
-	if not AdventureInventory.all_scroll_quests_complete():
+	if _placed_count() != recesses.size():
 		player.show_interaction_message(interaction_prompt(""))
 		return
 	opening = true

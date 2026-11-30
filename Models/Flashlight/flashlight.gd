@@ -7,10 +7,8 @@ enum Mode { OFF, LOW, HIGH }
 var mode := Mode.OFF
 var raised := 0.0
 var battery := 100.0
-var displayed_battery := -1
+var displayed_bars := -1
 var aim_pitch := 0.0
-var light_time := 0.0
-var flicker := FastNoiseLite.new()
 
 
 func _ready() -> void:
@@ -55,25 +53,21 @@ func recharge() -> void:
 
 
 func _update_battery_display() -> void:
-	if not owner.permanent_flashlight:
-		AdventureInventory.flashlight_charge = battery
-	var percentage := ceili(battery)
-	if percentage != displayed_battery:
-		displayed_battery = percentage
+	if owner.permanent_flashlight:
+		return
+	AdventureInventory.flashlight_charge = battery
+	var bars := AdventureInventory.flashlight_bars()
+	if bars != displayed_bars:
+		displayed_bars = bars
 		owner._refresh_inventory()
 
 
 func _process(delta: float) -> void:
-	if mode != Mode.OFF:
-		if not owner.permanent_flashlight:
-			var drain := 5.0 if mode == Mode.HIGH else 0.3
-			battery = maxf(0.0, battery - drain * delta)
-			if battery == 0.0:
-				_set_mode(Mode.OFF)
-		light_time += delta
-		var base := 4.5 if mode == Mode.HIGH else 1.8
-		var weakness := 1.0 - smoothstep(2.0, 19.0, battery)
-		light_energy = base * (1.0 + flicker.get_noise_1d(light_time * 31.0) * (0.045 + weakness * 0.33))
+	if mode != Mode.OFF and not owner.permanent_flashlight:
+		var drain := 5.0 if mode == Mode.HIGH else 0.3
+		battery = maxf(0.0, battery - drain * delta)
+		if battery == 0.0:
+			_set_mode(Mode.OFF)
 	_update_battery_display()
 	raised = move_toward(raised, 0.0 if mode == Mode.OFF else 1.0, delta * 3.0)
 	var blend := smoothstep(0.0, 1.0, raised)

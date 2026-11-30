@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/polyhaven/grass_bermuda_01/bermuda_albedo.png" id="Albedo"]
+[ext_resource type="Texture2D" path="res://Models/polyhaven/grass_bermuda_01/bermuda_normal.png" id="Normal"]
+[ext_resource type="Texture2D" path="res://Models/polyhaven/grass_bermuda_01/bermuda_roughness.png" id="Roughness"]
+
+[resource]
+resource_name = "Bermuda Grass"
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("Albedo")
+normal_enabled = true
+normal_texture = ExtResource("Normal")
+roughness_texture = ExtResource("Roughness")

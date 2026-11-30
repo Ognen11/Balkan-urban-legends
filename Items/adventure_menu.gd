@@ -21,6 +21,28 @@ const INK := Color("#3a2316")
 const RED_INK := Color("#941d27")
 const CAKE_NOTE_TEXT := "Happy birthday Lilith!"
 
+class BatteryBars extends Control:
+	const BAR_SIZE := Vector2(8, 10)
+	const BAR_STEP := 11.0
+	const WIDTH := 41.0
+	var filled := -1
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(WIDTH, BAR_SIZE.y)
+
+	func refresh() -> void:
+		var charge := AdventureInventory.flashlight_bars()
+		if filled != charge:
+			filled = charge
+			queue_redraw()
+
+	func _draw() -> void:
+		for index in AdventureInventory.FLASHLIGHT_BAR_COUNT:
+			var bar := Rect2(Vector2(index * BAR_STEP, 0), BAR_SIZE)
+			draw_rect(bar, Color("#eeeeee") if index < filled else Color("#242424"))
+			draw_rect(bar, Color("#626262"), false, 1.0)
+
 @export var baba_roga_portrait_texture: Texture2D = preload("res://Items/baba_roga_portrait_placeholder.svg")
 
 var veil: ColorRect
@@ -28,8 +50,10 @@ var inventory_panel: PanelContainer
 var scroll_panel: Control
 var map_panel: Control
 var cake_note_panel: Control
+var photo_panel: PanelContainer
+var photo_print: TextureRect
 var terrain_map: TerrainMap
-var scroll_map_button: Button
+var held_map_ready := false
 var scroll_checkmarks: Dictionary = {}
 var scroll_strikes: Dictionary = {}
 var quest_notice: PanelContainer
@@ -49,6 +73,10 @@ var use_button: Button
 var selected := -1
 var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var status_fade: Tween
+var flashlight_row: HBoxContainer
+var flashlight_key: Label
+var flashlight_battery: BatteryBars
+var control_hints: Label
 
 
 func _ready() -> void:
@@ -60,9 +88,14 @@ func _ready() -> void:
 	veil.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_inventory(center)
-	_build_scroll(center)
-	_build_map(center)
+	_build_quick_controls(owner.get_node("HealthHUD/QuickControls"))
 	_build_cake_note(center)
+	_build_photo(center)
+	var scroll_center := CenterContainer.new()
+	owner.get_node("Head/Camera3D/HeldFieldScroll/Page").add_child(scroll_center)
+	scroll_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_scroll(scroll_center)
+	_build_map(scroll_center)
 	veil.hide()
 
 	status_label = _label("", 21, Color("#e7d5b8"))
@@ -80,6 +113,77 @@ func _ready() -> void:
 	status_label.hide()
 	_build_quest_notice()
 	AdventureInventory.scroll_completed.connect(_show_quest_notice)
+
+
+func _build_quick_controls(controls: VBoxContainer) -> void:
+	flashlight_row = HBoxContainer.new()
+	flashlight_row.alignment = BoxContainer.ALIGNMENT_END
+	flashlight_row.add_theme_constant_override("separation", 10)
+	flashlight_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls.add_child(flashlight_row)
+
+	flashlight_battery = BatteryBars.new()
+	flashlight_battery.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	flashlight_row.add_child(flashlight_battery)
+	if owner.permanent_flashlight:
+		flashlight_battery.hide()
+		var unlimited := _label("∞", 24, Color.WHITE)
+		unlimited.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		unlimited.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		unlimited.add_theme_color_override("font_outline_color", Color.BLACK)
+		unlimited.add_theme_constant_override("outline_size", 4)
+		flashlight_row.add_child(unlimited)
+
+	var slot := Panel.new()
+	slot.custom_minimum_size = Vector2(74, 72)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_theme_stylebox_override("panel", hotbar_style(false))
+	flashlight_row.add_child(slot)
+
+	var icon := TextureRect.new()
+	icon.texture = icon_for(&"flashlight")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left = 8.0
+	icon.offset_top = 6.0
+	icon.offset_right = -8.0
+	icon.offset_bottom = -8.0
+
+	flashlight_key = _label("", 16, Color.WHITE)
+	flashlight_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	flashlight_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	flashlight_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flashlight_key.add_theme_color_override("font_outline_color", Color.BLACK)
+	flashlight_key.add_theme_constant_override("outline_size", 4)
+	slot.add_child(flashlight_key)
+	flashlight_key.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flashlight_key.offset_right = -7.0
+	flashlight_key.offset_bottom = -4.0
+
+	control_hints = _label("", 18, Color.WHITE)
+	control_hints.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	control_hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	control_hints.add_theme_color_override("font_outline_color", Color.BLACK)
+	control_hints.add_theme_constant_override("outline_size", 4)
+	controls.add_child(control_hints)
+	refresh_control_hints()
+
+
+func refresh_control_hints() -> void:
+	flashlight_key.text = owner.control_key_label(&"flashlight_toggle", "F")
+	var move_keys := PackedStringArray([
+		owner.control_key_label(&"move_forward", "W"),
+		owner.control_key_label(&"move_left", "A"),
+		owner.control_key_label(&"move_back", "S"),
+		owner.control_key_label(&"move_right", "D"),
+	])
+	var move := "WASD" if "".join(move_keys) == "WASD" else " / ".join(move_keys)
+	control_hints.text = "%s - Use/Hide\n%s - Move\n%s - Jump" % [
+		owner.control_key_label(&"interact", "E"), move, owner.control_key_label(&"jump", "Space"),
+	]
 
 
 func _build_inventory(center: CenterContainer) -> void:
@@ -188,20 +292,28 @@ func _slot_grid(content: VBoxContainer, title: String) -> GridContainer:
 
 
 func _build_scroll(center: CenterContainer) -> void:
-	scroll_panel = _parchment_panel(center, Vector2(700, 800))
-	var content := _parchment_content(scroll_panel)
+	scroll_panel = _parchment_panel(center, Vector2(960, 800))
+	var content := _parchment_content(scroll_panel, 72)
+	content.add_theme_constant_override("separation", 9)
+	var mission := _scroll_label("YOU ARE HERE TO PHOTOGRAPH BABA ROGA WHILE STIRRING HER POT", 27)
+	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission.custom_minimum_size.x = 800
+	mission.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	content.add_child(mission)
 	content.add_child(_scroll_label("Baba Roga", 63))
 
 	var portrait := TextureRect.new()
 	portrait.name = "BabaRogaPortrait"
 	portrait.texture = baba_roga_portrait_texture
 	portrait.material = _paper_material(true)
-	portrait.custom_minimum_size = Vector2(360, 220)
+	portrait.custom_minimum_size = Vector2(300, 110)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	content.add_child(portrait)
-	content.add_child(_scroll_label("known weaknesses:", 37))
+	content.add_child(_scroll_label("Weaknesses:", 37))
+	content.add_child(_scroll_label("light", 32))
+	content.add_child(_scroll_label("Objectives:", 37))
 	var checklist := VBoxContainer.new()
 	checklist.custom_minimum_size.x = 265
 	checklist.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -238,26 +350,22 @@ func _build_scroll(center: CenterContainer) -> void:
 		strike.offset_top = -1
 		strike.offset_bottom = 2
 		scroll_strikes[item_id] = strike
-	var warning := _scroll_label("well well well,\nyou want to enter my house?", 25, RED_INK, NOSIFER)
-	warning.add_theme_constant_override("line_spacing", 5)
+	var warning := _scroll_label("NOTE: \"WELL, WELL, WELL, YOU WANNA ENTER MY HOUSE?\"", 25, RED_INK, NOSIFER)
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warning.custom_minimum_size.x = 660
+	warning.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	content.add_child(warning)
-	var actions := _document_actions(content)
-	_add_parchment_button(actions, "Back to inventory", _show_inventory)
-	scroll_map_button = _add_parchment_button(actions, "Read map", open_scroll)
-	scroll_map_button.hide()
 
 
 func _build_map(center: CenterContainer) -> void:
-	map_panel = _parchment_panel(center, Vector2(928, 682))
+	map_panel = _parchment_panel(center, Vector2(960, 800))
 	var content := _parchment_content(map_panel)
 	content.add_child(_scroll_label("Baba Roga's land", 51))
 	terrain_map = TerrainMap.new()
 	terrain_map.custom_minimum_size = Vector2(800, 464.3)
 	terrain_map.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	content.add_child(terrain_map)
-	var actions := _document_actions(content)
-	_add_parchment_button(actions, "Back to inventory", _show_inventory)
-	_add_parchment_button(actions, "Checklist", _show_document.bind(scroll_panel))
+	content.add_child(_scroll_label("Place the lighter, salt, birthday card, and photo in the stone recesses.", 24))
 
 
 func _build_cake_note(center: CenterContainer) -> void:
@@ -265,6 +373,24 @@ func _build_cake_note(center: CenterContainer) -> void:
 	var content := _parchment_content(cake_note_panel)
 	content.add_child(_scroll_label(CAKE_NOTE_TEXT, 52, INK, GOTHIC))
 	_add_parchment_button(_document_actions(content), "Back to inventory", _show_inventory)
+
+
+func _build_photo(center: CenterContainer) -> void:
+	photo_panel = PanelContainer.new()
+	photo_panel.add_theme_stylebox_override("panel", _style(Color("#1c1c1c"), Color("#626262"), 1, 18))
+	center.add_child(photo_panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	photo_panel.add_child(content)
+	photo_print = TextureRect.new()
+	photo_print.custom_minimum_size = Vector2(680, 400)
+	photo_print.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	photo_print.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	content.add_child(photo_print)
+	var back := _button("Back to inventory")
+	back.pressed.connect(_show_inventory)
+	content.add_child(back)
+	photo_panel.hide()
 
 
 func _parchment_panel(center: CenterContainer, minimum: Vector2) -> Control:
@@ -280,12 +406,12 @@ func _parchment_panel(center: CenterContainer, minimum: Vector2) -> Control:
 	return panel
 
 
-func _parchment_content(panel: Control) -> VBoxContainer:
+func _parchment_content(panel: Control, vertical_padding := 25) -> VBoxContainer:
 	var margin := MarginContainer.new()
 	panel.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 46 if side in ["left", "right"] else 25)
+		margin.add_theme_constant_override("margin_" + side, 46 if side in ["left", "right"] else vertical_padding)
 	var content := VBoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_theme_constant_override("separation", 13)
@@ -344,6 +470,8 @@ func _show_quest_notice() -> void:
 
 
 func icon_for(item_id: StringName) -> Texture2D:
+	if item_id == AdventureInventory.PHOTO_QUEST:
+		return AdventureInventory.photo_texture()
 	if not ICONS.has(item_id):
 		return null
 	if not monochrome_icons.has(item_id):
@@ -357,17 +485,15 @@ func hotbar_style(equipped: bool) -> StyleBoxFlat:
 	return hotbar_equipped if equipped else hotbar_normal
 
 
-func count_for(entry: Dictionary) -> String:
-	if entry.is_empty():
-		return ""
-	if entry["id"] == &"flashlight":
-		return "∞" if owner.permanent_flashlight else "%d%%" % ceili(AdventureInventory.flashlight_charge)
-	return "%d" % entry["count"]
+func update_slot_count(label: Label, entry: Dictionary) -> void:
+	label.text = "" if entry.is_empty() else str(entry["count"])
 
 
 func refresh() -> void:
 	if slots.is_empty():
 		return
+	flashlight_row.visible = AdventureInventory.has_flashlight
+	flashlight_battery.refresh()
 	var used := 0
 	for index in AdventureInventory.SLOT_COUNT:
 		var entry: Dictionary = AdventureInventory.slots[index]
@@ -377,18 +503,18 @@ func refresh() -> void:
 		slot.tooltip_text = entry.get("name", "")
 		slot.add_theme_stylebox_override("normal", slot_selected if index == selected else slot_normal)
 		slot.add_theme_stylebox_override("hover", slot_selected if index == selected else slot_hover)
-		slot_counts[index].text = count_for(entry)
+		update_slot_count(slot_counts[index], entry)
 		slot_equipped_labels[index].visible = index == AdventureInventory.equipped_slot
 		used += int(not entry.is_empty())
 	count_label.text = "%d / %d slots" % [used, AdventureInventory.SLOT_COUNT]
 	var item := AdventureInventory.item_at(selected)
 	use_button.disabled = item in [&"", &"salt_jar", &"lighter"]
 	match item:
-		&"blinding_despair":
+		&"blinding_despair", &"field_scroll":
 			use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
-		&"field_scroll", &"cake_note":
-			use_button.text = "Read Map" if item == &"field_scroll" and AdventureInventory.all_scroll_quests_complete() else "Read"
-		&"baba_roga_eye", &"house_key":
+		&"cake_note":
+			use_button.text = "Read"
+		&"baba_roga_eye", &"house_key", AdventureInventory.PHOTO_QUEST:
 			use_button.text = "Inspect"
 		_:
 			use_button.text = "Use"
@@ -423,23 +549,30 @@ func close() -> void:
 	Input.mouse_mode = previous_mouse_mode
 
 
-func open_scroll() -> void:
-	var show_map := AdventureInventory.all_scroll_quests_complete() and terrain_map.refresh(get_tree().current_scene)
+func refresh_held_document() -> void:
+	if AdventureInventory.all_scroll_quests_complete() and not held_map_ready:
+		held_map_ready = terrain_map.refresh(get_tree().current_scene)
+	var show_map := held_map_ready and AdventureInventory.all_scroll_quests_complete()
 	_refresh_scroll_checklist()
-	scroll_map_button.visible = show_map
-	_show_document(map_panel if show_map else scroll_panel)
+	scroll_panel.visible = not show_map
+	map_panel.visible = show_map
 
 
 func open_cake_note() -> void:
 	_show_document(cake_note_panel)
 
 
+func open_photo() -> void:
+	photo_print.texture = AdventureInventory.photo_texture()
+	if photo_print.texture:
+		_show_document(photo_panel)
+
+
 func _show_document(panel: Control) -> void:
 	_open_veil()
 	inventory_panel.hide()
-	scroll_panel.visible = panel == scroll_panel
-	map_panel.visible = panel == map_panel
 	cake_note_panel.visible = panel == cake_note_panel
+	photo_panel.visible = panel == photo_panel
 
 
 func _open_veil() -> void:
@@ -452,9 +585,8 @@ func _open_veil() -> void:
 
 func _show_inventory() -> void:
 	_open_veil()
-	scroll_panel.hide()
-	map_panel.hide()
 	cake_note_panel.hide()
+	photo_panel.hide()
 	inventory_panel.show()
 	refresh()
 
@@ -501,7 +633,7 @@ func _use() -> void:
 		owner.get_node("Head/Camera3D/Emotes").smoke_from_slot(selected)
 	else:
 		owner.use_inventory_slot(selected)
-		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye"]:
+		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"field_scroll"]:
 			close()
 	owner._refresh_inventory()
 

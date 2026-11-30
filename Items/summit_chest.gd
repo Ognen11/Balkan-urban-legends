@@ -30,9 +30,13 @@ func interact(player: CharacterBody3D) -> void:
 	var found_scroll: bool = scroll.visible and player.add_inventory_item(&"field_scroll", "Buried Scroll", null, key + "/scroll")
 	_refresh_contents()
 	if found_scroll:
-		player.read_scroll()
+		player.use_inventory_slot(AdventureInventory.find(&"field_scroll"))
 	elif found_light:
-		player.show_interaction_message("Flashlight taken. Press F to switch it on.")
+		var button: String = player.control_key_label(&"flashlight_toggle", "F")
+		var message := "Flashlight taken. Press %s to switch it on." % button
+		if scroll.visible:
+			message += " Make room for the scroll."
+		player.show_interaction_message(message)
 	else:
 		player.show_interaction_message("Make room in your inventory to take the chest’s contents.")
 

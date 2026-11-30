@@ -52,6 +52,7 @@ const PICKUP_DISTANCE := 2.5
 
 @onready var inventory_menu = $AdventureHUD/AdventureMenu
 @onready var potion_in_hand: Node3D = $Head/Camera3D/PotionInHand
+@onready var held_scroll = $Head/Camera3D/HeldFieldScroll
 
 @onready var damage_sound: AudioStreamPlayer3D = $DamageSound
 @onready var capture_scream: AudioStreamPlayer = $CaptureScream
@@ -370,6 +371,8 @@ func begin_capture(by: Node3D) -> bool:
 		count = debug_catch_count_override
 	AdventureInventory.catch_count = count
 	struggle_limit = maxf(1.0, _capture_tier(struggle_limits, count, 11.0))
+	if by.is_in_group("baba_roga"):
+		struggle_limit *= 0.7
 	struggle_gain = clampf(_capture_tier(struggle_input_gains, count, 0.37), 0.07, 1.0)
 	struggle_drain = maxf(0.0, _capture_tier(struggle_drains, count, 0.025))
 	struggle_grace = maxf(0.0, _capture_tier(struggle_grace_periods, count, 0.60))
@@ -553,6 +556,8 @@ func _update_mental_health_damage(delta: float) -> void:
 
 
 func has_inventory_item(item_id: StringName) -> bool:
+	if item_id == &"flashlight":
+		return AdventureInventory.has_flashlight
 	return AdventureInventory.find(item_id) >= 0
 
 
@@ -584,7 +589,7 @@ func _refresh_inventory() -> void:
 		var item_id := AdventureInventory.item_at(index)
 		icon.texture = inventory_menu.icon_for(item_id)
 		icon.visible = icon.texture != null
-		count.text = inventory_menu.count_for(entry)
+		inventory_menu.update_slot_count(count, entry)
 		slot.tooltip_text = entry.get("name", "")
 		slot.add_theme_stylebox_override("panel", inventory_menu.hotbar_style(index == AdventureInventory.equipped_slot))
 	_update_equipped_model()
@@ -592,14 +597,10 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
-	potion_in_hand.visible = (
-		AdventureInventory.item_at(AdventureInventory.equipped_slot) == &"blinding_despair"
-		and not inventory_menu.is_open()
-		and not is_instance_valid(captor)
-		and not is_hiding()
-		and not camcorder.visible
-		and health > 0
-	)
+	var can_show_equipment: bool = not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and health > 0
+	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
+	held_scroll.set_displayed(can_show_equipment and equipped_item == &"field_scroll")
+	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 
 
 func is_gameplay_input_available() -> bool:
@@ -683,12 +684,14 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	peek_amount = 0.0
 	peek_exposed = false
 	reset_physics_interpolation()
-	pickup_prompt.text = "Hold RMB  Peek    %s  Leave the %s" % [_interact_key_label(), hiding_spot.spot_name]
+	var photo_hint := "    C  Camcorder" if hiding_spot.allows_photography else ""
+	pickup_prompt.text = "Hold RMB  Peek%s    %s  Leave the %s" % [photo_hint, _interact_key_label(), hiding_spot.spot_name]
 	pickup_prompt.show()
 	return true
 
 
 func exit_hiding_spot(exit_point: Marker3D) -> bool:
+	set_camcorder_active(false)
 	var body_shape: CollisionShape3D = $CollisionShape3D
 	var space := get_world_3d().direct_space_state
 	var clearance := PhysicsShapeQueryParameters3D.new()
@@ -727,6 +730,7 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 
 func _release_hiding_spot() -> void:
 	if is_hiding():
+		set_camcorder_active(false)
 		cancel_peek()
 		hiding_spot.release(self)
 		hiding_spot = null
@@ -738,15 +742,12 @@ func show_interaction_message(message: String) -> void:
 	inventory_menu.show_status(message)
 
 
-func read_scroll() -> void:
-	set_camcorder_active(false)
-	inventory_menu.open_scroll()
-	_update_equipped_model()
-
-
 func _throw_equipped_potion() -> void:
 	var slot := AdventureInventory.equipped_slot
 	if AdventureInventory.item_at(slot) != &"blinding_despair":
+		return
+	if get_tree().get_first_node_in_group("baba_roga") and not AdventureInventory.quest_complete(AdventureInventory.PHOTO_QUEST):
+		show_interaction_message("Photograph Baba Roga stirring the pot before using Blinding Despair.")
 		return
 	var potion := PotionProjectile.instantiate()
 	get_parent().add_child(potion)
@@ -840,9 +841,16 @@ func _update_pickup_target() -> void:
 
 
 func _interact_key_label() -> String:
-	var keys := InputMap.action_get_events("interact")
+	return control_key_label(&"interact", "E")
+
+
+func control_key_label(action: StringName, fallback: String) -> String:
+	var keys := InputMap.action_get_events(action)
 	var binding := keys[0] as InputEventKey if not keys.is_empty() else null
-	return OS.get_keycode_string(binding.physical_keycode) if binding else "E"
+	if not binding:
+		return fallback
+	var code := binding.physical_keycode if binding.physical_keycode != KEY_NONE else binding.keycode
+	return OS.get_keycode_string(code) if code != KEY_NONE else fallback
 
 
 func _input(event: InputEvent) -> void:
@@ -853,8 +861,19 @@ func _input(event: InputEvent) -> void:
 	if is_hiding():
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 			peek_held = event.pressed
+			if not peek_held:
+				set_camcorder_active(false)
 			get_viewport().set_input_as_handled()
 			return
+		if hiding_spot.allows_photography and is_peeking():
+			if event.is_action_pressed("camera_mode") and not event.is_echo():
+				set_camcorder_active(not camcorder.visible)
+				get_viewport().set_input_as_handled()
+				return
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and camcorder.visible:
+				camcorder.take_photo()
+				get_viewport().set_input_as_handled()
+				return
 		if event.is_action_pressed("interact") and not event.is_echo():
 			hiding_spot.leave(self)
 			get_viewport().set_input_as_handled()
@@ -929,8 +948,6 @@ func _is_looking_at_baba_roga() -> bool:
 
 func use_inventory_slot(slot: int) -> void:
 	match AdventureInventory.item_at(slot):
-		&"flashlight":
-			flashlight.cycle_mode()
 		&"battery":
 			if not has_inventory_item(&"flashlight") or flashlight.battery >= 100.0:
 				show_interaction_message("The flashlight does not need a battery.")
@@ -942,10 +959,17 @@ func use_inventory_slot(slot: int) -> void:
 			if AdventureInventory.equipped_slot >= 0:
 				show_interaction_message("Blinding Despair equipped. Hold and release left-click to throw." if show_potion_arc else "Blinding Despair equipped. Left-click to throw.")
 		&"field_scroll":
-			read_scroll()
+			set_camcorder_active(false)
+			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
+			if AdventureInventory.equipped_slot == slot:
+				show_interaction_message("Look down to read the scroll.")
 		&"cake_note":
 			set_camcorder_active(false)
 			inventory_menu.open_cake_note()
+			_update_equipped_model()
+		AdventureInventory.PHOTO_QUEST:
+			set_camcorder_active(false)
+			inventory_menu.open_photo()
 			_update_equipped_model()
 		&"house_key":
 			show_interaction_message("Use this at Baba Roga's front door.")

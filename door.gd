@@ -9,6 +9,7 @@ const LATCH := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 @export var unlock_item: StringName
 @export var opening_clip: AudioStream
 @export var closing_clip: AudioStream
+@export var handle_position := Vector3(1.15, 1.01, -0.092)
 
 @onready var pivot: Node3D = $Pivot
 @onready var movement_sound := get_node_or_null("MovementSound") as AudioStreamPlayer3D
@@ -17,6 +18,7 @@ var is_open := false
 var _tween: Tween
 var _closed_y: float
 var _passing_witch: Node3D
+var _player_reaching := false
 
 func _ready() -> void:
 	_closed_y = pivot.rotation.y
@@ -38,6 +40,8 @@ func interaction_prompt(key_label: String) -> String:
 
 
 func interact(player: CharacterBody3D) -> void:
+	if _player_reaching:
+		return
 	if locked:
 		if unlock_item == &"" or not player.has_inventory_item(unlock_item):
 			player.show_interaction_message("The door is locked. You need the house key.")
@@ -45,8 +49,19 @@ func interact(player: CharacterBody3D) -> void:
 		locked = false
 		AdventureInventory.unlocked_doors[AdventureInventory.source_key(self)] = true
 		player.show_interaction_message("You unlocked the door.")
-	player.emotes.reach_for_door()
-	toggle()
+	var contact := handle_position
+	var player_side := pivot.to_local(player.camera.global_position).z - contact.z
+	contact.z += 0.066 if player_side >= 0.0 else -0.066
+	var reach_time: float = player.emotes.reach_for_door(pivot, contact, open_time)
+	if reach_time <= 0.0:
+		toggle()
+		return
+	_player_reaching = true
+	var was_open := is_open
+	await get_tree().create_timer(reach_time, false).timeout
+	_player_reaching = false
+	if is_open == was_open:
+		toggle()
 
 
 func toggle(report_to_enemy: bool = true, slam: bool = false) -> void:

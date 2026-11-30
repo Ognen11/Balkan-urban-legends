@@ -6,6 +6,7 @@ extends StaticBody3D
 @export var snap_to_terrain := false
 @export var peek_distance := 0.44
 @export var peek_rise := 0.08
+@export var allows_photography := false
 
 @onready var seats: Node3D = $Seats
 @onready var exit_point: Marker3D = $Exit

@@ -4,12 +4,13 @@ signal scroll_completed
 
 const SLOT_COUNT := 15
 const HOTBAR_COUNT := 5
+const FLASHLIGHT_BAR_COUNT := 4
 const PHOTO_QUEST := &"baba_roga_photo"
 const SCROLL_QUESTS := {
-	&"salt_jar": "Salt",
-	&"lighter": "Fire",
-	&"cake_note": "Her real name",
-	PHOTO_QUEST: "Photograph Baba Roga",
+	&"salt_jar": "Find a jar of salt in the house",
+	&"lighter": "Find a lighter near a campsite",
+	&"cake_note": "Find Baba Rogas name (look for a birthday present)",
+	PHOTO_QUEST: "Photograph Baba Roga while she stirs her pot",
 }
 
 var slots: Array[Dictionary] = []
@@ -17,6 +18,7 @@ var collected: Dictionary = {}
 var completed_quests: Dictionary = {}
 var unlocked_doors: Dictionary = {}
 var equipped_slot := -1
+var has_flashlight := false
 var flashlight_charge := 100.0
 var baba_roga_blinded := false
 var baba_roga_defeated := false
@@ -48,9 +50,20 @@ func has_space() -> bool:
 	return find(&"") >= 0
 
 
-func take(item_id: StringName, display_name: String, key: String = "", source: Node = null) -> bool:
+func take(item_id: StringName, display_name: String, key: String = "", source: Node = null, photo: Texture2D = null) -> bool:
+	if not key.is_empty() and collected.has(key):
+		return false
+	if item_id == &"flashlight":
+		if has_flashlight:
+			return false
+		has_flashlight = true
+		if not key.is_empty():
+			collected[key] = true
+		return true
 	var index := find(&"")
-	if index < 0 or (not key.is_empty() and collected.has(key)):
+	if index < 0:
+		return false
+	if item_id == PHOTO_QUEST and not photo:
 		return false
 	slots[index] = {
 		"id": item_id,
@@ -61,18 +74,31 @@ func take(item_id: StringName, display_name: String, key: String = "", source: N
 	}
 	if not key.is_empty():
 		collected[key] = true
-	if SCROLL_QUESTS.has(item_id) and item_id != PHOTO_QUEST:
+	if item_id == PHOTO_QUEST:
+		slots[index]["photo"] = photo
+	if SCROLL_QUESTS.has(item_id):
 		complete_quest(item_id)
 	return true
+
+
+func photo_texture() -> Texture2D:
+	var index := find(PHOTO_QUEST)
+	return slots[index].get("photo") if index >= 0 else null
 
 
 func complete_quest(quest: StringName) -> bool:
 	if not SCROLL_QUESTS.has(quest) or completed_quests.has(quest):
 		return false
+	if quest == PHOTO_QUEST and not photo_texture():
+		return false
 	completed_quests[quest] = true
 	if all_scroll_quests_complete():
 		scroll_completed.emit()
 	return true
+
+
+func flashlight_bars() -> int:
+	return ceili(clampf(flashlight_charge / 100.0, 0.0, 1.0) * FLASHLIGHT_BAR_COUNT)
 
 
 func quest_complete(quest: StringName) -> bool:
@@ -129,6 +155,7 @@ func save_checkpoint() -> void:
 		"quests": completed_quests.duplicate(),
 		"unlocked_doors": unlocked_doors.duplicate(),
 		"equipped": equipped_slot,
+		"has_flashlight": has_flashlight,
 		"charge": flashlight_charge,
 		"blinded": baba_roga_blinded,
 		"defeated": baba_roga_defeated,
@@ -142,6 +169,11 @@ func restore_checkpoint() -> void:
 	completed_quests = checkpoint.get("quests", checkpoint.get("weaknesses", {})).duplicate()
 	unlocked_doors = checkpoint.get("unlocked_doors", {}).duplicate()
 	equipped_slot = checkpoint["equipped"]
+	has_flashlight = checkpoint.get("has_flashlight", false)
+	var old_flashlight_slot := find(&"flashlight")
+	if old_flashlight_slot >= 0:
+		has_flashlight = true
+		consume(old_flashlight_slot)
 	flashlight_charge = checkpoint["charge"]
 	baba_roga_blinded = checkpoint["blinded"]
 	baba_roga_defeated = checkpoint["defeated"]

@@ -17,6 +17,7 @@
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
 [ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
 [ext_resource type="Script" path="res://UI/vital_meters.gd" id="Vitals"]
+[ext_resource type="Script" path="res://Items/held_field_scroll.gd" id="HeldScroll"]
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
@@ -93,12 +94,13 @@ script = ExtResource("Emotes")
 
 [node name="Hand" parent="Head/Camera3D/Emotes" unique_id=303193489 instance=ExtResource("EmoteHand")]
 
-[node name="EmoteFill" type="OmniLight3D" parent="Head/Camera3D/Emotes/Hand" unique_id=1017481871]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.16, 0.16)
+[node name="EmoteFill" type="OmniLight3D" parent="Head/Camera3D/Emotes" unique_id=1017481871]
+position = Vector3(0, 0.12, -0.10)
+visible = false
 light_color = Color(0.79, 0.88, 1, 1)
-light_energy = 0.14
+light_energy = 0.30
 light_cull_mask = 4
-omni_range = 0.62
+omni_range = 0.95
 
 [node name="Exhale" parent="Head/Camera3D/Emotes" unique_id=450023409 instance=ExtResource("Exhale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.115, -0.17)
@@ -106,6 +108,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.115, -0.17)
 [node name="PotionInHand" parent="Head/Camera3D" unique_id=1558802784 instance=ExtResource("DespairBottle")]
 transform = Transform3D(0.5160431, 0.120828085, 0, -0.120677084, 0.5153982, -0.026488958, -0.006038887, 0.025791407, 0.5293376, -0.27, -0.28, -0.5)
 visible = false
+
+[node name="HeldFieldScroll" type="Node3D" parent="Head/Camera3D"]
+visible = false
+script = ExtResource("HeldScroll")
 
 [node name="Caretaker" type="Node3D" parent="." unique_id=813231689]
 script = ExtResource("Appearance")
@@ -157,10 +163,6 @@ mouse_filter = 2
 layer = 3
 
 [node name="VitalMeters" type="Control" parent="HealthHUD"]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 304.0
-offset_bottom = 183.0
 mouse_filter = 2
 script = ExtResource("Vitals")
 
@@ -352,6 +354,17 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="QuickControls" type="VBoxContainer" parent="HealthHUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 24.0
+offset_right = -24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="Struggle" type="VBoxContainer" parent="HealthHUD" unique_id=870651145]
 visible = false

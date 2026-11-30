@@ -1,16 +1,18 @@
 extends Control
 
-const PANEL := Color("#130f15")
-const OUTLINE := Color("#382d3b")
-const TRACK := Color("#2b232e")
-const VALUE_INK := Color("#eee4e6")
-const HEALTH_INK := Color("#ed747e")
-const SANITY_INK := Color("#bdabd8")
+const PANEL := Color("#0d0d0d")
+const OUTLINE := Color("#626262")
+const TRACK := Color("#333333")
+const VALUE_INK := Color("#e8e8e8")
+const HEALTH_INK := Color("#eeeeee")
+const SANITY_INK := Color("#cccccc")
 const OXYGEN_INK := Color("#7dcdda")
-const CRITICAL_INK := Color("#ff5767")
+const CRITICAL_INK := Color.WHITE
 const ROW_HEIGHT := 48.0
 const ROW_GAP := 7.0
 const NOTCH := 9.0
+const WIDTH := 280.0
+const MARGIN := 24.0
 
 enum MeterIcon { HEARTBEAT, EYE, BUBBLES }
 
@@ -24,7 +26,17 @@ var digits := SystemFont.new()
 
 
 func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	offset_left = -MARGIN - WIDTH
+	offset_right = -MARGIN
+	offset_bottom = -MARGIN
+	_fit_rows()
 	digits.font_names = PackedStringArray(["Consolas", "Liberation Mono", "monospace"])
+
+
+func _fit_rows() -> void:
+	var rows := 3 if oxygen_visible else 2
+	offset_top = -MARGIN - rows * ROW_HEIGHT - (rows - 1) * ROW_GAP - 3.0
 
 
 func set_health(value: int, drowning := false) -> void:
@@ -59,6 +71,7 @@ func set_oxygen(value: float, submerged: bool) -> void:
 	if oxygen_visible != submerged or oxygen != displayed:
 		oxygen_visible = submerged
 		oxygen = displayed
+		_fit_rows()
 		queue_redraw()
 
 
@@ -73,7 +86,7 @@ func _draw() -> void:
 
 func _draw_meter(y: float, title: String, value: String, fraction: float, accent: Color, critical: bool, icon: MeterIcon) -> void:
 	var w := size.x - 2.0
-	var edge := Color("#8c3345") if critical else OUTLINE
+	var edge := CRITICAL_INK if critical else OUTLINE
 	var ink := CRITICAL_INK if critical else accent
 	var outline := PackedVector2Array([
 		Vector2(1.0, y), Vector2(w - NOTCH, y), Vector2(w, y + NOTCH),

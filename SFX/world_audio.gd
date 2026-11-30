@@ -199,8 +199,12 @@ func play_at(clip: AudioStream, origin: Vector3, category: StringName, volume: f
 	source.stream = clip
 	source.volume_db = volume
 	source.pitch_scale = pitch
-	_update_source(source)
 	source.finished.connect(source.queue_free, CONNECT_ONE_SHOT)
+	play_source(source)
+
+
+func play_source(source: AudioStreamPlayer3D) -> void:
+	_update_source(source)
 	source.play()
 
 
@@ -267,14 +271,18 @@ func _update_source(source: AudioStreamPlayer3D) -> void:
 	if not blocked and wet == 0.0:
 		source.bus = category
 		return
-	var label := StringName("%s %s%s" % [category, room, " Occluded" if blocked else ""])
+	var long_range: bool = source.get_meta(&"long_range_voice", false)
+	var obstruction := ""
+	if blocked:
+		obstruction = " Distant Occluded" if long_range else " Occluded"
+	var label := StringName("%s %s%s" % [category, room, obstruction])
 	if AudioServer.get_bus_index(label) < 0:
 		var index := _bus(label, category)
 		if blocked:
 			var filter := AudioEffectLowPassFilter.new()
-			filter.cutoff_hz = 850.0
+			filter.cutoff_hz = 3200.0 if long_range else 850.0
 			AudioServer.add_bus_effect(index, filter)
-			AudioServer.set_bus_volume_db(index, -12.0)
+			AudioServer.set_bus_volume_db(index, -3.0 if long_range else -12.0)
 		if wet > 0.0:
 			var reverb := AudioEffectReverb.new()
 			reverb.room_size = 0.28 + wet

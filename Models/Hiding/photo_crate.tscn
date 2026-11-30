@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/hiding_spot.gd" id="Hiding"]
+[ext_resource type="Texture2D" path="res://Textures/wood/weathered_planks_diff_1k.jpg" id="Wood"]
+
+[sub_resource type="StandardMaterial3D" id="Planks"]
+albedo_color = Color(0.56, 0.45, 0.35, 1)
+albedo_texture = ExtResource("Wood")
+roughness = 0.91
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Braces"]
+albedo_color = Color(0.34, 0.27, 0.20, 1)
+albedo_texture = ExtResource("Wood")
+roughness = 0.95
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="Front"]
+material = SubResource("Planks")
+size = Vector3(1.34, 1.30, 0.075)
+
+[sub_resource type="BoxMesh" id="Side"]
+material = SubResource("Planks")
+size = Vector3(0.075, 1.30, 1.14)
+
+[sub_resource type="BoxMesh" id="Lid"]
+material = SubResource("Planks")
+size = Vector3(1.40, 0.075, 1.20)
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Braces")
+size = Vector3(0.12, 1.37, 0.12)
+
+[sub_resource type="BoxMesh" id="Runner"]
+material = SubResource("Braces")
+size = Vector3(1.43, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="LidBrace"]
+material = SubResource("Braces")
+size = Vector3(0.13, 0.055, 1.20)
+
+[sub_resource type="BoxShape3D" id="Footprint"]
+size = Vector3(1.43, 1.40, 1.27)
+
+[node name="PhotoCrate" type="StaticBody3D" groups=["interactable", "hiding_spot"]]
+script = ExtResource("Hiding")
+spot_name = "wooden crate"
+cover_swings = Array[Vector3]([Vector3(-1.42, 0, 0)])
+peek_distance = 0.48
+peek_rise = 0.43
+allows_photography = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.70, 0)
+shape = SubResource("Footprint")
+
+[node name="Seats" type="Node3D" parent="."]
+
+[node name="Seat" type="Marker3D" parent="Seats"]
+position = Vector3(0, 1.19, 0.04)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.34)
+
+[node name="Covers" type="Node3D" parent="."]
+
+[node name="Hinge" type="Node3D" parent="Covers"]
+position = Vector3(0, 1.34, -0.59)
+
+[node name="Front" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0.58)
+mesh = SubResource("Front")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, -0.58)
+mesh = SubResource("Front")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(-0.63, 0.65, 0)
+mesh = SubResource("Side")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0.63, 0.65, 0)
+mesh = SubResource("Side")
+
+[node name="Lid" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(0, 0, 0.6)
+mesh = SubResource("Lid")
+
+[node name="LidBraceLeft" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(-0.47, 0.06, 0.6)
+mesh = SubResource("LidBrace")
+
+[node name="LidBraceRight" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(0.47, 0.06, 0.6)
+mesh = SubResource("LidBrace")
+
+[node name="FrontLeftPost" type="MeshInstance3D" parent="."]
+position = Vector3(-0.65, 0.685, 0.61)
+mesh = SubResource("Post")
+
+[node name="FrontRightPost" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.685, 0.61)
+mesh = SubResource("Post")
+
+[node name="FrontBottomRunner" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, 0.61)
+mesh = SubResource("Runner")
+
+[node name="FrontTopRunner" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.21, 0.61)
+mesh = SubResource("Runner")
+
+[node name="BackLeftPost" type="MeshInstance3D" parent="."]
+position = Vector3(-0.65, 0.685, -0.61)
+mesh = SubResource("Post")
+
+[node name="BackRightPost" type="MeshInstance3D" parent="."]
+position = Vector3(0.65, 0.685, -0.61)
+mesh = SubResource("Post")
+
+[node name="BackBottomRunner" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, -0.61)
+mesh = SubResource("Runner")
+
+[node name="BackTopRunner" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.21, -0.61)
+mesh = SubResource("Runner")

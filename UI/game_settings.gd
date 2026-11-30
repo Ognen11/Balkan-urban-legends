@@ -760,3 +760,4 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		var key_event := InputEventKey.new()
 		key_event.physical_keycode = int(settings["key_"+action])
 		InputMap.action_add_event(action,key_event)
+	player.inventory_menu.refresh_control_hints()

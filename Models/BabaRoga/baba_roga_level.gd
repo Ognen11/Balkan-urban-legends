@@ -1,12 +1,12 @@
 extends Node3D
 
 const LAMP_CELL_SIZE := 24.0
-const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 
 @export_group("House Dread")
 @export var candle_dread_radius := 6.0
-@export var candle_flicker_rate := 1.65
+@export var candle_flicker_rate := 6.0
+@export_range(0.0, 1.0) var candle_flicker_strength := 0.60
 @export var candle_energy := 0.92
 @export var refuge_wait := 5.0
 @export var refuge_blackout_seconds := 8.0
@@ -20,10 +20,10 @@ const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 @export var dust: CPUParticles3D
 @export var breath: CPUParticles3D
 @export var post: ColorRect
-@export var apparition: MeshInstance3D
 
 @onready var house: Node3D = $BabaRogasHouse
 @onready var player: CharacterBody3D = $CharacterBody3D
+@onready var player_camera: Camera3D = $CharacterBody3D/Head/Camera3D
 @onready var witch: CharacterBody3D = $BabaRogasHouse/BabaRoga
 @onready var environment: Environment = $WorldEnvironment.environment
 @onready var settings: CanvasLayer = $CharacterBody3D/SettingsMenu
@@ -32,8 +32,6 @@ const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 @onready var dressing: Node3D = $BabaRogasHouse/HouseDread
 @onready var window_moonlight: SpotLight3D = $BabaRogasHouse/WindowMoonlight
 @onready var stool: Node3D = $BabaRogasHouse/Furniture/BedsideStool
-@onready var terrain: Node3D = $Terrain3D
-@onready var chest: Node3D = $SummitChest
 var candle_lights: Array[Node] = []
 var candle_flames: Array[Node3D] = []
 var post_material: ShaderMaterial
@@ -44,8 +42,6 @@ var update_left := 0.0
 var breath_left := 0.0
 var beat_age := 0.0
 var fear := 0.0
-var apparition_stage := 0
-var apparition_look_time := 0.0
 var door_scare_played := false
 var furniture_scare_played := false
 var refuge_seconds := 0.0
@@ -54,8 +50,20 @@ var refuge_dark_until := 0.0
 var bedroom_refuge_seconds := 0.0
 var bedroom_refuge_spent := false
 var bedroom_dark_until := 0.0
+var indoor_environment: Environment
+var outdoor_camera_environment: Environment
+var player_was_inside := false
 
 func _ready() -> void:
+	outdoor_camera_environment = player_camera.environment
+	indoor_environment = Environment.new()
+	indoor_environment.background_mode = Environment.BG_COLOR
+	indoor_environment.background_color = Color.BLACK
+	indoor_environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	indoor_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	indoor_environment.fog_enabled = false
+	indoor_environment.volumetric_fog_enabled = false
+	_update_house_environment()
 	_batch_lamps()
 	_setup_atmosphere()
 
@@ -140,42 +148,70 @@ func _setup_atmosphere() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_house_environment()
 	elapsed += delta
 	update_left -= delta
 	beat_age += delta
+	var point := house.to_local(player.global_position)
+	var near_house := point.distance_squared_to(Vector3(10, 2, 4)) < 34.0 * 34.0
+	if near_house:
+		_update_candles(delta)
 	if update_left <= 0.0:
 		update_left = 0.09
-		_update_atmosphere()
-	if post_material and post.visible:
-		post_material.set_shader_parameter("heartbeat", exp(-beat_age * 13.0))
+		_update_atmosphere(point, near_house)
 
 
-func _update_atmosphere() -> void:
-	var point := house.to_local(player.global_position)
+func _update_house_environment() -> void:
+	var point := house.to_local(player_camera.global_position)
+	var inside := point.x > 4.1 and point.x < 16.0 and point.z > -4.0 and point.z < 8.4 and point.y < 8.4
+	if inside and not player_was_inside and player.health > 0 and not player.is_hiding():
+		witch.notice_house_entry(player.get_sneak_approach())
+	player_was_inside = inside
+	var next_environment := indoor_environment if inside else outdoor_camera_environment
+	if player_camera.environment != next_environment:
+		player_camera.environment = next_environment
+	# The yard fog volume also uses the world environment's volumetric fog setting.
+	var use_fog: bool = not inside and settings.values.get("fog", true)
+	var use_volumetric_fog: bool = not inside and settings.values.get("volumetric_fog", false)
+	if environment.fog_enabled != use_fog:
+		environment.fog_enabled = use_fog
+	if environment.volumetric_fog_enabled != use_volumetric_fog:
+		environment.volumetric_fog_enabled = use_volumetric_fog
+	indoor_environment.adjustment_enabled = true
+	indoor_environment.adjustment_brightness = clampf(float(settings.values.get("brightness", 100)) / 100.0, 0.6, 1.5)
+
+
+func _update_candles(delta: float) -> void:
+	var response := 1.0 - exp(-delta * 18.0)
+	var witch_dims_lights := witch.is_in_group("baba_roga") and not AdventureInventory.baba_roga_blinded
+	for index in candle_lights.size():
+		var lamp := candle_lights[index] as OmniLight3D
+		var lit := 1.0
+		if witch_dims_lights:
+			var threat_distance := witch.global_position.distance_to(lamp.global_position)
+			lit = smoothstep(candle_dread_radius * 0.42, candle_dread_radius, threat_distance)
+		var fixture := lamp.get_parent().name
+		if (fixture == &"ParlorCandle" and elapsed < refuge_dark_until) or (fixture == &"BedroomCandle" and elapsed < bedroom_dark_until):
+			lit *= 0.04
+		var flicker := noise.get_noise_1d(elapsed * candle_flicker_rate + index * 13.0)
+		var energy := candle_energy * (1.0 + flicker * candle_flicker_strength) * lit
+		lamp.light_energy = lerpf(lamp.light_energy, energy, response)
+		candle_flames[index].visible = lamp.light_energy > 0.065
+
+
+func _update_atmosphere(point: Vector3, near_house: bool) -> void:
 	var inside := point.x > 4.1 and point.x < 16.0 and point.z > -4.0 and point.z < 8.4 and point.y < 8.4
 	var quality: int = settings.values.get("world_detail", 2)
 	var particles: int = settings.values.get("particles", 1)
 	var capture: float = player.capture_pressure
-	var near_house := point.distance_squared_to(Vector3(10, 2, 4)) < 34.0 * 34.0
 	if dust:
 		dust.emitting = near_house and particles > 0
 	if post:
 		post.visible = post_enabled and (quality >= 2 or capture > 0.0)
-	environment.ssil_enabled = inside and environment.volumetric_fog_enabled and environment.ssao_enabled
-	window_moonlight.shadow_enabled = inside and environment.volumetric_fog_enabled and settings.values.get("shadows", true)
+	var high_quality: bool = settings.values.get("volumetric_fog", false)
+	environment.ssil_enabled = inside and high_quality and environment.ssao_enabled
+	window_moonlight.shadow_enabled = inside and high_quality and settings.values.get("shadows", true)
 	dressing.animate_dressing(0.09, near_house)
-	for index in candle_lights.size():
-		var lamp := candle_lights[index] as OmniLight3D
-		if near_house:
-			var threat_distance := witch.global_position.distance_to(lamp.global_position)
-			var lit := 1.0
-			if witch.is_in_group("baba_roga") and not AdventureInventory.baba_roga_blinded:
-				lit = smoothstep(candle_dread_radius * 0.42, candle_dread_radius, threat_distance)
-			var fixture := lamp.get_parent().name
-			if (fixture == &"ParlorCandle" and elapsed < refuge_dark_until) or (fixture == &"BedroomCandle" and elapsed < bedroom_dark_until):
-				lit *= 0.04
-			lamp.light_energy = lerpf(lamp.light_energy, (candle_energy + noise.get_noise_1d(elapsed * candle_flicker_rate + index * 13.0) * 0.22) * lit, 0.16)
-			candle_flames[index].visible = lamp.light_energy > 0.065
 	var close_chill := witch.is_in_group("baba_roga") and player.global_position.distance_squared_to(witch.global_position) < cold_presence_radius * cold_presence_radius
 	if breath and (not inside or close_chill) and particles > 0 and elapsed >= breath_left:
 		breath_left = elapsed + (cold_breath_interval if close_chill else 3.8)
@@ -197,8 +233,6 @@ func _update_atmosphere() -> void:
 
 
 func _update_scares(point: Vector3, inside: bool) -> void:
-	if apparition and not inside and apparition_stage < 3 and chest.opened and elapsed > 6.0:
-		_update_apparition()
 	if inside and not door_scare_played and front_door.is_open and point.z < 6.0 and point.y < 3.6:
 		var view: Camera3D = player.camera
 		var facing_door := (-view.global_basis.z).dot(view.global_position.direction_to(front_door.global_position + Vector3.UP))
@@ -229,36 +263,3 @@ func _update_scares(point: Vector3, inside: bool) -> void:
 			move.tween_property(stool, "position:z", stool.position.z - 0.22, 0.29)
 			move.tween_property(stool, "rotation:y", stool.rotation.y + 0.27, 0.35)
 			audio.play_at(CREAK, stool.global_position, &"Ambience", -14.0, 15.0)
-
-
-func _update_apparition() -> void:
-	var camera: Camera3D = player.camera
-	var forward := -camera.global_basis.z
-	if apparition_stage == 0:
-		if absf(forward.y) > 0.55 or player.inventory_menu.is_open():
-			return
-		var point := player.global_position + forward.slide(Vector3.UP).normalized() * 24.0
-		var height: float = terrain.get("data").get_height(point)
-		if not is_finite(height) or absf(height - player.global_position.y) > 7.0:
-			return
-		point.y = height
-		apparition.global_position = point
-		apparition.show()
-		apparition_stage = 1
-		return
-	var to_figure := camera.global_position.direction_to(apparition.global_position + Vector3.UP)
-	var facing := to_figure.dot(forward)
-	if player.global_position.distance_squared_to(apparition.global_position) < 49.0:
-		apparition_stage = 3
-		apparition.hide()
-		return
-	if apparition_stage == 1 and facing > 0.975:
-		apparition_look_time += 0.09
-	elif apparition_stage == 1 and apparition_look_time > 0.28 and facing < 0.75:
-		apparition.hide()
-		apparition_stage = 2
-	elif apparition_stage == 2 and facing > 0.94:
-		var behind := camera.global_position + camera.global_basis.z * 2.8 + camera.global_basis.x * 1.1
-		audio.play_at(WHISPERS, behind, &"Voice/Monster", -21.0, 10.0)
-		apparition_stage = 3
-		apparition.hide()

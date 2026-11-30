@@ -7,19 +7,25 @@ const EyeModel := preload("res://Items/baba_roga_eye_model.tscn")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
 const SNEAK_CUE := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
+const FIRST_SCREAM_DELAY := 10.0
+const SCREAM_MIN_INTERVAL := 30.0
+const SCREAM_MAX_INTERVAL := 45.0
 const GRAB_RANGE := 1.75
-const GRAB_TIME := 0.28
-const DRAG_SPEED := 2.35
+const GRAB_TIME := 0.15
+const DRAG_SPEED := 3.6
 const DRAG_DISTANCE := 1.15
 const DRAG_STALL_TIME := 5.0
 const RETARGET_INTERVAL := 0.25
+const CHASE_MEMORY_SECONDS := 3.0
+const CHASE_SIGHT_BONUS := 4.0
 const REST_DISTANCE := 72.0
 const FLEE_DURATION := 5.0
 const EYE_FLIGHT_TIME := 0.95
-const CAULDRON_INTERVAL := 90.0
-const STIR_DURATION := 5.0
+const CAULDRON_INTERVAL := 60.0
+const STIR_DURATION := 12.0
 enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR, SNEAK }
 var state := State.PATROL
+var scream_timer := Timer.new()
 var flee_time := 0.0
 var search_time := 0.0
 var roam_stage := 0
@@ -82,6 +88,7 @@ var presence_clock := 0.0
 @onready var navigation: NavigationAgent3D = $NavigationAgent3D
 @onready var roam_path_distance := navigation.path_desired_distance
 @onready var chase_sound: AudioStreamPlayer3D = $ChaseSound
+@onready var scream_sound: AudioStreamPlayer3D = $ScreamSound
 @onready var head_bone := skeleton.find_bone("Head")
 @onready var jaw_bone := skeleton.find_bone("Jaw")
 @onready var chest_bone := skeleton.find_bone("Chest")
@@ -109,6 +116,7 @@ var stir_time := 0.0
 var cauldron_checkpoint := Vector3.ZERO
 var cauldron_stall_time := 0.0
 var leaving_cauldron := false
+var house_entry_clue := Vector3.INF
 var defeat_eye: Node3D
 var eye_velocity := Vector3.ZERO
 var eye_flight_time := 0.0
@@ -133,7 +141,7 @@ var patrol_marker_index := 0
 var patrol_direction := 1
 var beam_panes: Array[RID] = []
 var perception_time := 0.0
-var beam_hit: SpotLight3D
+var beam_hit: Flashlight
 var distance_to_observer := INF
 var near_pose := true
 var pose_elapsed := 0.0
@@ -171,6 +179,10 @@ func _ready() -> void:
 	patrol_left = patrol_before_sneak
 	_cache_scene.call_deferred()
 	activity_timer.timeout.connect(_update_activity)
+	scream_timer.timeout.connect(_scream_in_distance)
+	scream_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	scream_timer.one_shot = true
+	add_child(scream_timer)
 	var locomotion := Locomotion.new()
 	locomotion.actor = self
 	skeleton.add_child(locomotion)
@@ -186,6 +198,16 @@ func _ready() -> void:
 		_spawn_eye.call_deferred()
 	elif AdventureInventory.baba_roga_blinded:
 		state = State.BLINDED
+	if state != State.DEFEATED:
+		scream_timer.start(FIRST_SCREAM_DELAY)
+
+
+func _scream_in_distance() -> void:
+	if state == State.DEFEATED:
+		return
+	scream_sound.global_position = _head_position()
+	get_tree().call_group("world_audio", "play_source", scream_sound)
+	scream_timer.start(randf_range(SCREAM_MIN_INTERVAL, SCREAM_MAX_INTERVAL))
 
 
 func _cache_scene() -> void:
@@ -221,7 +243,7 @@ func _update_activity() -> void:
 
 
 func hear_noise(origin: Vector3, radius: float) -> void:
-	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.EAT, State.FLEE, State.ATTACK, State.COOLDOWN]:
+	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.EAT, State.FLEE, State.ATTACK, State.COOLDOWN, State.CHECK_CAULDRON, State.STIR]:
 		return
 	radius = minf(radius, hearing_range)
 	if global_position.distance_squared_to(origin) > radius * radius:
@@ -233,12 +255,19 @@ func hear_noise(origin: Vector3, radius: float) -> void:
 	set_physics_process(true)
 
 
+func notice_house_entry(origin: Vector3) -> void:
+	if state == State.DEFEATED:
+		return
+	house_entry_clue = origin
+	set_physics_process(true)
+
+
 func apply_blinding_despair(dose: float = 1.0) -> bool:
-	if AdventureInventory.baba_roga_blinded or state == State.DEFEATED or (state == State.EAT and bite_has_hit):
+	if AdventureInventory.baba_roga_blinded or state in [State.DEFEATED, State.CHECK_CAULDRON, State.STIR] or (state == State.EAT and bite_has_hit):
 		return false
 	if state == State.DRAG or state == State.EAT:
 		_release_player()
-	_interrupt_cauldron_visit()
+	leaving_cauldron = false
 	var first_hit := state != State.BLINDED
 	AdventureInventory.baba_roga_blinded = dose >= lasting_dose
 	temporary_blind_left = maxf(temporary_blind_left, lerpf(weak_blind_min, weak_blind_max, dose))
@@ -258,12 +287,17 @@ func _physics_process(delta: float) -> void:
 	presence_clock += delta
 	door_pose_left = maxf(0.0, door_pose_left - delta)
 	pose_elapsed += delta
+	cauldron_time = maxf(0.0, cauldron_time - delta)
+	if state == State.STIR:
+		_stir_cauldron(delta)
+		return
 	perception_time -= delta
 	var perception_tick := perception_time <= 0.0
 	if perception_tick:
 		perception_time = 0.06 if distance_to_observer < 22.0 else 0.25
-		beam_hit = _find_illuminating_beam(state == State.BLINDED)
+		beam_hit = _find_illuminating_high_beam()
 		seen_player = _find_nearby_player() if state != State.BLINDED else null
+	var high_beam := beam_hit if _is_active_high_beam(beam_hit) else null
 	if state == State.BLINDED:
 		_move_body(Vector3.ZERO, delta)
 		_rest_upper_body(delta)
@@ -277,16 +311,14 @@ func _physics_process(delta: float) -> void:
 				flashlight_exposure = 0.0
 				_enter_state(State.COOLDOWN, 0.9)
 				return
-		var strong_beam := beam_hit if _beam_is_on(beam_hit) and (beam_hit as Flashlight).mode == Flashlight.Mode.HIGH else null
-		if strong_beam:
+		if high_beam:
 			flashlight_exposure += delta
 			var required := strong_beam_seconds if AdventureInventory.baba_roga_blinded else weak_beam_seconds
 			if flashlight_exposure >= required:
-				_defeat(strong_beam.owner as Player)
+				_defeat(high_beam.owner as Player)
 		else:
 			flashlight_exposure = move_toward(flashlight_exposure, 0.0, delta * 2.0)
 		return
-	cauldron_time = maxf(0.0, cauldron_time - delta)
 	if state == State.DRAG or state == State.EAT:
 		_update_capture(delta)
 		return
@@ -297,9 +329,8 @@ func _physics_process(delta: float) -> void:
 		_move_body(-global_basis.z * 0.58 if escape_recoil_left > 0.0 else Vector3.ZERO, delta)
 		_rest_upper_body(delta)
 		return
-	var beam := beam_hit if _beam_is_on(beam_hit) else null
-	if beam:
-		target = beam.owner as Player
+	if high_beam:
+		target = high_beam.owner as Player
 		flee_direction = global_position - target.global_position
 		flee_direction.y = 0.0
 		flee_direction = flee_direction.normalized()
@@ -307,7 +338,7 @@ func _physics_process(delta: float) -> void:
 			flee_direction = global_basis.z
 		if state != State.FLEE or global_position.distance_to(flee_goal) < 1.0:
 			flee_goal = NavigationServer3D.map_get_closest_point(navigation.get_navigation_map(), global_position + flee_direction * 12.0)
-		_interrupt_cauldron_visit()
+		leaving_cauldron = false
 		state = State.FLEE
 		flee_time = FLEE_DURATION
 		chase_sound.stop()
@@ -320,37 +351,44 @@ func _physics_process(delta: float) -> void:
 			_enter_state(State.COOLDOWN, 1.0)
 		return
 
+	if house_entry_clue.is_finite():
+		if state not in [State.CHASE, State.ATTACK, State.HUNT, State.CHECK_CAULDRON]:
+			last_known_position = house_entry_clue
+			_enter_state(State.INVESTIGATE, 35.0)
+			target = null
+			pending_noise = Vector3.INF
+			leaving_cauldron = false
+		house_entry_clue = Vector3.INF
+
 	state_left -= delta
 	since_seen += delta
 	if perception_tick and state != State.COOLDOWN and is_instance_valid(seen_player) and seen_player.health > 0:
 		last_known_position = seen_player.get_sneak_approach()
 		since_seen = 0.0
 		if state != State.CHASE and state != State.ATTACK:
-			_interrupt_cauldron_visit()
+			leaving_cauldron = false
 			_enter_state(State.CHASE)
 			target = seen_player
 			chase_sound.play()
 	if pending_noise.is_finite() and perception_tick:
 		_check_noise()
+	if cauldron_time == 0.0 and state in [State.PATROL, State.SNEAK] and cauldron and cauldron_spot:
+		_enter_state(State.CHECK_CAULDRON)
+		target = null
+		leaving_cauldron = false
+		cauldron_checkpoint = global_position
+		cauldron_stall_time = 0.0
 	match state:
+		State.CHECK_CAULDRON:
+			_check_cauldron(delta)
 		State.PATROL:
 			patrol_left -= delta
-			var back_from_trail := patrol_markers.is_empty() or (patrol_marker_index == 0 and patrol_direction < 0)
-			if cauldron_time == 0.0 and cauldron and cauldron_spot and back_from_trail:
-				_enter_state(State.CHECK_CAULDRON)
-				cauldron_time = CAULDRON_INTERVAL
-				cauldron_checkpoint = global_position
-				cauldron_stall_time = 0.0
-			elif patrol_left <= 0.0 and _can_sneak_toward_player():
+			if patrol_left <= 0.0 and _can_sneak_toward_player():
 				_start_sneak()
 			else:
 				_patrol(delta)
 		State.SNEAK:
 			_sneak(delta)
-		State.CHECK_CAULDRON:
-			_check_cauldron(delta)
-		State.STIR:
-			_stir_cauldron(delta)
 		State.CHASE:
 			_chase(delta, perception_tick)
 		State.ATTACK:
@@ -386,14 +424,14 @@ func _start_patrol() -> void:
 func _check_noise() -> void:
 	var origin := pending_noise
 	pending_noise = Vector3.INF
-	if state in [State.CHASE, State.ATTACK, State.COOLDOWN, State.SNEAK]:
+	if state in [State.CHASE, State.ATTACK, State.COOLDOWN, State.SNEAK, State.CHECK_CAULDRON]:
 		return
 	var query := PhysicsRayQueryParameters3D.create(_head_position(), origin + Vector3.UP * 0.18, 1, [get_rid(), observer.get_rid()] if is_instance_valid(observer) else [get_rid()])
 	var blocked := not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	var reach := pending_noise_radius * (0.66 if blocked else 1.0)
 	if global_position.distance_squared_to(origin) > reach * reach:
 		return
-	_interrupt_cauldron_visit()
+	leaving_cauldron = false
 	if _can_sneak_toward_player():
 		_start_sneak()
 		return
@@ -402,9 +440,12 @@ func _check_noise() -> void:
 
 
 func _chase(delta: float, perception_tick: bool) -> void:
-	if not is_instance_valid(target) or target.health == 0 or (target.is_hiding() and not target.is_peeking()) or since_seen > 0.85 or _at_spawn_summit(target):
+	if not is_instance_valid(target) or target.health <= 0 or _at_spawn_summit(target):
+		_start_patrol()
+		return
+	if (target.is_hiding() and not target.is_peeking()) or since_seen > CHASE_MEMORY_SECONDS:
 		chase_sound.stop()
-		_start_sneak()
+		_enter_state(State.HUNT, 12.0)
 		return
 	if perception_tick and grab_cooldown == 0.0 and basement and _can_grab_player():
 		_enter_state(State.ATTACK, attack_windup)
@@ -421,7 +462,7 @@ func _attack(delta: float) -> void:
 		return
 	if target.is_hiding():
 		chase_sound.stop()
-		_start_sneak()
+		_enter_state(State.HUNT, 12.0)
 		return
 	_face_toward(target.global_position, delta)
 	_pose_upper_body(delta, 12.0)
@@ -432,12 +473,14 @@ func _attack(delta: float) -> void:
 	if _can_grab_player() and _begin_drag():
 		return
 	skeleton.set_bone_pose_rotation(grab_arm, grab_arm_rest)
-	chase_sound.stop()
 	grab_cooldown = 1.6
-	if since_seen > 0.3:
+	if _at_spawn_summit(target):
+		_start_patrol()
+	elif since_seen > CHASE_MEMORY_SECONDS:
+		chase_sound.stop()
 		_enter_state(State.HUNT, 12.0)
 	else:
-		_enter_state(State.COOLDOWN, 0.8)
+		_enter_state(State.CHASE)
 
 
 func _follow_clue(delta: float) -> void:
@@ -494,6 +537,7 @@ func _check_cauldron(delta: float) -> void:
 	var goal := cauldron_spot.global_position
 	if global_position.distance_to(goal) < 0.14:
 		state = State.STIR
+		cauldron_time = CAULDRON_INTERVAL
 		stir_time = 0.0
 		_stir_cauldron(delta)
 		return
@@ -557,14 +601,6 @@ func _stop_stirring() -> void:
 	skeleton.reset_bone_pose(right_hand)
 
 
-func _interrupt_cauldron_visit() -> void:
-	leaving_cauldron = false
-	if state == State.CHECK_CAULDRON:
-		cauldron_time = 0.0
-	elif state == State.STIR:
-		_stop_stirring()
-
-
 func _find_nearby_player() -> Player:
 	if not _can_sneak_toward_player() or (observer.is_hiding() and not observer.is_peeking()):
 		return null
@@ -572,11 +608,14 @@ func _find_nearby_player() -> Player:
 	var view_position := observer.camera.global_position
 	var offset := view_position - eye
 	var distance := offset.length_squared()
-	var range_limit := minf(sight_range, peek_detection_range) if observer.is_peeking() else sight_range
+	var tracking := target == observer and state in [State.CHASE, State.ATTACK]
+	var range_limit := sight_range + CHASE_SIGHT_BONUS if tracking else sight_range
+	if observer.is_peeking():
+		range_limit = minf(range_limit, peek_detection_range)
 	if distance > range_limit * range_limit or absf(offset.y) > 4.5:
 		return null
 	var forward := global_basis.z
-	if distance > 3.24 and forward.dot(offset.normalized()) < cos(deg_to_rad(vision_cone_degrees * 0.5)):
+	if not tracking and distance > 3.24 and forward.dot(offset.normalized()) < cos(deg_to_rad(vision_cone_degrees * 0.5)):
 		return null
 	var ray := PhysicsRayQueryParameters3D.create(eye, view_position, 1, [get_rid(), observer.get_rid()])
 	return observer if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else null
@@ -732,14 +771,14 @@ func _rest_upper_body(delta: float) -> void:
 	var tilt := idle_head_tilt * (0.76 + cos(floorf(presence_clock * 1.4) * 1.73) * 0.24)
 	_rotate_bone(head_bone, Quaternion(Vector3.BACK, tilt) * head_rest, blend * 0.55)
 
-func _beam_is_on(beam: SpotLight3D) -> bool:
-	return is_instance_valid(beam) and beam.is_visible_in_tree() and beam.light_energy > 0.0
+func _is_active_high_beam(beam: Flashlight) -> bool:
+	return is_instance_valid(beam) and beam.mode == Flashlight.Mode.HIGH and beam.is_visible_in_tree() and beam.light_energy > 0.0
 
 
-func _find_illuminating_beam(high_only := false) -> SpotLight3D:
+func _find_illuminating_high_beam() -> Flashlight:
 	for node in get_tree().get_nodes_in_group("player_flashlight"):
 		var beam := node as Flashlight
-		if not _beam_is_on(beam) or (high_only and beam.mode != Flashlight.Mode.HIGH):
+		if not _is_active_high_beam(beam):
 			continue
 		var player := beam.owner as Player
 		if player == null or player.health == 0 or player.is_hiding() or not player.is_in_group("player"):
@@ -897,15 +936,17 @@ func _show_defeated_model() -> void:
 
 
 func photo_subject_points() -> PackedVector3Array:
-	if not model.is_visible_in_tree():
+	if state != State.STIR or not model.is_visible_in_tree():
 		return PackedVector3Array()
-	return PackedVector3Array([_head_position(), skeleton.to_global(skeleton.get_bone_global_pose(chest_bone).origin)])
+	return PackedVector3Array([_head_position(), skeleton.to_global(skeleton.get_bone_global_pose(chest_bone).origin), cauldron.stir_point(0.0) + Vector3.UP * 0.25])
 
 
 func _set_defeated() -> void:
 	state = State.DEFEATED
 	target = null
 	velocity = Vector3.ZERO
+	scream_timer.stop()
+	scream_sound.stop()
 	chase_sound.stop()
 	remove_from_group("baba_roga")
 	set_deferred("collision_layer", 0)
