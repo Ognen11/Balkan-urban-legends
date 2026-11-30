@@ -5,12 +5,20 @@ signal health_changed(current_health: int)
 const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn")
 
 const MAX_HEALTH := 100
+const LOW_MENTAL_HEALTH := 20.0
+const MENTAL_HEALTH_DAMAGE_PER_SECOND := 5
 const CAPTOR_BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 var health := MAX_HEALTH
 var mental_health := 50.0
 var aimed_door: Node3D
 var aimed_pickup: Area3D
 var aimed_interaction: Node3D
+var hiding_spot: Node3D
+var hiding_collision_layer := 0
+var hiding_entry_position: Vector3
+var peek_held := false
+var peek_amount := 0.0
+var peek_exposed := false
 var captor: Node3D
 var struggle_progress := 0.0
 var struggle_time := 0.0
@@ -22,18 +30,19 @@ const PICKUP_DISTANCE := 2.5
 @onready var caretaker: Node3D = $Caretaker
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var camera_rest := camera.position
+@onready var camcorder: CanvasLayer = $Camcorder
+@onready var mental_health_fx: CanvasLayer = $MentalHealthFX
+@onready var mental_health_blur: ShaderMaterial = $MentalHealthFX/Blur.material
 @onready var emotes: Node3D = $Head/Camera3D/Emotes
 @onready var capture_light: OmniLight3D = $Head/Camera3D/CaptureLight
-@onready var mental_health_bar: ProgressBar = $HealthHUD/MentalHealthBar
-@onready var mental_health_label: Label = $HealthHUD/MentalHealthBar/MentalHealthLabel
+@onready var vital_meters: Control = $HealthHUD/VitalMeters
 @onready var pickup_prompt: Label = $HealthHUD/PickupPrompt
 
 @onready var inventory_menu = $AdventureHUD/AdventureMenu
 @onready var potion_in_hand: Node3D = $Head/Camera3D/PotionInHand
 
 @onready var damage_sound: AudioStreamPlayer3D = $DamageSound
-@onready var health_bar: ProgressBar = $HealthHUD/HealthBar
-@onready var health_label: Label = $HealthHUD/HealthBar/HealthLabel
+@onready var capture_scream: AudioStreamPlayer = $CaptureScream
 @onready var death_screen: Control = $HealthHUD/DeathScreen
 @onready var struggle_hud: VBoxContainer = $HealthHUD/Struggle
 @onready var struggle_title: Label = $HealthHUD/Struggle/Title
@@ -93,7 +102,7 @@ var preview_node: MeshInstance3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 const STEP_HEIGHT := 0.3
 @onready var head: Node3D = $Head
-@onready var standing_head_height := head.position.y
+@onready var standing_head_position := head.position
 var sprint_energy := 1.0
 var exhausted := false
 var movement_phase := 0.0
@@ -102,6 +111,8 @@ var camera_sway := Vector2.ZERO
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var watching_witch := false
+var mental_health_damage_time := 0.0
+var mental_health_effect := 0.0
 
 
 func _ready() -> void:
@@ -116,6 +127,7 @@ func _ready() -> void:
 	_setup_input()
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_window().focus_exited.connect(cancel_peek)
 
 
 func take_damage(amount: int) -> void:
@@ -126,7 +138,11 @@ func take_damage(amount: int) -> void:
 		if amount > 0 and not capture_committed:
 			damage_sound.play()
 		if health == 0:
+			set_camcorder_active(false)
+			_release_hiding_spot()
 			inventory_menu.close()
+			if bite_curtain:
+				bite_curtain.hide()
 			_update_equipped_model()
 			get_node("HealthHUD").show()
 			death_screen.show()
@@ -136,8 +152,7 @@ func take_damage(amount: int) -> void:
 
 
 func _update_health_display(current_health: int) -> void:
-	health_bar.value = current_health
-	health_label.text = "HEALTH   %d / %d" % [current_health, MAX_HEALTH]
+	vital_meters.set_health(current_health)
 
 
 func _retry_level() -> void:
@@ -154,6 +169,7 @@ func _setup_input() -> void:
 	_add_key("move_right", KEY_D)
 	_add_key("jump", KEY_SPACE)
 	_add_key("sprint", KEY_SHIFT)
+	_add_key("camera_mode", KEY_C)
 
 
 func _add_key(action: String, key: Key) -> void:
@@ -166,6 +182,12 @@ func _add_key(action: String, key: Key) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_hiding():
+		if event is InputEventMouseMotion and _wants_to_peek():
+			var vertical_direction := 1.0 if invert_mouse_y else -1.0
+			head.rotation.y = clampf(head.rotation.y - event.relative.x * mouse_sensitivity, -0.65, 0.65)
+			head.rotation.x = clampf(head.rotation.x + event.relative.y * mouse_sensitivity * vertical_direction, -0.38, 0.38)
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_sway.x = clampf(camera_sway.x - event.relative.x * 0.00045, -0.035, 0.035)
@@ -175,22 +197,31 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_mental_health_damage(delta)
+	if health == 0:
+		return
+	if is_hiding():
+		_update_peek(delta)
+		return
 	if potion_held:
 		_update_potion_preview(delta)
 	if is_instance_valid(captor):
 		return
 	if capture_light.visible:
 		end_capture()
-	head.position.y = move_toward(head.position.y, standing_head_height, 4.0 * delta)
+	head.position.y = move_toward(head.position.y, standing_head_position.y, 4.0 * delta)
 	pickup_check_left -= delta
 	if pickup_check_left <= 0.0:
 		pickup_check_left = 0.05
 		_update_pickup_target()
+	if Input.is_action_pressed("interact") and is_gameplay_input_available():
+		if is_instance_valid(aimed_interaction) and aimed_interaction.has_method("hold_interact"):
+			aimed_interaction.hold_interact(delta)
 	sanity_check_left -= delta
 	if sanity_check_left <= 0.0:
 		sanity_check_left = 0.10
 		watching_witch = _is_looking_at_baba_roga()
-	if watching_witch:
+	if watching_witch and is_gameplay_input_available():
 		change_mental_health(-2.0 * delta)
 	# Gravity
 	if not is_on_floor():
@@ -236,19 +267,22 @@ func _physics_process(delta: float) -> void:
 func _update_camera_feel(delta: float) -> void:
 	var speed := velocity.slide(Vector3.UP).length()
 	var motion := clampf(speed / sprint_speed, 0.0, 1.0) if is_on_floor() else 0.0
-	movement_phase += speed * delta * 1.65
-	breath_phase += delta * lerpf(1.4, 3.2, 1.0 - sprint_energy)
+	movement_phase += speed * delta * lerpf(1.65, 2.15, mental_health_effect)
+	breath_phase += delta * (lerpf(1.4, 3.2, 1.0 - sprint_energy) + mental_health_effect * 3.0)
 	camera_sway.x = move_toward(camera_sway.x, 0.0, delta * 0.17)
 	var offset := Vector3(sin(movement_phase * 0.5) * motion * 0.021,
 		cos(movement_phase) * motion * 0.023 + sin(breath_phase) * lerpf(0.013, 0.004, sprint_energy), 0.0)
+	offset *= 1.0 + mental_health_effect * 2.5
 	var blend := 1.0 - exp(-delta * 10.0)
 	camera.position = camera.position.lerp(camera_rest + offset, blend)
-	camera.rotation.z = lerpf(camera.rotation.z, camera_sway.x + sin(movement_phase * 0.5) * motion * 0.011, blend)
+	var roll := sin(movement_phase * 0.5) * motion * lerpf(0.011, 0.038, mental_health_effect)
+	camera.rotation.z = lerpf(camera.rotation.z, camera_sway.x + roll, blend)
 
 
 func begin_capture(by: Node3D) -> bool:
-	if health == 0 or is_instance_valid(captor):
+	if health == 0 or is_instance_valid(captor) or is_hiding():
 		return false
+	set_camcorder_active(false)
 	captor = by
 	captured_fov = camera.fov
 	capture_committed = false
@@ -290,6 +324,9 @@ func begin_capture(by: Node3D) -> bool:
 	struggle_prompt.text = "Alternate A / D or ← / →"
 	struggle_meter.value = 0.0
 	struggle_hud.show()
+	capture_scream.process_mode = Node.PROCESS_MODE_INHERIT
+	capture_scream.volume_db = -8.0
+	capture_scream.play()
 	get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, by.global_position + Vector3.UP * 1.4, &"Voice/Monster", -13.0, 9.0, 0.77)
 	return true
 
@@ -358,6 +395,7 @@ func escape_capture(from: Node3D) -> void:
 
 func end_capture() -> void:
 	captor = null
+	capture_scream.stop()
 	capture_pressure = 0.0
 	camera.fov = captured_fov
 	if bite_curtain:
@@ -391,6 +429,10 @@ func cut_to_bite_impact() -> void:
 	bite_curtain.show()
 	capture_pressure = 1.0
 	get_tree().call_group("world_audio", "bite_silence")
+	# Continue the fatal scream under the game-over screen, which pauses the tree.
+	capture_scream.process_mode = Node.PROCESS_MODE_ALWAYS
+	capture_scream.volume_db = -5.0
+	capture_scream.play()
 
 
 func finish_capture() -> void:
@@ -421,8 +463,25 @@ func try_step_up(horizontal_motion: Vector3) -> void:
 
 func change_mental_health(amount: float) -> void:
 	mental_health = clampf(mental_health + amount, 0.0, 100.0)
-	mental_health_bar.value = mental_health
-	mental_health_label.text = "MENTAL HEALTH   %.1f / 100" % mental_health
+	vital_meters.set_sanity(mental_health)
+	var effect := clampf(1.0 - mental_health / LOW_MENTAL_HEALTH, 0.0, 1.0)
+	if effect != mental_health_effect:
+		mental_health_effect = effect
+		mental_health_fx.visible = effect > 0.0
+		mental_health_blur.set_shader_parameter("intensity", effect)
+	if mental_health > 0.0:
+		mental_health_damage_time = 0.0
+
+
+func _update_mental_health_damage(delta: float) -> void:
+	if mental_health > 0.0 or health <= 0:
+		return
+	mental_health_damage_time += delta
+	if mental_health_damage_time >= 1.0:
+		mental_health_damage_time -= 1.0
+		if health <= MENTAL_HEALTH_DAMAGE_PER_SECOND:
+			death_subtitle.text = "Your sanity ran out."
+		take_damage(MENTAL_HEALTH_DAMAGE_PER_SECOND)
 
 
 func has_inventory_item(item_id: StringName) -> bool:
@@ -459,7 +518,7 @@ func _refresh_inventory() -> void:
 		icon.visible = icon.texture != null
 		count.text = inventory_menu.count_for(entry)
 		slot.tooltip_text = entry.get("name", "")
-		slot.modulate = Color(0.76, 1.0, 0.70) if index == AdventureInventory.equipped_slot else Color.WHITE
+		slot.add_theme_stylebox_override("panel", inventory_menu.hotbar_style(index == AdventureInventory.equipped_slot))
 	_update_equipped_model()
 	inventory_menu.refresh()
 
@@ -469,12 +528,142 @@ func _update_equipped_model() -> void:
 		AdventureInventory.item_at(AdventureInventory.equipped_slot) == &"blinding_despair"
 		and not inventory_menu.is_open()
 		and not is_instance_valid(captor)
+		and not is_hiding()
+		and not camcorder.visible
 		and health > 0
 	)
 
 
 func is_gameplay_input_available() -> bool:
-	return health > 0 and not is_instance_valid(captor) and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return health > 0 and not is_instance_valid(captor) and not is_hiding() and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+func is_hiding() -> bool:
+	return is_instance_valid(hiding_spot)
+
+
+func is_peeking() -> bool:
+	return is_hiding() and peek_exposed and _wants_to_peek()
+
+
+func get_sneak_approach() -> Vector3:
+	if is_hiding():
+		return hiding_spot.exit_point.global_position
+	return global_position - Vector3.UP
+
+
+func _wants_to_peek() -> bool:
+	return peek_held and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+func cancel_peek() -> void:
+	peek_held = false
+
+
+func _update_peek(delta: float) -> void:
+	var wants_peek := _wants_to_peek()
+	peek_amount = move_toward(peek_amount, 1.0 if wants_peek else 0.0, delta * (5.5 if wants_peek else 8.0))
+	if not wants_peek:
+		head.rotation = head.rotation.lerp(Vector3.ZERO, 1.0 - exp(-delta * 12.0))
+	if peek_amount == 0.0:
+		peek_exposed = false
+		camera.position = camera_rest
+		camera.rotation.z = 0.0
+		return
+	var origin := head.to_global(camera_rest)
+	var offset: Vector3 = hiding_spot.peek_offset() * peek_amount
+	var end := origin + offset
+	var ray := PhysicsRayQueryParameters3D.create(origin, end, 1, [get_rid(), hiding_spot.get_rid()])
+	ray.hit_from_inside = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty():
+		end = origin + offset.normalized() * maxf(0.0, origin.distance_to(hit.position) - 0.055)
+	peek_exposed = origin.distance_squared_to(end) > 0.30 * 0.30
+	camera.position = head.to_local(end)
+	camera.rotation.z = -peek_amount * 0.06
+
+
+func set_camcorder_active(active: bool) -> void:
+	camcorder.set_active(active)
+	if active:
+		_end_potion_preview()
+	_update_equipped_model()
+
+
+func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
+	if health <= 0 or is_instance_valid(captor) or is_hiding():
+		return false
+	set_camcorder_active(false)
+	hiding_spot = spot
+	hiding_entry_position = global_position
+	hiding_collision_layer = collision_layer
+	collision_layer = 0
+	velocity = Vector3.ZERO
+	watching_witch = false
+	_end_potion_preview()
+	flashlight.switch_off()
+	caretaker.hide()
+	emotes.hide()
+	_update_equipped_model()
+	global_position = seat.global_position
+	global_rotation = Vector3(0.0, seat.global_rotation.y, 0.0)
+	head.position = Vector3.ZERO
+	head.rotation = Vector3.ZERO
+	camera.position = camera_rest
+	camera.rotation.z = 0.0
+	cancel_peek()
+	peek_amount = 0.0
+	peek_exposed = false
+	reset_physics_interpolation()
+	pickup_prompt.text = "Hold RMB  Peek    %s  Leave the %s" % [_interact_key_label(), hiding_spot.spot_name]
+	pickup_prompt.show()
+	return true
+
+
+func exit_hiding_spot(exit_point: Marker3D) -> bool:
+	var body_shape: CollisionShape3D = $CollisionShape3D
+	var space := get_world_3d().direct_space_state
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	clearance.shape = body_shape.shape
+	clearance.collision_mask = collision_mask
+	clearance.exclude = [get_rid()]
+	var exits := [exit_point.global_position, exit_point.to_global(Vector3(-0.95, 0, 0)),
+		exit_point.to_global(Vector3(0.95, 0, 0)), hiding_entry_position - Vector3.UP]
+	for point: Vector3 in exits:
+		var floor_ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.65, point - Vector3.UP * 0.85, 1, [get_rid()])
+		var floor_hit := space.intersect_ray(floor_ray)
+		if floor_hit.is_empty() or floor_hit.normal.dot(Vector3.UP) < cos(floor_max_angle):
+			continue
+		var standing_position: Vector3 = floor_hit.position + Vector3.UP * 1.05
+		clearance.transform = Transform3D(Basis.IDENTITY, standing_position) * body_shape.transform
+		if not space.intersect_shape(clearance, 1).is_empty():
+			continue
+		hiding_spot = null
+		collision_layer = hiding_collision_layer
+		global_position = standing_position
+		head.position = standing_head_position
+		head.rotation = Vector3.ZERO
+		camera.position = camera_rest
+		camera.rotation.z = 0.0
+		cancel_peek()
+		peek_amount = 0.0
+		peek_exposed = false
+		caretaker.show()
+		emotes.show()
+		_update_equipped_model()
+		pickup_prompt.hide()
+		reset_physics_interpolation()
+		return true
+	return false
+
+
+func _release_hiding_spot() -> void:
+	if is_hiding():
+		cancel_peek()
+		hiding_spot.release(self)
+		hiding_spot = null
+		if is_instance_valid(pickup_prompt):
+			pickup_prompt.hide()
 
 
 func show_interaction_message(message: String) -> void:
@@ -482,6 +671,7 @@ func show_interaction_message(message: String) -> void:
 
 
 func read_scroll() -> void:
+	set_camcorder_active(false)
 	inventory_menu.open_scroll()
 	_update_equipped_model()
 
@@ -542,6 +732,7 @@ func _update_potion_preview(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	_release_hiding_spot()
 	if preview_projectile:
 		preview_projectile.free()
 
@@ -560,9 +751,7 @@ func _update_pickup_target() -> void:
 	if hit.is_empty():
 		return
 	var target := hit.collider as Node
-	var interact_keys := InputMap.action_get_events("interact")
-	var binding := interact_keys[0] as InputEventKey if not interact_keys.is_empty() else null
-	var key := OS.get_keycode_string(binding.physical_keycode) if binding else "E"
+	var key := _interact_key_label()
 	if target.is_in_group("pickup"):
 		aimed_pickup = target
 		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if AdventureInventory.has_space() else "Inventory full"
@@ -576,10 +765,16 @@ func _update_pickup_target() -> void:
 			return
 		if target.is_in_group("interactable_door"):
 			aimed_door = target
-			pickup_prompt.text = "Press %s to %s" % [key, "close" if aimed_door.is_open else "open"]
-			pickup_prompt.visible = not aimed_door.locked
+			pickup_prompt.text = aimed_door.interaction_prompt(key)
+			pickup_prompt.show()
 			return
 		target = target.get_parent()
+
+
+func _interact_key_label() -> String:
+	var keys := InputMap.action_get_events("interact")
+	var binding := keys[0] as InputEventKey if not keys.is_empty() else null
+	return OS.get_keycode_string(binding.physical_keycode) if binding else "E"
 
 
 func _input(event: InputEvent) -> void:
@@ -587,13 +782,38 @@ func _input(event: InputEvent) -> void:
 		_handle_struggle(event)
 		get_viewport().set_input_as_handled()
 		return
+	if is_hiding():
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+			peek_held = event.pressed
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("interact") and not event.is_echo():
+			hiding_spot.leave(self)
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_TAB or (event.physical_keycode == KEY_ESCAPE and inventory_menu.is_open()):
+			set_camcorder_active(false)
+			_end_potion_preview()
 			inventory_menu.toggle()
 			get_viewport().set_input_as_handled()
 			return
 	if not is_gameplay_input_available():
 		return
+	if event.is_action_pressed("camera_mode") and not event.is_echo():
+		set_camcorder_active(not camcorder.visible)
+		get_viewport().set_input_as_handled()
+		return
+	if camcorder.visible and event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				camcorder.take_photo()
+			get_viewport().set_input_as_handled()
+			return
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			set_camcorder_active(false)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if AdventureInventory.item_at(AdventureInventory.equipped_slot) == &"blinding_despair":
 			if show_potion_arc and event.pressed:
@@ -622,9 +842,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			aimed_interaction.interact(self)
 			return
-		elif is_instance_valid(aimed_door) and not aimed_door.locked:
-			emotes.reach_for_door()
-			aimed_door.toggle()
+		elif is_instance_valid(aimed_door):
+			aimed_door.interact(self)
 		else:
 			return
 		pickup_prompt.hide()
@@ -656,6 +875,12 @@ func use_inventory_slot(slot: int) -> void:
 				show_interaction_message("Blinding Despair equipped. Hold and release left-click to throw." if show_potion_arc else "Blinding Despair equipped. Left-click to throw.")
 		&"field_scroll":
 			read_scroll()
+		&"cake_note":
+			set_camcorder_active(false)
+			inventory_menu.open_cake_note()
+			_update_equipped_model()
+		&"house_key":
+			show_interaction_message("Use this at Baba Roga's front door.")
 		&"baba_roga_eye":
-			show_interaction_message("Take the eye to the glowing hollow on the smaller mountain, west of the house.")
+			show_interaction_message("A trophy from defeating Baba Roga.")
 	_refresh_inventory()

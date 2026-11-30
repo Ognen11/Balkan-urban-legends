@@ -6,6 +6,7 @@ const EyeDrop := preload("res://Items/baba_roga_eye.tscn")
 const EyeModel := preload("res://Items/baba_roga_eye_model.tscn")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
+const SNEAK_CUE := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const GRAB_RANGE := 1.75
 const GRAB_TIME := 0.28
 const DRAG_SPEED := 2.35
@@ -17,7 +18,7 @@ const FLEE_DURATION := 5.0
 const EYE_FLIGHT_TIME := 0.95
 const CAULDRON_INTERVAL := 90.0
 const STIR_DURATION := 5.0
-enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR }
+enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR, SNEAK }
 var state := State.PATROL
 var flee_time := 0.0
 var search_time := 0.0
@@ -41,6 +42,13 @@ const STEP_HEIGHT := 0.45
 @export var search_duration: float = 13.0
 @export var attack_windup: float = 0.65
 @export var basement: Node3D
+@export var trail_patrol: Node3D
+
+@export_group("Stealth")
+@export_range(0.1, 4.0, 0.05) var sneak_speed := 1.20
+@export_range(0.5, 10.0, 0.1) var peek_detection_range := 5.5
+@export_range(0.0, 60.0, 0.5) var patrol_before_sneak := 16.0
+@export_range(5.0, 120.0, 1.0) var sneak_duration := 48.0
 
 @export_group("Blinding Despair")
 @export_range(0.0, 1.0) var lasting_dose := 0.67
@@ -106,8 +114,23 @@ var eye_velocity := Vector3.ZERO
 var eye_flight_time := 0.0
 var eye_exclusions: Array[RID] = []
 var observer: Player
+var spawn_summit: Node3D
+var tracked_player_position: Vector3:
+	get:
+		return observer.global_position if is_instance_valid(observer) else Vector3.INF
+var patrol_left := 0.0
+var sneak_goal := Vector3.INF
+var sneak_anchor := Vector3.INF
+var sneak_retarget := 0.0
+var sneak_step_left := 0.0
+var sneak_pause_left := 0.0
+var sneak_side := 1.0
+var sneak_cue_played := false
 var observer_settings: CanvasLayer
 var cached_doors: Array[Node3D] = []
+var patrol_markers: Array[Marker3D] = []
+var patrol_marker_index := 0
+var patrol_direction := 1
 var beam_panes: Array[RID] = []
 var perception_time := 0.0
 var beam_hit: SpotLight3D
@@ -145,6 +168,7 @@ var door_pose_left := 0.0
 
 
 func _ready() -> void:
+	patrol_left = patrol_before_sneak
 	_cache_scene.call_deferred()
 	activity_timer.timeout.connect(_update_activity)
 	var locomotion := Locomotion.new()
@@ -157,7 +181,8 @@ func _ready() -> void:
 		mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	if AdventureInventory.baba_roga_defeated:
 		_set_defeated()
-		$Model.hide()
+		global_position = AdventureInventory.baba_roga_drop_position
+		_show_defeated_model()
 		_spawn_eye.call_deferred()
 	elif AdventureInventory.baba_roga_blinded:
 		state = State.BLINDED
@@ -165,9 +190,15 @@ func _ready() -> void:
 
 func _cache_scene() -> void:
 	observer = get_tree().get_first_node_in_group("player") as Player
+	var level := get_tree().current_scene
+	if level:
+		spawn_summit = level.get_node_or_null("SummitChest") as Node3D
 	if observer:
 		observer_settings = observer.get_node_or_null("SettingsMenu") as CanvasLayer
 	cached_doors.assign(get_tree().get_nodes_in_group("interactable_door"))
+	if trail_patrol:
+		for marker: Marker3D in trail_patrol.find_children("*", "Marker3D"):
+			patrol_markers.append(marker)
 	for pane: CollisionObject3D in get_tree().get_nodes_in_group("flashlight_transparent"):
 		beam_panes.append(pane.get_rid())
 
@@ -181,7 +212,7 @@ func _update_activity() -> void:
 	model.process_mode = Node.PROCESS_MODE_INHERIT if near_pose else Node.PROCESS_MODE_DISABLED
 	var house := get_parent() as Node3D
 	var crossing_house := house and global_position.distance_squared_to(house.global_position) < 20.0 * 20.0
-	var can_rest := state == State.BLINDED or (state == State.PATROL and not crossing_house and not leaving_cauldron)
+	var can_rest := state == State.BLINDED or (state == State.PATROL and patrol_markers.is_empty() and not crossing_house and not leaving_cauldron)
 	var resting := can_rest and not near_pose and distance_to_observer > REST_DISTANCE
 	if resting and not is_physics_processing() and state != State.BLINDED:
 		cauldron_time = maxf(0.0, cauldron_time - activity_timer.wait_time)
@@ -292,7 +323,7 @@ func _physics_process(delta: float) -> void:
 	state_left -= delta
 	since_seen += delta
 	if perception_tick and state != State.COOLDOWN and is_instance_valid(seen_player) and seen_player.health > 0:
-		last_known_position = seen_player.global_position - Vector3.UP
+		last_known_position = seen_player.get_sneak_approach()
 		since_seen = 0.0
 		if state != State.CHASE and state != State.ATTACK:
 			_interrupt_cauldron_visit()
@@ -303,13 +334,19 @@ func _physics_process(delta: float) -> void:
 		_check_noise()
 	match state:
 		State.PATROL:
-			if cauldron_time == 0.0 and cauldron and cauldron_spot:
+			patrol_left -= delta
+			var back_from_trail := patrol_markers.is_empty() or (patrol_marker_index == 0 and patrol_direction < 0)
+			if cauldron_time == 0.0 and cauldron and cauldron_spot and back_from_trail:
 				_enter_state(State.CHECK_CAULDRON)
 				cauldron_time = CAULDRON_INTERVAL
 				cauldron_checkpoint = global_position
 				cauldron_stall_time = 0.0
+			elif patrol_left <= 0.0 and _can_sneak_toward_player():
+				_start_sneak()
 			else:
 				_patrol(delta)
+		State.SNEAK:
+			_sneak(delta)
 		State.CHECK_CAULDRON:
 			_check_cauldron(delta)
 		State.STIR:
@@ -342,13 +379,14 @@ func _start_patrol() -> void:
 	_enter_state(State.PATROL)
 	target = null
 	search_time = 0.0
+	patrol_left = patrol_before_sneak
 	chase_sound.stop()
 
 
 func _check_noise() -> void:
 	var origin := pending_noise
 	pending_noise = Vector3.INF
-	if state == State.CHASE or state == State.ATTACK or state == State.COOLDOWN:
+	if state in [State.CHASE, State.ATTACK, State.COOLDOWN, State.SNEAK]:
 		return
 	var query := PhysicsRayQueryParameters3D.create(_head_position(), origin + Vector3.UP * 0.18, 1, [get_rid(), observer.get_rid()] if is_instance_valid(observer) else [get_rid()])
 	var blocked := not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
@@ -356,14 +394,17 @@ func _check_noise() -> void:
 	if global_position.distance_squared_to(origin) > reach * reach:
 		return
 	_interrupt_cauldron_visit()
+	if _can_sneak_toward_player():
+		_start_sneak()
+		return
 	last_known_position = origin
 	_enter_state(State.INVESTIGATE, 17.0)
 
 
 func _chase(delta: float, perception_tick: bool) -> void:
-	if not is_instance_valid(target) or target.health == 0 or since_seen > 0.85:
+	if not is_instance_valid(target) or target.health == 0 or (target.is_hiding() and not target.is_peeking()) or since_seen > 0.85 or _at_spawn_summit(target):
 		chase_sound.stop()
-		_enter_state(State.HUNT, 15.0)
+		_start_sneak()
 		return
 	if perception_tick and grab_cooldown == 0.0 and basement and _can_grab_player():
 		_enter_state(State.ATTACK, attack_windup)
@@ -377,6 +418,10 @@ func _attack(delta: float) -> void:
 	_move_body(Vector3.ZERO, delta)
 	if not is_instance_valid(target) or target.health == 0:
 		_start_patrol()
+		return
+	if target.is_hiding():
+		chase_sound.stop()
+		_start_sneak()
 		return
 	_face_toward(target.global_position, delta)
 	_pose_upper_body(delta, 12.0)
@@ -521,18 +566,96 @@ func _interrupt_cauldron_visit() -> void:
 
 
 func _find_nearby_player() -> Player:
-	if not is_instance_valid(observer) or observer.health == 0:
+	if not _can_sneak_toward_player() or (observer.is_hiding() and not observer.is_peeking()):
 		return null
 	var eye := _head_position() + Vector3.UP * 0.1
-	var offset := observer.camera.global_position - eye
+	var view_position := observer.camera.global_position
+	var offset := view_position - eye
 	var distance := offset.length_squared()
-	if distance > sight_range * sight_range or absf(offset.y) > 4.5:
+	var range_limit := minf(sight_range, peek_detection_range) if observer.is_peeking() else sight_range
+	if distance > range_limit * range_limit or absf(offset.y) > 4.5:
 		return null
 	var forward := global_basis.z
 	if distance > 3.24 and forward.dot(offset.normalized()) < cos(deg_to_rad(vision_cone_degrees * 0.5)):
 		return null
-	var ray := PhysicsRayQueryParameters3D.create(eye, observer.camera.global_position, 1, [get_rid(), observer.get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(eye, view_position, 1, [get_rid(), observer.get_rid()])
 	return observer if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else null
+
+
+func _at_spawn_summit(player: Player) -> bool:
+	if not is_instance_valid(spawn_summit):
+		return false
+	var offset := player.global_position - spawn_summit.global_position
+	return offset.y > -5.0 and offset.slide(Vector3.UP).length_squared() < 22.0 * 22.0
+
+
+func _can_sneak_toward_player() -> bool:
+	return is_instance_valid(observer) and observer.health > 0 and not _at_spawn_summit(observer)
+
+
+func _start_sneak() -> void:
+	if not _can_sneak_toward_player():
+		_start_patrol()
+		return
+	_enter_state(State.SNEAK, sneak_duration)
+	target = null
+	sneak_goal = Vector3.INF
+	sneak_anchor = Vector3.INF
+	sneak_retarget = 0.0
+	sneak_step_left = 2.4
+	sneak_pause_left = 0.55
+	sneak_side = -sneak_side
+	sneak_cue_played = false
+
+
+func _sneak(delta: float) -> void:
+	if not _can_sneak_toward_player() or state_left <= 0.0:
+		_start_patrol()
+		return
+	var anchor := observer.get_sneak_approach()
+	if not sneak_cue_played and global_position.distance_squared_to(tracked_player_position) < 9.0 * 9.0:
+		get_tree().call_group("world_audio", "play_at", SNEAK_CUE, global_position + Vector3.UP, &"SFX", -16.0, 13.0, 0.68)
+		sneak_cue_played = true
+	if sneak_pause_left > 0.0:
+		sneak_pause_left -= delta
+		_move_body(Vector3.ZERO, delta)
+		_face_toward(anchor, delta, 2.0)
+		_rest_upper_body(delta)
+		return
+	sneak_step_left -= delta
+	if sneak_step_left <= 0.0:
+		sneak_step_left = 2.4
+		sneak_pause_left = 0.65
+	sneak_retarget -= delta
+	if sneak_retarget <= 0.0:
+		sneak_retarget = 0.85
+		var reached_goal := sneak_goal.is_finite() and global_position.distance_to(sneak_goal) < 0.9
+		if travel_stuck > 3.0:
+			sneak_side = -sneak_side
+		if not sneak_goal.is_finite() or sneak_anchor.distance_squared_to(anchor) > 0.75 * 0.75 or reached_goal or travel_stuck > 3.0:
+			sneak_anchor = anchor
+			sneak_goal = _choose_sneak_goal(anchor)
+	_travel_to(sneak_goal, delta)
+	_rest_upper_body(delta)
+
+
+func _choose_sneak_goal(anchor: Vector3) -> Vector3:
+	var map := navigation.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return global_position
+	var radial := (global_position - anchor).slide(Vector3.UP).normalized()
+	if radial.is_zero_approx():
+		radial = -global_basis.z
+	var distance := 3.5 if observer.is_hiding() else 2.5
+	for angle in [0.95 * sneak_side, -0.95 * sneak_side, 0.0]:
+		var flank: Vector3 = anchor + radial.rotated(Vector3.UP, angle) * distance
+		var point := NavigationServer3D.map_get_closest_point(map, flank)
+		if absf(point.y - anchor.y) > 2.0:
+			continue
+		var path := NavigationServer3D.map_get_path(map, global_position, point, true, navigation.navigation_layers)
+		if not path.is_empty() and path[-1].distance_to(point) < 0.7:
+			return point
+	return NavigationServer3D.map_get_closest_point(map, anchor)
 
 
 func _patrol(delta: float) -> void:
@@ -550,7 +673,9 @@ func _patrol(delta: float) -> void:
 			search_time = 0.0
 		progress_position = global_position
 		stuck_time = 0.0
-	if search_time == 0.0 or global_position.distance_to(search_goal) < 0.7:
+	var on_trail := not patrol_markers.is_empty() and roam_stage == 2 and not leaving_cauldron
+	var distance_to_goal := (search_goal - global_position).slide(Vector3.UP).length() if on_trail else global_position.distance_to(search_goal)
+	if search_time == 0.0 or distance_to_goal < 0.85:
 		search_goal = _choose_roaming_goal(map)
 		search_time = 1.0
 	_travel_to(search_goal, delta)
@@ -574,6 +699,8 @@ func _choose_roaming_goal(map: RID) -> Vector3:
 			if global_position.distance_to(exit_goal) > 1.5:
 				return exit_goal
 			roam_stage = 2
+	if not patrol_markers.is_empty():
+		return _next_trail_goal(map)
 	for attempt in 20:
 		var woods := get_tree().get_first_node_in_group("roaming_woods") as NavigationRegion3D
 		var candidate := NavigationServer3D.region_get_random_point(woods.get_region_rid(), navigation.navigation_layers, true) if woods else NavigationServer3D.map_get_random_point(map, navigation.navigation_layers, true)
@@ -584,6 +711,17 @@ func _choose_roaming_goal(map: RID) -> Vector3:
 		if path.size() > 1 and path[path.size() - 1].distance_to(candidate) < 0.8:
 			return candidate
 	return NavigationServer3D.map_get_closest_point(map, global_position)
+
+
+func _next_trail_goal(map: RID) -> Vector3:
+	var goal := NavigationServer3D.map_get_closest_point(map, patrol_markers[patrol_marker_index].global_position)
+	if (goal - global_position).slide(Vector3.UP).length() < 0.9 and patrol_markers.size() > 1:
+		var next := patrol_marker_index + patrol_direction
+		if next < 0 or next >= patrol_markers.size():
+			patrol_direction = -patrol_direction
+		patrol_marker_index += patrol_direction
+		goal = NavigationServer3D.map_get_closest_point(map, patrol_markers[patrol_marker_index].global_position)
+	return goal
 
 func _rest_upper_body(delta: float) -> void:
 	if not near_pose or pose_elapsed < delta:
@@ -604,7 +742,7 @@ func _find_illuminating_beam(high_only := false) -> SpotLight3D:
 		if not _beam_is_on(beam) or (high_only and beam.mode != Flashlight.Mode.HIGH):
 			continue
 		var player := beam.owner as Player
-		if player == null or player.health == 0 or not player.is_in_group("player"):
+		if player == null or player.health == 0 or player.is_hiding() or not player.is_in_group("player"):
 			continue
 
 		var exclusions: Array[RID] = [player.get_rid(), get_rid()]
@@ -748,9 +886,20 @@ func _finish_eye_drop() -> void:
 func _finish_defeat(player: Player) -> void:
 	if defeat_eye:
 		_finish_eye_drop()
-	$Model.hide()
+	_show_defeated_model()
 	if is_instance_valid(player):
 		player.show_interaction_message("Baba Roga dropped her eye.")
+
+
+func _show_defeated_model() -> void:
+	model.rotation.z = -1.49
+	model.visible = not AdventureInventory.quest_complete(AdventureInventory.PHOTO_QUEST)
+
+
+func photo_subject_points() -> PackedVector3Array:
+	if not model.is_visible_in_tree():
+		return PackedVector3Array()
+	return PackedVector3Array([_head_position(), skeleton.to_global(skeleton.get_bone_global_pose(chest_bone).origin)])
 
 
 func _set_defeated() -> void:
@@ -803,6 +952,8 @@ func _player_feet() -> Vector3:
 
 
 func _can_grab_player() -> bool:
+	if not is_instance_valid(target) or target.is_hiding():
+		return false
 	if global_position.distance_squared_to(_player_feet()) > GRAB_RANGE * GRAB_RANGE:
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, target.global_position)
@@ -976,8 +1127,7 @@ func _current_chase_speed() -> float:
 func _travel_to(goal: Vector3, delta: float) -> void:
 	for door: Node3D in cached_doors:
 		var center: Vector3 = door.pivot.to_global(Vector3(0.65, 1.0, -0.1))
-		if not door.is_open and not door.locked and center.distance_to(global_position + Vector3.UP) < 2.0:
-			door.toggle(false)
+		if center.distance_to(global_position + Vector3.UP) < 2.0 and door.open_for_baba_roga(self):
 			door_pose_left = 0.52
 	var map := navigation.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
@@ -990,7 +1140,12 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	if basement_approach:
 		var offset := global_position - basement_approach.global_position
 		near_stair_corner = absf(offset.y) < 0.35 and offset.length_squared() < 16.0
-	navigation.path_desired_distance = 0.28 if near_stair_corner else roam_path_distance
+	if state in [State.PATROL, State.SNEAK] and not patrol_markers.is_empty() and roam_stage == 2 and not near_stair_corner:
+		navigation.path_desired_distance = 0.36
+		navigation.path_postprocessing = NavigationPathQueryParameters3D.PATH_POSTPROCESSING_EDGECENTERED
+	else:
+		navigation.path_desired_distance = 0.28 if near_stair_corner else roam_path_distance
+		navigation.path_postprocessing = NavigationPathQueryParameters3D.PATH_POSTPROCESSING_CORRIDORFUNNEL
 	if retarget_time <= 0.0 and navigation.target_position.distance_to(goal) > target_tolerance:
 		navigation.target_position = goal
 		retarget_time = RETARGET_INTERVAL if distance_to_observer < 20.0 else 0.65
@@ -1020,6 +1175,8 @@ func _movement_speed() -> float:
 	var speed := _current_chase_speed() if state == State.CHASE else patrol_speed
 	if state == State.HUNT or state == State.INVESTIGATE:
 		speed = hunt_speed
+	if state == State.SNEAK:
+		speed = sneak_speed
 	if state == State.FLEE:
 		speed = maxf(speed, 8.0)
 	return speed

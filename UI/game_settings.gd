@@ -21,7 +21,7 @@ const QUALITY_PRESETS := [
 ]
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
-	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "interact":KEY_E, "flashlight_toggle":KEY_F}
+	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "interact":KEY_E, "flashlight_toggle":KEY_F, "camera_mode":KEY_C}
 
 var defaults := {}
 var values := {}
@@ -263,6 +263,8 @@ func _process(delta: float) -> void:
 func open_pause() -> void:
 	if get_tree().paused:
 		return
+	player.set_camcorder_active(false)
+	player.cancel_peek()
 	previous_mouse_mode = Input.mouse_mode
 	menu_open = true
 	get_tree().paused = true

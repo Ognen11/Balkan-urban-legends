@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Items/blinding_despair.tscn" id="Despair"]
 [ext_resource type="Texture2D" path="res://Textures/wood_shutter_diff_1k.jpg" id="Wood"]
+[ext_resource type="PackedScene" path="res://Items/salt_jar.tscn" id="Salt"]
 
 [sub_resource type="StandardMaterial3D" id="Oak"]
 albedo_color = Color(0.47, 0.33, 0.22, 1)
@@ -81,6 +82,9 @@ position = Vector3(0, 0.945, 0.015)
 shape = SubResource("Collision")
 
 [node name="BlindingDespair" parent="." instance=ExtResource("Despair")]
+position = Vector3(0.19, 1.845, -0.23)
+
+[node name="SaltJar" parent="." instance=ExtResource("Salt")]
 position = Vector3(0.19, 1.195, -0.23)
 
 [node name="Backboard0" type="MeshInstance3D" parent="."]

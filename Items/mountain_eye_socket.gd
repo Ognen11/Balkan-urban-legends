@@ -1,55 +1,41 @@
 extends Area3D
 
-const EYE := preload("res://Items/baba_roga_eye_model.tscn")
 const DREKAVAC := "res://Drekavac.tscn"
 
-var offering := false
+@onready var ritual_light: OmniLight3D = $BlueLight
+@onready var whispers: AudioStreamPlayer3D = $RitualWhispers
+var opening := false
+
+
+func _ready() -> void:
+	var clip := whispers.stream.duplicate() as AudioStreamMP3
+	clip.loop = true
+	whispers.stream = clip
+	whispers.play()
 
 
 func interaction_prompt(key_label: String) -> String:
-	if offering:
+	if opening:
 		return "The hollow is opening…"
-	if AdventureInventory.eye_offered:
+	if AdventureInventory.all_scroll_quests_complete():
 		return "%s  Enter Drekavac" % key_label
-	if AdventureInventory.find(&"baba_roga_eye") >= 0:
-		return "%s  Drop Baba Roga's Eye into the hollow" % key_label
-	return "The glowing hollow needs Baba Roga's Eye"
+	return "Complete the scroll's quests (%d / %d)" % [AdventureInventory.scroll_quest_count(), AdventureInventory.SCROLL_QUESTS.size()]
 
 
 func interact(player: CharacterBody3D) -> void:
-	if offering:
+	if opening:
 		return
-	if AdventureInventory.eye_offered:
-		_travel(player)
+	if not AdventureInventory.all_scroll_quests_complete():
+		player.show_interaction_message(interaction_prompt(""))
 		return
-	if AdventureInventory.find(&"baba_roga_eye") < 0:
-		player.show_interaction_message("Bring Baba Roga's Eye to the glowing hollow.")
+	opening = true
+	var normal_energy := ritual_light.light_energy
+	var ritual := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	ritual.tween_property(ritual_light, "light_energy", 3.0, 0.65)
+	await ritual.finished
+	if is_instance_valid(player) and player.health > 0 and get_tree().change_scene_to_file(DREKAVAC) == OK:
 		return
-
-	offering = true
-	var eye := EYE.instantiate() as Node3D
-	add_child(eye)
-	eye.position = Vector3(0, 1.06, 0)
-	eye.rotation = Vector3(-0.42, 0.3, 0)
-	var fall := create_tween().set_parallel()
-	fall.tween_property(eye, "position:y", 0.12, 0.78).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(eye, "rotation:x", -3.1, 0.78)
-	fall.tween_property($BlueLight, "light_energy", 3.0, 0.78)
-	await fall.finished
-	eye.queue_free()
-	offering = false
-	$BlueLight.light_energy = 1.0
-	if is_instance_valid(player):
-		_travel(player)
-
-
-func _travel(player: CharacterBody3D) -> void:
-	var slot := AdventureInventory.find(&"baba_roga_eye")
-	if not AdventureInventory.eye_offered and slot < 0:
-		return
-	if get_tree().change_scene_to_file(DREKAVAC) != OK:
+	opening = false
+	ritual_light.light_energy = normal_energy
+	if is_instance_valid(player) and player.health > 0:
 		player.show_interaction_message("The hollow could not open.")
-		return
-	if not AdventureInventory.eye_offered:
-		AdventureInventory.consume(slot)
-		AdventureInventory.eye_offered = true

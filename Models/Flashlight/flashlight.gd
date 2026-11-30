@@ -33,6 +33,10 @@ func cycle_mode() -> void:
 	_set_mode((mode + 1) % 3)
 
 
+func switch_off() -> void:
+	_set_mode(Mode.OFF)
+
+
 func _set_mode(next_mode: int) -> void:
 	mode = next_mode as Mode
 	visible = mode != Mode.OFF

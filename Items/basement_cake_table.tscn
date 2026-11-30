@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
+[ext_resource type="Texture2D" path="res://Textures/wood_shutter_diff_1k.jpg" id="Wood"]
+[ext_resource type="FontFile" path="res://UI/Fonts/UnifrakturMaguntia-Book.ttf" id="Gothic"]
+
+[sub_resource type="StandardMaterial3D" id="TableMaterial"]
+albedo_color = Color(0.45, 0.34, 0.29, 1)
+albedo_texture = ExtResource("Wood")
+roughness = 0.89
+
+[sub_resource type="BoxMesh" id="WoodBox"]
+material = SubResource("TableMaterial")
+
+[sub_resource type="BoxShape3D" id="TableCollision"]
+size = Vector3(1.35, 0.78, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="SpongeMaterial"]
+albedo_color = Color(0.38, 0.19, 0.09, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="IcingMaterial"]
+albedo_color = Color(0.94, 0.83, 0.67, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="PlateMaterial"]
+albedo_color = Color(0.35, 0.38, 0.41, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="PaperMaterial"]
+albedo_color = Color(0.82, 0.69, 0.47, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Plate"]
+material = SubResource("PlateMaterial")
+top_radius = 0.244
+bottom_radius = 0.214
+height = 0.025
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="Sponge"]
+material = SubResource("SpongeMaterial")
+top_radius = 0.192
+bottom_radius = 0.19
+height = 0.144
+radial_segments = 28
+
+[sub_resource type="CylinderMesh" id="Icing"]
+material = SubResource("IcingMaterial")
+top_radius = 0.187
+bottom_radius = 0.196
+height = 0.032
+radial_segments = 28
+
+[sub_resource type="BoxMesh" id="Paper"]
+material = SubResource("PaperMaterial")
+size = Vector3(0.25, 0.005, 0.12)
+
+[sub_resource type="BoxShape3D" id="NoteReach"]
+size = Vector3(0.32, 0.15, 0.22)
+
+[node name="CakeTable" type="StaticBody3D"]
+
+[node name="Tabletop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.735, 0)
+scale = Vector3(1.35, 0.09, 0.75)
+mesh = SubResource("WoodBox")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.57, 0.35, -0.28)
+scale = Vector3(0.096, 0.70, 0.096)
+mesh = SubResource("WoodBox")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+position = Vector3(0.57, 0.35, -0.28)
+scale = Vector3(0.096, 0.70, 0.096)
+mesh = SubResource("WoodBox")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.57, 0.35, 0.28)
+scale = Vector3(0.096, 0.70, 0.096)
+mesh = SubResource("WoodBox")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+position = Vector3(0.57, 0.35, 0.28)
+scale = Vector3(0.096, 0.70, 0.096)
+mesh = SubResource("WoodBox")
+
+[node name="TableCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.39, 0)
+shape = SubResource("TableCollision")
+
+[node name="Cake" type="Node3D" parent="."]
+position = Vector3(0.05, 0.78, 0)
+
+[node name="Plate" type="MeshInstance3D" parent="Cake"]
+position = Vector3(0, 0.0125, 0)
+mesh = SubResource("Plate")
+
+[node name="CakeLayers" type="MeshInstance3D" parent="Cake"]
+position = Vector3(0, 0.095, 0)
+mesh = SubResource("Sponge")
+
+[node name="Filling" type="MeshInstance3D" parent="Cake"]
+position = Vector3(0, 0.091, 0)
+scale = Vector3(1.005, 0.47, 1.005)
+mesh = SubResource("Icing")
+
+[node name="Frosting" type="MeshInstance3D" parent="Cake"]
+position = Vector3(0, 0.167, 0)
+mesh = SubResource("Icing")
+
+[node name="CakeNote" type="Area3D" parent="Cake" groups=["pickup"]]
+position = Vector3(0, 0.187, 0)
+rotation = Vector3(0, -0.11, 0)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("Pickup")
+item_id = &"cake_note"
+display_name = "Birthday Note"
+
+[node name="Paper" type="MeshInstance3D" parent="Cake/CakeNote"]
+mesh = SubResource("Paper")
+
+[node name="Inscription" type="Label3D" parent="Cake/CakeNote"]
+position = Vector3(0, 0.004, 0)
+rotation = Vector3(-1.570796, 0, 0)
+pixel_size = 0.001
+modulate = Color(0.19, 0.08, 0.05, 1)
+outline_size = 0
+font = ExtResource("Gothic")
+font_size = 20
+text = "Happy birthday Lilith!"
+
+[node name="Reach" type="CollisionShape3D" parent="Cake/CakeNote"]
+shape = SubResource("NoteReach")

@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/hiding_spot.gd" id="Hiding"]
+[ext_resource type="Texture2D" path="res://Textures/wood/weathered_planks_diff_1k.jpg" id="Planks"]
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(1.66, 2.02, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="Walnut"]
+albedo_color = Color(0.32, 0.21, 0.14, 1)
+albedo_texture = ExtResource("Planks")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.23, 0.135, 0.085, 1)
+albedo_texture = ExtResource("Planks")
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.42, 0.31, 0.16, 1)
+metallic = 0.7
+roughness = 0.49
+
+[sub_resource type="StandardMaterial3D" id="Linen"]
+albedo_color = Color(0.33, 0.35, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Coat"]
+albedo_color = Color(0.28, 0.17, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Board"]
+
+[sub_resource type="SphereMesh" id="Knob"]
+material = SubResource("Metal")
+radius = 0.034
+height = 0.068
+radial_segments = 12
+rings = 6
+
+[node name="ClothingCabinet" type="StaticBody3D" groups=["interactable", "hiding_spot"]]
+script = ExtResource("Hiding")
+spot_name = "clothing cabinet"
+cover_swings = Array[Vector3]([Vector3(0, -1.12, 0), Vector3(0, 1.12, 0)])
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.01, 0)
+shape = SubResource("Collision")
+
+[node name="Seats" type="Node3D" parent="."]
+
+[node name="LeftSeat" type="Marker3D" parent="Seats"]
+position = Vector3(-0.37, 1.29, 0.14)
+rotation = Vector3(0, 4.16, 0)
+
+[node name="RightSeat" type="Marker3D" parent="Seats"]
+position = Vector3(0.37, 1.29, 0.14)
+rotation = Vector3(0, 2.12, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.16)
+
+[node name="Covers" type="Node3D" parent="."]
+
+[node name="LeftHinge" type="Node3D" parent="Covers"]
+position = Vector3(-0.762, 1.04, 0.375)
+
+[node name="RightHinge" type="Node3D" parent="Covers"]
+position = Vector3(0.762, 1.04, 0.375)
+
+[node name="LeftSide" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 1.02, 0)
+scale = Vector3(0.065, 1.92, 0.73)
+material_override = SubResource("Walnut")
+mesh = SubResource("Board")
+
+[node name="RightSide" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 1.02, 0)
+scale = Vector3(0.065, 1.92, 0.73)
+material_override = SubResource("Walnut")
+mesh = SubResource("Board")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.02, -0.36)
+scale = Vector3(1.59, 1.92, 0.055)
+material_override = SubResource("Walnut")
+mesh = SubResource("Board")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.105, 0)
+scale = Vector3(1.7, 0.21, 0.79)
+material_override = SubResource("Trim")
+mesh = SubResource("Board")
+
+[node name="Cornice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.99, 0)
+scale = Vector3(1.72, 0.095, 0.79)
+material_override = SubResource("Trim")
+mesh = SubResource("Board")
+
+[node name="TopShelf" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.8, -0.012)
+scale = Vector3(1.52, 0.052, 0.69)
+material_override = SubResource("Walnut")
+mesh = SubResource("Board")
+
+[node name="ClothesRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.7, -0.22)
+scale = Vector3(1.51, 0.026, 0.025)
+material_override = SubResource("Metal")
+mesh = SubResource("Board")
+
+[node name="Coat" type="MeshInstance3D" parent="."]
+position = Vector3(-0.47, 1.2999999999999998, -0.23)
+scale = Vector3(0.205, 0.68, 0.056)
+material_override = SubResource("Coat")
+mesh = SubResource("Board")
+
+[node name="CoatShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(-0.47, 1.58, -0.228)
+scale = Vector3(0.305, 0.135, 0.062)
+material_override = SubResource("Coat")
+mesh = SubResource("Board")
+
+[node name="CoatSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(-0.354, 1.44, -0.23)
+rotation = Vector3(0, 0, 0.16)
+scale = Vector3(0.076, 0.31, 0.058)
+material_override = SubResource("Coat")
+mesh = SubResource("Board")
+
+[node name="Shirt" type="MeshInstance3D" parent="."]
+position = Vector3(-0.13, 1.375, -0.23)
+scale = Vector3(0.205, 0.53, 0.056)
+material_override = SubResource("Linen")
+mesh = SubResource("Board")
+
+[node name="ShirtShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(-0.13, 1.58, -0.228)
+scale = Vector3(0.305, 0.135, 0.062)
+material_override = SubResource("Linen")
+mesh = SubResource("Board")
+
+[node name="ShirtSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(-0.013999999999999999, 1.44, -0.23)
+rotation = Vector3(0, 0, 0.16)
+scale = Vector3(0.076, 0.31, 0.058)
+material_override = SubResource("Linen")
+mesh = SubResource("Board")
+
+[node name="Apron" type="MeshInstance3D" parent="."]
+position = Vector3(0.38, 1.2799999999999998, -0.23)
+scale = Vector3(0.205, 0.72, 0.056)
+material_override = SubResource("Linen")
+mesh = SubResource("Board")
+
+[node name="ApronShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(0.38, 1.58, -0.228)
+scale = Vector3(0.305, 0.135, 0.062)
+material_override = SubResource("Linen")
+mesh = SubResource("Board")
+
+[node name="ApronSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(0.496, 1.44, -0.23)
+rotation = Vector3(0, 0, 0.16)
+scale = Vector3(0.076, 0.31, 0.058)
+material_override = SubResource("Linen")
+mesh = SubResource("Board")
+
+[node name="Door" type="MeshInstance3D" parent="Covers/LeftHinge"]
+position = Vector3(0.368, 0, 0)
+scale = Vector3(0.734, 1.65, 0.066)
+material_override = SubResource("Walnut")
+mesh = SubResource("Board")
+
+[node name="UpperPanel" type="MeshInstance3D" parent="Covers/LeftHinge"]
+position = Vector3(0.368, 0.39, 0.038)
+scale = Vector3(0.57, 0.67, 0.021)
+material_override = SubResource("Trim")
+mesh = SubResource("Board")
+
+[node name="LowerPanel" type="MeshInstance3D" parent="Covers/LeftHinge"]
+position = Vector3(0.368, -0.42, 0.038)
+scale = Vector3(0.57, 0.67, 0.021)
+material_override = SubResource("Trim")
+mesh = SubResource("Board")
+
+[node name="Handle" type="MeshInstance3D" parent="Covers/LeftHinge"]
+position = Vector3(0.632, -0.06, 0.076)
+mesh = SubResource("Knob")
+
+[node name="Door" type="MeshInstance3D" parent="Covers/RightHinge"]
+position = Vector3(-0.368, 0, 0)
+scale = Vector3(0.734, 1.65, 0.066)
+material_override = SubResource("Walnut")
+mesh = SubResource("Board")
+
+[node name="UpperPanel" type="MeshInstance3D" parent="Covers/RightHinge"]
+position = Vector3(-0.368, 0.39, 0.038)
+scale = Vector3(0.57, 0.67, 0.021)
+material_override = SubResource("Trim")
+mesh = SubResource("Board")
+
+[node name="LowerPanel" type="MeshInstance3D" parent="Covers/RightHinge"]
+position = Vector3(-0.368, -0.42, 0.038)
+scale = Vector3(0.57, 0.67, 0.021)
+material_override = SubResource("Trim")
+mesh = SubResource("Board")
+
+[node name="Handle" type="MeshInstance3D" parent="Covers/RightHinge"]
+position = Vector3(-0.632, -0.06, 0.076)
+mesh = SubResource("Knob")

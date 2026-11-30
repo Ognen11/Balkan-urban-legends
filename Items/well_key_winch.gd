@@ -1,0 +1,43 @@
+extends Node3D
+
+@export var hoist_seconds := 2.8
+@onready var key = $HouseKey
+@onready var rope: MeshInstance3D = $Rope
+@onready var anchor: Marker3D = $RopeAnchor
+@onready var top: Marker3D = $KeyPickupPoint
+@onready var bottom: Vector3 = key.position
+var progress := 0.0
+
+
+func _ready() -> void:
+	add_to_group("interactable")
+	_update_rope()
+
+
+func interaction_prompt(key_label: String) -> String:
+	if key.collected:
+		return "The well rope is empty."
+	if progress >= 1.0:
+		return "%s  Take the house key" % key_label
+	return "Hold %s  Haul up the well rope (%d%%)" % [key_label, floori(progress * 100.0)]
+
+
+func hold_interact(delta: float) -> void:
+	if key.collected or progress >= 1.0:
+		return
+	progress = minf(1.0, progress + delta / hoist_seconds)
+	key.position = bottom.lerp(top.position, smoothstep(0.0, 1.0, progress))
+	_update_rope()
+	if progress >= 1.0:
+		key.set_available(true)
+
+
+func interact(player: CharacterBody3D) -> void:
+	if progress >= 1.0 and not key.collected and not key.collect(player):
+		player.show_interaction_message("Make room for the house key.")
+
+
+func _update_rope() -> void:
+	var end: Vector3 = key.position + Vector3.UP * 0.11
+	rope.position = (anchor.position + end) * 0.5
+	rope.scale.y = anchor.position.y - end.y

@@ -10,7 +10,7 @@
 radius = 0.29
 height = 2.05
 
-[node name="BabaRoga" type="CharacterBody3D" groups=["baba_roga"]]
+[node name="BabaRoga" type="CharacterBody3D" groups=["baba_roga", "baba_roga_photo_subject"]]
 floor_snap_length = 0.5
 script = ExtResource("Reaction")
 

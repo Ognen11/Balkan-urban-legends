@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://Items/mountain_eye_glow.gdshader" id="Glow"]
 [ext_resource type="Texture2D" path="res://Textures/gray_rocks_diff_1k.jpg" id="Stone"]
 [ext_resource type="Texture2D" path="res://Models/Player/Emotes/smoke_puff.png" id="Wisp"]
+[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/creepyswhispers.mp3" id="RitualWhispers"]
 
 [sub_resource type="StandardMaterial3D" id="WeatheredStone"]
 albedo_color = Color(0.56, 0.59, 0.65, 1)
@@ -80,6 +81,15 @@ script = ExtResource("Socket")
 [node name="Reach" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.36, 0)
 shape = SubResource("Reach")
+
+[node name="RitualWhispers" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 0.63, 0)
+stream = ExtResource("RitualWhispers")
+volume_db = -12.0
+unit_size = 4.0
+max_distance = 18.0
+panning_strength = 0.75
+bus = &"Ambience"
 
 [node name="Pedestal" type="CSGCylinder3D" parent="."]
 position = Vector3(0, 0.21, 0)

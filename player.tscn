@@ -14,8 +14,16 @@
 [ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
 [ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
 [ext_resource type="Script" uid="uid://bvwpb61jfu75k" path="res://SFX/world_audio.gd" id="WorldAudio"]
+[ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
+[ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
+[ext_resource type="Script" path="res://UI/vital_meters.gd" id="Vitals"]
+[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
+
+[sub_resource type="ShaderMaterial" id="MentalHealthBlurMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("MentalHealthBlur")
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_qxqpu"]
 dof_blur_far_enabled = true
@@ -29,13 +37,6 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.58, 0.45, 0.44, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="HealthFill"]
-bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -124,55 +125,37 @@ stream = ExtResource("DamageSound")
 unit_size = 1.7
 max_distance = 9.0
 
-[node name="HealthHUD" type="CanvasLayer" parent="." unique_id=1161722183]
+[node name="CaptureScream" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("CaptureScream")
+volume_db = -8.0
+bus = &"Voice/Monster"
 
-[node name="HealthBar" type="ProgressBar" parent="HealthHUD" unique_id=736020065]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 244.0
-offset_bottom = 52.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("HealthBackground")
-theme_override_styles/fill = SubResource("HealthFill")
-value = 100.0
-show_percentage = false
+[node name="MentalHealthFX" type="CanvasLayer" parent="."]
+layer = 1
+visible = false
 
-[node name="HealthLabel" type="Label" parent="HealthHUD/HealthBar" unique_id=2139004064]
-layout_mode = 1
+[node name="ScreenCopy" type="BackBufferCopy" parent="MentalHealthFX"]
+copy_mode = 2
+
+[node name="Blur" type="ColorRect" parent="MentalHealthFX"]
+material = SubResource("MentalHealthBlurMaterial")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_outline_color = Color(0.07, 0.03, 0.04, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "HEALTH   100 / 100"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="MentalHealthBar" type="ProgressBar" parent="HealthHUD" unique_id=919125819]
-offset_left = 24.0
-offset_top = 60.0
-offset_right = 244.0
-offset_bottom = 88.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("HealthBackground")
-theme_override_styles/fill = SubResource("HealthFill")
-step = 0.1
-value = 50.0
-show_percentage = false
 
-[node name="MentalHealthLabel" type="Label" parent="HealthHUD/MentalHealthBar" unique_id=169411745]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.03, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 15
-text = "MENTAL HEALTH   50.0 / 100"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Camcorder" parent="." instance=ExtResource("Camcorder")]
+
+[node name="HealthHUD" type="CanvasLayer" parent="." unique_id=1161722183]
+layer = 3
+
+[node name="VitalMeters" type="Control" parent="HealthHUD"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 304.0
+offset_bottom = 130.0
+mouse_filter = 2
+script = ExtResource("Vitals")
 
 [node name="Crosshair" type="Panel" parent="HealthHUD" unique_id=178150010]
 anchors_preset = 8
@@ -446,7 +429,7 @@ size_flags_horizontal = 4
 text = "Try Again"
 
 [node name="AdventureHUD" type="CanvasLayer" parent="." unique_id=481247410]
-layer = 2
+layer = 4
 
 [node name="AdventureMenu" type="Control" parent="AdventureHUD" unique_id=77452620]
 layout_mode = 3

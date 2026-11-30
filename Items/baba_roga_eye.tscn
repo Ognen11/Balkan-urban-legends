@@ -13,7 +13,7 @@ monitoring = false
 script = ExtResource("Pickup")
 item_id = &"baba_roga_eye"
 display_name = "Baba Roga's Eye"
-pickup_message = "Take the eye to the glowing hollow on the smaller mountain, west of the house."
+pickup_message = "You took Baba Roga's eye."
 
 [node name="EyeModel" parent="." instance=ExtResource("Model")]
 position = Vector3(0, 0.13, 0)

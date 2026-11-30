@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/hiding_spot.gd" id="Hiding"]
+[ext_resource type="PackedScene" path="res://Models/Hiding/Trashcan.glb" id="Model"]
+
+[sub_resource type="CylinderShape3D" id="Collision"]
+radius = 0.31
+height = 0.92
+
+[node name="Trashcan" type="StaticBody3D" node_paths=PackedStringArray("imported_lid") groups=["interactable", "hiding_spot"]]
+script = ExtResource("Hiding")
+spot_name = "trashcan"
+cover_swings = Array[Vector3]([Vector3(-1.56, 0, 0)])
+imported_lid = NodePath("Model/TrashcanLid")
+snap_to_terrain = true
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.46, 0)
+shape = SubResource("Collision")
+
+[node name="Seats" type="Node3D" parent="."]
+
+[node name="Seat" type="Marker3D" parent="Seats"]
+position = Vector3(0, 0.926, -0.07)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.04)
+
+[node name="Covers" type="Node3D" parent="."]
+
+[node name="Hinge" type="Node3D" parent="Covers"]
+position = Vector3(0, 0.90, -0.27)

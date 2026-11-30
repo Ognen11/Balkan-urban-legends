@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Campsite/FoldingWoodenStool.glb" id="Stool"]
+[ext_resource type="PackedScene" path="res://Models/Campsite/StoneFirePit.glb" id="FirePit"]
+[ext_resource type="PackedScene" path="res://Models/Campsite/WoodenPicnicTable.glb" id="PicnicTable"]
+[ext_resource type="PackedScene" path="res://Models/Campsite/WoodenCrate.glb" id="Crate"]
+[ext_resource type="Script" path="res://Items/campsite_crate.gd" id="CrateScript"]
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
+
+[sub_resource type="BoxShape3D" id="StoolCollision"]
+size = Vector3(0.52, 0.43, 0.52)
+
+[sub_resource type="CylinderShape3D" id="FirePitCollision"]
+radius = 0.7
+height = 0.34
+
+[sub_resource type="BoxShape3D" id="TableCollision"]
+size = Vector3(2.22, 0.74, 3.0)
+
+[sub_resource type="BoxShape3D" id="CrateCollision"]
+size = Vector3(0.53, 0.4, 1.15)
+
+[sub_resource type="BoxShape3D" id="LighterReach"]
+size = Vector3(0.24, 0.18, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="LighterCaseMaterial"]
+albedo_color = Color(0.53, 0.15, 0.08, 1)
+metallic = 0.36
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="LighterCapMaterial"]
+albedo_color = Color(0.69, 0.62, 0.47, 1)
+metallic = 0.63
+roughness = 0.37
+
+[sub_resource type="BoxMesh" id="LighterCase"]
+size = Vector3(0.058, 0.025, 0.063)
+material = SubResource("LighterCaseMaterial")
+
+[sub_resource type="BoxMesh" id="LighterCap"]
+size = Vector3(0.057, 0.026, 0.024)
+material = SubResource("LighterCapMaterial")
+
+[node name="Campsite" type="Node3D"]
+
+[node name="FoldingWoodenStool" type="StaticBody3D" parent="."]
+position = Vector3(-1.75, 0, 0.45)
+rotation = Vector3(0, -0.35, 0)
+
+[node name="Model" parent="FoldingWoodenStool" instance=ExtResource("Stool")]
+
+[node name="Collision" type="CollisionShape3D" parent="FoldingWoodenStool"]
+position = Vector3(0, 0.215, 0)
+shape = SubResource("StoolCollision")
+
+[node name="StoneFirePit" type="StaticBody3D" parent="."]
+
+[node name="Model" parent="StoneFirePit" instance=ExtResource("FirePit")]
+
+[node name="Collision" type="CollisionShape3D" parent="StoneFirePit"]
+position = Vector3(0, 0.17, 0)
+shape = SubResource("FirePitCollision")
+
+[node name="WoodenPicnicTable" type="StaticBody3D" parent="."]
+position = Vector3(2.7, 0, -0.95)
+rotation = Vector3(0, 0.28, 0)
+
+[node name="Model" parent="WoodenPicnicTable" instance=ExtResource("PicnicTable")]
+
+[node name="Collision" type="CollisionShape3D" parent="WoodenPicnicTable"]
+position = Vector3(0, 0.37, 0)
+shape = SubResource("TableCollision")
+
+[node name="WoodenCrate" type="StaticBody3D" parent="." groups=["interactable"]]
+position = Vector3(-0.65, 0, 1.58)
+rotation = Vector3(0, -0.75, 0)
+script = ExtResource("CrateScript")
+
+[node name="CrateModel" parent="WoodenCrate" instance=ExtResource("Crate")]
+
+[node name="LidHinge" type="Node3D" parent="WoodenCrate"]
+position = Vector3(0.225, 0.42, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="WoodenCrate"]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("CrateCollision")
+
+[node name="Lighter" type="Area3D" parent="WoodenCrate" groups=["pickup"]]
+position = Vector3(-0.055, 0.33, 0.13)
+rotation = Vector3(0, -0.4, 0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("Pickup")
+item_id = &"lighter"
+display_name = "Lighter"
+available = false
+
+[node name="Case" type="MeshInstance3D" parent="WoodenCrate/Lighter"]
+mesh = SubResource("LighterCase")
+
+[node name="Cap" type="MeshInstance3D" parent="WoodenCrate/Lighter"]
+position = Vector3(0, 0, -0.041)
+mesh = SubResource("LighterCap")
+
+[node name="Reach" type="CollisionShape3D" parent="WoodenCrate/Lighter"]
+position = Vector3(0, 0.071, 0)
+shape = SubResource("LighterReach")

@@ -4,16 +4,20 @@ A Godot 4.7 horror game with two levels. Open `baba_roga.tscn` or `Drekavac.tscn
 
 ## Baba Roga level
 
-Open the summit chest for the flashlight and scroll. Equip Blinding Despair from the basement and throw it near Baba Roga. The bottle shatters on impact and leaves vapor that can blind her if she walks into it. Use the flashlight's high beam while she's blinded. After she drops her eye, take it to the glowing hollow on the smaller mountain to enter Drekavac.
+Open the summit chest for the flashlight and scroll. Hold **E** at the well to raise the key, then use it to unlock the house. Collect the salt and birthday note in the basement, take the lighter from the campsite crate, and photograph Baba Roga with the VHS-style camcorder. A successful photo needs a clear, unobstructed view of her within range. After all four quests are complete, **check the scroll** appears on screen. Open the scroll to see the map and follow its red X to the ritual at the glowing hollow on the western mountain. The ritual opens the way to Drekavac.
 
-Baba Roga investigates sounds, searches where she last saw the player, and can follow the player through the house. She checks the basement cauldron on a 90-second schedule. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry.
+Baba Roga patrols the rock trail, searches around the campsite, and visits the ritual site. She can track the player's position and sneak in for an ambush. She can also open the house door while it is locked to the player. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry. Blinding Despair and the flashlight's high beam can help you survive.
 
-Doors, footsteps, ambient sounds, and Baba Roga's voice use spatial audio. Walls and closed doors muffle sounds. The settings menu has independent volume controls for Master, SFX, Ambience, Music, and Voice/Monster.
+Two trash cans sit in front of the house, one at the campsite, and one along the trail. Each has one seat. The house wardrobe has two seats. Hold the right mouse button to peek while hiding. Baba Roga can spot you peeking at close range.
+
+Sanity below 20 increases blur and head bob. At zero sanity, you begin losing health. Drag items between slots to reorganize the monochrome inventory and hotbar. Spatial audio includes screams during capture and whispers as you approach the ritual. The settings menu has independent volume controls for Master, SFX, Ambience, Music, and Voice/Monster.
 
 ### Editing the house and grounds
 
 - In `baba_roga.tscn`, expand **BabaRogasHouse → YardDressing** for exterior props, vegetation, lighting, and decals. Open **WallDetails** inside that branch for chipped plaster, exposed masonry, stone door and window trim, and damp stains.
 - Open **BabaRogasHouse → HouseDread** for interior props, including the refuge screen, rocking chair, table settings, and family photos. The scenery is saved as editable nodes. At runtime, compatible static props and vegetation are batched and Terrain3D trunk collision is streamed around the player.
+- Select **Terrain3D** to edit the painted forest. The tree asset uses three distance-based levels of detail. Trunk collision uses the painted instances.
+- The scroll uses Newsreader with a red Nosifer warning. To replace the portrait, swap the texture at `Items/baba_roga_portrait_placeholder.svg` or assign a new one to the portrait slot in `Items/adventure_menu.gd`.
 - Select **WorldEnvironment** and open its **Environment** resource to edit fog and background lighting. The outdoor depth-of-field settings are in `Models/BabaRoga/baba_roga_exterior.gd` and take effect with **Graphics → Volumetric fog** enabled.
 - Shared materials live in `materials/`. The front door and the stone beside it have editable height maps that activate within 11 metres. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
 
@@ -37,14 +41,18 @@ GitHub Actions refreshes the list below after pushes to main. Each entry links t
 | Shift | Sprint while moving forward |
 | Space | Jump |
 | Mouse | Look |
-| E | Pick up the aimed item or open/close the aimed door |
+| E | Interact with the aimed item or door, or enter or leave a hiding spot |
+| C | Toggle the camcorder |
+| Left mouse button in camcorder mode | Photograph the subject in the frame |
+| Right mouse button | Leave camcorder mode, or hold to peek from a hiding spot |
 | Tab | Open or close the 15-slot inventory |
+| Drag and drop in inventory | Move or swap items between slots |
 | 1–5 | Use or equip the item in that hotbar slot |
 | Left mouse button | Hold to preview and release to throw the equipped potion |
 | A / D or ← / → | Alternate directions to break free when grabbed |
 | F | Cycle the flashlight through close range, far range, and off |
-| F1 | Thumbs-up gesture, restores 0.1 mental health on completion |
-| F2 | Middle-finger gesture, removes 0.1 mental health on completion |
+| F1 | Thumbs-up gesture, restores 0.1 sanity on completion |
+| F2 | Middle-finger gesture, removes 0.1 sanity on completion |
 | Escape | Open the pause menu or close the inventory |
 
 Using the flashlight's inventory slot also cycles its modes. Using a cigarette slot starts the smoking animation and consumes one cigarette immediately. Using a battery slot consumes the battery and fully recharges the flashlight when its charge is below 100%.
