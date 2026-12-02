@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://c4pc4a1epqxie"]
+
+[ext_resource type="PackedScene" uid="uid://daoerni08e7re" path="res://SerbianDancingLady3DModel.tscn" id="1_dancing_lady_character"]
+[ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="2_o6ney"]
+[ext_resource type="PackedScene" path="res://CityAssets/CitySidewalkLayout.tscn" id="5_450bu"]
+[ext_resource type="PackedScene" path="res://CityAssets/CityFencePerimeter.tscn" id="6_u1r5u"]
+[ext_resource type="PackedScene" path="res://CityAssets/Buildings/2_story.tscn" id="7_10o75"]
+[ext_resource type="PackedScene" path="res://CityAssets/Buildings/4_story.tscn" id="8_hjqnt"]
+[ext_resource type="PackedScene" path="res://CityAssets/Buildings/3_story.tscn" id="9_qh2xb"]
+[ext_resource type="PackedScene" path="res://CityAssets/Buildings/2_story_double.tscn" id="10_56fkj"]
+[ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/apartments_3_story.tscn" id="11_123uc"]
+[ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/apartments_5_story.tscn" id="12_cbi3x"]
+[ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/hospital.tscn" id="13_bumpn"]
+[ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/liquor_store.tscn" id="14_5bit3"]
+[ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/motel.tscn" id="15_81bwj"]
+[ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/restaurant.tscn" id="16_it323"]
+[ext_resource type="Terrain3DAssets" uid="uid://boaggj3fk6qh5" path="res://SerbianDancingLadyTerrainData/terrain_assets.tres" id="LevelTerrainAssets"]
+[ext_resource type="Environment" uid="uid://dypfcbu3bsuaf" path="res://materials/baba_roga_night_environment.tres" id="NightEnvironment"]
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_lfpwe"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": null,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"ground_level": null,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"private": null,
+&"region_blend": null
+}
+
+[node name="SerbianDancingLady" type="Node3D" unique_id=67468008]
+
+[node name="CharacterBody3D" parent="." unique_id=256216931 instance=ExtResource("1_dancing_lady_character")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -62.5, 0.08, 56.986736)
+patrol_waypoints = PackedVector3Array(-62.5, 0, 34, -62.5, 0, 0, -62.5, 0, -64.5, 0, 0, -64.5, 43.25, 0, -64.5, 43.25, 0, 0, 0, 0, 0, 0, 0, 34, -62.5, 0, 34, -62.5, 0, 65)
+
+[node name="CharacterBody3D2" parent="." unique_id=1147698803 instance=ExtResource("2_o6ney")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.525047, 4.262517, 48.086975)
+
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=714384211]
+data_directory = "res://SerbianDancingLadyTerrainData"
+material = SubResource("Terrain3DMaterial_lfpwe")
+assets = ExtResource("LevelTerrainAssets")
+displacement_sharpness = 0.5
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="CitySidewalkLayout" parent="." unique_id=1056124027 instance=ExtResource("5_450bu")]
+
+[node name="CityFencePerimeter" parent="." unique_id=1011839445 instance=ExtResource("6_u1r5u")]
+
+[node name="2_Story" parent="." unique_id=600081098 instance=ExtResource("7_10o75")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.710125, 0, 26.803131)
+
+[node name="4_Story" parent="." unique_id=395464839 instance=ExtResource("8_hjqnt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.796719, 0, 26.77197)
+
+[node name="3_Story" parent="." unique_id=1861703297 instance=ExtResource("9_qh2xb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.97509, 0, 26.699)
+
+[node name="2_Story_Double" parent="." unique_id=1364939763 instance=ExtResource("10_56fkj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.461464, 0, 55.20138)
+
+[node name="Apartments3Story" parent="." unique_id=1999538465 instance=ExtResource("11_123uc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.055458, 0, 55.45267)
+
+[node name="Apartments5Story" parent="." unique_id=1949291156 instance=ExtResource("12_cbi3x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.420296, 0, 26.362822)
+
+[node name="Apartments5Story2" parent="." unique_id=794570502 instance=ExtResource("12_cbi3x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.003315, 0, 26.675045)
+
+[node name="Hospital" parent="." unique_id=447844459 instance=ExtResource("13_bumpn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.775507, 0, -43.477463)
+
+[node name="LiquorStore" parent="." unique_id=1730714075 instance=ExtResource("14_5bit3")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -71.087715, 0, 18.587467)
+
+[node name="Motel" parent="." unique_id=2112065588 instance=ExtResource("15_81bwj")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19.40569, 0, 9.768184)
+
+[node name="Restaurant" parent="." unique_id=808851069 instance=ExtResource("16_it323")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.506163, 0.037587643, 52.420853)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=757764222]
+environment = ExtResource("NightEnvironment")
+
+[node name="ColdMoonLight" type="DirectionalLight3D" parent="." unique_id=1590010778]
+transform = Transform3D(-0.8138785, 0.31354517, -0.48917407, 0, 0.841901, 0.539632, 0.58103514, 0.4391949, -0.6852051, 0, 0, 0)
+light_color = Color(0.47, 0.63, 0.93, 1)
+light_energy = 0.27
+light_volumetric_fog_energy = 0.36
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_fade_start = 0.73
+directional_shadow_max_distance = 37.0

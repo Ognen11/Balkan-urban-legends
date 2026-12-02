@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/wood/weathered_planks_diff_1k.jpg" id="WoodTex"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+resource_name = "Weathered oak slats"
+albedo_color = Color(0.6, 0.49, 0.39, 1)
+roughness = 0.91
+albedo_texture = ExtResource("WoodTex")
+uv1_scale = Vector3(2.8, 2.8, 2.8)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+resource_name = "Patinated cast iron"
+albedo_color = Color(0.135, 0.155, 0.151, 1)
+roughness = 0.91
+metallic = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Bolt"]
+resource_name = "Galvanized fixings"
+albedo_color = Color(0.32, 0.34, 0.34, 1)
+roughness = 0.91
+metallic = 0.7
+
+[sub_resource type="BoxMesh" id="SeatSlat"]
+material = SubResource("Wood")
+size = Vector3(1.81, 0.046, 0.089)
+
+[sub_resource type="BoxMesh" id="BackSlat"]
+material = SubResource("Wood")
+size = Vector3(1.81, 0.085, 0.034)
+
+[sub_resource type="BoxMesh" id="Foot"]
+material = SubResource("Iron")
+size = Vector3(0.105, 0.055, 0.245)
+
+[sub_resource type="BoxMesh" id="Support"]
+material = SubResource("Iron")
+size = Vector3(0.072, 0.397, 0.069)
+
+[sub_resource type="BoxMesh" id="Rail"]
+material = SubResource("Iron")
+size = Vector3(1.59, 0.048, 0.073)
+
+[sub_resource type="BoxMesh" id="Arm"]
+material = SubResource("Iron")
+size = Vector3(0.084, 0.044, 0.36)
+
+[sub_resource type="BoxMesh" id="ArmStem"]
+material = SubResource("Iron")
+size = Vector3(0.051, 0.215, 0.055)
+
+[sub_resource type="CylinderMesh" id="Fastener"]
+material = SubResource("Bolt")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.007
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxShape3D" id="SeatShape"]
+size = Vector3(1.82, 0.47, 0.51)
+
+[sub_resource type="BoxShape3D" id="BackShape"]
+size = Vector3(1.82, 0.41, 0.1)
+
+[node name="ParkBench" type="Node3D"]
+
+[node name="Solid" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Seat" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 0.235, 0)
+shape = SubResource("SeatShape")
+
+[node name="Back" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 0.635, 0.226)
+shape = SubResource("BackShape")
+
+[node name="Timber" type="Node3D" parent="."]
+
+[node name="Frame" type="Node3D" parent="."]
+
+[node name="SeatSlat1" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.447, -0.2)
+mesh = SubResource("SeatSlat")
+
+[node name="SeatSlat2" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.447, -0.1)
+mesh = SubResource("SeatSlat")
+
+[node name="SeatSlat3" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.447, 0)
+mesh = SubResource("SeatSlat")
+
+[node name="SeatSlat4" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.447, 0.1)
+mesh = SubResource("SeatSlat")
+
+[node name="SeatSlat5" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.447, 0.2)
+mesh = SubResource("SeatSlat")
+
+[node name="BackSlat1" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.533, 0.178)
+mesh = SubResource("BackSlat")
+rotation = Vector3(0.18, 0, 0)
+
+[node name="BackSlat2" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.62, 0.194)
+mesh = SubResource("BackSlat")
+rotation = Vector3(0.18, 0, 0)
+
+[node name="BackSlat3" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.707, 0.21)
+mesh = SubResource("BackSlat")
+rotation = Vector3(0.18, 0, 0)
+
+[node name="BackSlat4" type="MeshInstance3D" parent="Timber"]
+position = Vector3(0, 0.794, 0.226)
+mesh = SubResource("BackSlat")
+rotation = Vector3(0.18, 0, 0)
+
+[node name="LeftFrontFoot" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.027, -0.18)
+mesh = SubResource("Foot")
+
+[node name="LeftRearFoot" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.027, 0.17)
+mesh = SubResource("Foot")
+
+[node name="LeftFrontLeg" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.225, -0.168)
+mesh = SubResource("Support")
+rotation = Vector3(-0.1, 0, 0)
+
+[node name="LeftRearLeg" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.225, 0.163)
+mesh = SubResource("Support")
+rotation = Vector3(0.12, 0, 0)
+
+[node name="LeftBackSupport" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.633, 0.219)
+mesh = SubResource("Support")
+rotation = Vector3(0.18, 0, 0)
+
+[node name="LeftArm" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.649, -0.012)
+mesh = SubResource("Arm")
+
+[node name="LeftArmStem" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.541, -0.15)
+mesh = SubResource("ArmStem")
+
+[node name="LeftFastener1" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.473, -0.2)
+mesh = SubResource("Fastener")
+
+[node name="LeftFastener2" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.473, -0.1)
+mesh = SubResource("Fastener")
+
+[node name="LeftFastener3" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.473, 0)
+mesh = SubResource("Fastener")
+
+[node name="LeftFastener4" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.473, 0.1)
+mesh = SubResource("Fastener")
+
+[node name="LeftFastener5" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-0.735, 0.473, 0.2)
+mesh = SubResource("Fastener")
+
+[node name="RightFrontFoot" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.027, -0.18)
+mesh = SubResource("Foot")
+
+[node name="RightRearFoot" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.027, 0.17)
+mesh = SubResource("Foot")
+
+[node name="RightFrontLeg" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.225, -0.168)
+mesh = SubResource("Support")
+rotation = Vector3(-0.1, 0, 0)
+
+[node name="RightRearLeg" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.225, 0.163)
+mesh = SubResource("Support")
+rotation = Vector3(0.12, 0, 0)
+
+[node name="RightBackSupport" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.633, 0.219)
+mesh = SubResource("Support")
+rotation = Vector3(0.18, 0, 0)
+
+[node name="RightArm" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.649, -0.012)
+mesh = SubResource("Arm")
+
+[node name="RightArmStem" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.541, -0.15)
+mesh = SubResource("ArmStem")
+
+[node name="RightFastener1" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.473, -0.2)
+mesh = SubResource("Fastener")
+
+[node name="RightFastener2" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.473, -0.1)
+mesh = SubResource("Fastener")
+
+[node name="RightFastener3" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.473, 0)
+mesh = SubResource("Fastener")
+
+[node name="RightFastener4" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.473, 0.1)
+mesh = SubResource("Fastener")
+
+[node name="RightFastener5" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0.735, 0.473, 0.2)
+mesh = SubResource("Fastener")
+
+[node name="FrontRail" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0, 0.401, -0.166)
+mesh = SubResource("Rail")
+
+[node name="RearRail" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0, 0.401, 0.165)
+mesh = SubResource("Rail")

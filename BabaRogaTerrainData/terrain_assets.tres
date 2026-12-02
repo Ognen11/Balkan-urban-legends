@@ -1,0 +1,124 @@
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://hhgy58mbjg8s"]
+
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/baba_roga_tree.scn" id="1_0slla"]
+[ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="1_52jh6"]
+[ext_resource type="PackedScene" uid="uid://d2j3iy4w6ekr7" path="res://tree.glb" id="2_jeg0d"]
+[ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="2_pxtub"]
+[ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="3_2a1m4"]
+[ext_resource type="PackedScene" uid="uid://js6xx86j7wjm" path="res://Models/Vegetation/DeadTreeTrunk/dead_tree_trunk_1k.gltf" id="3_bcn8d"]
+[ext_resource type="Material" path="res://Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres" id="Bermuda_material"]
+[ext_resource type="PackedScene" uid="uid://cxbqrfid4qmbv" path="res://Models/polyhaven/grass_bermuda_01/bermuda_short.glb" id="Bermuda_short"]
+[ext_resource type="PackedScene" uid="uid://cfomcemja1i1a" path="res://Models/polyhaven/tree_stump_01/tree_stump_01_1k.gltf" id="Dressing_14_wl5gt"]
+[ext_resource type="Texture2D" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_b6wx3"]
+name = "tree"
+scene_file = ExtResource("2_jeg0d")
+density = 0.040091965
+last_lod = 1
+last_shadow_lod = 1
+lod1_range = 128.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_72att"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_pdicd"]
+id = 1
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_72att")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_114f1"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_1fe6s"]
+id = 2
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_114f1")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_8bfxb"]
+name = "tree"
+id = 3
+scene_file = ExtResource("1_0slla")
+density = 5.85
+last_lod = 2
+last_shadow_lod = 1
+shadow_impostor = 1
+lod0_range = 22.0
+lod1_range = 55.0
+lod2_range = 320.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_n12uh"]
+name = "grass_ground_1k"
+id = 4
+scene_file = ExtResource("3_bcn8d")
+density = 3.425
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_d7e0o"]
+name = "tree_stump_01_1k"
+id = 5
+scene_file = ExtResource("Dressing_14_wl5gt")
+density = 7.7025023
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_bermuda_short"]
+name = "Bermuda Grass - Short"
+id = 6
+scene_file = ExtResource("Bermuda_short")
+density = 10.0
+cast_shadows = 0
+material_override = ExtResource("Bermuda_material")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 28.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_0slla"]
+name = "gray_rocks_diff_1k"
+albedo_texture = ExtResource("1_52jh6")
+normal_texture = ExtResource("TerrainNormal")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_e7s1v"]
+name = "grass_ground_diff_1k"
+id = 1
+albedo_texture = ExtResource("2_pxtub")
+normal_texture = ExtResource("TerrainNormal")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_x1bk5"]
+name = "rock_face_04_diff_1k"
+id = 2
+albedo_texture = ExtResource("3_2a1m4")
+normal_texture = ExtResource("TerrainNormal")
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_b6wx3"), SubResource("Terrain3DMeshAsset_pdicd"), SubResource("Terrain3DMeshAsset_1fe6s"), SubResource("Terrain3DMeshAsset_8bfxb"), SubResource("Terrain3DMeshAsset_n12uh"), SubResource("Terrain3DMeshAsset_d7e0o"), SubResource("Terrain3DMeshAsset_bermuda_short")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_0slla"), SubResource("Terrain3DTextureAsset_e7s1v"), SubResource("Terrain3DTextureAsset_x1bk5")])

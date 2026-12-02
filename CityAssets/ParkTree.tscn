@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tree.glb" id="Tree"]
+[ext_resource type="Texture2D" path="res://tree_leaves.png" id="Leaves"]
+
+[sub_resource type="StandardMaterial3D" id="Foliage"]
+transparency = 2
+alpha_scissor_threshold = 0.54
+cull_mode = 2
+albedo_color = Color(0.49, 0.63, 0.42, 1)
+albedo_texture = ExtResource("Leaves")
+metallic_specular = 0.14
+roughness = 0.85
+
+[node name="ParkTree" instance=ExtResource("Tree")]
+
+[node name="leaves" parent="tree" index="0"]
+material_override = SubResource("Foliage")

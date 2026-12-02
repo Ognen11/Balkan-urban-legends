@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://d2iwvoaf4bku6"]
+
+[ext_resource type="PackedScene" uid="uid://ccrd0h1chffy0" path="res://Models/SerbianDancingLady/serbian_dancing_lady_animated.glb" id="1_u4p1b"]
+
+[node name="serbian_dancing_lady_animated" unique_id=2052910587 instance=ExtResource("1_u4p1b")]

@@ -1,0 +1,645 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://CityAssets/FENCE.glb" id="1_aub3t"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_asppg"]
+size = Vector3(240.335, 5.04, 0.335)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7skbl"]
+resource_name = "Galvanized steel frame"
+cull_mode = 2
+albedo_color = Color(0.5168811, 0.5657284, 0.58383155, 1)
+metallic = 0.86
+roughness = 0.48
+
+[sub_resource type="BoxMesh" id="BoxMesh_m6fwr"]
+material = SubResource("StandardMaterial3D_7skbl")
+size = Vector3(0.25, 5, 0.25)
+
+[node name="CityFencePerimeter" type="Node3D" unique_id=1011839445]
+
+[node name="North" type="StaticBody3D" parent="." unique_id=1507532553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0000076, 0, -118.50001)
+collision_mask = 0
+
+[node name="Fence_01" type="Node3D" parent="North" unique_id=1759207446 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.5, 0, 0)
+
+[node name="Fence_02" type="Node3D" parent="North" unique_id=1038379513 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.5, 0, 0)
+
+[node name="Fence_03" type="Node3D" parent="North" unique_id=240536684 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.5, 0, 0)
+
+[node name="Fence_04" type="Node3D" parent="North" unique_id=1265678447 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.5, 0, 0)
+
+[node name="Fence_05" type="Node3D" parent="North" unique_id=2133844712 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.5, 0, 0)
+
+[node name="Fence_06" type="Node3D" parent="North" unique_id=1237628208 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.5, 0, 0)
+
+[node name="Fence_07" type="Node3D" parent="North" unique_id=1725382678 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.5, 0, 0)
+
+[node name="Fence_08" type="Node3D" parent="North" unique_id=452284421 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.5, 0, 0)
+
+[node name="Fence_09" type="Node3D" parent="North" unique_id=1534685785 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.5, 0, 0)
+
+[node name="Fence_10" type="Node3D" parent="North" unique_id=1781805831 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.5, 0, 0)
+
+[node name="Fence_11" type="Node3D" parent="North" unique_id=206434536 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 0, 0)
+
+[node name="Fence_12" type="Node3D" parent="North" unique_id=496557111 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.5, 0, 0)
+
+[node name="Fence_13" type="Node3D" parent="North" unique_id=74376890 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5, 0, 0)
+
+[node name="Fence_14" type="Node3D" parent="North" unique_id=402771341 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0, 0)
+
+[node name="Fence_15" type="Node3D" parent="North" unique_id=188882251 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 0, 0)
+
+[node name="Fence_16" type="Node3D" parent="North" unique_id=502852397 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, 0)
+
+[node name="Fence_17" type="Node3D" parent="North" unique_id=1399260080 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, 0)
+
+[node name="Fence_18" type="Node3D" parent="North" unique_id=2117603946 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, 0)
+
+[node name="Fence_19" type="Node3D" parent="North" unique_id=1718423047 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, 0)
+
+[node name="Fence_20" type="Node3D" parent="North" unique_id=23742583 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 0)
+
+[node name="Fence_21" type="Node3D" parent="North" unique_id=1359966438 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 0)
+
+[node name="Fence_22" type="Node3D" parent="North" unique_id=342178675 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 0)
+
+[node name="Fence_23" type="Node3D" parent="North" unique_id=3131054 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
+
+[node name="Fence_24" type="Node3D" parent="North" unique_id=402508292 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
+
+[node name="Fence_25" type="Node3D" parent="North" unique_id=1576540699 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
+
+[node name="Fence_26" type="Node3D" parent="North" unique_id=1886059890 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 0)
+
+[node name="Fence_27" type="Node3D" parent="North" unique_id=1834372561 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 0)
+
+[node name="Fence_28" type="Node3D" parent="North" unique_id=785568828 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 0)
+
+[node name="Fence_29" type="Node3D" parent="North" unique_id=1562808740 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 0)
+
+[node name="Fence_30" type="Node3D" parent="North" unique_id=55209576 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 0)
+
+[node name="Fence_31" type="Node3D" parent="North" unique_id=1808117964 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 0)
+
+[node name="Fence_32" type="Node3D" parent="North" unique_id=1428180663 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 0)
+
+[node name="Fence_33" type="Node3D" parent="North" unique_id=1382522937 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 0)
+
+[node name="Fence_34" type="Node3D" parent="North" unique_id=1493794097 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 0)
+
+[node name="Fence_35" type="Node3D" parent="North" unique_id=1296198284 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, 0)
+
+[node name="Fence_36" type="Node3D" parent="North" unique_id=573232299 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, 0)
+
+[node name="Fence_37" type="Node3D" parent="North" unique_id=434609873 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, 0)
+
+[node name="Fence_38" type="Node3D" parent="North" unique_id=1008833213 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0, 0)
+
+[node name="Fence_39" type="Node3D" parent="North" unique_id=1271184111 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 0, 0)
+
+[node name="Fence_40" type="Node3D" parent="North" unique_id=552849771 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, 0)
+
+[node name="Fence_41" type="Node3D" parent="North" unique_id=826351087 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 0, 0)
+
+[node name="Fence_42" type="Node3D" parent="North" unique_id=804217879 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, 0)
+
+[node name="Fence_43" type="Node3D" parent="North" unique_id=2119493666 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, 0)
+
+[node name="Fence_44" type="Node3D" parent="North" unique_id=975780786 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, 0)
+
+[node name="Fence_45" type="Node3D" parent="North" unique_id=816756578 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.5, 0, 0)
+
+[node name="Fence_46" type="Node3D" parent="North" unique_id=1209853375 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, 0)
+
+[node name="Fence_47" type="Node3D" parent="North" unique_id=7430504 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.5, 0, 0)
+
+[node name="Fence_48" type="Node3D" parent="North" unique_id=473482824 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.5, 0, 0)
+
+[node name="BoundaryCollision" type="CollisionShape3D" parent="North" unique_id=529496571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0)
+shape = SubResource("BoxShape3D_asppg")
+
+[node name="East" type="StaticBody3D" parent="." unique_id=1793655761]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 114.99999, 0, 1.4999924)
+collision_mask = 0
+
+[node name="Fence_01" type="Node3D" parent="East" unique_id=1838449148 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.5, 0, 0)
+
+[node name="Fence_02" type="Node3D" parent="East" unique_id=51711146 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.5, 0, 0)
+
+[node name="Fence_03" type="Node3D" parent="East" unique_id=1463403529 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.5, 0, 0)
+
+[node name="Fence_04" type="Node3D" parent="East" unique_id=1203046596 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.5, 0, 0)
+
+[node name="Fence_05" type="Node3D" parent="East" unique_id=1645149244 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.5, 0, 0)
+
+[node name="Fence_06" type="Node3D" parent="East" unique_id=2101415165 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.5, 0, 0)
+
+[node name="Fence_07" type="Node3D" parent="East" unique_id=411460036 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.5, 0, 0)
+
+[node name="Fence_08" type="Node3D" parent="East" unique_id=993752449 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.5, 0, 0)
+
+[node name="Fence_09" type="Node3D" parent="East" unique_id=58406615 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.5, 0, 0)
+
+[node name="Fence_10" type="Node3D" parent="East" unique_id=1958727766 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.5, 0, 0)
+
+[node name="Fence_11" type="Node3D" parent="East" unique_id=447121550 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 0, 0)
+
+[node name="Fence_12" type="Node3D" parent="East" unique_id=1325287568 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.5, 0, 0)
+
+[node name="Fence_13" type="Node3D" parent="East" unique_id=1962545397 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5, 0, 0)
+
+[node name="Fence_14" type="Node3D" parent="East" unique_id=1764045099 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0, 0)
+
+[node name="Fence_15" type="Node3D" parent="East" unique_id=517870025 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 0, 0)
+
+[node name="Fence_16" type="Node3D" parent="East" unique_id=484215416 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, 0)
+
+[node name="Fence_17" type="Node3D" parent="East" unique_id=1222347651 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, 0)
+
+[node name="Fence_18" type="Node3D" parent="East" unique_id=1462906695 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, 0)
+
+[node name="Fence_19" type="Node3D" parent="East" unique_id=740286179 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, 0)
+
+[node name="Fence_20" type="Node3D" parent="East" unique_id=842414330 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 0)
+
+[node name="Fence_21" type="Node3D" parent="East" unique_id=367653531 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 0)
+
+[node name="Fence_22" type="Node3D" parent="East" unique_id=674186691 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 0)
+
+[node name="Fence_23" type="Node3D" parent="East" unique_id=638673535 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
+
+[node name="Fence_24" type="Node3D" parent="East" unique_id=1129212013 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
+
+[node name="Fence_25" type="Node3D" parent="East" unique_id=1529534903 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
+
+[node name="Fence_26" type="Node3D" parent="East" unique_id=1607037082 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 0)
+
+[node name="Fence_27" type="Node3D" parent="East" unique_id=1511996528 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 0)
+
+[node name="Fence_28" type="Node3D" parent="East" unique_id=1875100787 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 0)
+
+[node name="Fence_29" type="Node3D" parent="East" unique_id=285365739 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 0)
+
+[node name="Fence_30" type="Node3D" parent="East" unique_id=367059512 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 0)
+
+[node name="Fence_31" type="Node3D" parent="East" unique_id=815304563 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 0)
+
+[node name="Fence_32" type="Node3D" parent="East" unique_id=1568794230 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 0)
+
+[node name="Fence_33" type="Node3D" parent="East" unique_id=55974228 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 0)
+
+[node name="Fence_34" type="Node3D" parent="East" unique_id=1148008748 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 0)
+
+[node name="Fence_35" type="Node3D" parent="East" unique_id=1278964083 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, 0)
+
+[node name="Fence_36" type="Node3D" parent="East" unique_id=675816845 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, 0)
+
+[node name="Fence_37" type="Node3D" parent="East" unique_id=15703155 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, 0)
+
+[node name="Fence_38" type="Node3D" parent="East" unique_id=1053603071 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0, 0)
+
+[node name="Fence_39" type="Node3D" parent="East" unique_id=159494433 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 0, 0)
+
+[node name="Fence_40" type="Node3D" parent="East" unique_id=707158070 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, 0)
+
+[node name="Fence_41" type="Node3D" parent="East" unique_id=633296471 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 0, 0)
+
+[node name="Fence_42" type="Node3D" parent="East" unique_id=1456451680 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, 0)
+
+[node name="Fence_43" type="Node3D" parent="East" unique_id=2058515270 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, 0)
+
+[node name="Fence_44" type="Node3D" parent="East" unique_id=1653189701 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, 0)
+
+[node name="Fence_45" type="Node3D" parent="East" unique_id=557467702 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.5, 0, 0)
+
+[node name="Fence_46" type="Node3D" parent="East" unique_id=230961851 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, 0)
+
+[node name="Fence_47" type="Node3D" parent="East" unique_id=1321823051 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.5, 0, 0)
+
+[node name="Fence_48" type="Node3D" parent="East" unique_id=1762385839 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.5, 0, 0)
+
+[node name="BoundaryCollision" type="CollisionShape3D" parent="East" unique_id=1791720619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0)
+shape = SubResource("BoxShape3D_asppg")
+
+[node name="South" type="StaticBody3D" parent="." unique_id=1189639532]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.0000076, 0, 121.49999)
+collision_mask = 0
+
+[node name="Fence_01" type="Node3D" parent="South" unique_id=1027067795 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.5, 0, 0)
+
+[node name="Fence_02" type="Node3D" parent="South" unique_id=1084553969 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.5, 0, 0)
+
+[node name="Fence_03" type="Node3D" parent="South" unique_id=1952490162 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.5, 0, 0)
+
+[node name="Fence_04" type="Node3D" parent="South" unique_id=727316997 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.5, 0, 0)
+
+[node name="Fence_05" type="Node3D" parent="South" unique_id=721603486 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.5, 0, 0)
+
+[node name="Fence_06" type="Node3D" parent="South" unique_id=1737432850 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.5, 0, 0)
+
+[node name="Fence_07" type="Node3D" parent="South" unique_id=248222803 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.5, 0, 0)
+
+[node name="Fence_08" type="Node3D" parent="South" unique_id=1292395502 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.5, 0, 0)
+
+[node name="Fence_09" type="Node3D" parent="South" unique_id=330831579 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.5, 0, 0)
+
+[node name="Fence_10" type="Node3D" parent="South" unique_id=1654946786 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.5, 0, 0)
+
+[node name="Fence_11" type="Node3D" parent="South" unique_id=908617117 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 0, 0)
+
+[node name="Fence_12" type="Node3D" parent="South" unique_id=894322057 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.5, 0, 0)
+
+[node name="Fence_13" type="Node3D" parent="South" unique_id=821514093 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5, 0, 0)
+
+[node name="Fence_14" type="Node3D" parent="South" unique_id=822469206 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0, 0)
+
+[node name="Fence_15" type="Node3D" parent="South" unique_id=1551332555 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 0, 0)
+
+[node name="Fence_16" type="Node3D" parent="South" unique_id=260172011 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, 0)
+
+[node name="Fence_17" type="Node3D" parent="South" unique_id=1875020396 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, 0)
+
+[node name="Fence_18" type="Node3D" parent="South" unique_id=1659967087 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, 0)
+
+[node name="Fence_19" type="Node3D" parent="South" unique_id=511937921 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, 0)
+
+[node name="Fence_20" type="Node3D" parent="South" unique_id=1816685720 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 0)
+
+[node name="Fence_21" type="Node3D" parent="South" unique_id=937615175 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 0)
+
+[node name="Fence_22" type="Node3D" parent="South" unique_id=499134718 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 0)
+
+[node name="Fence_23" type="Node3D" parent="South" unique_id=1296314621 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
+
+[node name="Fence_24" type="Node3D" parent="South" unique_id=1656127626 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
+
+[node name="Fence_25" type="Node3D" parent="South" unique_id=603208937 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
+
+[node name="Fence_26" type="Node3D" parent="South" unique_id=1281316559 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 0)
+
+[node name="Fence_27" type="Node3D" parent="South" unique_id=645988797 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 0)
+
+[node name="Fence_28" type="Node3D" parent="South" unique_id=1853771364 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 0)
+
+[node name="Fence_29" type="Node3D" parent="South" unique_id=1492412075 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 0)
+
+[node name="Fence_30" type="Node3D" parent="South" unique_id=1797306818 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 0)
+
+[node name="Fence_31" type="Node3D" parent="South" unique_id=1665098297 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 0)
+
+[node name="Fence_32" type="Node3D" parent="South" unique_id=2085710843 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 0)
+
+[node name="Fence_33" type="Node3D" parent="South" unique_id=1356919881 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 0)
+
+[node name="Fence_34" type="Node3D" parent="South" unique_id=586120055 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 0)
+
+[node name="Fence_35" type="Node3D" parent="South" unique_id=257306156 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, 0)
+
+[node name="Fence_36" type="Node3D" parent="South" unique_id=168884450 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, 0)
+
+[node name="Fence_37" type="Node3D" parent="South" unique_id=640209668 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, 0)
+
+[node name="Fence_38" type="Node3D" parent="South" unique_id=1003715737 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0, 0)
+
+[node name="Fence_39" type="Node3D" parent="South" unique_id=1423789597 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 0, 0)
+
+[node name="Fence_40" type="Node3D" parent="South" unique_id=2074844330 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, 0)
+
+[node name="Fence_41" type="Node3D" parent="South" unique_id=1996604895 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 0, 0)
+
+[node name="Fence_42" type="Node3D" parent="South" unique_id=1584501029 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, 0)
+
+[node name="Fence_43" type="Node3D" parent="South" unique_id=767281850 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, 0)
+
+[node name="Fence_44" type="Node3D" parent="South" unique_id=333679919 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, 0)
+
+[node name="Fence_45" type="Node3D" parent="South" unique_id=1664478412 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.5, 0, 0)
+
+[node name="Fence_46" type="Node3D" parent="South" unique_id=2078951269 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, 0)
+
+[node name="Fence_47" type="Node3D" parent="South" unique_id=1812787633 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.5, 0, 0)
+
+[node name="Fence_48" type="Node3D" parent="South" unique_id=117502955 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.5, 0, 0)
+
+[node name="BoundaryCollision" type="CollisionShape3D" parent="South" unique_id=75431960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0)
+shape = SubResource("BoxShape3D_asppg")
+
+[node name="West" type="StaticBody3D" parent="." unique_id=761956689]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -125.00001, 0, 1.4999924)
+collision_mask = 0
+
+[node name="Fence_01" type="Node3D" parent="West" unique_id=950460845 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.5, 0, 0)
+
+[node name="Fence_02" type="Node3D" parent="West" unique_id=266374140 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.5, 0, 0)
+
+[node name="Fence_03" type="Node3D" parent="West" unique_id=1100010506 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.5, 0, 0)
+
+[node name="Fence_04" type="Node3D" parent="West" unique_id=2063057811 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.5, 0, 0)
+
+[node name="Fence_05" type="Node3D" parent="West" unique_id=43042272 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.5, 0, 0)
+
+[node name="Fence_06" type="Node3D" parent="West" unique_id=1393570257 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.5, 0, 0)
+
+[node name="Fence_07" type="Node3D" parent="West" unique_id=509077762 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.5, 0, 0)
+
+[node name="Fence_08" type="Node3D" parent="West" unique_id=300790030 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.5, 0, 0)
+
+[node name="Fence_09" type="Node3D" parent="West" unique_id=969067849 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.5, 0, 0)
+
+[node name="Fence_10" type="Node3D" parent="West" unique_id=1520528516 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.5, 0, 0)
+
+[node name="Fence_11" type="Node3D" parent="West" unique_id=608660115 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 0, 0)
+
+[node name="Fence_12" type="Node3D" parent="West" unique_id=1959910045 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.5, 0, 0)
+
+[node name="Fence_13" type="Node3D" parent="West" unique_id=278268005 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5, 0, 0)
+
+[node name="Fence_14" type="Node3D" parent="West" unique_id=1420860231 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0, 0)
+
+[node name="Fence_15" type="Node3D" parent="West" unique_id=78850896 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 0, 0)
+
+[node name="Fence_16" type="Node3D" parent="West" unique_id=877103295 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, 0)
+
+[node name="Fence_17" type="Node3D" parent="West" unique_id=1290168135 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 0, 0)
+
+[node name="Fence_18" type="Node3D" parent="West" unique_id=1231490454 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, 0)
+
+[node name="Fence_19" type="Node3D" parent="West" unique_id=1947934439 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, 0)
+
+[node name="Fence_20" type="Node3D" parent="West" unique_id=151647759 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 0)
+
+[node name="Fence_21" type="Node3D" parent="West" unique_id=1224113948 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 0)
+
+[node name="Fence_22" type="Node3D" parent="West" unique_id=288178101 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 0)
+
+[node name="Fence_23" type="Node3D" parent="West" unique_id=288595227 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
+
+[node name="Fence_24" type="Node3D" parent="West" unique_id=1445416766 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
+
+[node name="Fence_25" type="Node3D" parent="West" unique_id=682292537 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
+
+[node name="Fence_26" type="Node3D" parent="West" unique_id=551400697 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 0)
+
+[node name="Fence_27" type="Node3D" parent="West" unique_id=1639642032 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 0)
+
+[node name="Fence_28" type="Node3D" parent="West" unique_id=172543328 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 0)
+
+[node name="Fence_29" type="Node3D" parent="West" unique_id=617186520 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 0)
+
+[node name="Fence_30" type="Node3D" parent="West" unique_id=1958902942 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 0)
+
+[node name="Fence_31" type="Node3D" parent="West" unique_id=350349276 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 0)
+
+[node name="Fence_32" type="Node3D" parent="West" unique_id=1589075500 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 0)
+
+[node name="Fence_33" type="Node3D" parent="West" unique_id=1676719033 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 0)
+
+[node name="Fence_34" type="Node3D" parent="West" unique_id=1877703291 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 0)
+
+[node name="Fence_35" type="Node3D" parent="West" unique_id=100089827 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, 0)
+
+[node name="Fence_36" type="Node3D" parent="West" unique_id=662176182 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, 0)
+
+[node name="Fence_37" type="Node3D" parent="West" unique_id=1103593400 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, 0)
+
+[node name="Fence_38" type="Node3D" parent="West" unique_id=1060155087 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.5, 0, 0)
+
+[node name="Fence_39" type="Node3D" parent="West" unique_id=453616853 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 0, 0)
+
+[node name="Fence_40" type="Node3D" parent="West" unique_id=481854028 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.5, 0, 0)
+
+[node name="Fence_41" type="Node3D" parent="West" unique_id=802151568 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 0, 0)
+
+[node name="Fence_42" type="Node3D" parent="West" unique_id=1141627607 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, 0)
+
+[node name="Fence_43" type="Node3D" parent="West" unique_id=1524036951 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.5, 0, 0)
+
+[node name="Fence_44" type="Node3D" parent="West" unique_id=1615152490 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, 0, 0)
+
+[node name="Fence_45" type="Node3D" parent="West" unique_id=1824527102 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.5, 0, 0)
+
+[node name="Fence_46" type="Node3D" parent="West" unique_id=780560396 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, 0)
+
+[node name="Fence_47" type="Node3D" parent="West" unique_id=2061403018 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.5, 0, 0)
+
+[node name="Fence_48" type="Node3D" parent="West" unique_id=359461003 instance=ExtResource("1_aub3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.5, 0, 0)
+
+[node name="BoundaryCollision" type="CollisionShape3D" parent="West" unique_id=543371322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0)
+shape = SubResource("BoxShape3D_asppg")
+
+[node name="CornerPosts" type="Node3D" parent="." unique_id=1222467958]
+
+[node name="Northwest" type="MeshInstance3D" parent="CornerPosts" unique_id=1988979108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.00001, 2.5, -118.50001)
+mesh = SubResource("BoxMesh_m6fwr")
+
+[node name="Northeast" type="MeshInstance3D" parent="CornerPosts" unique_id=1389330078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.99999, 2.5, -118.50001)
+mesh = SubResource("BoxMesh_m6fwr")
+
+[node name="Southeast" type="MeshInstance3D" parent="CornerPosts" unique_id=1572491343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.99999, 2.5, 121.49999)
+mesh = SubResource("BoxMesh_m6fwr")
+
+[node name="Southwest" type="MeshInstance3D" parent="CornerPosts" unique_id=1796088471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.00001, 2.5, 121.49999)
+mesh = SubResource("BoxMesh_m6fwr")

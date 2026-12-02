@@ -1,0 +1,40 @@
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://boaggj3fk6qh5"]
+
+[ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="4_ex4q2"]
+[ext_resource type="Texture2D" uid="uid://sylhvbxk28pa" path="res://Textures/ground/asphalt_track_diff_1k.jpg" id="4_u1r5u"]
+[ext_resource type="Texture2D" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u1r5u"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_lfpwe"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_u1r5u")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_lfpwe"]
+name = "asphalt_track_diff_1k"
+albedo_texture = ExtResource("4_u1r5u")
+normal_texture = ExtResource("TerrainNormal")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_qh2xb"]
+name = "gray_rocks_diff_1k"
+id = 1
+albedo_texture = ExtResource("4_ex4q2")
+normal_texture = ExtResource("TerrainNormal")
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_lfpwe")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_lfpwe"), SubResource("Terrain3DTextureAsset_qh2xb")])

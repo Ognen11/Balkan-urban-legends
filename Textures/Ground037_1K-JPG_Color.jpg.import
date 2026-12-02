@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp3am756evgbk"
-path="res://.godot/imported/Ground037_1K-JPG_Color.jpg-48b693b2cb2566b1303b7483191ae379.ctex"
+path.s3tc="res://.godot/imported/Ground037_1K-JPG_Color.jpg-48b693b2cb2566b1303b7483191ae379.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://Textures/Ground037_1K-JPG_Color.jpg"
-dest_files=["res://.godot/imported/Ground037_1K-JPG_Color.jpg-48b693b2cb2566b1303b7483191ae379.ctex"]
+dest_files=["res://.godot/imported/Ground037_1K-JPG_Color.jpg-48b693b2cb2566b1303b7483191ae379.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

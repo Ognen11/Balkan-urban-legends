@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://daoerni08e7re"]
+
+[ext_resource type="PackedScene" uid="uid://ccrd0h1chffy0" path="res://Models/SerbianDancingLady/serbian_dancing_lady_animated.glb" id="1_dancing_lady_mesh"]
+[ext_resource type="Script" uid="uid://dnpfbkmnubrc4" path="res://Models/SerbianDancingLady/serbian_dancing_lady_dance.gd" id="2_dance"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qxqpu"]
+radius = 0.2290039
+height = 1.7861328
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=256216931]
+script = ExtResource("2_dance")
+
+[node name="Visual" parent="." unique_id=67323227 instance=ExtResource("1_dancing_lady_mesh")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=752549662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82799953, 0)
+shape = SubResource("CapsuleShape3D_qxqpu")
