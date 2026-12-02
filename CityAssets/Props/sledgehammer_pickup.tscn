@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
+[ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer.tscn" id="Hammer"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.29, 0.96, 0.20)
+
+[node name="SledgehammerPickup" type="Area3D" groups=["pickup"]]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("Pickup")
+item_id = &"sledgehammer"
+display_name = "Sledgehammer"
+pickup_message = "Equip the sledgehammer from your inventory, then left-click to swing."
+
+[node name="Model" parent="." instance=ExtResource("Hammer")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("Shape")

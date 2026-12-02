@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/last_dance_ending.gd" id="Ending"]
+
+[node name="LastDanceEnding" type="CanvasLayer"]
+process_mode = 3
+layer = 90
+script = ExtResource("Ending")
+
+[node name="Veil" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.025, 0.023, 0.027, 1)
+
+[node name="Center" type="CenterContainer" parent="Veil"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Content" type="VBoxContainer" parent="Veil/Center"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Veil/Center/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.86, 0.76, 1)
+theme_override_font_sizes/font_size = 54
+text = "The Last Dance"
+horizontal_alignment = 1
+
+[node name="Photo" type="TextureRect" parent="Veil/Center/Content"]
+custom_minimum_size = Vector2(480, 264)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Status" type="Label" parent="Veil/Center/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.75, 0.66, 1)
+theme_override_font_sizes/font_size = 23
+text = "Photo uploaded. Level complete."
+horizontal_alignment = 1
+
+[node name="Exit" type="Button" parent="Veil/Center/Content"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Exit game"
+
+[connection signal="pressed" from="Veil/Center/Content/Exit" to="." method="_quit"]

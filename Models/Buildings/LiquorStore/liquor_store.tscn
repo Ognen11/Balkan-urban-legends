@@ -25,6 +25,9 @@
 [ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Components/DowntownDoor.tscn" id="23_ie6fg"]
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="24_i0hs0"]
 
+[ext_resource type="PackedScene" path="res://Models/Buildings/LiquorStore/counter.tscn" id="Counter"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/LiquorStore/stock_shelf.tscn" id="StockShelves"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
 cull_mode = 2
@@ -1354,3 +1357,15 @@ mesh = SubResource("ArrayMesh_xculo")
 [node name="Tile_3_3" type="MeshInstance3D" parent="Roof/RoofDeck" unique_id=230468471]
 transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 0.75, 3.2, 3.2, -1.5)
 mesh = SubResource("ArrayMesh_xculo")
+
+[node name="Counter" parent="EmptyInterior/RetailFloor" instance=ExtResource("Counter")]
+position = Vector3(-2.8, 0.055, -4.95)
+
+[node name="StockShelves" parent="EmptyInterior/Stockroom" instance=ExtResource("StockShelves")]
+position = Vector3(2.48, 0.055, -8.54)
+
+[node name="StockroomLight" type="OmniLight3D" parent="EmptyInterior/Stockroom"]
+position = Vector3(2.1, 2.65, -7.75)
+light_color = Color(1, 0.83, 0.61, 1)
+light_energy = 0.68
+omni_range = 5.25

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dmjf536fq3ojv" path="res://Models/BabaRoga/baba_roga_appearance.gd" id="Appearance"]
 [ext_resource type="AudioStream" uid="uid://bbym55fhbbeva" path="res://SFX/BabaRogaSFX/universfield-eerie-sudden-shock-454675.mp3" id="ChaseSound"]
-[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/randomscream.mp3" id="ScreamSound"]
+[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/baba_roga_cackle.mp3" id="ScreamSound"]
 [ext_resource type="Script" uid="uid://dy2130y14pjse" path="res://Models/BabaRoga/baba_roga.gd" id="Reaction"]
 [ext_resource type="PackedScene" uid="uid://bhkp8vi5qbhvj" path="res://Models/BabaRoga/BabaRoga.glb" id="Rig"]
 

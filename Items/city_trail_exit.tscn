@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/city_trail_exit.gd" id="Exit"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.30, 0.16, 0.075, 1)
+roughness = 0.89
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Wood")
+size = Vector3(0.13, 1.48, 0.13)
+
+[sub_resource type="BoxMesh" id="Board"]
+material = SubResource("Wood")
+size = Vector3(0.98, 0.36, 0.115)
+
+[sub_resource type="BoxShape3D" id="BoardShape"]
+size = Vector3(1.0, 0.46, 0.15)
+
+[node name="CityTrailExit" type="StaticBody3D" groups=["interactable"]]
+script = ExtResource("Exit")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.735, 0)
+mesh = SubResource("Post")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.33, 0.02)
+mesh = SubResource("Board")
+
+[node name="TrailLabel" type="Label3D" parent="."]
+position = Vector3(0, 1.33, 0.083)
+text = "CITY TRAIL"
+font_size = 35
+outline_size = 3
+pixel_size = 0.0034
+modulate = Color(0.85, 0.80, 0.62, 1)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.33, 0.02)
+shape = SubResource("BoardShape")

@@ -28,6 +28,8 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_open.wav" id="26_5u800"]
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_close.wav" id="27_usfur"]
 
+[ext_resource type="PackedScene" path="res://CityAssets/Props/gramophone_table.tscn" id="CityProp"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ljmmu"]
 resource_name = "Interior lime plaster"
 cull_mode = 2
@@ -1438,3 +1440,7 @@ shape = SubResource("BoxShape3D_bxs01")
 [node name="WeatherproofRoof" type="MeshInstance3D" parent="Roof" unique_id=1520957242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, -6)
 mesh = SubResource("BoxMesh_h3scl")
+
+[node name="GramophoneTable" parent="EnterableApartment" instance=ExtResource("CityProp")]
+position = Vector3(-0.72, 3, -4.75)
+rotation_degrees = Vector3(0, 180, 0)

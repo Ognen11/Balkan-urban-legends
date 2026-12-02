@@ -17,14 +17,22 @@
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
 [ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
 [ext_resource type="Script" path="res://UI/vital_meters.gd" id="Vitals"]
+[ext_resource type="PackedScene" path="res://UI/objective_tracker.tscn" id="ObjectiveTracker"]
 [ext_resource type="Script" path="res://Items/held_field_scroll.gd" id="HeldScroll"]
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
+
+[ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer.tscn" id="Sledgehammer"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 
 [sub_resource type="ShaderMaterial" id="MentalHealthBlurMaterial"]
 resource_local_to_scene = true
 shader = ExtResource("MentalHealthBlur")
+
+[sub_resource type="ShaderMaterial" id="SightingBlurMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("MentalHealthBlur")
+shader_parameter/edges_only = true
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_qxqpu"]
 dof_blur_far_enabled = true
@@ -82,6 +90,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.505, -0.14)
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=1842348482]
 cull_mask = 1048573
 attributes = SubResource("CameraAttributesPractical_qxqpu")
+
+[node name="HammerPivot" type="Node3D" parent="Head/Camera3D"]
+visible = false
+position = Vector3(0.35, -0.43, -0.47)
+rotation_degrees = Vector3(-42, -30, -27)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="Sledgehammer" parent="Head/Camera3D/HammerPivot" instance=ExtResource("Sledgehammer")]
 
 [node name="CaptureLight" type="OmniLight3D" parent="Head/Camera3D" unique_id=2117779901]
 visible = false
@@ -157,6 +173,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
+[node name="SightingFX" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+
+[node name="ScreenCopy" type="BackBufferCopy" parent="SightingFX"]
+copy_mode = 2
+
+[node name="Blur" type="ColorRect" parent="SightingFX"]
+material = SubResource("SightingBlurMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Camcorder" parent="." instance=ExtResource("Camcorder")]
 
 [node name="HealthHUD" type="CanvasLayer" parent="." unique_id=1161722183]
@@ -165,6 +195,8 @@ layer = 3
 [node name="VitalMeters" type="Control" parent="HealthHUD"]
 mouse_filter = 2
 script = ExtResource("Vitals")
+
+[node name="ObjectiveTracker" parent="HealthHUD" instance=ExtResource("ObjectiveTracker")]
 
 [node name="Crosshair" type="Panel" parent="HealthHUD" unique_id=178150010]
 anchors_preset = 8

@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://CityAssets/Props/motel_upload_station.gd" id="Station"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.26, 0.15, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Case"]
+albedo_color = Color(0.40, 0.39, 0.34, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.055, 0.057, 0.053, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Screen"]
+shading_mode = 0
+albedo_color = Color(0.026, 0.075, 0.070, 1)
+
+[sub_resource type="BoxShape3D" id="DeskCollision"]
+size = Vector3(1.36, 0.81, 0.67)
+
+[sub_resource type="BoxShape3D" id="MonitorCollision"]
+size = Vector3(0.61, 0.50, 0.35)
+
+[sub_resource type="BoxMesh" id="Desk"]
+material = SubResource("Wood")
+size = Vector3(1.36, 0.065, 0.67)
+
+[sub_resource type="BoxMesh" id="Leg"]
+material = SubResource("Wood")
+size = Vector3(0.09, 0.76, 0.08)
+
+[sub_resource type="BoxMesh" id="Housing"]
+material = SubResource("Case")
+size = Vector3(0.58, 0.40, 0.36)
+
+[sub_resource type="BoxMesh" id="Bezel"]
+material = SubResource("Rubber")
+size = Vector3(0.49, 0.33, 0.032)
+
+[sub_resource type="QuadMesh" id="Display"]
+material = SubResource("Screen")
+size = Vector2(0.453, 0.30)
+
+[sub_resource type="BoxMesh" id="Keyboard"]
+material = SubResource("Case")
+size = Vector3(0.43, 0.033, 0.15)
+
+[sub_resource type="BoxMesh" id="KeyField"]
+material = SubResource("Rubber")
+size = Vector3(0.37, 0.01, 0.11)
+
+[sub_resource type="BoxMesh" id="Camcorder"]
+material = SubResource("Rubber")
+size = Vector3(0.125, 0.103, 0.23)
+
+[sub_resource type="CylinderMesh" id="Lens"]
+material = SubResource("Case")
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.05
+radial_segments = 12
+
+[sub_resource type="TorusMesh" id="Coil"]
+material = SubResource("Rubber")
+inner_radius = 0.067
+outer_radius = 0.082
+rings = 16
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="Cord"]
+material = SubResource("Rubber")
+size = Vector3(0.60, 0.013, 0.013)
+
+[node name="UploadStation" type="StaticBody3D" groups=["interactable"]]
+script = ExtResource("Station")
+
+[node name="Desk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.78, 0)
+mesh = SubResource("Desk")
+
+[node name="FrontLeftLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-0.59, 0.38, 0.25)
+mesh = SubResource("Leg")
+
+[node name="FrontRightLeg" type="MeshInstance3D" parent="."]
+position = Vector3(0.59, 0.38, 0.25)
+mesh = SubResource("Leg")
+
+[node name="BackLeftLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-0.59, 0.38, -0.25)
+mesh = SubResource("Leg")
+
+[node name="BackRightLeg" type="MeshInstance3D" parent="."]
+position = Vector3(0.59, 0.38, -0.25)
+mesh = SubResource("Leg")
+
+[node name="DeskCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.405, 0)
+shape = SubResource("DeskCollision")
+
+[node name="MonitorCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0.17, 1.02, -0.12)
+shape = SubResource("MonitorCollision")
+
+[node name="Monitor" type="MeshInstance3D" parent="."]
+position = Vector3(0.17, 1.025, -0.12)
+mesh = SubResource("Housing")
+
+[node name="Bezel" type="MeshInstance3D" parent="Monitor"]
+position = Vector3(0, 0.010, 0.175)
+mesh = SubResource("Bezel")
+
+[node name="PoweredScreen" type="MeshInstance3D" parent="Monitor"]
+visible = false
+position = Vector3(0, 0.010, 0.193)
+mesh = SubResource("Display")
+
+[node name="Photo" type="Sprite3D" parent="Monitor"]
+visible = false
+position = Vector3(0, 0.052, 0.195)
+pixel_size = 0.00043
+
+[node name="Status" type="Label3D" parent="Monitor"]
+visible = false
+position = Vector3(0, -0.097, 0.198)
+pixel_size = 0.00125
+font_size = 21
+outline_size = 0
+modulate = Color(0.66, 0.95, 0.73, 1)
+
+[node name="Keyboard" type="MeshInstance3D" parent="."]
+position = Vector3(0.17, 0.828, 0.21)
+mesh = SubResource("Keyboard")
+
+[node name="Keys" type="MeshInstance3D" parent="Keyboard"]
+position = Vector3(0, 0.019, 0)
+mesh = SubResource("KeyField")
+
+[node name="CameraBody" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(-0.39, 0.859, 0.08)
+rotation = Vector3(0, -0.30, 0)
+mesh = SubResource("Camcorder")
+
+[node name="Lens" type="MeshInstance3D" parent="CameraBody"]
+position = Vector3(0, 0, 0.125)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Lens")
+
+[node name="CableCoil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.15, 0.821, 0.225)
+mesh = SubResource("Coil")
+
+[node name="ConnectedCable" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(-0.093, 0.826, -0.038)
+rotation = Vector3(0, 0.24, 0)
+mesh = SubResource("Cord")
+
+[node name="DeskLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.82, 0.72)
+light_color = Color(0.83, 0.74, 0.61, 1)
+light_energy = 1.25
+omni_range = 3.0

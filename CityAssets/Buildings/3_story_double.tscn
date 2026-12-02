@@ -28,6 +28,8 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_close.wav" id="26_sqh3l"]
 [ext_resource type="PackedScene" path="res://CityAssets/FENCE.glb" id="27_bx3qp"]
 
+[ext_resource type="PackedScene" path="res://CityAssets/Props/gramophone_table.tscn" id="CityProp"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ljmmu"]
 resource_name = "Interior lime plaster"
 cull_mode = 2
@@ -2200,3 +2202,7 @@ mesh = SubResource("BoxMesh_ho8wg")
 [node name="EastDeck" type="MeshInstance3D" parent="Terrace" unique_id=196565041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.22, 8.9, -9.9)
 mesh = SubResource("BoxMesh_ho8wg")
+
+[node name="GramophoneTable" parent="EnterableApartment" instance=ExtResource("CityProp")]
+position = Vector3(-0.72, 3, -4.75)
+rotation_degrees = Vector3(0, 180, 0)

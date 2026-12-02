@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://ccrd0h1chffy0" path="res://Models/SerbianDancingLady/serbian_dancing_lady_animated.glb" id="1_dancing_lady_mesh"]
 [ext_resource type="Script" uid="uid://dnpfbkmnubrc4" path="res://Models/SerbianDancingLady/serbian_dancing_lady_dance.gd" id="2_dance"]
+[ext_resource type="AudioStream" path="res://SFX/SerbianDancingLadySFX/DancingMusic.mp3" id="3_dance_music"]
+[ext_resource type="AudioStream" path="res://SFX/SerbianDancingLadySFX/Jumpscare.mp3" id="4_jumpscare"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qxqpu"]
 radius = 0.2290039
@@ -16,3 +18,20 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=752549662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82799953, 0)
 shape = SubResource("CapsuleShape3D_qxqpu")
+
+[node name="DanceMusic" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.3, 0)
+stream = ExtResource("3_dance_music")
+volume_db = -8.0
+unit_size = 6.0
+max_distance = 40.0
+bus = &"Music"
+
+[node name="Jumpscare" type="AudioStreamPlayer3D" parent="."]
+process_mode = 3
+position = Vector3(0, 1.5, 0)
+stream = ExtResource("4_jumpscare")
+volume_db = -5.0
+unit_size = 3.0
+max_distance = 18.0
+bus = &"Voice/Monster"

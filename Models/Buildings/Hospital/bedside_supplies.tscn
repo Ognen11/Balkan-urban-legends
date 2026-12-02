@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="PowderSteel"]
+albedo_color = Color(0.8, 0.83, 0.8, 1)
+metallic = 0.23
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Teal"]
+albedo_color = Color(0.39, 0.58, 0.57, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Latex"]
+albedo_color = Color(0.75, 0.87, 0.84, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.51, 0.58, 0.62, 1)
+metallic = 0.72
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(0.4, 0.19, 0.067, 1)
+metallic = 0.12
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="White"]
+albedo_color = Color(0.94, 0.93, 0.83, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Pills"]
+albedo_color = Color(0.75, 0.22, 0.18, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="MeshStand"]
+material = SubResource("PowderSteel")
+size = Vector3(0.5, 0.74, 0.49)
+
+[sub_resource type="BoxMesh" id="MeshDrawer"]
+material = SubResource("Teal")
+size = Vector3(0.45, 0.25, 0.031)
+
+[sub_resource type="BoxMesh" id="MeshHandle"]
+material = SubResource("Steel")
+size = Vector3(0.15, 0.027, 0.038)
+
+[sub_resource type="BoxMesh" id="MeshTray"]
+material = SubResource("Steel")
+size = Vector3(0.41, 0.022, 0.34)
+
+[sub_resource type="BoxMesh" id="MeshBlisterPack"]
+material = SubResource("Latex")
+size = Vector3(0.11, 0.02, 0.12)
+
+[sub_resource type="CylinderMesh" id="MeshPill0"]
+material = SubResource("Pills")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.009
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPill1"]
+material = SubResource("Pills")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.009
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPill2"]
+material = SubResource("Pills")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.009
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPill3"]
+material = SubResource("Pills")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.009
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPill4"]
+material = SubResource("Pills")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.009
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPill5"]
+material = SubResource("Pills")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.009
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPillBottle"]
+material = SubResource("Amber")
+top_radius = 0.038
+bottom_radius = 0.04
+height = 0.105
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPillBottleCap"]
+material = SubResource("White")
+top_radius = 0.042
+bottom_radius = 0.042
+height = 0.024
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshBarrel"]
+material = SubResource("Latex")
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.092
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeedle"]
+material = SubResource("Steel")
+top_radius = 0.0017
+bottom_radius = 0.0017
+height = 0.043
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPlunger"]
+material = SubResource("White")
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.04
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshPlungerPad"]
+material = SubResource("White")
+top_radius = 0.017
+bottom_radius = 0.017
+height = 0.007
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxShape3D" id="ShapeCollider"]
+size = Vector3(0.5, 0.74, 0.49)
+
+[node name="BedsideSupplies" type="StaticBody3D"]
+
+[node name="Stand" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.37, 0)
+mesh = SubResource("MeshStand")
+
+[node name="Drawer" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.57, 0.253)
+mesh = SubResource("MeshDrawer")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.62, 0.284)
+mesh = SubResource("MeshHandle")
+
+[node name="Tray" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.749, 0)
+mesh = SubResource("MeshTray")
+
+[node name="BlisterPack" type="MeshInstance3D" parent="."]
+position = Vector3(0.103, 0.774, -0.04)
+rotation_degrees = Vector3(0, -14, 0)
+mesh = SubResource("MeshBlisterPack")
+
+[node name="Pill0" type="MeshInstance3D" parent="."]
+position = Vector3(0.071, 0.787, -0.077)
+mesh = SubResource("MeshPill0")
+
+[node name="Pill1" type="MeshInstance3D" parent="."]
+position = Vector3(0.104, 0.787, -0.077)
+mesh = SubResource("MeshPill1")
+
+[node name="Pill2" type="MeshInstance3D" parent="."]
+position = Vector3(0.137, 0.787, -0.077)
+mesh = SubResource("MeshPill2")
+
+[node name="Pill3" type="MeshInstance3D" parent="."]
+position = Vector3(0.071, 0.787, -0.033)
+mesh = SubResource("MeshPill3")
+
+[node name="Pill4" type="MeshInstance3D" parent="."]
+position = Vector3(0.104, 0.787, -0.033)
+mesh = SubResource("MeshPill4")
+
+[node name="Pill5" type="MeshInstance3D" parent="."]
+position = Vector3(0.137, 0.787, -0.033)
+mesh = SubResource("MeshPill5")
+
+[node name="PillBottle" type="MeshInstance3D" parent="."]
+position = Vector3(0.143, 0.818, 0.093)
+mesh = SubResource("MeshPillBottle")
+
+[node name="PillBottleCap" type="MeshInstance3D" parent="."]
+position = Vector3(0.143, 0.876, 0.093)
+mesh = SubResource("MeshPillBottleCap")
+
+[node name="Syringe" type="Node3D" parent="."]
+position = Vector3(-0.101, 0.785, 0.005)
+rotation_degrees = Vector3(0, 25, 90)
+
+[node name="Barrel" type="MeshInstance3D" parent="Syringe"]
+position = Vector3(0, 0.007, 0)
+mesh = SubResource("MeshBarrel")
+
+[node name="Needle" type="MeshInstance3D" parent="Syringe"]
+position = Vector3(0, 0.073, 0)
+mesh = SubResource("MeshNeedle")
+
+[node name="Plunger" type="MeshInstance3D" parent="Syringe"]
+position = Vector3(0, -0.058, 0)
+mesh = SubResource("MeshPlunger")
+
+[node name="PlungerPad" type="MeshInstance3D" parent="Syringe"]
+position = Vector3(0, -0.079, 0)
+mesh = SubResource("MeshPlungerPad")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.37, 0)
+shape = SubResource("ShapeCollider")

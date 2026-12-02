@@ -25,6 +25,10 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_close.wav" id="23_six2p"]
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="24_8svnu"]
 
+[ext_resource type="PackedScene" path="res://CityAssets/Buildings/Components/DancingLadyCarving.tscn" id="DancingLadyCarving"]
+
+[ext_resource type="PackedScene" path="res://CityAssets/Props/gramophone_table.tscn" id="CityProp"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
 cull_mode = 2
@@ -3164,12 +3168,20 @@ opening_clip = ExtResource("22_gavoe")
 closing_clip = ExtResource("23_six2p")
 handle_position = Vector3(1.39, 1.04, -0.025)
 
+
+[node name="DancingLadyCarving" parent="Doors/FrontEntrance" instance=ExtResource("DancingLadyCarving")]
+position = Vector3(0.8, 2.49, 0)
+
 [node name="Apartment_03Door" type="Node3D" parent="Doors" unique_id=1696017999 instance=ExtResource("20_lwl30")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.6000001, 3, -6)
 script = ExtResource("21_b3yvw")
 opening_clip = ExtResource("22_gavoe")
 closing_clip = ExtResource("23_six2p")
 handle_position = Vector3(1.39, 1.04, -0.025)
+
+
+[node name="DancingLadyCarving" parent="Doors/Apartment_03Door" instance=ExtResource("DancingLadyCarving")]
+position = Vector3(0.8, 2.49, 0)
 
 [node name="Collisions" type="StaticBody3D" parent="." unique_id=1653542583]
 collision_mask = 0
@@ -4458,3 +4470,7 @@ surface_material_override/0 = SubResource("ShaderMaterial_p8xwk")
 transform = Transform3D(0.75, 0, 0, 0, 1.7, 0, 0, 0, 1, -0.7, 15, -8.1)
 mesh = SubResource("ArrayMesh_b5h4t")
 surface_material_override/0 = SubResource("ShaderMaterial_p8xwk")
+
+[node name="GramophoneTable" parent="EmptyInterior/Level_02/Apartment_03" instance=ExtResource("CityProp")]
+position = Vector3(-6.35, 3, -4.7)
+rotation_degrees = Vector3(0, 180, 0)

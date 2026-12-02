@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="4_ex4q2"]
 [ext_resource type="Texture2D" uid="uid://sylhvbxk28pa" path="res://Textures/ground/asphalt_track_diff_1k.jpg" id="4_u1r5u"]
-[ext_resource type="Texture2D" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+[ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u1r5u"]
 transparency = 4

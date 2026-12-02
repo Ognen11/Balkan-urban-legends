@@ -28,6 +28,8 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_close.wav" id="26_241i6"]
 [ext_resource type="PackedScene" path="res://CityAssets/FENCE.glb" id="27_ui6jo"]
 
+[ext_resource type="PackedScene" path="res://CityAssets/Props/gramophone_table.tscn" id="CityProp"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ljmmu"]
 resource_name = "Interior lime plaster"
 cull_mode = 2
@@ -2197,3 +2199,7 @@ transform = Transform3D(-2.6226834e-08, 0, -0.46, 0, 0.22, 0, 0.6, 0, -2.0107239
 
 [node name="StairOpeningGuard_01" type="Node3D" parent="Terrace/PerimeterRailings" unique_id=165389035 instance=ExtResource("27_ui6jo")]
 transform = Transform3D(0.2984, 0, 0, 0, 0.22, 0, 0, 0, 0.46, -0.694, 12, -7.8)
+
+[node name="GramophoneTable" parent="EnterableApartment" instance=ExtResource("CityProp")]
+position = Vector3(0.72, 3, -4.75)
+rotation_degrees = Vector3(0, 180, 0)

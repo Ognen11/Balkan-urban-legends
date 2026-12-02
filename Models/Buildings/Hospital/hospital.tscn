@@ -25,6 +25,12 @@
 [ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Components/DowntownDoor.tscn" id="23_r1sy7"]
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="24_q700x"]
 
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/ward_bed.tscn" id="WardBed"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/bedside_supplies.tscn" id="Supplies"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/hospital_bathroom.tscn" id="Bathroom"]
+
+[ext_resource type="Shader" path="res://Models/Buildings/Hospital/ward_surface.gdshader" id="WardSurface"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
 cull_mode = 2
@@ -206,18 +212,9 @@ shader_parameter/uv_scale = Vector3(1, 1, 1)
 shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/wear_strength = 0.58
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fqypr"]
+[sub_resource type="ShaderMaterial" id="InteriorWardPaint"]
 resource_name = "MI_InteriorWall"
-cull_mode = 2
-albedo_texture = ExtResource("4_nunuc")
-metallic = 1.0
-metallic_texture = ExtResource("5_wbmpn")
-metallic_texture_channel = 2
-roughness_texture = ExtResource("5_wbmpn")
-roughness_texture_channel = 1
-normal_enabled = true
-normal_texture = ExtResource("6_byel3")
-metadata/_gltf_primary_texture_coord = 0
+shader = ExtResource("WardSurface")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_61bpx"]
 resource_name = "MI_Trim"
@@ -333,7 +330,7 @@ _surfaces = [{
 "format": 34896613439,
 "index_count": 96,
 "index_data": PackedByteArray("AAABAAIAAAADAAEABAAAAAIABAACAAUABgAEAAUABgAFAAcACAAJAAoACAALAAkACgAJAAwACgAMAA0ADgAKAA0ADgANAA8AEAAOAA8AEAAPABEAEgAOABAAEgATAA4AFAAVABYAFAAXABUAGAAUABYAGAAWABkAGgAYABkAGgAZABsAHAAdAB4AHAAfAB0AHgAdACAAHgAgACEAIgAeACEAIgAhACMAJAAiACMAJAAjACUAJgAiACQAJgAnACIA"),
-"material": SubResource("StandardMaterial3D_fqypr"),
+"material": SubResource("InteriorWardPaint"),
 "name": "MI_InteriorWall",
 "primitive": 3,
 "uv_scale": Vector4(2, 2.6127167, 1, 1),
@@ -905,6 +902,9 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ceyrw")
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_BathroomFlashlightCutoff"]
+size = Vector3(3.5, 2.6, 4.9)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_evm7o"]
 size = Vector3(0.8, 3, 0.19)
 
@@ -1015,6 +1015,13 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wi80e")
+
+[sub_resource type="ShaderMaterial" id="WardWall"]
+shader = ExtResource("WardSurface")
+
+[sub_resource type="ShaderMaterial" id="WardTile"]
+shader = ExtResource("WardSurface")
+shader_parameter/floor_tile = true
 
 [node name="Hospital" type="Node3D" unique_id=447844459]
 metadata/storeys = 10
@@ -4301,30 +4308,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01/Floor" unique_id=1943655021]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01/Floor" unique_id=45759189]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01/Floor" unique_id=1674563913]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01/Floor" unique_id=1456048468]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_01DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01" unique_id=158760852]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 0, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_01Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01" unique_id=936090534]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_01Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01" unique_id=1912285372]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_02" type="Node3D" parent="EmptyInterior/Level_01" unique_id=1996998155]
 metadata/enterable = true
@@ -4334,75 +4348,105 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02/Floor" unique_id=469909666]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02/Floor" unique_id=1444822507]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02/Floor" unique_id=1571155505]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02/Floor" unique_id=1788427382]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_02DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02" unique_id=420413546]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 0, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_02Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02" unique_id=1329306940]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_02Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02" unique_id=1814178899]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02" unique_id=528642578]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 0, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_02" unique_id=1153088196]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 0, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_03" type="Node3D" parent="EmptyInterior/Level_01" unique_id=169337212]
 metadata/enterable = true
+
+[node name="BathroomFixtures" parent="EmptyInterior/Level_01/Room_03" instance=ExtResource("Bathroom")]
+position = Vector3(1.94, 0.055, -3.05)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="BathroomSign" type="Label3D" parent="EmptyInterior/Level_01/Room_03"]
+position = Vector3(4.2, 2.34, -6.24)
+rotation = Vector3(0, 3.1415927, 0)
+text = "BATHROOM"
+font_size = 34
+pixel_size = 0.0025
+outline_size = 0
+shaded = true
 
 [node name="Floor" type="Node3D" parent="EmptyInterior/Level_01/Room_03" unique_id=638634971]
 
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03/Floor" unique_id=889660269]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03/Floor" unique_id=80282181]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03/Floor" unique_id=1704236143]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03/Floor" unique_id=2096056921]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_03DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03" unique_id=1916321052]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 0, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_03Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03" unique_id=1429008448]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_03Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03" unique_id=267701456]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03" unique_id=373539098]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 0, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_04" type="Node3D" parent="EmptyInterior/Level_01" unique_id=1152938342]
 metadata/enterable = true
@@ -4412,34 +4456,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04/Floor" unique_id=662108364]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04/Floor" unique_id=1515016897]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04/Floor" unique_id=192928747]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 0.055, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04/Floor" unique_id=1163464098]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 0.055, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_04DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04" unique_id=58040096]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 0, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_04Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04" unique_id=876852012]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_04Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04" unique_id=1513101619]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 0, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_04" unique_id=452398707]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 0, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_02" type="Node3D" parent="EmptyInterior" unique_id=423798817]
 
@@ -4451,30 +4503,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05/Floor" unique_id=523384232]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05/Floor" unique_id=1517362570]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05/Floor" unique_id=2015885809]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05/Floor" unique_id=1504981638]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_05DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05" unique_id=1515772577]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 3, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_05Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05" unique_id=1355721382]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_05Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_05" unique_id=111148555]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_06" type="Node3D" parent="EmptyInterior/Level_02" unique_id=2090128310]
 metadata/enterable = true
@@ -4484,38 +4543,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06/Floor" unique_id=804732242]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06/Floor" unique_id=584775239]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06/Floor" unique_id=56333072]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06/Floor" unique_id=886691512]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_06DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06" unique_id=174201499]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 3, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_06Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06" unique_id=423723970]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_06Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06" unique_id=2078347284]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06" unique_id=863039554]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 3, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_06" unique_id=891496878]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 3, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_07" type="Node3D" parent="EmptyInterior/Level_02" unique_id=1174694452]
 metadata/enterable = true
@@ -4525,34 +4593,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07/Floor" unique_id=1839972371]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07/Floor" unique_id=1464202672]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07/Floor" unique_id=676905836]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07/Floor" unique_id=1987157370]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_07DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07" unique_id=547598783]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 3, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_07Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07" unique_id=412337395]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_07Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07" unique_id=1696767445]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_07" unique_id=264133670]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 3, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_08" type="Node3D" parent="EmptyInterior/Level_02" unique_id=1321468383]
 metadata/enterable = true
@@ -4562,34 +4638,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08/Floor" unique_id=456350814]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08/Floor" unique_id=62783956]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08/Floor" unique_id=1188083219]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 3, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08/Floor" unique_id=1101783983]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 3, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_08DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08" unique_id=851057284]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 3, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_08Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08" unique_id=959693389]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_08Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08" unique_id=608929916]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 3, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_02/Room_08" unique_id=667602390]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 3, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_03" type="Node3D" parent="EmptyInterior" unique_id=731975417]
 
@@ -4601,30 +4685,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09/Floor" unique_id=1205443790]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09/Floor" unique_id=1210661443]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09/Floor" unique_id=2098168130]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09/Floor" unique_id=276904257]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_09DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09" unique_id=1579579405]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 6, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_09Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09" unique_id=1220937232]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_09Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_09" unique_id=663522622]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_10" type="Node3D" parent="EmptyInterior/Level_03" unique_id=1147444323]
 metadata/enterable = true
@@ -4634,38 +4725,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10/Floor" unique_id=1431865698]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10/Floor" unique_id=2118892922]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10/Floor" unique_id=1606031739]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10/Floor" unique_id=1524970867]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_10DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10" unique_id=1778670489]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 6, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_10Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10" unique_id=413825295]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_10Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10" unique_id=937107846]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10" unique_id=1123552534]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 6, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_10" unique_id=553348272]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 6, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_11" type="Node3D" parent="EmptyInterior/Level_03" unique_id=1902131611]
 metadata/enterable = true
@@ -4675,34 +4775,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11/Floor" unique_id=51676358]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11/Floor" unique_id=207716279]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11/Floor" unique_id=15429256]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11/Floor" unique_id=1516292363]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_11DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11" unique_id=548089634]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 6, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_11Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11" unique_id=1697462682]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_11Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11" unique_id=1926288274]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_11" unique_id=156177016]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 6, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_12" type="Node3D" parent="EmptyInterior/Level_03" unique_id=249262121]
 metadata/enterable = true
@@ -4712,34 +4820,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12/Floor" unique_id=1583427095]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12/Floor" unique_id=1276046243]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12/Floor" unique_id=1724811315]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 6, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12/Floor" unique_id=1407050432]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 6, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_12DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12" unique_id=1117515320]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 6, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_12Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12" unique_id=895511163]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_12Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12" unique_id=1560501305]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 6, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_03/Room_12" unique_id=1378681178]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 6, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_04" type="Node3D" parent="EmptyInterior" unique_id=33009510]
 
@@ -4751,30 +4867,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13/Floor" unique_id=1334596798]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13/Floor" unique_id=1307324956]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13/Floor" unique_id=213156858]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13/Floor" unique_id=1852950606]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_13DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13" unique_id=1861826107]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 9, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_13Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13" unique_id=681358207]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_13Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_13" unique_id=1589934993]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_14" type="Node3D" parent="EmptyInterior/Level_04" unique_id=132433453]
 metadata/enterable = true
@@ -4784,38 +4907,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14/Floor" unique_id=221186667]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14/Floor" unique_id=451073467]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14/Floor" unique_id=1826349332]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14/Floor" unique_id=1115840916]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_14DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14" unique_id=1829012830]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 9, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_14Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14" unique_id=1748688609]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_14Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14" unique_id=339822235]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14" unique_id=1638408217]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 9, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_14" unique_id=594806918]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 9, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_15" type="Node3D" parent="EmptyInterior/Level_04" unique_id=56194396]
 metadata/enterable = true
@@ -4825,34 +4957,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15/Floor" unique_id=1298138992]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15/Floor" unique_id=1849042007]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15/Floor" unique_id=2145938705]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15/Floor" unique_id=123939799]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_15DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15" unique_id=2062688752]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 9, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_15Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15" unique_id=1201434851]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_15Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15" unique_id=1031381163]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_15" unique_id=542616064]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 9, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_16" type="Node3D" parent="EmptyInterior/Level_04" unique_id=358555766]
 metadata/enterable = true
@@ -4862,34 +5002,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16/Floor" unique_id=147617294]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16/Floor" unique_id=1596646384]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16/Floor" unique_id=1483171112]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 9, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16/Floor" unique_id=424409455]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 9, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_16DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16" unique_id=1075634049]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 9, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_16Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16" unique_id=428973656]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_16Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16" unique_id=1720117437]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 9, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_04/Room_16" unique_id=1952385906]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 9, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_05" type="Node3D" parent="EmptyInterior" unique_id=955378836]
 
@@ -4901,30 +5049,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17/Floor" unique_id=598795181]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17/Floor" unique_id=1967140938]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17/Floor" unique_id=1950322497]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17/Floor" unique_id=1224058440]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_17DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17" unique_id=584819024]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 12, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_17Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17" unique_id=947551996]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_17Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_17" unique_id=1938287358]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_18" type="Node3D" parent="EmptyInterior/Level_05" unique_id=171510748]
 metadata/enterable = true
@@ -4934,38 +5089,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18/Floor" unique_id=1876984978]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18/Floor" unique_id=1212782550]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18/Floor" unique_id=1361386956]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18/Floor" unique_id=978055045]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_18DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18" unique_id=57469919]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 12, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_18Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18" unique_id=1030307280]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_18Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18" unique_id=1227008063]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18" unique_id=1157020255]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 12, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_18" unique_id=583372751]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 12, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_19" type="Node3D" parent="EmptyInterior/Level_05" unique_id=892764558]
 metadata/enterable = true
@@ -4975,34 +5139,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19/Floor" unique_id=1381569671]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19/Floor" unique_id=1265895440]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19/Floor" unique_id=213243409]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19/Floor" unique_id=929280528]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_19DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19" unique_id=28811882]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 12, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_19Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19" unique_id=658203226]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_19Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19" unique_id=612675521]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_19" unique_id=2029407661]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 12, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_20" type="Node3D" parent="EmptyInterior/Level_05" unique_id=167526902]
 metadata/enterable = true
@@ -5012,34 +5184,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20/Floor" unique_id=116367340]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20/Floor" unique_id=358033474]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20/Floor" unique_id=344059508]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 12, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20/Floor" unique_id=1837448548]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 12, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_20DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20" unique_id=188734114]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 12, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_20Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20" unique_id=2082827437]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_20Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20" unique_id=1908663733]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 12, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_05/Room_20" unique_id=355112142]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 12, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_06" type="Node3D" parent="EmptyInterior" unique_id=1679192820]
 
@@ -5051,30 +5231,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21/Floor" unique_id=768331820]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21/Floor" unique_id=168530201]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21/Floor" unique_id=17000354]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21/Floor" unique_id=1777353986]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_21DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21" unique_id=385857012]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 15, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_21Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21" unique_id=1036466072]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_21Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_21" unique_id=899039342]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_22" type="Node3D" parent="EmptyInterior/Level_06" unique_id=480119775]
 metadata/enterable = true
@@ -5084,38 +5271,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22/Floor" unique_id=284711600]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22/Floor" unique_id=2026350230]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22/Floor" unique_id=1184149183]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22/Floor" unique_id=171255576]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_22DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22" unique_id=814528498]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 15, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_22Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22" unique_id=9254954]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_22Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22" unique_id=405322697]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22" unique_id=1641034959]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 15, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_22" unique_id=1734069378]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 15, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_23" type="Node3D" parent="EmptyInterior/Level_06" unique_id=1629470212]
 metadata/enterable = true
@@ -5125,34 +5321,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23/Floor" unique_id=134027456]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23/Floor" unique_id=1253584500]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23/Floor" unique_id=314662109]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23/Floor" unique_id=1731145108]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_23DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23" unique_id=1081445014]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 15, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_23Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23" unique_id=1951661605]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_23Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23" unique_id=376277338]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_23" unique_id=1239145077]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 15, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_24" type="Node3D" parent="EmptyInterior/Level_06" unique_id=960763688]
 metadata/enterable = true
@@ -5162,34 +5366,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24/Floor" unique_id=1262831130]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24/Floor" unique_id=1598547718]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24/Floor" unique_id=435001914]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 15, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24/Floor" unique_id=1690995581]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 15, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_24DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24" unique_id=1372864446]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 15, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_24Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24" unique_id=23444423]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_24Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24" unique_id=1758262995]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 15, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_06/Room_24" unique_id=1558328251]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 15, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_07" type="Node3D" parent="EmptyInterior" unique_id=1999835488]
 
@@ -5201,30 +5413,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25/Floor" unique_id=1714362673]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25/Floor" unique_id=1664089233]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25/Floor" unique_id=1533296089]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25/Floor" unique_id=1929929845]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_25DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25" unique_id=718349877]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 18, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_25Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25" unique_id=1203922834]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_25Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_25" unique_id=1024068822]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_26" type="Node3D" parent="EmptyInterior/Level_07" unique_id=238633185]
 metadata/enterable = true
@@ -5234,38 +5453,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26/Floor" unique_id=1896247671]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26/Floor" unique_id=469047710]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26/Floor" unique_id=1055046844]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26/Floor" unique_id=955679594]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_26DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26" unique_id=2013828734]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 18, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_26Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26" unique_id=1161158118]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_26Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26" unique_id=1332614811]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26" unique_id=2007358888]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 18, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_26" unique_id=2020727134]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 18, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_27" type="Node3D" parent="EmptyInterior/Level_07" unique_id=211517387]
 metadata/enterable = true
@@ -5275,34 +5503,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27/Floor" unique_id=1761165432]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27/Floor" unique_id=1856419944]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27/Floor" unique_id=102534387]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27/Floor" unique_id=1656425641]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_27DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27" unique_id=1584852756]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 18, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_27Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27" unique_id=937962987]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_27Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27" unique_id=1906866394]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_27" unique_id=562585093]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 18, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_28" type="Node3D" parent="EmptyInterior/Level_07" unique_id=2051512567]
 metadata/enterable = true
@@ -5312,34 +5548,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28/Floor" unique_id=828177337]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28/Floor" unique_id=1471610999]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28/Floor" unique_id=346535032]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 18, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28/Floor" unique_id=1008952076]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 18, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_28DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28" unique_id=1757986310]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 18, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_28Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28" unique_id=106351247]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_28Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28" unique_id=402155613]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 18, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_07/Room_28" unique_id=2108053784]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 18, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_08" type="Node3D" parent="EmptyInterior" unique_id=234498930]
 
@@ -5351,30 +5595,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29/Floor" unique_id=1131910343]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29/Floor" unique_id=1451329743]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29/Floor" unique_id=1550516182]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29/Floor" unique_id=1673360240]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_29DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29" unique_id=1568165540]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 21, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_29Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29" unique_id=631833190]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_29Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_29" unique_id=1558068246]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_30" type="Node3D" parent="EmptyInterior/Level_08" unique_id=1496326394]
 metadata/enterable = true
@@ -5384,38 +5635,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30/Floor" unique_id=1759388921]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30/Floor" unique_id=781445496]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30/Floor" unique_id=253169045]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30/Floor" unique_id=541992030]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_30DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30" unique_id=603134414]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 21, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_30Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30" unique_id=1839950822]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_30Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30" unique_id=356490459]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30" unique_id=300954889]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 21, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_30" unique_id=502203004]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 21, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_31" type="Node3D" parent="EmptyInterior/Level_08" unique_id=661526541]
 metadata/enterable = true
@@ -5425,34 +5685,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31/Floor" unique_id=1731374941]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31/Floor" unique_id=1543383445]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31/Floor" unique_id=132941987]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31/Floor" unique_id=661822183]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_31DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31" unique_id=1778878994]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 21, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_31Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31" unique_id=1714303996]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_31Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31" unique_id=508388952]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_31" unique_id=1143018037]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 21, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_32" type="Node3D" parent="EmptyInterior/Level_08" unique_id=2046826806]
 metadata/enterable = true
@@ -5462,34 +5730,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32/Floor" unique_id=2102386799]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32/Floor" unique_id=1731459427]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32/Floor" unique_id=245005317]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 21, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32/Floor" unique_id=1127745994]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 21, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_32DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32" unique_id=1043996190]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 21, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_32Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32" unique_id=1839301139]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_32Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32" unique_id=68036370]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 21, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_08/Room_32" unique_id=1468976009]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 21, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_09" type="Node3D" parent="EmptyInterior" unique_id=1673362272]
 
@@ -5501,30 +5777,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33/Floor" unique_id=740603060]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33/Floor" unique_id=306561059]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33/Floor" unique_id=1778224741]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33/Floor" unique_id=1537220176]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_33DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33" unique_id=1778097569]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 24, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_33Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33" unique_id=52839022]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_33Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_33" unique_id=880122567]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_34" type="Node3D" parent="EmptyInterior/Level_09" unique_id=1345243204]
 metadata/enterable = true
@@ -5534,38 +5817,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34/Floor" unique_id=656649607]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34/Floor" unique_id=1252903725]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34/Floor" unique_id=927226694]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34/Floor" unique_id=1361729224]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_34DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34" unique_id=1852426950]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 24, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_34Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34" unique_id=1430759587]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_34Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34" unique_id=1552299286]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34" unique_id=326969466]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 24, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_34" unique_id=627595450]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 24, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_35" type="Node3D" parent="EmptyInterior/Level_09" unique_id=508431266]
 metadata/enterable = true
@@ -5575,34 +5867,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35/Floor" unique_id=1993200625]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35/Floor" unique_id=1233853025]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35/Floor" unique_id=1161131471]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35/Floor" unique_id=2043558160]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_35DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35" unique_id=1514492157]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 24, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_35Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35" unique_id=1717615783]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_35Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35" unique_id=1749197415]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_35" unique_id=1030320456]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 24, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_36" type="Node3D" parent="EmptyInterior/Level_09" unique_id=1795540471]
 metadata/enterable = true
@@ -5612,34 +5912,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36/Floor" unique_id=779783534]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36/Floor" unique_id=471415000]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36/Floor" unique_id=1856285655]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 24, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36/Floor" unique_id=1472639150]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 24, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_36DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36" unique_id=1547414379]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 24, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_36Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36" unique_id=1688383658]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_36Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36" unique_id=2085112159]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 24, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_09/Room_36" unique_id=384744651]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 24, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Level_10" type="Node3D" parent="EmptyInterior" unique_id=1755924714]
 
@@ -5651,30 +5959,37 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37/Floor" unique_id=1245776529]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37/Floor" unique_id=1477580407]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -10.7, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37/Floor" unique_id=88479380]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37/Floor" unique_id=1237438302]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -8.1, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_37DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37" unique_id=1525882760]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -9.4, 27, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_37Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37" unique_id=563757936]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -7.2999997, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_37Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_37" unique_id=208307822]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -11.5, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_38" type="Node3D" parent="EmptyInterior/Level_10" unique_id=445229651]
 metadata/enterable = true
@@ -5684,38 +5999,47 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38/Floor" unique_id=372324447]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38/Floor" unique_id=1440603458]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -5.5, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38/Floor" unique_id=921508373]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38/Floor" unique_id=2117211268]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, -2.9, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_38DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38" unique_id=1401345028]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -4.2, 27, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_38Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38" unique_id=1522258575]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -2.1, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_38Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38" unique_id=1877887233]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, -6.2999997, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38" unique_id=1323294839]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -6.6000004, 27, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="PassageDivider" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_38" unique_id=704341801]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, -1.4, 27, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_39" type="Node3D" parent="EmptyInterior/Level_10" unique_id=1992359097]
 metadata/enterable = true
@@ -5725,34 +6049,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39/Floor" unique_id=263584022]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39/Floor" unique_id=668133543]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 2.9, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39/Floor" unique_id=181309572]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39/Floor" unique_id=304540845]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 5.5, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_39DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39" unique_id=226289295]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 4.2, 27, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_39Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39" unique_id=1942143323]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 6.2999997, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_39Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39" unique_id=747478248]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 2.1, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_39" unique_id=829638317]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 1.8000001, 27, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_40" type="Node3D" parent="EmptyInterior/Level_10" unique_id=1054906836]
 metadata/enterable = true
@@ -5762,34 +6094,42 @@ metadata/enterable = true
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40/Floor" unique_id=2046655818]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40/Floor" unique_id=2115579494]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 8.1, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_1" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40/Floor" unique_id=95772272]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 27, -4.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Tile_2_2" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40/Floor" unique_id=26652572]
 transform = Transform3D(0.65, 0, 0, 0, 1, 0, 0, 0, 0.75, 10.7, 27, -1.5)
 mesh = SubResource("ArrayMesh_7ags7")
+material_override = SubResource("WardTile")
 
 [node name="Room_40DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40" unique_id=608563219]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, 9.4, 27, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+material_override = SubResource("WardWall")
 
 [node name="Room_40Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40" unique_id=1378115999]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 11.5, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Room_40Door_East" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40" unique_id=410454052]
 transform = Transform3D(-0.5, 0, -8.742278e-08, 0, 1, 0, 4.371139e-08, 0, -1, 7.2999997, 27, -6.2)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="WestDivider" type="MeshInstance3D" parent="EmptyInterior/Level_10/Room_40" unique_id=71179441]
 transform = Transform3D(-1.3113416e-07, 0, 1, 0, 1, 0, -3, 0, -4.371139e-08, 7, 27, -3)
 mesh = SubResource("ArrayMesh_udb23")
+material_override = SubResource("WardWall")
 
 [node name="Doors" type="Node3D" parent="." unique_id=1631855468]
 
@@ -5820,6 +6160,14 @@ script = ExtResource("20_ubdjo")
 opening_clip = ExtResource("21_ihc65")
 closing_clip = ExtResource("22_3arug")
 handle_position = Vector3(1.39, 1.04, -0.025)
+
+[node name="FlashlightCutoff" type="Area3D" parent="Doors/Room_03Door"]
+position = Vector3(0.8, 1.3, -3)
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Doors/Room_03Door/FlashlightCutoff"]
+shape = SubResource("BoxShape3D_BathroomFlashlightCutoff")
 
 [node name="Room_04Door" type="Node3D" parent="Doors" unique_id=906868917 instance=ExtResource("23_r1sy7")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.2, 0, -6)
@@ -8614,3 +8962,260 @@ mesh = SubResource("ArrayMesh_xculo")
 [node name="Tile_6_4" type="MeshInstance3D" parent="Roof/RoofDeck" unique_id=81956530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.875, 10, 30.2, -1.75)
 mesh = SubResource("ArrayMesh_xculo")
+
+[node name="WardBed" parent="EmptyInterior/Level_01/Room_01" instance=ExtResource("WardBed")]
+position = Vector3(-10.33, 0.055, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_01/Room_01" instance=ExtResource("Supplies")]
+position = Vector3(-8.92, 0.055, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_01/Room_02" instance=ExtResource("WardBed")]
+position = Vector3(-3.27, 0.055, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_01/Room_02" instance=ExtResource("Supplies")]
+position = Vector3(-4.68, 0.055, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_01/Room_04" instance=ExtResource("WardBed")]
+position = Vector3(10.33, 0.055, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_01/Room_04" instance=ExtResource("Supplies")]
+position = Vector3(8.92, 0.055, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_02/Room_05" instance=ExtResource("WardBed")]
+position = Vector3(-8.47, 3, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_05" instance=ExtResource("Supplies")]
+position = Vector3(-9.88, 3, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_02/Room_06" instance=ExtResource("WardBed")]
+position = Vector3(-5.13, 3, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_06" instance=ExtResource("Supplies")]
+position = Vector3(-3.72, 3, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_02/Room_07" instance=ExtResource("WardBed")]
+position = Vector3(5.13, 3, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_07" instance=ExtResource("Supplies")]
+position = Vector3(3.72, 3, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_02/Room_08" instance=ExtResource("WardBed")]
+position = Vector3(8.47, 3, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_08" instance=ExtResource("Supplies")]
+position = Vector3(9.88, 3, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_03/Room_09" instance=ExtResource("WardBed")]
+position = Vector3(-10.33, 6, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_03/Room_09" instance=ExtResource("Supplies")]
+position = Vector3(-8.92, 6, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_03/Room_10" instance=ExtResource("WardBed")]
+position = Vector3(-3.27, 6, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_03/Room_10" instance=ExtResource("Supplies")]
+position = Vector3(-4.68, 6, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_03/Room_11" instance=ExtResource("WardBed")]
+position = Vector3(3.27, 6, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_03/Room_11" instance=ExtResource("Supplies")]
+position = Vector3(4.68, 6, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_03/Room_12" instance=ExtResource("WardBed")]
+position = Vector3(10.33, 6, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_03/Room_12" instance=ExtResource("Supplies")]
+position = Vector3(8.92, 6, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_04/Room_13" instance=ExtResource("WardBed")]
+position = Vector3(-8.47, 9, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_04/Room_13" instance=ExtResource("Supplies")]
+position = Vector3(-9.88, 9, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_04/Room_14" instance=ExtResource("WardBed")]
+position = Vector3(-5.13, 9, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_04/Room_14" instance=ExtResource("Supplies")]
+position = Vector3(-3.72, 9, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_04/Room_15" instance=ExtResource("WardBed")]
+position = Vector3(5.13, 9, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_04/Room_15" instance=ExtResource("Supplies")]
+position = Vector3(3.72, 9, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_04/Room_16" instance=ExtResource("WardBed")]
+position = Vector3(8.47, 9, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_04/Room_16" instance=ExtResource("Supplies")]
+position = Vector3(9.88, 9, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_05/Room_17" instance=ExtResource("WardBed")]
+position = Vector3(-10.33, 12, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_05/Room_17" instance=ExtResource("Supplies")]
+position = Vector3(-8.92, 12, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_05/Room_18" instance=ExtResource("WardBed")]
+position = Vector3(-3.27, 12, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_05/Room_18" instance=ExtResource("Supplies")]
+position = Vector3(-4.68, 12, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_05/Room_19" instance=ExtResource("WardBed")]
+position = Vector3(3.27, 12, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_05/Room_19" instance=ExtResource("Supplies")]
+position = Vector3(4.68, 12, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_05/Room_20" instance=ExtResource("WardBed")]
+position = Vector3(10.33, 12, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_05/Room_20" instance=ExtResource("Supplies")]
+position = Vector3(8.92, 12, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_06/Room_21" instance=ExtResource("WardBed")]
+position = Vector3(-8.47, 15, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_21" instance=ExtResource("Supplies")]
+position = Vector3(-9.88, 15, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_06/Room_22" instance=ExtResource("WardBed")]
+position = Vector3(-5.13, 15, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_22" instance=ExtResource("Supplies")]
+position = Vector3(-3.72, 15, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_06/Room_23" instance=ExtResource("WardBed")]
+position = Vector3(5.13, 15, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_23" instance=ExtResource("Supplies")]
+position = Vector3(3.72, 15, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_06/Room_24" instance=ExtResource("WardBed")]
+position = Vector3(8.47, 15, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_24" instance=ExtResource("Supplies")]
+position = Vector3(9.88, 15, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_07/Room_25" instance=ExtResource("WardBed")]
+position = Vector3(-10.33, 18, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_07/Room_25" instance=ExtResource("Supplies")]
+position = Vector3(-8.92, 18, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_07/Room_26" instance=ExtResource("WardBed")]
+position = Vector3(-3.27, 18, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_07/Room_26" instance=ExtResource("Supplies")]
+position = Vector3(-4.68, 18, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_07/Room_27" instance=ExtResource("WardBed")]
+position = Vector3(3.27, 18, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_07/Room_27" instance=ExtResource("Supplies")]
+position = Vector3(4.68, 18, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_07/Room_28" instance=ExtResource("WardBed")]
+position = Vector3(10.33, 18, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_07/Room_28" instance=ExtResource("Supplies")]
+position = Vector3(8.92, 18, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_08/Room_29" instance=ExtResource("WardBed")]
+position = Vector3(-8.47, 21, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_29" instance=ExtResource("Supplies")]
+position = Vector3(-9.88, 21, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_08/Room_30" instance=ExtResource("WardBed")]
+position = Vector3(-5.13, 21, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_30" instance=ExtResource("Supplies")]
+position = Vector3(-3.72, 21, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_08/Room_31" instance=ExtResource("WardBed")]
+position = Vector3(5.13, 21, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_31" instance=ExtResource("Supplies")]
+position = Vector3(3.72, 21, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_08/Room_32" instance=ExtResource("WardBed")]
+position = Vector3(8.47, 21, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_32" instance=ExtResource("Supplies")]
+position = Vector3(9.88, 21, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_09/Room_33" instance=ExtResource("WardBed")]
+position = Vector3(-10.33, 24, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_09/Room_33" instance=ExtResource("Supplies")]
+position = Vector3(-8.92, 24, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_09/Room_34" instance=ExtResource("WardBed")]
+position = Vector3(-3.27, 24, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_09/Room_34" instance=ExtResource("Supplies")]
+position = Vector3(-4.68, 24, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_09/Room_35" instance=ExtResource("WardBed")]
+position = Vector3(3.27, 24, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_09/Room_35" instance=ExtResource("Supplies")]
+position = Vector3(4.68, 24, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_09/Room_36" instance=ExtResource("WardBed")]
+position = Vector3(10.33, 24, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_09/Room_36" instance=ExtResource("Supplies")]
+position = Vector3(8.92, 24, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_10/Room_37" instance=ExtResource("WardBed")]
+position = Vector3(-8.47, 27, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_37" instance=ExtResource("Supplies")]
+position = Vector3(-9.88, 27, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_10/Room_38" instance=ExtResource("WardBed")]
+position = Vector3(-5.13, 27, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_38" instance=ExtResource("Supplies")]
+position = Vector3(-3.72, 27, -2.14)
+
+[node name="WardBed" parent="EmptyInterior/Level_10/Room_39" instance=ExtResource("WardBed")]
+position = Vector3(5.13, 27, -3.25)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_39" instance=ExtResource("Supplies")]
+position = Vector3(3.72, 27, -3.28)
+
+[node name="WardBed" parent="EmptyInterior/Level_10/Room_40" instance=ExtResource("WardBed")]
+position = Vector3(8.47, 27, -2.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_40" instance=ExtResource("Supplies")]
+position = Vector3(9.88, 27, -2.14)
+
+[connection signal="body_entered" from="Doors/Room_03Door/FlashlightCutoff" to="Doors/Room_03Door" method="_on_flashlight_cutoff_body_entered"]
+

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://CityAssets/Buildings/Components/dancing_lady_carving.svg" id="1_carving"]
+
+[sub_resource type="StandardMaterial3D" id="CarvedStone"]
+transparency = 1
+albedo_texture = ExtResource("1_carving")
+roughness = 0.95
+emission_enabled = true
+emission = Color(0.04, 0, 0, 1)
+emission_energy_multiplier = 1.65
+emission_texture = ExtResource("1_carving")
+
+[sub_resource type="QuadMesh" id="Plaque"]
+material = SubResource("CarvedStone")
+size = Vector2(0.6, 0.42)
+
+[node name="DancingLadyCarving" type="Node3D"]
+
+[node name="Outside" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.21)
+cast_shadow = 0
+mesh = SubResource("Plaque")
+
+[node name="Inside" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.32)
+rotation = Vector3(0, 3.14159265, 0)
+cast_shadow = 0
+mesh = SubResource("Plaque")
+
+[node name="RedGlow" type="OmniLight3D" parent="."]
+position = Vector3(0, 0, 0.3)
+light_color = Color(1, 0.047, 0.017, 1)
+light_energy = 0.24
+omni_range = 0.9

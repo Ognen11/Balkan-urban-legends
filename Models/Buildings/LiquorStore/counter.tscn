@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="DarkWood"]
+albedo_color = Color(0.19, 0.1, 0.049, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Oak"]
+albedo_color = Color(0.38, 0.25, 0.133, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="MeshCounterBase"]
+material = SubResource("DarkWood")
+size = Vector3(2.55, 0.97, 0.68)
+
+[sub_resource type="BoxMesh" id="MeshWorktop"]
+material = SubResource("Oak")
+size = Vector3(2.66, 0.095, 0.79)
+
+[sub_resource type="BoxShape3D" id="ShapeCounterCollision"]
+size = Vector3(2.62, 1.044, 0.75)
+
+[sub_resource type="BoxMesh" id="MeshRegister"]
+material = SubResource("DarkWood")
+size = Vector3(0.29, 0.15, 0.27)
+
+[node name="ShopCounter" type="StaticBody3D"]
+
+[node name="CounterBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.485, 0)
+mesh = SubResource("MeshCounterBase")
+
+[node name="Worktop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.01, 0)
+mesh = SubResource("MeshWorktop")
+
+[node name="CounterCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.522, 0)
+shape = SubResource("ShapeCounterCollision")
+
+[node name="Register" type="MeshInstance3D" parent="."]
+position = Vector3(0.81, 1.13, 0.04)
+rotation_degrees = Vector3(0, 9, 0)
+mesh = SubResource("MeshRegister")

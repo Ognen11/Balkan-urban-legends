@@ -1,0 +1,1572 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Buildings/LiquorStore/rakija.tscn" id="Rakija"]
+
+[sub_resource type="StandardMaterial3D" id="ShelfMetal"]
+albedo_color = Color(0.23, 0.28, 0.26, 1)
+metallic = 0.4
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="ShelfWood"]
+albedo_color = Color(0.32, 0.25, 0.15, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="GlassBrown"]
+albedo_color = Color(0.29, 0.136, 0.056, 1)
+metallic = 0.25
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="GlassGreen"]
+albedo_color = Color(0.12, 0.25, 0.14, 1)
+metallic = 0.26
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="GlassDark"]
+albedo_color = Color(0.13, 0.12, 0.18, 1)
+metallic = 0.26
+roughness = 0.22
+
+[sub_resource type="StandardMaterial3D" id="Cap"]
+albedo_color = Color(0.54, 0.45, 0.24, 1)
+metallic = 0.35
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Label"]
+albedo_color = Color(0.81, 0.73, 0.54, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="MeshUpright0"]
+material = SubResource("ShelfMetal")
+size = Vector3(0.054, 2.06, 0.38)
+
+[sub_resource type="BoxMesh" id="MeshUpright1"]
+material = SubResource("ShelfMetal")
+size = Vector3(0.054, 2.06, 0.38)
+
+[sub_resource type="BoxMesh" id="MeshShelf0"]
+material = SubResource("ShelfWood")
+size = Vector3(2.47, 0.046, 0.38)
+
+[sub_resource type="BoxMesh" id="MeshShelf1"]
+material = SubResource("ShelfWood")
+size = Vector3(2.47, 0.046, 0.38)
+
+[sub_resource type="BoxMesh" id="MeshShelf2"]
+material = SubResource("ShelfWood")
+size = Vector3(2.47, 0.046, 0.38)
+
+[sub_resource type="BoxMesh" id="MeshShelf3"]
+material = SubResource("ShelfWood")
+size = Vector3(2.47, 0.046, 0.38)
+
+[sub_resource type="BoxShape3D" id="ShapeShelfCollision"]
+size = Vector3(2.47, 2.04, 0.28)
+
+[sub_resource type="CylinderMesh" id="MeshBody0"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.17
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder0"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck0"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap0"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper0"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody1"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.197
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder1"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck1"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap1"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper1"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody2"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.224
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder2"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck2"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap2"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper2"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody3"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.251
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder3"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck3"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap3"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper3"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody4"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.17
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder4"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck4"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap4"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper4"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody5"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.197
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder5"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck5"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap5"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper5"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody6"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.224
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder6"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck6"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap6"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper6"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody7"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.251
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder7"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck7"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap7"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper7"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody8"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.17
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder8"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck8"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap8"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper8"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody9"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.197
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder9"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck9"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap9"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper9"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody10"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.224
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder10"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck10"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap10"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper10"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody11"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.251
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder11"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck11"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap11"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper11"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody12"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.17
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder12"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck12"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap12"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper12"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody13"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.197
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder13"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck13"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap13"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper13"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody14"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.224
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder14"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck14"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap14"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper14"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody15"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.251
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder15"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck15"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap15"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper15"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody16"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.17
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder16"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck16"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap16"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper16"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody17"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.197
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder17"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck17"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap17"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper17"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody18"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.224
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder18"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck18"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap18"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper18"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody19"]
+material = SubResource("GlassGreen")
+top_radius = 0.054
+bottom_radius = 0.05076
+height = 0.251
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder19"]
+material = SubResource("GlassGreen")
+top_radius = 0.022
+bottom_radius = 0.054
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck19"]
+material = SubResource("GlassGreen")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap19"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper19"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody20"]
+material = SubResource("GlassDark")
+top_radius = 0.061
+bottom_radius = 0.057339999999999995
+height = 0.17
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder20"]
+material = SubResource("GlassDark")
+top_radius = 0.022
+bottom_radius = 0.061
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck20"]
+material = SubResource("GlassDark")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap20"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper20"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[sub_resource type="CylinderMesh" id="MeshBody21"]
+material = SubResource("GlassBrown")
+top_radius = 0.047
+bottom_radius = 0.04418
+height = 0.197
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshShoulder21"]
+material = SubResource("GlassBrown")
+top_radius = 0.022
+bottom_radius = 0.047
+height = 0.056
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshNeck21"]
+material = SubResource("GlassBrown")
+top_radius = 0.021
+bottom_radius = 0.023
+height = 0.064
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="MeshCap21"]
+material = SubResource("Cap")
+top_radius = 0.024
+bottom_radius = 0.023
+height = 0.023
+radial_segments = 16
+rings = 0
+
+[sub_resource type="BoxMesh" id="MeshPaper21"]
+material = SubResource("Label")
+size = Vector3(0.073, 0.046, 0.003)
+
+[node name="StockShelf" type="StaticBody3D"]
+
+[node name="Upright0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.22, 1.03, 0)
+mesh = SubResource("MeshUpright0")
+
+[node name="Upright1" type="MeshInstance3D" parent="."]
+position = Vector3(1.22, 1.03, 0)
+mesh = SubResource("MeshUpright1")
+
+[node name="Shelf0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.37, 0)
+mesh = SubResource("MeshShelf0")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.84, 0)
+mesh = SubResource("MeshShelf1")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.31, 0)
+mesh = SubResource("MeshShelf2")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.78, 0)
+mesh = SubResource("MeshShelf3")
+
+[node name="ShelfCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.02, -0.065)
+shape = SubResource("ShapeShelfCollision")
+
+[node name="Bottle00" type="Node3D" parent="."]
+position = Vector3(-0.93, 0.392, 0.04)
+
+[node name="Body0" type="MeshInstance3D" parent="Bottle00"]
+position = Vector3(0, 0.085, 0)
+mesh = SubResource("MeshBody0")
+
+[node name="Shoulder0" type="MeshInstance3D" parent="Bottle00"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("MeshShoulder0")
+
+[node name="Neck0" type="MeshInstance3D" parent="Bottle00"]
+position = Vector3(0, 0.256, 0)
+mesh = SubResource("MeshNeck0")
+
+[node name="Cap0" type="MeshInstance3D" parent="Bottle00"]
+position = Vector3(0, 0.294, 0)
+mesh = SubResource("MeshCap0")
+
+[node name="Paper0" type="MeshInstance3D" parent="Bottle00"]
+position = Vector3(0, 0.0833, 0.04606)
+mesh = SubResource("MeshPaper0")
+
+[node name="Label0" type="Label3D" parent="Bottle00"]
+position = Vector3(0, 0.0833, 0.049)
+text = "VINO"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle01" type="Node3D" parent="."]
+position = Vector3(-0.58, 0.392, 0.016)
+
+[node name="Body1" type="MeshInstance3D" parent="Bottle01"]
+position = Vector3(0, 0.0985, 0)
+mesh = SubResource("MeshBody1")
+
+[node name="Shoulder1" type="MeshInstance3D" parent="Bottle01"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("MeshShoulder1")
+
+[node name="Neck1" type="MeshInstance3D" parent="Bottle01"]
+position = Vector3(0, 0.283, 0)
+mesh = SubResource("MeshNeck1")
+
+[node name="Cap1" type="MeshInstance3D" parent="Bottle01"]
+position = Vector3(0, 0.321, 0)
+mesh = SubResource("MeshCap1")
+
+[node name="Paper1" type="MeshInstance3D" parent="Bottle01"]
+position = Vector3(0, 0.09653, 0.05292)
+mesh = SubResource("MeshPaper1")
+
+[node name="Label1" type="Label3D" parent="Bottle01"]
+position = Vector3(0, 0.09653, 0.056)
+text = "PORTER"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle02" type="Node3D" parent="."]
+position = Vector3(-0.21, 0.392, -0.008)
+
+[node name="Body2" type="MeshInstance3D" parent="Bottle02"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("MeshBody2")
+
+[node name="Shoulder2" type="MeshInstance3D" parent="Bottle02"]
+position = Vector3(0, 0.252, 0)
+mesh = SubResource("MeshShoulder2")
+
+[node name="Neck2" type="MeshInstance3D" parent="Bottle02"]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("MeshNeck2")
+
+[node name="Cap2" type="MeshInstance3D" parent="Bottle02"]
+position = Vector3(0, 0.348, 0)
+mesh = SubResource("MeshCap2")
+
+[node name="Paper2" type="MeshInstance3D" parent="Bottle02"]
+position = Vector3(0, 0.10976, 0.05978)
+mesh = SubResource("MeshPaper2")
+
+[node name="Label2" type="Label3D" parent="Bottle02"]
+position = Vector3(0, 0.10976, 0.063)
+text = "VERMUT"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle03" type="Node3D" parent="."]
+position = Vector3(0.34, 0.392, 0.04)
+
+[node name="Body3" type="MeshInstance3D" parent="Bottle03"]
+position = Vector3(0, 0.1255, 0)
+mesh = SubResource("MeshBody3")
+
+[node name="Shoulder3" type="MeshInstance3D" parent="Bottle03"]
+position = Vector3(0, 0.279, 0)
+mesh = SubResource("MeshShoulder3")
+
+[node name="Neck3" type="MeshInstance3D" parent="Bottle03"]
+position = Vector3(0, 0.337, 0)
+mesh = SubResource("MeshNeck3")
+
+[node name="Cap3" type="MeshInstance3D" parent="Bottle03"]
+position = Vector3(0, 0.375, 0)
+mesh = SubResource("MeshCap3")
+
+[node name="Paper3" type="MeshInstance3D" parent="Bottle03"]
+position = Vector3(0, 0.12299, 0.04606)
+mesh = SubResource("MeshPaper3")
+
+[node name="Label3" type="Label3D" parent="Bottle03"]
+position = Vector3(0, 0.12299, 0.049)
+text = "KOMBUCHA"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle04" type="Node3D" parent="."]
+position = Vector3(0.84, 0.392, 0.016)
+
+[node name="Body4" type="MeshInstance3D" parent="Bottle04"]
+position = Vector3(0, 0.085, 0)
+mesh = SubResource("MeshBody4")
+
+[node name="Shoulder4" type="MeshInstance3D" parent="Bottle04"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("MeshShoulder4")
+
+[node name="Neck4" type="MeshInstance3D" parent="Bottle04"]
+position = Vector3(0, 0.256, 0)
+mesh = SubResource("MeshNeck4")
+
+[node name="Cap4" type="MeshInstance3D" parent="Bottle04"]
+position = Vector3(0, 0.294, 0)
+mesh = SubResource("MeshCap4")
+
+[node name="Paper4" type="MeshInstance3D" parent="Bottle04"]
+position = Vector3(0, 0.0833, 0.05292)
+mesh = SubResource("MeshPaper4")
+
+[node name="Label4" type="Label3D" parent="Bottle04"]
+position = Vector3(0, 0.0833, 0.056)
+text = "DUNJA"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle05" type="Node3D" parent="."]
+position = Vector3(-0.98, 0.862, -0.008)
+
+[node name="Body5" type="MeshInstance3D" parent="Bottle05"]
+position = Vector3(0, 0.0985, 0)
+mesh = SubResource("MeshBody5")
+
+[node name="Shoulder5" type="MeshInstance3D" parent="Bottle05"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("MeshShoulder5")
+
+[node name="Neck5" type="MeshInstance3D" parent="Bottle05"]
+position = Vector3(0, 0.283, 0)
+mesh = SubResource("MeshNeck5")
+
+[node name="Cap5" type="MeshInstance3D" parent="Bottle05"]
+position = Vector3(0, 0.321, 0)
+mesh = SubResource("MeshCap5")
+
+[node name="Paper5" type="MeshInstance3D" parent="Bottle05"]
+position = Vector3(0, 0.09653, 0.05978)
+mesh = SubResource("MeshPaper5")
+
+[node name="Label5" type="Label3D" parent="Bottle05"]
+position = Vector3(0, 0.09653, 0.063)
+text = "TONIK"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle06" type="Node3D" parent="."]
+position = Vector3(-0.62, 0.862, 0.04)
+
+[node name="Body6" type="MeshInstance3D" parent="Bottle06"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("MeshBody6")
+
+[node name="Shoulder6" type="MeshInstance3D" parent="Bottle06"]
+position = Vector3(0, 0.252, 0)
+mesh = SubResource("MeshShoulder6")
+
+[node name="Neck6" type="MeshInstance3D" parent="Bottle06"]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("MeshNeck6")
+
+[node name="Cap6" type="MeshInstance3D" parent="Bottle06"]
+position = Vector3(0, 0.348, 0)
+mesh = SubResource("MeshCap6")
+
+[node name="Paper6" type="MeshInstance3D" parent="Bottle06"]
+position = Vector3(0, 0.10976, 0.04606)
+mesh = SubResource("MeshPaper6")
+
+[node name="Label6" type="Label3D" parent="Bottle06"]
+position = Vector3(0, 0.10976, 0.049)
+text = "LIKÉR"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle07" type="Node3D" parent="."]
+position = Vector3(-0.29, 0.862, 0.016)
+
+[node name="Body7" type="MeshInstance3D" parent="Bottle07"]
+position = Vector3(0, 0.1255, 0)
+mesh = SubResource("MeshBody7")
+
+[node name="Shoulder7" type="MeshInstance3D" parent="Bottle07"]
+position = Vector3(0, 0.279, 0)
+mesh = SubResource("MeshShoulder7")
+
+[node name="Neck7" type="MeshInstance3D" parent="Bottle07"]
+position = Vector3(0, 0.337, 0)
+mesh = SubResource("MeshNeck7")
+
+[node name="Cap7" type="MeshInstance3D" parent="Bottle07"]
+position = Vector3(0, 0.375, 0)
+mesh = SubResource("MeshCap7")
+
+[node name="Paper7" type="MeshInstance3D" parent="Bottle07"]
+position = Vector3(0, 0.12299, 0.05292)
+mesh = SubResource("MeshPaper7")
+
+[node name="Label7" type="Label3D" parent="Bottle07"]
+position = Vector3(0, 0.12299, 0.056)
+text = "VINO"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle08" type="Node3D" parent="."]
+position = Vector3(0.1, 0.862, -0.008)
+
+[node name="Body8" type="MeshInstance3D" parent="Bottle08"]
+position = Vector3(0, 0.085, 0)
+mesh = SubResource("MeshBody8")
+
+[node name="Shoulder8" type="MeshInstance3D" parent="Bottle08"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("MeshShoulder8")
+
+[node name="Neck8" type="MeshInstance3D" parent="Bottle08"]
+position = Vector3(0, 0.256, 0)
+mesh = SubResource("MeshNeck8")
+
+[node name="Cap8" type="MeshInstance3D" parent="Bottle08"]
+position = Vector3(0, 0.294, 0)
+mesh = SubResource("MeshCap8")
+
+[node name="Paper8" type="MeshInstance3D" parent="Bottle08"]
+position = Vector3(0, 0.0833, 0.05978)
+mesh = SubResource("MeshPaper8")
+
+[node name="Label8" type="Label3D" parent="Bottle08"]
+position = Vector3(0, 0.0833, 0.063)
+text = "BITER"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle09" type="Node3D" parent="."]
+position = Vector3(0.43, 0.862, 0.04)
+
+[node name="Body9" type="MeshInstance3D" parent="Bottle09"]
+position = Vector3(0, 0.0985, 0)
+mesh = SubResource("MeshBody9")
+
+[node name="Shoulder9" type="MeshInstance3D" parent="Bottle09"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("MeshShoulder9")
+
+[node name="Neck9" type="MeshInstance3D" parent="Bottle09"]
+position = Vector3(0, 0.283, 0)
+mesh = SubResource("MeshNeck9")
+
+[node name="Cap9" type="MeshInstance3D" parent="Bottle09"]
+position = Vector3(0, 0.321, 0)
+mesh = SubResource("MeshCap9")
+
+[node name="Paper9" type="MeshInstance3D" parent="Bottle09"]
+position = Vector3(0, 0.09653, 0.04606)
+mesh = SubResource("MeshPaper9")
+
+[node name="Label9" type="Label3D" parent="Bottle09"]
+position = Vector3(0, 0.09653, 0.049)
+text = "MIOD"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle10" type="Node3D" parent="."]
+position = Vector3(0.9, 0.862, 0.016)
+
+[node name="Body10" type="MeshInstance3D" parent="Bottle10"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("MeshBody10")
+
+[node name="Shoulder10" type="MeshInstance3D" parent="Bottle10"]
+position = Vector3(0, 0.252, 0)
+mesh = SubResource("MeshShoulder10")
+
+[node name="Neck10" type="MeshInstance3D" parent="Bottle10"]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("MeshNeck10")
+
+[node name="Cap10" type="MeshInstance3D" parent="Bottle10"]
+position = Vector3(0, 0.348, 0)
+mesh = SubResource("MeshCap10")
+
+[node name="Paper10" type="MeshInstance3D" parent="Bottle10"]
+position = Vector3(0, 0.10976, 0.05292)
+mesh = SubResource("MeshPaper10")
+
+[node name="Label10" type="Label3D" parent="Bottle10"]
+position = Vector3(0, 0.10976, 0.056)
+text = "PELÍN"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle11" type="Node3D" parent="."]
+position = Vector3(-0.99, 1.332, -0.008)
+
+[node name="Body11" type="MeshInstance3D" parent="Bottle11"]
+position = Vector3(0, 0.1255, 0)
+mesh = SubResource("MeshBody11")
+
+[node name="Shoulder11" type="MeshInstance3D" parent="Bottle11"]
+position = Vector3(0, 0.279, 0)
+mesh = SubResource("MeshShoulder11")
+
+[node name="Neck11" type="MeshInstance3D" parent="Bottle11"]
+position = Vector3(0, 0.337, 0)
+mesh = SubResource("MeshNeck11")
+
+[node name="Cap11" type="MeshInstance3D" parent="Bottle11"]
+position = Vector3(0, 0.375, 0)
+mesh = SubResource("MeshCap11")
+
+[node name="Paper11" type="MeshInstance3D" parent="Bottle11"]
+position = Vector3(0, 0.12299, 0.05978)
+mesh = SubResource("MeshPaper11")
+
+[node name="Label11" type="Label3D" parent="Bottle11"]
+position = Vector3(0, 0.12299, 0.063)
+text = "VINO"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle12" type="Node3D" parent="."]
+position = Vector3(-0.62, 1.332, 0.04)
+
+[node name="Body12" type="MeshInstance3D" parent="Bottle12"]
+position = Vector3(0, 0.085, 0)
+mesh = SubResource("MeshBody12")
+
+[node name="Shoulder12" type="MeshInstance3D" parent="Bottle12"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("MeshShoulder12")
+
+[node name="Neck12" type="MeshInstance3D" parent="Bottle12"]
+position = Vector3(0, 0.256, 0)
+mesh = SubResource("MeshNeck12")
+
+[node name="Cap12" type="MeshInstance3D" parent="Bottle12"]
+position = Vector3(0, 0.294, 0)
+mesh = SubResource("MeshCap12")
+
+[node name="Paper12" type="MeshInstance3D" parent="Bottle12"]
+position = Vector3(0, 0.0833, 0.04606)
+mesh = SubResource("MeshPaper12")
+
+[node name="Label12" type="Label3D" parent="Bottle12"]
+position = Vector3(0, 0.0833, 0.049)
+text = "PELÍN"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle13" type="Node3D" parent="."]
+position = Vector3(-0.27, 1.332, 0.016)
+
+[node name="Body13" type="MeshInstance3D" parent="Bottle13"]
+position = Vector3(0, 0.0985, 0)
+mesh = SubResource("MeshBody13")
+
+[node name="Shoulder13" type="MeshInstance3D" parent="Bottle13"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("MeshShoulder13")
+
+[node name="Neck13" type="MeshInstance3D" parent="Bottle13"]
+position = Vector3(0, 0.283, 0)
+mesh = SubResource("MeshNeck13")
+
+[node name="Cap13" type="MeshInstance3D" parent="Bottle13"]
+position = Vector3(0, 0.321, 0)
+mesh = SubResource("MeshCap13")
+
+[node name="Paper13" type="MeshInstance3D" parent="Bottle13"]
+position = Vector3(0, 0.09653, 0.05292)
+mesh = SubResource("MeshPaper13")
+
+[node name="Label13" type="Label3D" parent="Bottle13"]
+position = Vector3(0, 0.09653, 0.056)
+text = "PORTER"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle14" type="Node3D" parent="."]
+position = Vector3(0.09, 1.332, -0.008)
+
+[node name="Body14" type="MeshInstance3D" parent="Bottle14"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("MeshBody14")
+
+[node name="Shoulder14" type="MeshInstance3D" parent="Bottle14"]
+position = Vector3(0, 0.252, 0)
+mesh = SubResource("MeshShoulder14")
+
+[node name="Neck14" type="MeshInstance3D" parent="Bottle14"]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("MeshNeck14")
+
+[node name="Cap14" type="MeshInstance3D" parent="Bottle14"]
+position = Vector3(0, 0.348, 0)
+mesh = SubResource("MeshCap14")
+
+[node name="Paper14" type="MeshInstance3D" parent="Bottle14"]
+position = Vector3(0, 0.10976, 0.05978)
+mesh = SubResource("MeshPaper14")
+
+[node name="Label14" type="Label3D" parent="Bottle14"]
+position = Vector3(0, 0.10976, 0.063)
+text = "DUNJA"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle15" type="Node3D" parent="."]
+position = Vector3(0.77, 1.332, 0.04)
+
+[node name="Body15" type="MeshInstance3D" parent="Bottle15"]
+position = Vector3(0, 0.1255, 0)
+mesh = SubResource("MeshBody15")
+
+[node name="Shoulder15" type="MeshInstance3D" parent="Bottle15"]
+position = Vector3(0, 0.279, 0)
+mesh = SubResource("MeshShoulder15")
+
+[node name="Neck15" type="MeshInstance3D" parent="Bottle15"]
+position = Vector3(0, 0.337, 0)
+mesh = SubResource("MeshNeck15")
+
+[node name="Cap15" type="MeshInstance3D" parent="Bottle15"]
+position = Vector3(0, 0.375, 0)
+mesh = SubResource("MeshCap15")
+
+[node name="Paper15" type="MeshInstance3D" parent="Bottle15"]
+position = Vector3(0, 0.12299, 0.04606)
+mesh = SubResource("MeshPaper15")
+
+[node name="Label15" type="Label3D" parent="Bottle15"]
+position = Vector3(0, 0.12299, 0.049)
+text = "VERMUT"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle16" type="Node3D" parent="."]
+position = Vector3(1.07, 1.332, 0.016)
+
+[node name="Body16" type="MeshInstance3D" parent="Bottle16"]
+position = Vector3(0, 0.085, 0)
+mesh = SubResource("MeshBody16")
+
+[node name="Shoulder16" type="MeshInstance3D" parent="Bottle16"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("MeshShoulder16")
+
+[node name="Neck16" type="MeshInstance3D" parent="Bottle16"]
+position = Vector3(0, 0.256, 0)
+mesh = SubResource("MeshNeck16")
+
+[node name="Cap16" type="MeshInstance3D" parent="Bottle16"]
+position = Vector3(0, 0.294, 0)
+mesh = SubResource("MeshCap16")
+
+[node name="Paper16" type="MeshInstance3D" parent="Bottle16"]
+position = Vector3(0, 0.0833, 0.05292)
+mesh = SubResource("MeshPaper16")
+
+[node name="Label16" type="Label3D" parent="Bottle16"]
+position = Vector3(0, 0.0833, 0.056)
+text = "TONIK"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle17" type="Node3D" parent="."]
+position = Vector3(-0.84, 1.802, -0.008)
+
+[node name="Body17" type="MeshInstance3D" parent="Bottle17"]
+position = Vector3(0, 0.0985, 0)
+mesh = SubResource("MeshBody17")
+
+[node name="Shoulder17" type="MeshInstance3D" parent="Bottle17"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("MeshShoulder17")
+
+[node name="Neck17" type="MeshInstance3D" parent="Bottle17"]
+position = Vector3(0, 0.283, 0)
+mesh = SubResource("MeshNeck17")
+
+[node name="Cap17" type="MeshInstance3D" parent="Bottle17"]
+position = Vector3(0, 0.321, 0)
+mesh = SubResource("MeshCap17")
+
+[node name="Paper17" type="MeshInstance3D" parent="Bottle17"]
+position = Vector3(0, 0.09653, 0.05978)
+mesh = SubResource("MeshPaper17")
+
+[node name="Label17" type="Label3D" parent="Bottle17"]
+position = Vector3(0, 0.09653, 0.063)
+text = "SIRUP"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle18" type="Node3D" parent="."]
+position = Vector3(-0.39, 1.802, 0.04)
+
+[node name="Body18" type="MeshInstance3D" parent="Bottle18"]
+position = Vector3(0, 0.112, 0)
+mesh = SubResource("MeshBody18")
+
+[node name="Shoulder18" type="MeshInstance3D" parent="Bottle18"]
+position = Vector3(0, 0.252, 0)
+mesh = SubResource("MeshShoulder18")
+
+[node name="Neck18" type="MeshInstance3D" parent="Bottle18"]
+position = Vector3(0, 0.31, 0)
+mesh = SubResource("MeshNeck18")
+
+[node name="Cap18" type="MeshInstance3D" parent="Bottle18"]
+position = Vector3(0, 0.348, 0)
+mesh = SubResource("MeshCap18")
+
+[node name="Paper18" type="MeshInstance3D" parent="Bottle18"]
+position = Vector3(0, 0.10976, 0.04606)
+mesh = SubResource("MeshPaper18")
+
+[node name="Label18" type="Label3D" parent="Bottle18"]
+position = Vector3(0, 0.10976, 0.049)
+text = "BITER"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle19" type="Node3D" parent="."]
+position = Vector3(0.15, 1.802, 0.016)
+
+[node name="Body19" type="MeshInstance3D" parent="Bottle19"]
+position = Vector3(0, 0.1255, 0)
+mesh = SubResource("MeshBody19")
+
+[node name="Shoulder19" type="MeshInstance3D" parent="Bottle19"]
+position = Vector3(0, 0.279, 0)
+mesh = SubResource("MeshShoulder19")
+
+[node name="Neck19" type="MeshInstance3D" parent="Bottle19"]
+position = Vector3(0, 0.337, 0)
+mesh = SubResource("MeshNeck19")
+
+[node name="Cap19" type="MeshInstance3D" parent="Bottle19"]
+position = Vector3(0, 0.375, 0)
+mesh = SubResource("MeshCap19")
+
+[node name="Paper19" type="MeshInstance3D" parent="Bottle19"]
+position = Vector3(0, 0.12299, 0.05292)
+mesh = SubResource("MeshPaper19")
+
+[node name="Label19" type="Label3D" parent="Bottle19"]
+position = Vector3(0, 0.12299, 0.056)
+text = "KOMBUCHA"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle20" type="Node3D" parent="."]
+position = Vector3(0.65, 1.802, -0.008)
+
+[node name="Body20" type="MeshInstance3D" parent="Bottle20"]
+position = Vector3(0, 0.085, 0)
+mesh = SubResource("MeshBody20")
+
+[node name="Shoulder20" type="MeshInstance3D" parent="Bottle20"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("MeshShoulder20")
+
+[node name="Neck20" type="MeshInstance3D" parent="Bottle20"]
+position = Vector3(0, 0.256, 0)
+mesh = SubResource("MeshNeck20")
+
+[node name="Cap20" type="MeshInstance3D" parent="Bottle20"]
+position = Vector3(0, 0.294, 0)
+mesh = SubResource("MeshCap20")
+
+[node name="Paper20" type="MeshInstance3D" parent="Bottle20"]
+position = Vector3(0, 0.0833, 0.05978)
+mesh = SubResource("MeshPaper20")
+
+[node name="Label20" type="Label3D" parent="Bottle20"]
+position = Vector3(0, 0.0833, 0.063)
+text = "VINO"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Bottle21" type="Node3D" parent="."]
+position = Vector3(1.03, 1.802, 0.04)
+
+[node name="Body21" type="MeshInstance3D" parent="Bottle21"]
+position = Vector3(0, 0.0985, 0)
+mesh = SubResource("MeshBody21")
+
+[node name="Shoulder21" type="MeshInstance3D" parent="Bottle21"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("MeshShoulder21")
+
+[node name="Neck21" type="MeshInstance3D" parent="Bottle21"]
+position = Vector3(0, 0.283, 0)
+mesh = SubResource("MeshNeck21")
+
+[node name="Cap21" type="MeshInstance3D" parent="Bottle21"]
+position = Vector3(0, 0.321, 0)
+mesh = SubResource("MeshCap21")
+
+[node name="Paper21" type="MeshInstance3D" parent="Bottle21"]
+position = Vector3(0, 0.09653, 0.04606)
+mesh = SubResource("MeshPaper21")
+
+[node name="Label21" type="Label3D" parent="Bottle21"]
+position = Vector3(0, 0.09653, 0.049)
+text = "LIKÉR"
+modulate = Color(0.14, 0.12, 0.08, 1)
+font_size = 23
+pixel_size = 0.00065
+outline_size = 0
+
+[node name="Rakija" instance=ExtResource("Rakija") parent="."]
+position = Vector3(0.437, 1.332, 0.097)

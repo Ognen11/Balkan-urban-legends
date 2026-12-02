@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Balkan Urban Legends"
-run/main_scene="res://baba_roga.tscn"
+run/main_scene="uid://c4pc4a1epqxie"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

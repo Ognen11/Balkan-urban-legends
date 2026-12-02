@@ -469,12 +469,15 @@ func _build_menu() -> void:
 	confirm.canceled.connect(_revert_display)
 	add_child(confirm)
 	fps_label = Label.new()
-	fps_label.position = Vector2(24,0)
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	fps_label.add_theme_font_size_override("font_size",14)
 	fps_label.add_theme_color_override("font_outline_color",Color.BLACK)
 	fps_label.add_theme_constant_override("outline_size",2)
 	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fps_label)
+	fps_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	fps_label.offset_left = -112.0
+	fps_label.offset_right = -24.0
 	backdrop.hide()
 
 

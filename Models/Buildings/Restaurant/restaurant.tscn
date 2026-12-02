@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Components/DowntownDoor.tscn" id="20_sctvc"]
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="21_mvony"]
 
+[ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer_pickup.tscn" id="CityProp"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
 cull_mode = 2
@@ -1167,3 +1169,7 @@ mesh = SubResource("ArrayMesh_xculo")
 [node name="Tile_4_3" type="MeshInstance3D" parent="Roof/RoofDeck" unique_id=1337053697]
 transform = Transform3D(0.85, 0, 0, 0, 1, 0, 0, 0, 0.9166667, 5.1, 3.2, -1.8333334)
 mesh = SubResource("ArrayMesh_xculo")
+
+[node name="SledgehammerPickup" parent="." instance=ExtResource("CityProp")]
+position = Vector3(1.9, 0.125, -1.15)
+rotation_degrees = Vector3(0, 22, -90)

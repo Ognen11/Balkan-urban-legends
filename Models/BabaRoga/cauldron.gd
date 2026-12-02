@@ -51,7 +51,7 @@ func _ready() -> void:
 
 
 func stir_point(angle: float) -> Vector3:
-	return to_global(Vector3(cos(angle) * 0.36, STEW_SURFACE - 0.025, sin(angle) * 0.36))
+	return to_global(Vector3(cos(angle) * 0.18, STEW_SURFACE - 0.025, sin(angle) * 0.18))
 
 
 func stir(grip: Vector3, tip: Vector3) -> void:

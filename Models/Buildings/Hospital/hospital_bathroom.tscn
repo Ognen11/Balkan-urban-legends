@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Models/Buildings/Hospital/bathroom_mirror.gd" id="Mirror"]
+[ext_resource type="Shader" path="res://Models/Buildings/Hospital/bathroom_mirror.gdshader" id="GlassShader"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/patient_list.tscn" id="Patients"]
+
+[sub_resource type="StandardMaterial3D" id="Porcelain"]
+albedo_color = Color(0.83, 0.83, 0.73, 1)
+roughness = 0.33
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.32, 0.34, 0.33, 1)
+metallic = 0.58
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="BasinDark"]
+albedo_color = Color(0.24, 0.28, 0.25, 1)
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="LightPanel"]
+shading_mode = 0
+albedo_color = Color(0.91, 0.89, 0.76, 1)
+
+[sub_resource type="BoxMesh" id="LightHousing"]
+material = SubResource("Steel")
+size = Vector3(0.89, 0.10, 0.31)
+
+[sub_resource type="BoxMesh" id="LightPanelMesh"]
+material = SubResource("LightPanel")
+size = Vector3(0.81, 0.025, 0.24)
+
+[sub_resource type="ShaderMaterial" id="GlassMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("GlassShader")
+
+[sub_resource type="QuadMesh" id="MirrorPane"]
+material = SubResource("GlassMaterial")
+size = Vector2(1.28, 0.98)
+
+[sub_resource type="BoxMesh" id="MirrorFrame"]
+material = SubResource("Steel")
+size = Vector3(1.37, 1.07, 0.036)
+
+[sub_resource type="BoxMesh" id="Counter"]
+material = SubResource("Porcelain")
+size = Vector3(1.42, 0.105, 0.52)
+
+[sub_resource type="BoxShape3D" id="CounterCollision"]
+size = Vector3(1.42, 0.89, 0.52)
+
+[sub_resource type="BoxMesh" id="Basin"]
+material = SubResource("BasinDark")
+size = Vector3(0.62, 0.012, 0.32)
+
+[sub_resource type="BoxMesh" id="Cabinet"]
+material = SubResource("Steel")
+size = Vector3(0.91, 0.67, 0.42)
+
+[sub_resource type="CylinderMesh" id="Tap"]
+material = SubResource("Steel")
+top_radius = 0.018
+bottom_radius = 0.027
+height = 0.12
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Spout"]
+material = SubResource("Steel")
+top_radius = 0.015
+bottom_radius = 0.019
+height = 0.105
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="Tank"]
+material = SubResource("Porcelain")
+size = Vector3(0.44, 0.33, 0.18)
+
+[sub_resource type="CylinderMesh" id="ToiletPedestal"]
+material = SubResource("Porcelain")
+top_radius = 0.15
+bottom_radius = 0.12
+height = 0.34
+radial_segments = 20
+
+[sub_resource type="TorusMesh" id="ToiletSeat"]
+material = SubResource("Porcelain")
+inner_radius = 0.145
+outer_radius = 0.215
+rings = 22
+ring_segments = 12
+
+[sub_resource type="CylinderMesh" id="ToiletBowl"]
+material = SubResource("BasinDark")
+top_radius = 0.16
+bottom_radius = 0.10
+height = 0.08
+radial_segments = 20
+
+[sub_resource type="BoxShape3D" id="ToiletCollision"]
+size = Vector3(0.48, 0.47, 0.63)
+
+[node name="BathroomFixtures" type="Node3D"]
+
+[node name="CeilingFixture" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.73, 1.25)
+mesh = SubResource("LightHousing")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixture"]
+position = Vector3(0, -0.054, 0)
+mesh = SubResource("LightPanelMesh")
+
+[node name="BathroomLight" type="OmniLight3D" parent="." groups=["hospital_interior_light"]]
+position = Vector3(0, 2.57, 1.25)
+light_color = Color(0.93, 0.94, 0.82, 1)
+light_energy = 1.55
+omni_range = 4.1
+omni_attenuation = 1.12
+shadow_enabled = true
+
+[node name="Washbasin" type="StaticBody3D" parent="."]
+
+[node name="Cabinet" type="MeshInstance3D" parent="Washbasin"]
+position = Vector3(0, 0.45, 0.23)
+mesh = SubResource("Cabinet")
+
+[node name="Counter" type="MeshInstance3D" parent="Washbasin"]
+position = Vector3(0, 0.82, 0.26)
+mesh = SubResource("Counter")
+
+[node name="Basin" type="MeshInstance3D" parent="Washbasin"]
+position = Vector3(0, 0.875, 0.29)
+mesh = SubResource("Basin")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Washbasin"]
+position = Vector3(0, 0.43, 0.26)
+shape = SubResource("CounterCollision")
+
+[node name="Faucet" type="MeshInstance3D" parent="Washbasin"]
+position = Vector3(0, 0.925, 0.115)
+mesh = SubResource("Tap")
+
+[node name="Spout" type="MeshInstance3D" parent="Washbasin"]
+position = Vector3(0, 0.974, 0.165)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Spout")
+
+[node name="Mirror" type="Node3D" parent="."]
+position = Vector3(0, 1.58, 0.04)
+script = ExtResource("Mirror")
+
+[node name="Frame" type="MeshInstance3D" parent="Mirror"]
+position = Vector3(0, 0, -0.020)
+mesh = SubResource("MirrorFrame")
+
+[node name="Glass" type="MeshInstance3D" parent="Mirror"]
+cast_shadow = 0
+mesh = SubResource("MirrorPane")
+
+[node name="Reflection" type="SubViewport" parent="Mirror"]
+disable_3d = false
+disable_input = true
+size = Vector2i(576, 441)
+render_target_update_mode = 0
+
+[node name="Camera3D" type="Camera3D" parent="Mirror/Reflection"]
+current = true
+
+[node name="ReflectedFlashlight" type="OmniLight3D" parent="Mirror"]
+visible = false
+position = Vector3(0, 0.13, 0.18)
+light_color = Color(0.92, 0.87, 0.76, 1)
+light_energy = 1.60
+omni_range = 6.0
+omni_attenuation = 0.75
+
+[node name="PatientList" parent="Mirror" instance=ExtResource("Patients")]
+position = Vector3(0.20, 0.57, 0.014)
+rotation_degrees = Vector3(90, 0, -7)
+
+[node name="Toilet" type="StaticBody3D" parent="."]
+position = Vector3(-1.81, 0, 4.28)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Tank" type="MeshInstance3D" parent="Toilet"]
+position = Vector3(0, 0.64, -0.19)
+mesh = SubResource("Tank")
+
+[node name="Base" type="MeshInstance3D" parent="Toilet"]
+position = Vector3(0, 0.22, 0.095)
+mesh = SubResource("ToiletPedestal")
+
+[node name="Bowl" type="MeshInstance3D" parent="Toilet"]
+position = Vector3(0, 0.425, 0.095)
+mesh = SubResource("ToiletBowl")
+
+[node name="Seat" type="MeshInstance3D" parent="Toilet"]
+position = Vector3(0, 0.48, 0.095)
+scale = Vector3(0.82, 0.68, 1.14)
+mesh = SubResource("ToiletSeat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Toilet"]
+position = Vector3(0, 0.30, 0.02)
+shape = SubResource("ToiletCollision")

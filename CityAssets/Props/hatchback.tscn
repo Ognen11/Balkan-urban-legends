@@ -1,0 +1,485 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/hiding_spot.gd" id="Hide"]
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+albedo_color = Color(0.061, 0.168, 0.27, 1)
+metallic = 0.38
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Underbody"]
+albedo_color = Color(0.045, 0.046, 0.045, 1)
+metallic = 0.25
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.032, 0.033, 0.036, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Chrome"]
+albedo_color = Color(0.29, 0.32, 0.33, 1)
+metallic = 0.83
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.105, 0.17, 0.21, 1)
+metallic = 0.57
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Interior"]
+albedo_color = Color(0.055, 0.052, 0.047, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Tail"]
+albedo_color = Color(0.47, 0.025, 0.024, 1)
+metallic = 0
+roughness = 0.47
+emission_enabled = true
+emission = Color(0.47, 0.025, 0.024, 1)
+emission_energy_multiplier = 0.23
+
+[sub_resource type="StandardMaterial3D" id="Lens"]
+albedo_color = Color(0.82, 0.82, 0.71, 1)
+metallic = 0.25
+roughness = 0.47
+emission_enabled = true
+emission = Color(0.82, 0.82, 0.71, 1)
+emission_energy_multiplier = 0.1
+
+[sub_resource type="BoxMesh" id="Mesh_Undercarriage"]
+material = SubResource("Underbody")
+size = Vector3(1.5138, 0.185, 3.8784)
+
+[sub_resource type="BoxMesh" id="Mesh_MainBody"]
+material = SubResource("Paint")
+size = Vector3(1.74, 0.57, 3.11)
+
+[sub_resource type="BoxMesh" id="Mesh_Hood"]
+material = SubResource("Paint")
+size = Vector3(1.6704, 0.1, 0.8484)
+
+[sub_resource type="BoxMesh" id="Mesh_TrunkFloor"]
+material = SubResource("Interior")
+size = Vector3(1.6269, 0.11, 0.93)
+
+[sub_resource type="BoxMesh" id="Mesh_QuarterL"]
+material = SubResource("Paint")
+size = Vector3(0.11, 0.57, 0.93)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontLampL"]
+material = SubResource("Lens")
+size = Vector3(0.34, 0.13, 0.061)
+
+[sub_resource type="BoxMesh" id="Mesh_TailLampL"]
+material = SubResource("Tail")
+size = Vector3(0.27, 0.12, 0.054)
+
+[sub_resource type="BoxMesh" id="Mesh_MirrorL"]
+material = SubResource("Underbody")
+size = Vector3(0.19, 0.1, 0.18)
+
+[sub_resource type="CylinderMesh" id="Mesh_TireLFront"]
+material = SubResource("Rubber")
+top_radius = 0.315
+bottom_radius = 0.315
+height = 0.184
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RimLFront"]
+material = SubResource("Chrome")
+top_radius = 0.1827
+bottom_radius = 0.1827
+height = 0.049
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_HubLFront"]
+material = SubResource("Underbody")
+top_radius = 0.0756
+bottom_radius = 0.0756
+height = 0.025
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_TireLRear"]
+material = SubResource("Rubber")
+top_radius = 0.315
+bottom_radius = 0.315
+height = 0.184
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RimLRear"]
+material = SubResource("Chrome")
+top_radius = 0.1827
+bottom_radius = 0.1827
+height = 0.049
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_HubLRear"]
+material = SubResource("Underbody")
+top_radius = 0.0756
+bottom_radius = 0.0756
+height = 0.025
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_QuarterR"]
+material = SubResource("Paint")
+size = Vector3(0.11, 0.57, 0.93)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontLampR"]
+material = SubResource("Lens")
+size = Vector3(0.34, 0.13, 0.061)
+
+[sub_resource type="BoxMesh" id="Mesh_TailLampR"]
+material = SubResource("Tail")
+size = Vector3(0.27, 0.12, 0.054)
+
+[sub_resource type="BoxMesh" id="Mesh_MirrorR"]
+material = SubResource("Underbody")
+size = Vector3(0.19, 0.1, 0.18)
+
+[sub_resource type="CylinderMesh" id="Mesh_TireRFront"]
+material = SubResource("Rubber")
+top_radius = 0.315
+bottom_radius = 0.315
+height = 0.184
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RimRFront"]
+material = SubResource("Chrome")
+top_radius = 0.1827
+bottom_radius = 0.1827
+height = 0.049
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_HubRFront"]
+material = SubResource("Underbody")
+top_radius = 0.0756
+bottom_radius = 0.0756
+height = 0.025
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_TireRRear"]
+material = SubResource("Rubber")
+top_radius = 0.315
+bottom_radius = 0.315
+height = 0.184
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RimRRear"]
+material = SubResource("Chrome")
+top_radius = 0.1827
+bottom_radius = 0.1827
+height = 0.049
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_HubRRear"]
+material = SubResource("Underbody")
+top_radius = 0.0756
+bottom_radius = 0.0756
+height = 0.025
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_FrontBumper"]
+material = SubResource("Chrome")
+size = Vector3(1.6704, 0.108, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_RearBumper"]
+material = SubResource("Chrome")
+size = Vector3(1.7052, 0.12, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_Registration"]
+material = SubResource("Lens")
+size = Vector3(0.29, 0.105, 0.026)
+
+[sub_resource type="BoxMesh" id="Mesh_WindowCabin"]
+material = SubResource("Glass")
+size = Vector3(1.4616, 0.61, 2.19)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof"]
+material = SubResource("Paint")
+size = Vector3(1.566, 0.085, 2.15)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarL0"]
+material = SubResource("Paint")
+size = Vector3(0.044, 0.61, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarL1"]
+material = SubResource("Paint")
+size = Vector3(0.044, 0.61, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarL2"]
+material = SubResource("Paint")
+size = Vector3(0.044, 0.61, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_HandleL"]
+material = SubResource("Chrome")
+size = Vector3(0.024, 0.028, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarR0"]
+material = SubResource("Paint")
+size = Vector3(0.044, 0.61, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarR1"]
+material = SubResource("Paint")
+size = Vector3(0.044, 0.61, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_PillarR2"]
+material = SubResource("Paint")
+size = Vector3(0.044, 0.61, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_HandleR"]
+material = SubResource("Chrome")
+size = Vector3(0.024, 0.028, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_TrunkSill"]
+material = SubResource("Paint")
+size = Vector3(1.6008, 0.44, 0.098)
+
+[sub_resource type="BoxMesh" id="Mesh_TrunkLid"]
+material = SubResource("Paint")
+size = Vector3(1.5486, 0.075, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_LiftgateFrame"]
+material = SubResource("Paint")
+size = Vector3(1.57, 0.98, 0.045)
+
+[sub_resource type="BoxMesh" id="Mesh_LiftgateGlass"]
+material = SubResource("Glass")
+size = Vector3(1.44, 0.83, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Latch"]
+material = SubResource("Chrome")
+size = Vector3(0.24, 0.043, 0.043)
+
+[sub_resource type="BoxShape3D" id="Shape_BodyCollision"]
+size = Vector3(1.74, 1.03, 4.04)
+
+[sub_resource type="BoxShape3D" id="Shape_RearHatchInteraction"]
+size = Vector3(1.566, 0.39, 0.16)
+
+[node name="Hatchback" type="StaticBody3D" groups=["city_vehicle", "interactable"]]
+script = ExtResource("Hide")
+spot_name = "hatchback trunk"
+cover_swings = Array[Vector3]([Vector3(-1.07, 0, 0)])
+
+[node name="Undercarriage" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.39, 0)
+mesh = SubResource("Mesh_Undercarriage")
+
+[node name="MainBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.675, -0.465)
+mesh = SubResource("Mesh_MainBody")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.925, -1.4544)
+mesh = SubResource("Mesh_Hood")
+
+[node name="TrunkFloor" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, 1.555)
+mesh = SubResource("Mesh_TrunkFloor")
+
+[node name="QuarterL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.815, 0.675, 1.555)
+mesh = SubResource("Mesh_QuarterL")
+
+[node name="FrontLampL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5742, 0.84, -2.032)
+mesh = SubResource("Mesh_FrontLampL")
+
+[node name="TailLampL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.6177, 0.62, 2.032)
+mesh = SubResource("Mesh_TailLampL")
+
+[node name="MirrorL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.953, 1.12, -0.8686)
+mesh = SubResource("Mesh_MirrorL")
+
+[node name="TireLFront" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8004, 0.315, -1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_TireLFront")
+
+[node name="RimLFront" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9044, 0.315, -1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RimLFront")
+
+[node name="HubLFront" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9334, 0.315, -1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_HubLFront")
+
+[node name="TireLRear" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8004, 0.315, 1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_TireLRear")
+
+[node name="RimLRear" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9044, 0.315, 1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RimLRear")
+
+[node name="HubLRear" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9334, 0.315, 1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_HubLRear")
+
+[node name="QuarterR" type="MeshInstance3D" parent="."]
+position = Vector3(0.815, 0.675, 1.555)
+mesh = SubResource("Mesh_QuarterR")
+
+[node name="FrontLampR" type="MeshInstance3D" parent="."]
+position = Vector3(0.5742, 0.84, -2.032)
+mesh = SubResource("Mesh_FrontLampR")
+
+[node name="TailLampR" type="MeshInstance3D" parent="."]
+position = Vector3(0.6177, 0.62, 2.032)
+mesh = SubResource("Mesh_TailLampR")
+
+[node name="MirrorR" type="MeshInstance3D" parent="."]
+position = Vector3(0.953, 1.12, -0.8686)
+mesh = SubResource("Mesh_MirrorR")
+
+[node name="TireRFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.8004, 0.315, -1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_TireRFront")
+
+[node name="RimRFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.9044, 0.315, -1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RimRFront")
+
+[node name="HubRFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.9334, 0.315, -1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_HubRFront")
+
+[node name="TireRRear" type="MeshInstance3D" parent="."]
+position = Vector3(0.8004, 0.315, 1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_TireRRear")
+
+[node name="RimRRear" type="MeshInstance3D" parent="."]
+position = Vector3(0.9044, 0.315, 1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RimRRear")
+
+[node name="HubRRear" type="MeshInstance3D" parent="."]
+position = Vector3(0.9334, 0.315, 1.23)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_HubRRear")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.406, -2.04)
+mesh = SubResource("Mesh_FrontBumper")
+
+[node name="RearBumper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.415, 2.054)
+mesh = SubResource("Mesh_RearBumper")
+
+[node name="Registration" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.548, 2.069)
+mesh = SubResource("Mesh_Registration")
+
+[node name="WindowCabin" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.265, 0.12)
+mesh = SubResource("Mesh_WindowCabin")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.554, 0.12)
+mesh = SubResource("Mesh_Roof")
+
+[node name="PillarL0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.74124, 1.265, -0.91)
+rotation_degrees = Vector3(15, 0, 0)
+mesh = SubResource("Mesh_PillarL0")
+
+[node name="PillarL1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.74124, 1.265, -0.16)
+mesh = SubResource("Mesh_PillarL1")
+
+[node name="PillarL2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.74124, 1.265, 0.6)
+rotation_degrees = Vector3(-15, 0, 0)
+mesh = SubResource("Mesh_PillarL2")
+
+[node name="HandleL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.87522, 0.82, -0.32)
+mesh = SubResource("Mesh_HandleL")
+
+[node name="PillarR0" type="MeshInstance3D" parent="."]
+position = Vector3(0.74124, 1.265, -0.91)
+rotation_degrees = Vector3(15, 0, 0)
+mesh = SubResource("Mesh_PillarR0")
+
+[node name="PillarR1" type="MeshInstance3D" parent="."]
+position = Vector3(0.74124, 1.265, -0.16)
+mesh = SubResource("Mesh_PillarR1")
+
+[node name="PillarR2" type="MeshInstance3D" parent="."]
+position = Vector3(0.74124, 1.265, 0.6)
+rotation_degrees = Vector3(-15, 0, 0)
+mesh = SubResource("Mesh_PillarR2")
+
+[node name="HandleR" type="MeshInstance3D" parent="."]
+position = Vector3(0.87522, 0.82, -0.32)
+mesh = SubResource("Mesh_HandleR")
+
+[node name="TrunkSill" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.61, 1.975)
+mesh = SubResource("Mesh_TrunkSill")
+
+[node name="Covers" type="Node3D" parent="."]
+
+[node name="Hinge" type="Node3D" parent="Covers"]
+position = Vector3(0, 0.96, 1.09)
+
+[node name="TrunkLid" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(0, 0.002, 0.856)
+mesh = SubResource("Mesh_TrunkLid")
+
+[node name="LiftgateFrame" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(0, 0.318, 0.485)
+rotation_degrees = Vector3(-50, 0, 0)
+mesh = SubResource("Mesh_LiftgateFrame")
+
+[node name="LiftgateGlass" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(0, 0.341, 0.506)
+rotation_degrees = Vector3(-50, 0, 0)
+mesh = SubResource("Mesh_LiftgateGlass")
+
+[node name="Latch" type="MeshInstance3D" parent="Covers/Hinge"]
+position = Vector3(0, -0.025, 0.91419)
+mesh = SubResource("Mesh_Latch")
+
+[node name="Seats" type="Node3D" parent="."]
+
+[node name="TrunkSeat" type="Marker3D" parent="Seats"]
+position = Vector3(0, 0.95, 1.67)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2.86)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.64, 0)
+shape = SubResource("Shape_BodyCollision")
+
+[node name="RearHatchInteraction" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 1.96)
+shape = SubResource("Shape_RearHatchInteraction")

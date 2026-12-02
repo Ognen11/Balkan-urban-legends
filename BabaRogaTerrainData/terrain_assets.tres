@@ -9,7 +9,7 @@
 [ext_resource type="Material" path="res://Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres" id="Bermuda_material"]
 [ext_resource type="PackedScene" uid="uid://cxbqrfid4qmbv" path="res://Models/polyhaven/grass_bermuda_01/bermuda_short.glb" id="Bermuda_short"]
 [ext_resource type="PackedScene" uid="uid://cfomcemja1i1a" path="res://Models/polyhaven/tree_stump_01/tree_stump_01_1k.gltf" id="Dressing_14_wl5gt"]
-[ext_resource type="Texture2D" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+[ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_b6wx3"]
 name = "tree"

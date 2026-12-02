@@ -2,6 +2,7 @@ extends Control
 
 const ICONS := {
 	&"cigarette_box": preload("res://Items/cigarette_box_icon.png"),
+	&"sledgehammer": preload("res://CityAssets/Props/sledgehammer_icon.svg"),
 	&"flashlight": preload("res://Items/flashlight_icon.png"),
 	&"battery": preload("res://Items/battery_icon.png"),
 	&"blinding_despair": preload("res://Items/blinding_despair_icon.png"),
@@ -68,6 +69,7 @@ var hotbar_normal: StyleBoxFlat
 var hotbar_equipped: StyleBoxFlat
 var count_label: Label
 var detail_label: Label
+var city_quest_label: Label
 var status_label: Label
 var use_button: Button
 var selected := -1
@@ -218,6 +220,9 @@ func _build_inventory(center: CenterContainer) -> void:
 	close_button.pressed.connect(toggle)
 	heading.add_child(close_button)
 
+	if owner.get_parent().is_in_group("city_level"):
+		city_quest_label = _label("", 16, Color("#d8c9af"))
+		content.add_child(city_quest_label)
 	var hotbar := _slot_grid(content, "Hotbar")
 	var storage := _slot_grid(content, "Backpack")
 	for index in AdventureInventory.SLOT_COUNT:
@@ -494,6 +499,12 @@ func refresh() -> void:
 		return
 	flashlight_row.visible = AdventureInventory.has_flashlight
 	flashlight_battery.refresh()
+	if city_quest_label:
+		var objectives := PackedStringArray()
+		for item_id: StringName in AdventureInventory.CITY_QUESTS:
+			var mark := "✓" if AdventureInventory.quest_complete(item_id) else "□"
+			objectives.append("%s  %s" % [mark, AdventureInventory.CITY_QUESTS[item_id]])
+		city_quest_label.text = "\n".join(objectives)
 	var used := 0
 	for index in AdventureInventory.SLOT_COUNT:
 		var entry: Dictionary = AdventureInventory.slots[index]
@@ -510,7 +521,7 @@ func refresh() -> void:
 	var item := AdventureInventory.item_at(selected)
 	use_button.disabled = item in [&"", &"salt_jar", &"lighter"]
 	match item:
-		&"blinding_despair", &"field_scroll":
+		&"blinding_despair", &"field_scroll", &"sledgehammer":
 			use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
 		&"cake_note":
 			use_button.text = "Read"
@@ -633,7 +644,7 @@ func _use() -> void:
 		owner.get_node("Head/Camera3D/Emotes").smoke_from_slot(selected)
 	else:
 		owner.use_inventory_slot(selected)
-		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"field_scroll"]:
+		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"field_scroll", &"sledgehammer"]:
 			close()
 	owner._refresh_inventory()
 

@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" uid="uid://cmj3k4e0x3mg1" path="res://DrekavacModel.tscn" id="27_drekavac"]
 [ext_resource type="Script" uid="uid://sln3ril7ciwv" path="res://Models/Drekavac/drekavac_ai.gd" id="28_drekavac_ai"]
 
+[ext_resource type="PackedScene" path="res://Items/city_trail_exit.tscn" id="CityTrailExit"]
+
 [sub_resource type="Shader" id="Shader_20oww"]
 code = "shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx, skip_vertex_transform;
@@ -824,5 +826,9 @@ give_up_distance = 65.0
 chase_speed = 5.5
 automatic_screams = false
 walk_speed = 2.0
+
+[node name="CityTrailExit" parent="." instance=ExtResource("CityTrailExit")]
+position = Vector3(112.678, 1.28, 3.65)
+rotation_degrees = Vector3(0, -90, 0)
 
 [editable path="DeadTreeTrunkExample"]

@@ -23,6 +23,8 @@ const FLEE_DURATION := 5.0
 const EYE_FLIGHT_TIME := 0.95
 const CAULDRON_INTERVAL := 60.0
 const STIR_DURATION := 12.0
+const LADLE_GRIP_DISTANCE := 0.88
+const STIR_PALM_OFFSET := Vector3(0.0, 0.067, 0.0)
 enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR, SNEAK }
 var state := State.PATROL
 var scream_timer := Timer.new()
@@ -186,7 +188,7 @@ func _ready() -> void:
 	var locomotion := Locomotion.new()
 	locomotion.actor = self
 	skeleton.add_child(locomotion)
-	appearance.configure(skeleton, model, mesh_distance, mesh_fade_distance)
+	appearance.configure(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.visibility_range_end = mesh_distance
 		mesh.visibility_range_end_margin = mesh_fade_distance
@@ -562,10 +564,25 @@ func _stir_cauldron(delta: float) -> void:
 
 	var angle := stir_time * TAU * 0.65
 	var tip := cauldron.stir_point(angle)
-	var grip := tip + Vector3.UP * 0.46 - global_basis.z * 0.40 - global_basis.x * 0.16
-	_pose_right_arm(skeleton.to_local(grip), Vector3(0.0, -0.34, 1.0).normalized(), blend)
-	var palm := skeleton.to_global(skeleton.get_bone_global_pose(right_hand).origin)
-	cauldron.stir(palm + global_basis.z * 0.06, tip)
+	var forward := global_basis.z.normalized()
+	var side := global_basis.x.normalized()
+	var grip_center := cauldron.global_position
+	grip_center.y = tip.y + 0.55
+	grip_center -= forward * (0.59 + sin(angle) * 0.09) + side * (0.39 - cos(angle) * 0.07)
+	var shaft := tip.direction_to(grip_center)
+	var grip := tip + shaft * LADLE_GRIP_DISTANCE
+	var hand_forward := forward.slide(shaft).normalized()
+	var local_forward := (skeleton.global_basis.inverse() * hand_forward).normalized()
+	var local_shaft := (skeleton.global_basis.inverse() * shaft).slide(local_forward).normalized()
+	# The thumb side of the hand follows the shaft and the wrist stays behind the palm.
+	var hand_basis := Basis(local_shaft, local_forward, local_shaft.cross(local_forward))
+	var wrist := skeleton.to_local(grip) - hand_basis * STIR_PALM_OFFSET
+	var reach_blend := smoothstep(0.0, 0.32, stir_time)
+	_reach_right_arm(wrist, reach_blend)
+	_rotate_bone(right_hand, hand_basis.get_rotation_quaternion(), reach_blend)
+	if reach_blend >= 1.0:
+		var palm := skeleton.to_global(skeleton.get_bone_global_pose(right_hand) * STIR_PALM_OFFSET)
+		cauldron.stir(palm, tip)
 	if stir_time >= STIR_DURATION:
 		_stop_stirring()
 		leaving_cauldron = is_instance_valid(cauldron_exit)
@@ -573,6 +590,11 @@ func _stir_cauldron(delta: float) -> void:
 
 
 func _pose_right_arm(grip: Vector3, hand_direction: Vector3, blend: float) -> void:
+	_reach_right_arm(grip, blend)
+	_aim_arm_bone(right_hand, hand_direction, blend)
+
+
+func _reach_right_arm(grip: Vector3, blend: float) -> void:
 	var shoulder := skeleton.get_bone_global_pose(grab_arm).origin
 	var upper_length := skeleton.get_bone_rest(right_forearm).origin.length()
 	var forearm_length := skeleton.get_bone_rest(right_hand).origin.length()
@@ -585,7 +607,6 @@ func _pose_right_arm(grip: Vector3, hand_direction: Vector3, blend: float) -> vo
 	_aim_arm_bone(grab_arm, shoulder.direction_to(elbow), blend)
 	var forearm_start := skeleton.get_bone_global_pose(right_forearm).origin
 	_aim_arm_bone(right_forearm, forearm_start.direction_to(shoulder + toward_grip * reach), blend)
-	_aim_arm_bone(right_hand, hand_direction, blend)
 
 
 func _aim_arm_bone(bone: int, direction: Vector3, blend: float) -> void:

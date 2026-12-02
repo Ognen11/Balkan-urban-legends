@@ -1,6 +1,7 @@
 extends Node
 
 signal scroll_completed
+signal item_added(item_id: StringName)
 
 const SLOT_COUNT := 15
 const HOTBAR_COUNT := 5
@@ -11,6 +12,11 @@ const SCROLL_QUESTS := {
 	&"lighter": "Find a lighter near a campsite",
 	&"cake_note": "Find Baba Rogas name (look for a birthday present)",
 	PHOTO_QUEST: "Photograph Baba Roga while she stirs her pot",
+}
+
+const CITY_QUESTS := {
+	&"patient_list": "Retrieve the hospital's patient list",
+	&"rakija": "Find the bottle labeled rakija",
 }
 
 var slots: Array[Dictionary] = []
@@ -28,7 +34,7 @@ var checkpoint: Dictionary
 var catch_count := 0
 
 
-func _ready() -> void:
+func _init() -> void:
 	for index in SLOT_COUNT:
 		slots.append({})
 
@@ -59,6 +65,7 @@ func take(item_id: StringName, display_name: String, key: String = "", source: N
 		has_flashlight = true
 		if not key.is_empty():
 			collected[key] = true
+		item_added.emit(item_id)
 		return true
 	var index := find(&"")
 	if index < 0:
@@ -76,8 +83,9 @@ func take(item_id: StringName, display_name: String, key: String = "", source: N
 		collected[key] = true
 	if item_id == PHOTO_QUEST:
 		slots[index]["photo"] = photo
-	if SCROLL_QUESTS.has(item_id):
+	if SCROLL_QUESTS.has(item_id) or CITY_QUESTS.has(item_id):
 		complete_quest(item_id)
+	item_added.emit(item_id)
 	return true
 
 
@@ -87,12 +95,12 @@ func photo_texture() -> Texture2D:
 
 
 func complete_quest(quest: StringName) -> bool:
-	if not SCROLL_QUESTS.has(quest) or completed_quests.has(quest):
+	if completed_quests.has(quest) or (not SCROLL_QUESTS.has(quest) and not CITY_QUESTS.has(quest)):
 		return false
 	if quest == PHOTO_QUEST and not photo_texture():
 		return false
 	completed_quests[quest] = true
-	if all_scroll_quests_complete():
+	if SCROLL_QUESTS.has(quest) and all_scroll_quests_complete():
 		scroll_completed.emit()
 	return true
 

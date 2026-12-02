@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Hickory"]
+albedo_color = Color(0.38, 0.22, 0.097, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="CastSteel"]
+albedo_color = Color(0.13, 0.15, 0.17, 1)
+metallic = 0.84
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="MachinedSteel"]
+albedo_color = Color(0.31, 0.34, 0.37, 1)
+metallic = 0.8
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Grip"]
+albedo_color = Color(0.105, 0.055, 0.038, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="CylinderMesh" id="Mesh_Handle"]
+material = SubResource("Hickory")
+top_radius = 0.021
+bottom_radius = 0.028
+height = 0.84
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Grip"]
+material = SubResource("Grip")
+top_radius = 0.026
+bottom_radius = 0.028
+height = 0.208
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_GripRing40"]
+material = SubResource("Hickory")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.007
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_GripRing75"]
+material = SubResource("Hickory")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.007
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_GripRing110"]
+material = SubResource("Hickory")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.007
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_GripRing145"]
+material = SubResource("Hickory")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.007
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_GripRing180"]
+material = SubResource("Hickory")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.007
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_Head"]
+material = SubResource("CastSteel")
+size = Vector3(0.265, 0.119, 0.116)
+
+[sub_resource type="CylinderMesh" id="Mesh_LeftStrikingFace"]
+material = SubResource("MachinedSteel")
+top_radius = 0.068
+bottom_radius = 0.068
+height = 0.039
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RightStrikingFace"]
+material = SubResource("MachinedSteel")
+top_radius = 0.068
+bottom_radius = 0.068
+height = 0.039
+radial_segments = 8
+rings = 0
+
+[node name="Sledgehammer" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, 0)
+mesh = SubResource("Mesh_Handle")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.104, 0)
+mesh = SubResource("Mesh_Grip")
+
+[node name="GripRing40" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("Mesh_GripRing40")
+
+[node name="GripRing75" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.075, 0)
+mesh = SubResource("Mesh_GripRing75")
+
+[node name="GripRing110" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+mesh = SubResource("Mesh_GripRing110")
+
+[node name="GripRing145" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.145, 0)
+mesh = SubResource("Mesh_GripRing145")
+
+[node name="GripRing180" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_GripRing180")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("Mesh_Head")
+
+[node name="LeftStrikingFace" type="MeshInstance3D" parent="."]
+position = Vector3(-0.137, 0.85, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_LeftStrikingFace")
+
+[node name="RightStrikingFace" type="MeshInstance3D" parent="."]
+position = Vector3(0.137, 0.85, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RightStrikingFace")

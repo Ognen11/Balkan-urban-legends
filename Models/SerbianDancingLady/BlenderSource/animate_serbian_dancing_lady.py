@@ -1,10 +1,10 @@
-"""Rig the game mesh and bake the dance in the 11.6-second HorrorHell clip.
+"""Rig the game mesh and bake the dance, patrol walk, and capture.
 
 Run with Blender in background mode using --python on this script.
 An optional argument after -- specifies a directory for review renders.
 """
 
-from math import exp, pi, sin, sqrt, tau
+from math import cos, exp, pi, sin, sqrt, tau
 from pathlib import Path
 import sys
 
@@ -16,52 +16,20 @@ from mathutils.kdtree import KDTree
 SOURCE = Path(__file__).resolve().parent
 MODEL = SOURCE.parent
 FPS = 60
-SECONDS = 11.6
+SECONDS = 10.0
 FRAME_COUNT = round(FPS * SECONDS)
 WALK_FRAMES = 70
+RUN_FRAMES = 27
+RUN_STANCE = .35
 UP = Vector((0, 0, 1))
 FORWARD = Vector((0, -1, 0))
 ORIGIN = Vector((0, 0, 0))
 SIDE = {"R": -1, "L": 1}
 
-# Rear-view footage. Positions are character-space metres, with -Y forward.
-# Each contact records start, touchdown, foot, X, Y, lift, and toe-out angle.
-STANCE = {"R": (-.054, .039, -.14), "L": (.061, -.012, .13)}
-CONTACTS = (
-    (.04, .33, "R", -.029, .079, .036, -.19),
-    (.38, .68, "L", .060, -.036, .024, .16),
-    (.77, 1.06, "R", -.052, .043, .026, -.13),
-    (1.10, 1.36, "L", .043, -.004, .023, .11),
-    (1.38, 1.68, "R", -.023, .076, .036, -.21),
-    (1.72, 2.02, "L", .066, -.055, .027, .19),
-    (2.05, 2.35, "R", -.057, .023, .032, -.14),
-    (2.40, 2.72, "L", .046, .069, .034, .13),
-    (2.77, 3.08, "R", -.045, -.040, .023, -.13),
-    (3.12, 3.45, "L", .026, .094, .044, .23),
-    (3.48, 3.78, "R", -.068, .006, .028, -.17),
-    (3.85, 4.12, "L", .057, -.040, .034, .16),
-    (4.15, 4.43, "R", -.051, .033, .031, -.14),
-    (4.48, 4.79, "L", .038, .074, .038, .21),
-    (4.88, 5.15, "R", -.044, -.049, .029, -.16),
-    (5.20, 5.51, "L", .061, .036, .024, .14),
-    (5.57, 5.86, "R", -.023, .083, .029, -.20),
-    (5.96, 6.25, "L", .060, -.051, .025, .14),
-    (6.30, 6.55, "R", -.057, .025, .025, -.15),
-    (6.60, 6.92, "L", .032, .081, .028, .20),
-    (6.96, 7.27, "R", -.054, -.034, .029, -.13),
-    (7.31, 7.60, "L", .066, .035, .026, .16),
-    (7.66, 7.96, "R", -.022, .082, .038, -.21),
-    (8.02, 8.30, "L", .055, -.043, .024, .13),
-    (8.34, 8.66, "R", -.061, .022, .028, -.14),
-    (8.72, 9.04, "L", .031, .065, .028, .18),
-    (9.10, 9.40, "R", -.053, -.034, .022, -.16),
-    (9.45, 9.73, "L", .061, .037, .031, .14),
-    (9.79, 10.10, "R", -.021, .082, .038, -.21),
-    (10.18, 10.45, "L", .057, -.047, .023, .13),
-    (10.49, 10.80, "R", -.066, .034, .025, -.15),
-    (10.87, 11.16, "L", *STANCE["L"][:2], .020, STANCE["L"][2]),
-    (11.20, 11.52, "R", *STANCE["R"][:2], .019, STANCE["R"][2]),
-)
+# Character-space metres, with -Y forward.
+HOP_COUNT = 28
+ATTACK_SECONDS = 2.55
+MOUTH = Vector((0, -.088, 1.500))
 
 
 def smooth(lo, hi, value):
@@ -71,28 +39,6 @@ def smooth(lo, hi, value):
 
 def mix(a, b, t):
     return a + (b - a) * t
-
-
-def pulse(time, centers):
-    return sum(strength * exp(-((time - center) / width) ** 2)
-               for center, width, strength in centers)
-
-
-def positions_at(time, side):
-    x, y, yaw = STANCE[side]
-    for start, end, foot, next_x, next_y, height, next_yaw in CONTACTS:
-        if foot != side or start > time:
-            continue
-        if time >= end:
-            x, y, yaw = next_x, next_y, next_yaw
-            continue
-        progress = (time - start) / (end - start)
-        eased = smooth(0, 1, progress)
-        lift = sin(pi * progress) ** 1.25
-        return Vector((mix(x, next_x, eased), mix(y, next_y, eased), height * lift)), (
-            mix(yaw, next_yaw, eased)
-        ), .105 * lift
-    return Vector((x, y, 0)), yaw, 0.0
 
 
 def frame_axes(direction, reference):
@@ -165,6 +111,7 @@ bone("Spine", (0, .015, 1.080), (0, .012, 1.215), "Pelvis")
 bone("Chest", (0, .012, 1.215), (0, .008, 1.399), "Spine")
 bone("Neck", (0, .008, 1.399), (0, .005, 1.478), "Chest")
 bone("Head", (0, .005, 1.478), (0, .012, 1.684), "Neck")
+bone("Jaw", (0, .003, 1.515), (0, -.077, 1.475), "Head")
 bone("HairBack", (0, .084, 1.505), (0, .138, 1.083), "Head")
 for side, sign in SIDE.items():
     dz = .006 if side == "L" else 0
@@ -184,6 +131,8 @@ for side, sign in SIDE.items():
     bone("Shin." + side, knee, ankle, "Thigh." + side)
     bone("Foot." + side, ankle, (sign * .146, -.112, .025), "Shin." + side)
     bone("Skirt." + side, (sign * .105, .021, .920), (sign * .16, .020, .260), "Pelvis")
+    bone("Cheek." + side, (sign * .048, -.059, 1.531),
+         (sign * .049, -.063, 1.578), "Head")
     bone("HairFront." + side, (sign * .080, -.041, 1.545),
          (sign * .115, -.092, 1.285), "Head")
 bpy.ops.object.mode_set(mode="OBJECT")
@@ -239,7 +188,12 @@ def skin_weights(name, point):
     if name.startswith("Face and neck"):
         head = smooth(1.432, 1.489, z)
         neck = smooth(1.343, 1.439, z) * (1 - head)
-        return {"Head": head, "Neck": neck, "Chest": 1 - head - neck}
+        jaw = (1 - smooth(1.496, 1.503, z)) * (1 - smooth(-.056, -.012, y))
+        jaw *= smooth(1.423, 1.465, z)
+        cheek = .87 * exp(-((abs(x) - .046) / .027) ** 2 - ((z - 1.523) / .036) ** 2)
+        cheek *= (1 - smooth(-.053, -.029, y)) * (1 - smooth(1.565, 1.584, z))
+        return {"Head": head * (1 - jaw) * (1 - cheek), "Jaw": head * jaw * (1 - cheek),
+                "Cheek." + side: head * cheek, "Neck": neck, "Chest": 1 - head - neck}
     return {"Head": 1.0}
 
 
@@ -266,6 +220,18 @@ for obj in game_meshes:
             if name not in groups:
                 groups[name] = obj.vertex_groups.new(name=name)
             groups[name].add([vertex.index], weight / total, "REPLACE")
+    if obj.name.startswith("Face and neck"):
+        # The closed lip seam expands into the dark interior as the jaw drops.
+        cavity = bpy.data.materials.new("Mouth interior")
+        cavity.use_nodes = True
+        surface = cavity.node_tree.nodes.get("Principled BSDF")
+        surface.inputs["Base Color"].default_value = (.012, .002, .004, 1)
+        surface.inputs["Roughness"].default_value = .83
+        obj.data.materials.append(cavity)
+        for polygon in obj.data.polygons:
+            x, y, z = obj.matrix_world @ polygon.center
+            if y < -.064 and (x / .034) ** 2 + ((z - MOUTH.z) / .0049) ** 2 < 1:
+                polygon.material_index = len(obj.data.materials) - 1
     skin = obj.modifiers.new("Dance deformation", "ARMATURE")
     skin.object = rig
     skin.use_deform_preserve_volume = False
@@ -277,99 +243,109 @@ for obj in source_objects:
     bpy.data.objects.remove(obj, do_unlink=True)
 
 
-def pose_frame(time):
+def performance_frame(time, attack=False, throwing=False):
     desired = {}
 
     def put(name, point, delta):
-        transform = delta.to_4x4() @ rest[name].to_3x3().to_4x4()
-        transform.translation = point
-        desired[name] = transform
+        matrix = (delta @ rest[name].to_3x3()).to_4x4()
+        matrix.translation = point
+        desired[name] = matrix
 
-    def bind_point(parent, name):
+    def bind(parent, name):
         return desired[parent] @ rest_inverse[parent] @ rest[name].translation
 
-    def aim(name, point, target, source_roll, target_roll):
-        basis = frame_axes(target - point, target_roll)
-        delta = basis @ frame_axes(directions[name], source_roll).transposed()
+    def aim(name, point, direction, source_roll, target_roll):
+        delta = frame_axes(direction, target_roll) @ frame_axes(directions[name], source_roll).transposed()
         put(name, point, delta)
 
-    phase = tau * time / SECONDS
-    steps = {}
-    for side in SIDE:
-        steps[side] = positions_at(time, side)
-    r, l = steps["R"][0], steps["L"][0]
-    # The fixed camera zooms throughout the clip. Root travel stays small.
-    support_shift = (.64 * (r.x + l.x) + .019 * (sin(17 * phase + .6))
-                     + .42 * (r.z - l.z))
-    bob = -.010 + .007 * sin(34 * phase - .7) - .04 * (r.z + l.z)
-    pelvis_yaw = .035 + .085 * sin(17 * phase - .4)
-    pelvis_delta = rotation(UP, pelvis_yaw) @ rotation(Vector((0, 1, 0)), -.043 * sin(17 * phase + .1))
+    lateral = lift = shake = reach = bite = jaw_open = 0.0
+    hip_yaw = hip_roll = shove = grin = windup = 0.0
+    if attack:
+        # Reach, clamp, shake the victim, gape, then snap forward.
+        reach = smooth(0, .35, time)
+        shake = sin(tau * 5.4 * (time - .35)) * smooth(.35, .52, time) * (1 - smooth(1.22, 1.48, time))
+        bite = smooth(1.87, 2.23, time)
+        jaw_open = smooth(1.40, 1.84, time) * (1 - smooth(2.18, 2.31, time))
+        crouch = -.048 * reach - .08 * bite
+        if throwing:
+            shake = bite = 0.0
+            grin = smooth(.48, 1.01, time) * (1 - smooth(1.58, 1.83, time))
+            jaw_open = .92 * grin
+            shove = smooth(1.30, 1.62, time)
+            windup = smooth(.71, 1.26, time) * (1 - shove)
+            crouch -= .055 * windup + .05 * sin(pi * shove)
+    else:
+        hop = time * HOP_COUNT / SECONDS
+        progress = hop % 1
+        flight = min(1.0, max(0.0, (progress - .12) / .76))
+        eased = flight ** 3 * (flight * (6 * flight - 15) + 10)
+        direction = 1 if int(hop) % 2 == 0 else -1
+        lateral = direction * mix(-.06, .06, eased)
+        lift = .030 * sin(pi * flight) ** 1.5
+        # Compress on each landing, then twist into the next paired hop.
+        crouch = -.042 - .025 * cos(tau * (progress - .04))
+        hip_yaw = -.19 * cos(pi * (hop - .09))
+        hip_roll = .065 * sin(pi * (hop - .12))
+
+    lean = rotation(Vector((1, 0, 0)), .13 * reach + .44 * bite + .36 * shove - .19 * windup)
+    sway = rotation(FORWARD, .09 * shake - .09 * lateral)
+    head = rotation(UP, .26 * shake) @ rotation(Vector((1, 0, 0)), -.38 * jaw_open + .36 * bite)
+    pelvis_turn = rotation(UP, hip_yaw) @ rotation(FORWARD, hip_roll) @ lean
+    shoulders = rotation(UP, -.33 * hip_yaw) @ sway @ lean
     put("Root", ORIGIN, Matrix.Identity(3))
-    put("Pelvis", rest["Pelvis"].translation + Vector((support_shift, -.004 + .020 * sin(17 * phase - .2), bob)),
-        pelvis_delta)
-    twist = rotation(UP, .096 + .061 * sin(17 * phase - .9))
-    torso = twist @ rotation(Vector((0, 1, 0)), .026 * sin(17 * phase + .5))
-    put("Spine", bind_point("Pelvis", "Spine"), pelvis_delta.lerp(torso, .48))
-    put("Chest", bind_point("Spine", "Chest"), torso)
-    put("Neck", bind_point("Chest", "Neck"), twist)
-    look = rotation(UP, .16 + .102 * sin(3 * phase - .15) + .030 * sin(17 * phase - .65))
-    look = look @ rotation(Vector((1, 0, 0)), .045 + .041 * sin(6 * phase + .3))
-    put("Head", bind_point("Neck", "Head"), look)
-    put("HairBack", bind_point("Head", "HairBack"),
-        look @ rotation(Vector((0, 1, 0)), .038 * sin(17 * phase - 1.6)))
+    put("Pelvis", rest["Pelvis"].translation + Vector((lateral, -.055 * bite, lift + crouch)), pelvis_turn)
+    put("Spine", bind("Pelvis", "Spine"), lean.lerp(pelvis_turn, .42))
+    put("Chest", bind("Spine", "Chest"), shoulders)
+    put("Neck", bind("Chest", "Neck"), shoulders)
+    put("Head", bind("Neck", "Head"), sway @ head)
+    put("Jaw", bind("Head", "Jaw"), sway @ head @ rotation(Vector((1, 0, 0)), .83 * jaw_open))
+    put("HairBack", bind("Head", "HairBack"), sway @ head)
 
     for side, sign in SIDE.items():
-        clavicle, upper, lower = ("Clavicle." + side, "UpperArm." + side, "Forearm." + side)
-        hand, cuff = "Hand." + side, "Cuff." + side
-        belong = 0.0 if side == "R" else .54
-        lift = pulse(time, ((2.22, .16, .26), (4.20, .17, .20), (6.25, .14, .16),
-                            (8.45, .13, .12), (10.42, .18, .13))) if side == "R" else pulse(
-                                time, ((3.47, .18, .10), (7.61, .16, .09)))
-        ripple = sin(17 * phase + belong)
-        put(clavicle, bind_point("Chest", clavicle),
-            torso @ rotation(Vector((0, 1, 0)), sign * (.016 * ripple - .017)))
-        shoulder = bind_point(clavicle, upper)
-        upper_direction = torso @ Vector((sign * .91, -.29 + .065 * ripple, -.29 + .062 * ripple))
-        elbow = shoulder + upper_direction.normalized() * lengths[upper]
-        aim(upper, shoulder, elbow, FORWARD, torso @ FORWARD)
-        lower_direction = torso @ Vector((sign * .94, -.295 - .081 * ripple, .23 + lift + .085 * ripple))
+        cheek = "Cheek." + side
+        squish = Vector((sign * .033, -.010, .022)) * grin
+        put(cheek, bind("Head", cheek) + sway @ head @ squish, sway @ head)
+        clavicle, upper, lower, hand, cuff = [kind + "." + side for kind in
+            ("Clavicle", "UpperArm", "Forearm", "Hand", "Cuff")]
+        put(clavicle, bind("Chest", clavicle), shoulders)
+        shoulder = bind(clavicle, upper)
+        if attack:
+            grip = Vector((sign * mix(.34, .18, smooth(.18, .38, time)) + .068 * shake,
+                           mix(-.17, -.47, reach) - .14 * bite - .12 * shove,
+                           mix(1.03, 1.34, reach) + .05 * bite + .07 * shove))
+            elbow = two_joint_knee(shoulder, grip, lengths[upper], lengths[lower], Vector((sign, 0, -.45)))
+            upper_direction = elbow - shoulder
+            lower_direction = grip - elbow
+        else:
+            upper_direction = shoulders @ Vector((sign, -.10, .02))
+            elbow = shoulder + upper_direction.normalized() * lengths[upper]
+            lower_direction = upper_direction
         wrist = elbow + lower_direction.normalized() * lengths[lower]
-        aim(lower, elbow, wrist, FORWARD, Vector((0, -.55, -.84)))
-        back_of_hand = Vector((sign * .84, -.54, 0))
-        finger_direction = torso @ Vector((sign * .96, -.28 + .035 * ripple, .11 + lift * .82 + .13 * ripple))
-        aim(hand, wrist, wrist + finger_direction, back_of_hand,
-            Vector((sign * .08, -.12 + .14 * ripple, -1)))
-        hang = Vector((sign * (.21 + .042 * ripple), .054, -.98))
-        aim(cuff, wrist, wrist + hang, FORWARD, Vector((0, -.99, -.10)))
+        palm_roll = Vector((0, -.4, -1))
+        aim(upper, shoulder, upper_direction, FORWARD, palm_roll)
+        aim(lower, elbow, lower_direction, FORWARD, palm_roll)
+        aim(hand, wrist, lower_direction, Vector((sign * .84, -.54, 0)), palm_roll)
+        aim(cuff, wrist, Vector((sign * .20, .01, -1)), FORWARD, FORWARD)
 
-        thigh, shin, foot = "Thigh." + side, "Shin." + side, "Foot." + side
-        ankle_rest = rest[foot].translation
-        planted, yaw, pitch = steps[side]
-        foot_delta = rotation(UP, yaw) @ rotation(Vector((1, 0, 0)), pitch)
-        ball = Vector((0, -.143, -.102))
-        heel = Vector((0, .030, -.099))
-        lowest = min((foot_delta @ ball).z, (foot_delta @ heel).z)
-        ankle = Vector((planted.x, planted.y, ankle_rest.z + planted.z + max(0, -.102 - lowest)))
-        hip = bind_point("Pelvis", thigh)
-        knee = two_joint_knee(hip, ankle, lengths[thigh], lengths[shin], Vector((sign * .085, -1, 0)))
-        aim(thigh, hip, knee, FORWARD, Vector((sign * .10, -1, 0)))
-        aim(shin, knee, ankle, FORWARD, Vector((sign * .11, -1, 0)))
-        put(foot, ankle, foot_delta)
+        thigh, shin, foot = [kind + "." + side for kind in ("Thigh", "Shin", "Foot")]
+        stance = .119 if attack else .034
+        toe_out = .09 if attack else .015
+        knee_hint = FORWARD if attack else Vector((-sign * .14, -1, 0))
+        ankle = Vector((lateral + sign * stance, .016, .109 + lift))
+        hip = bind("Pelvis", thigh)
+        knee = two_joint_knee(hip, ankle, lengths[thigh], lengths[shin], knee_hint)
+        aim(thigh, hip, knee - hip, FORWARD, FORWARD)
+        aim(shin, knee, ankle - knee, FORWARD, FORWARD)
+        put(foot, ankle, rotation(UP, sign * toe_out))
         skirt = "Skirt." + side
-        animated_knee_y = (desired["Pelvis"].inverted() @ knee).y
-        rest_knee_y = (rest_inverse["Pelvis"] @ rest[shin].translation).y
-        skirt_swing = -.04 - .95 * max(0, rest_knee_y - animated_knee_y)
-        skirt_swing += .62 * (planted.y - STANCE[side][1])
-        skirt_delta = pelvis_delta @ rotation(Vector((1, 0, 0)), skirt_swing)
-        skirt_delta = skirt_delta @ rotation(Vector((0, 1, 0)), sign * (.045 * ripple + .32 * planted.z))
-        put(skirt, bind_point("Pelvis", skirt), skirt_delta)
+        skirt_turn = rotation(UP, .76 * hip_yaw) @ rotation(FORWARD, .65 * hip_roll)
+        put(skirt, bind("Pelvis", skirt), skirt_turn @ rotation(Vector((1, 0, 0)), crouch * 2))
         hair = "HairFront." + side
-        put(hair, bind_point("Head", hair),
-            look @ rotation(FORWARD, sign * .036 * sin(17 * phase + belong - 1.4)))
+        put(hair, bind("Head", hair), sway @ head)
     return desired
 
 
-def walk_frame(progress):
+def walk_frame(progress, running=False):
     desired = {}
 
     def put(name, point, delta):
@@ -389,14 +365,24 @@ def walk_frame(progress):
     hip_turn = rotation(UP, .075 * sway)
     chest_turn = rotation(UP, -.10 * sway)
     put("Root", ORIGIN, Matrix.Identity(3))
-    put("Pelvis", rest["Pelvis"].translation + Vector((.021 * sway, 0, -.076 + .016 * sin(2 * phase))),
-        hip_turn)
+    bob = -.076 + .016 * sin(2 * phase)
+    if running:
+        # One weight transfer per footfall, with a low, steady sprint posture.
+        bob = -.155 + .022 * (.5 - .5 * cos(2 * phase - .80))
+        hip_turn = rotation(UP, .11 * sway)
+        chest_turn = rotation(UP, -.14 * sway) @ rotation(Vector((1, 0, 0)), .24)
+    lateral = .012 if running else .021
+    put("Pelvis", rest["Pelvis"].translation + Vector((lateral * sway, 0, bob)), hip_turn)
     put("Spine", bind("Pelvis", "Spine"), hip_turn.lerp(chest_turn, .48))
     put("Chest", bind("Spine", "Chest"), chest_turn)
     put("Neck", bind("Chest", "Neck"), chest_turn)
-    put("Head", bind("Neck", "Head"), rotation(UP, -.038 * sway))
+    head_turn = rotation(UP, -.038 * sway)
+    put("Head", bind("Neck", "Head"), head_turn)
+    put("Jaw", bind("Head", "Jaw"), head_turn)
     aim("HairBack", bind("Head", "HairBack"), directions["HairBack"] + Vector((.06 * sway, 0, 0)), FORWARD)
     for side, sign in SIDE.items():
+        cheek = "Cheek." + side
+        put(cheek, bind("Head", cheek), head_turn)
         cycle = (progress + (.5 if side == "L" else 0)) % 1
         if cycle < .6:
             fore = mix(-.29, .29, cycle / .6)
@@ -407,11 +393,25 @@ def walk_frame(progress):
             fore = mix(.29, -.29, smooth(0, 1, swing))
             lift = .095 * sin(pi * swing)
             pitch = mix(-.19, 0, smooth(0, 1, swing)) + .19 * sin(pi * swing)
+        if running:
+            # During support the planted foot travels backward with the street.
+            # Only the recovering leg lifts, and its heel leads the recovery.
+            if cycle < RUN_STANCE:
+                contact = cycle / RUN_STANCE
+                fore = mix(-.44, .46, contact)
+                lift = 0.0
+                pitch = -.12 * (1 - smooth(0, .25, contact)) + .35 * smooth(.57, 1, contact)
+            else:
+                swing = (cycle - RUN_STANCE) / (1 - RUN_STANCE)
+                fore = mix(.46, -.44, smooth(.03, .96, swing))
+                lift = .125 * sin(pi * smooth(0, 1, swing)) ** 1.2
+                pitch = mix(.35, -.12, smooth(.21, .92, swing))
         foot, thigh, shin = ("Foot." + side, "Thigh." + side, "Shin." + side)
         foot_turn = rotation(UP, sign * .07) @ rotation(Vector((1, 0, 0)), pitch)
         toe = (foot_turn @ Vector((0, -.143, -.102))).z
         heel = (foot_turn @ Vector((0, .030, -.099))).z
-        ankle = Vector((sign * .106, fore, .109 + lift + max(0, -.102 - min(toe, heel))))
+        stance_width = .081 if running else .106
+        ankle = Vector((sign * stance_width, fore, .109 + lift + max(0, -.102 - min(toe, heel))))
         hip = bind("Pelvis", thigh)
         knee = two_joint_knee(hip, ankle, lengths[thigh], lengths[shin], FORWARD)
         aim(thigh, hip, knee - hip, FORWARD)
@@ -425,18 +425,37 @@ def walk_frame(progress):
         arm_swing = -fore * 1.08
         upper_dir = Vector((sign * .27, arm_swing, -.96))
         lower_dir = Vector((sign * .07, arm_swing - .13, -.97))
+        if running:
+            pump = cos(tau * cycle - .48)
+            arm_swing = .75 * pump
+            upper_dir = Vector((sign * .16, arm_swing, -.96))
+            lower_dir = Vector((-sign * .08, -.97, .38 - .29 * pump))
         aim(upper, shoulder, upper_dir, FORWARD)
         elbow = desired[upper] @ rest_inverse[upper] @ rest[lower].translation
         aim(lower, elbow, lower_dir, FORWARD)
         wrist = desired[lower] @ rest_inverse[lower] @ rest[hand].translation
-        aim(hand, wrist, lower_dir + Vector((-sign * .07, 0, 0)), FORWARD)
+        hand_direction = lower_dir + Vector((-sign * .07, 0, 0))
+        if running:
+            knuckle_side = frame_axes(hand_direction, Vector((sign, 0, -.17)))
+            rest_palm = frame_axes(directions[hand], Vector((sign * .84, -.54, 0)))
+            put(hand, wrist, knuckle_side @ rest_palm.transposed())
+        else:
+            aim(hand, wrist, hand_direction, FORWARD)
         aim(cuff, wrist, directions[cuff] + Vector((0, arm_swing * .24, 0)), FORWARD)
         skirt = "Skirt." + side
-        hem_drift = Vector((0, fore * .37, -.025 - abs(fore) * .09))
+        cloth_fore = fore
+        if running:
+            # Follow the bent lower leg as the knee passes under the dress.
+            cloth_fore = mix(ankle.y, knee.y, .60)
+        hem_drift = Vector((0, cloth_fore * .37, -.025 - abs(cloth_fore) * .09))
         put(skirt, bind("Pelvis", skirt) + hem_drift,
-            hip_turn @ rotation(Vector((1, 0, 0)), fore * 1.07))
+            hip_turn @ rotation(Vector((1, 0, 0)), cloth_fore * 1.07))
         hair = "HairFront." + side
         aim(hair, bind("Head", hair), directions[hair] + Vector((.038 * sway, 0, 0)), FORWARD)
+    if running:
+        # The city capsule extends slightly below the model origin.
+        for matrix in desired.values():
+            matrix.translation.z -= .06
     return desired
 
 
@@ -449,7 +468,7 @@ def bake(name, frame_count, duration, poses):
     previous_quaternions = {}
     for offset in range(frame_count + 1):
         frame = offset + 1
-        desired = poses((offset % frame_count) * duration / frame_count)
+        desired = poses(offset * duration / frame_count)
         for name, matrix in desired.items():
             parent = parents[name]
             bind = desired[parent] @ rest_inverse[parent] @ rest[name] if parent else rest[name]
@@ -467,30 +486,23 @@ def bake(name, frame_count, duration, poses):
     return action
 
 
-dance = bake("SerbianDance", FRAME_COUNT, SECONDS, pose_frame)
+dance = bake("SerbianDance", FRAME_COUNT, SECONDS, performance_frame)
+dance.use_fake_user = True
 walk = bake("StreetWalk", WALK_FRAMES, 1, walk_frame)
-walk_slot = rig.animation_data.action_slot
-rig.animation_data.action = None
-walk_track = rig.animation_data.nla_tracks.new()
-walk_track.name = "StreetWalk"
-walk_strip = walk_track.strips.new("StreetWalk", 1, walk)
-walk_strip.action_slot = walk_slot
-walk_track.mute = True
+walk.use_fake_user = True
+attack = bake("GrabShakeEat", round(FPS * ATTACK_SECONDS), ATTACK_SECONDS,
+              lambda time: performance_frame(time, attack=True))
+attack.use_fake_user = True
+run = bake("StreetRun", RUN_FRAMES, 1, lambda phase: walk_frame(phase, running=True))
+run.use_fake_user = True
+roof_throw = bake("RoofThrow", 114, 1.9, lambda time: performance_frame(time, attack=True, throwing=True))
+roof_throw.use_fake_user = True
 rig.animation_data.action = dance
 
 scene.render.fps = FPS
 scene.frame_start, scene.frame_end = 1, FRAME_COUNT + 1
 scene.timeline_markers.clear()
-for second, note in enumerate((
-    "Arms already raised, narrow stance", "Small crossed stance", "Weight shift, right wrist lift",
-    "Weight settles, foot crosses again", "Foot releases, hands stay raised",
-    "Tight cross behind", "Right hand pulses upward", "Feet briefly separate",
-    "Rocking cross-step", "Narrow stance with a heel lift",
-    "Alternating feet, arms held out", "Crossed stance, palms out",
-)):
-    scene.timeline_markers.new(f"{second:02d}s | {note}", frame=1 + second * FPS)
-scene["Dance reference"] = "https://www.youtube.com/watch?v=jo1LStMbR-8"
-scene["Reference analysis"] = "One-second pose checks at 0–11s plus intermediate heel and wrist samples; rear-view depth estimated."
+scene["Dance reference"] = "Small, low two-foot hops with ankles together, hip rotation, and straight arms."
 scene.frame_set(1)
 bpy.ops.object.select_all(action="DESELECT")
 for obj in [rig, *game_meshes]:

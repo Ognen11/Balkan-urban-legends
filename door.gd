@@ -39,6 +39,11 @@ func interaction_prompt(key_label: String) -> String:
 	return "%s  %s the door" % [key_label, "Close" if is_open else "Open"]
 
 
+func _on_flashlight_cutoff_body_entered(body: Node3D) -> void:
+	if body.is_in_group(&"player"):
+		body.flashlight.switch_off()
+
+
 func interact(player: CharacterBody3D) -> void:
 	if _player_reaching:
 		return
@@ -52,16 +57,19 @@ func interact(player: CharacterBody3D) -> void:
 	var contact := handle_position
 	var player_side := pivot.to_local(player.camera.global_position).z - contact.z
 	contact.z += 0.066 if player_side >= 0.0 else -0.066
+	var away_angle := absf(open_angle_deg)
+	if player_side * contact.x < 0.0:
+		away_angle = -away_angle
 	var reach_time: float = player.emotes.reach_for_door(pivot, contact, open_time)
 	if reach_time <= 0.0:
-		toggle()
+		_set_open(not is_open, true, false, away_angle)
 		return
 	_player_reaching = true
 	var was_open := is_open
 	await get_tree().create_timer(reach_time, false).timeout
 	_player_reaching = false
 	if is_open == was_open:
-		toggle()
+		_set_open(not is_open, true, false, away_angle)
 
 
 func toggle(report_to_enemy: bool = true, slam: bool = false) -> void:
@@ -94,7 +102,7 @@ func _physics_process(_delta: float) -> void:
 	_set_open(false, false)
 
 
-func _set_open(value: bool, report_to_enemy: bool, slam := false) -> void:
+func _set_open(value: bool, report_to_enemy: bool, slam := false, player_angle := 0.0) -> void:
 	is_open = value
 	if report_to_enemy:
 		get_tree().call_group("world_audio", "report_noise", global_position + Vector3.UP, 15.0)
@@ -104,7 +112,8 @@ func _set_open(value: bool, report_to_enemy: bool, slam := false) -> void:
 			movement_sound.play()
 	if _tween:
 		_tween.kill()
-	var target := _closed_y + deg_to_rad(open_angle_deg) if is_open else _closed_y
+	var angle := open_angle_deg if is_zero_approx(player_angle) else player_angle
+	var target := _closed_y + deg_to_rad(angle) if is_open else _closed_y
 	_tween = create_tween().set_trans(Tween.TRANS_QUAD if slam else Tween.TRANS_SINE).set_ease(Tween.EASE_IN if slam else Tween.EASE_IN_OUT)
 	_tween.tween_property(pivot, "rotation:y", target, open_time * (0.52 if slam else 1.0))
 	if not is_open:

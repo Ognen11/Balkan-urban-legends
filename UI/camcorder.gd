@@ -55,6 +55,10 @@ func take_photo() -> void:
 	flash_tween = create_tween()
 	flash_tween.tween_property(flash, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var camera: Camera3D = owner.camera
+	var level := owner.get_parent()
+	if level.is_in_group("city_level"):
+		await _take_dance_photo(level, camera)
+		return
 	if not _has_clear_subject(camera):
 		owner.show_interaction_message("Frame Baba Roga and the pot while she is stirring.")
 		return
@@ -78,7 +82,31 @@ func take_photo() -> void:
 		owner.show_interaction_message("Make room in your inventory for the photo.")
 
 
-func _capture_frame(camera: Camera3D) -> Texture2D:
+func _take_dance_photo(level: Node, camera: Camera3D) -> void:
+	if not level.can_take_dance_photo():
+		owner.show_interaction_message("Finish your current objectives first.")
+		return
+	if level.dance_photo:
+		owner.show_interaction_message("Take the photo to the motel computer.")
+		return
+	var exclusions: Array[RID] = [owner.get_rid()]
+	if owner.is_peeking():
+		exclusions.append(owner.hiding_spot.get_rid())
+	if not level.get_node("CharacterBody3D").can_be_photographed(camera, FRAME, photo_range, exclusions):
+		owner.show_interaction_message("Frame the Lady while she is dancing.")
+		return
+	taking_photo = true
+	var photo := await _capture_frame(camera, true)
+	taking_photo = false
+	if owner.health <= 0:
+		return
+	if level.store_dance_photo(photo):
+		owner.show_interaction_message("Photo captured. Take it to the motel.")
+	else:
+		owner.show_interaction_message("The photo didn't develop. Try again.")
+
+
+func _capture_frame(camera: Camera3D, night_capture := false) -> Texture2D:
 	if DisplayServer.get_name() == "headless":
 		return null
 	var view_size := camera.get_viewport().get_visible_rect().size
@@ -105,7 +133,10 @@ func _capture_frame(camera: Camera3D) -> Texture2D:
 		return null
 	var frame_size := Vector2(frame.get_size())
 	var crop := Rect2i(Vector2i(frame_size * FRAME.position), Vector2i(frame_size * FRAME.size))
-	return ImageTexture.create_from_image(frame.get_region(crop))
+	var photo := frame.get_region(crop)
+	if night_capture:
+		photo.adjust_bcs(1.8, 1.0, 0.88)
+	return ImageTexture.create_from_image(photo)
 
 
 func _has_clear_subject(camera: Camera3D) -> bool:

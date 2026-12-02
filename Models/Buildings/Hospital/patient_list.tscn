@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
+
+[sub_resource type="StandardMaterial3D" id="Clipboard"]
+albedo_color = Color(0.29, 0.19, 0.115, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.88, 0.87, 0.78, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Ink"]
+albedo_color = Color(0.095, 0.12, 0.11, 1)
+metallic = 0.0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Clip"]
+albedo_color = Color(0.53, 0.58, 0.55, 1)
+metallic = 0.63
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="MeshClipboard"]
+material = SubResource("Clipboard")
+size = Vector3(0.29, 0.019, 0.385)
+
+[sub_resource type="BoxMesh" id="MeshPatientSheet"]
+material = SubResource("Paper")
+size = Vector3(0.26, 0.009, 0.329)
+
+[sub_resource type="BoxMesh" id="MeshMetalClip"]
+material = SubResource("Clip")
+size = Vector3(0.105, 0.019, 0.032)
+
+[sub_resource type="BoxMesh" id="MeshRow0"]
+material = SubResource("Ink")
+size = Vector3(0.19, 0.002, 0.004)
+
+[sub_resource type="BoxMesh" id="MeshRow1"]
+material = SubResource("Ink")
+size = Vector3(0.174, 0.002, 0.004)
+
+[sub_resource type="BoxMesh" id="MeshRow2"]
+material = SubResource("Ink")
+size = Vector3(0.158, 0.002, 0.004)
+
+[sub_resource type="BoxMesh" id="MeshRow3"]
+material = SubResource("Ink")
+size = Vector3(0.19, 0.002, 0.004)
+
+[sub_resource type="BoxMesh" id="MeshRow4"]
+material = SubResource("Ink")
+size = Vector3(0.174, 0.002, 0.004)
+
+[sub_resource type="BoxMesh" id="MeshRow5"]
+material = SubResource("Ink")
+size = Vector3(0.158, 0.002, 0.004)
+
+[sub_resource type="BoxMesh" id="MeshRow6"]
+material = SubResource("Ink")
+size = Vector3(0.19, 0.002, 0.004)
+
+[sub_resource type="BoxShape3D" id="ShapePickupShape"]
+size = Vector3(0.33, 0.12, 0.4)
+
+[node name="PatientList" type="Area3D" groups=["pickup"]]
+script = ExtResource("Pickup")
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+item_id = &"patient_list"
+display_name = "Patient list"
+pickup_message = "City objective complete: patient list retrieved."
+
+[node name="Clipboard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.011, 0)
+mesh = SubResource("MeshClipboard")
+
+[node name="PatientSheet" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.024, 0.012)
+mesh = SubResource("MeshPatientSheet")
+
+[node name="MetalClip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.037, -0.153)
+mesh = SubResource("MeshMetalClip")
+
+[node name="ListHeading" type="Label3D" parent="."]
+position = Vector3(0, 0.03, -0.088)
+rotation_degrees = Vector3(-90, 0, 0)
+text = "PATIENT REGISTER"
+shaded = true
+modulate = Color(0.1, 0.12, 0.12, 1)
+font_size = 20
+pixel_size = 0.00086
+outline_size = 0
+
+[node name="Row0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, -0.043)
+mesh = SubResource("MeshRow0")
+
+[node name="Row1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, -0.019)
+mesh = SubResource("MeshRow1")
+
+[node name="Row2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, 0.005)
+mesh = SubResource("MeshRow2")
+
+[node name="Row3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, 0.029)
+mesh = SubResource("MeshRow3")
+
+[node name="Row4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, 0.053)
+mesh = SubResource("MeshRow4")
+
+[node name="Row5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, 0.077)
+mesh = SubResource("MeshRow5")
+
+[node name="Row6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 0.03, 0.101)
+mesh = SubResource("MeshRow6")
+
+[node name="PickupShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.048, 0)
+shape = SubResource("ShapePickupShape")

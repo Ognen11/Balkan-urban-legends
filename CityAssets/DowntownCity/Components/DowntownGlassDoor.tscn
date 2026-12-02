@@ -91,7 +91,7 @@ size = Vector3(1.574, 2.2, 0.16)
 script = ExtResource("1_ey35v")
 opening_clip = ExtResource("2_ptepd")
 closing_clip = ExtResource("3_o3e0c")
-handle_position = Vector3(1.39, 1.04, -0.025)
+handle_position = Vector3(1.493, 1.256, -0.09)
 
 [node name="MovementSound" type="AudioStreamPlayer3D" parent="." unique_id=1845771799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1, 0)
@@ -100,7 +100,7 @@ unit_size = 5.0
 [node name="Pivot" type="Node3D" parent="." unique_id=2126052439]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Pivot" unique_id=1348392360]
-transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -0.09)
+transform = Transform3D(-1.6, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.09)
 mesh = SubResource("ArrayMesh_8y371")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="Pivot" unique_id=1099392366]

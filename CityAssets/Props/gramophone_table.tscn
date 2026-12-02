@@ -1,0 +1,281 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://CityAssets/Props/gramophone.gd" id="Gramophone"]
+
+[ext_resource type="ArrayMesh" path="res://CityAssets/Props/gramophone_horn.res" id="HornMesh"]
+
+[sub_resource type="StandardMaterial3D" id="Walnut"]
+albedo_color = Color(0.19, 0.075, 0.034, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Varnish"]
+albedo_color = Color(0.29, 0.124, 0.047, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.59, 0.355, 0.1, 1)
+metallic = 0.72
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Record"]
+albedo_color = Color(0.009, 0.009, 0.013, 1)
+metallic = 0.12
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Label"]
+albedo_color = Color(0.2, 0.042, 0.043, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Felt"]
+albedo_color = Color(0.043, 0.055, 0.039, 1)
+metallic = 0
+roughness = 0.47
+
+[sub_resource type="BoxMesh" id="Mesh_Tabletop"]
+material = SubResource("Walnut")
+size = Vector3(0.9, 0.075, 0.62)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg627765"]
+material = SubResource("Walnut")
+size = Vector3(0.078, 0.728, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg6271235"]
+material = SubResource("Walnut")
+size = Vector3(0.078, 0.728, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg1373765"]
+material = SubResource("Walnut")
+size = Vector3(0.078, 0.728, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_Leg13731235"]
+material = SubResource("Walnut")
+size = Vector3(0.078, 0.728, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_Apron"]
+material = SubResource("Varnish")
+size = Vector3(0.734, 0.093, 0.048)
+
+[sub_resource type="BoxMesh" id="Mesh_DrawerPull"]
+material = SubResource("Brass")
+size = Vector3(0.101, 0.017, 0.034)
+
+[sub_resource type="BoxShape3D" id="Shape_TableCollision"]
+size = Vector3(0.9, 0.78, 0.62)
+
+[sub_resource type="BoxMesh" id="Mesh_CabinetSides"]
+material = SubResource("Varnish")
+size = Vector3(0.49, 0.164, 0.43)
+
+[sub_resource type="BoxMesh" id="Mesh_CabinetBase"]
+material = SubResource("Walnut")
+size = Vector3(0.526, 0.046, 0.454)
+
+[sub_resource type="BoxMesh" id="Mesh_CabinetTrim"]
+material = SubResource("Walnut")
+size = Vector3(0.515, 0.032, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_Badge"]
+material = SubResource("Brass")
+size = Vector3(0.127, 0.049, 0.008)
+
+[sub_resource type="BoxShape3D" id="Shape_InstrumentCollision"]
+size = Vector3(0.65, 0.64, 0.55)
+
+[sub_resource type="CylinderMesh" id="Mesh_Turntable"]
+material = SubResource("Felt")
+top_radius = 0.157
+bottom_radius = 0.157
+height = 0.018
+radial_segments = 40
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Vinyl"]
+material = SubResource("Record")
+top_radius = 0.147
+bottom_radius = 0.147
+height = 0.008
+radial_segments = 48
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Label"]
+material = SubResource("Label")
+top_radius = 0.058
+bottom_radius = 0.058
+height = 0.003
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Spindle"]
+material = SubResource("Brass")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.021
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Collar"]
+material = SubResource("Brass")
+top_radius = 0.042
+bottom_radius = 0.042
+height = 0.042
+radial_segments = 20
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_ToneArm"]
+material = SubResource("Brass")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.19
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_Fragment1"]
+material = SubResource("Varnish")
+size = Vector3(0.127, 0.036, 0.086)
+
+[sub_resource type="BoxMesh" id="Mesh_Fragment2"]
+material = SubResource("Brass")
+size = Vector3(0.127, 0.036, 0.086)
+
+[sub_resource type="BoxMesh" id="Mesh_Fragment3"]
+material = SubResource("Varnish")
+size = Vector3(0.127, 0.036, 0.086)
+
+[sub_resource type="BoxMesh" id="Mesh_Fragment4"]
+material = SubResource("Brass")
+size = Vector3(0.127, 0.036, 0.086)
+
+[sub_resource type="BoxMesh" id="Mesh_Fragment5"]
+material = SubResource("Varnish")
+size = Vector3(0.127, 0.036, 0.086)
+
+[sub_resource type="BoxMesh" id="Mesh_Fragment6"]
+material = SubResource("Brass")
+size = Vector3(0.127, 0.036, 0.086)
+
+[node name="GramophoneTable" type="StaticBody3D" groups=["gramophone"]]
+script = ExtResource("Gramophone")
+
+[node name="Tabletop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.746, 0)
+mesh = SubResource("Mesh_Tabletop")
+
+[node name="Leg627765" type="MeshInstance3D" parent="."]
+position = Vector3(-0.373, 0.363, -0.235)
+mesh = SubResource("Mesh_Leg627765")
+
+[node name="Leg6271235" type="MeshInstance3D" parent="."]
+position = Vector3(-0.373, 0.363, 0.235)
+mesh = SubResource("Mesh_Leg6271235")
+
+[node name="Leg1373765" type="MeshInstance3D" parent="."]
+position = Vector3(0.373, 0.363, -0.235)
+mesh = SubResource("Mesh_Leg1373765")
+
+[node name="Leg13731235" type="MeshInstance3D" parent="."]
+position = Vector3(0.373, 0.363, 0.235)
+mesh = SubResource("Mesh_Leg13731235")
+
+[node name="Apron" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.682, 0.254)
+mesh = SubResource("Mesh_Apron")
+
+[node name="DrawerPull" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.687, 0.288)
+mesh = SubResource("Mesh_DrawerPull")
+
+[node name="TableCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.39, 0)
+shape = SubResource("Shape_TableCollision")
+
+[node name="Cabinet" type="Node3D" parent="."]
+position = Vector3(0, 0.784, 0)
+
+[node name="CabinetSides" type="MeshInstance3D" parent="Cabinet"]
+position = Vector3(0, 0.081, 0)
+mesh = SubResource("Mesh_CabinetSides")
+
+[node name="CabinetBase" type="MeshInstance3D" parent="Cabinet"]
+position = Vector3(0, 0.022, 0)
+mesh = SubResource("Mesh_CabinetBase")
+
+[node name="CabinetTrim" type="MeshInstance3D" parent="Cabinet"]
+position = Vector3(0, 0.164, 0)
+mesh = SubResource("Mesh_CabinetTrim")
+
+[node name="Badge" type="MeshInstance3D" parent="Cabinet"]
+position = Vector3(0, 0.092, 0.218)
+mesh = SubResource("Mesh_Badge")
+
+[node name="InstrumentCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("Shape_InstrumentCollision")
+
+[node name="Disc" type="Node3D" parent="Cabinet"]
+position = Vector3(-0.065, 0.188, 0)
+
+[node name="Turntable" type="MeshInstance3D" parent="Cabinet/Disc"]
+position = Vector3(0, 0.015, 0)
+mesh = SubResource("Mesh_Turntable")
+
+[node name="Vinyl" type="MeshInstance3D" parent="Cabinet/Disc"]
+position = Vector3(0, 0.027, 0)
+mesh = SubResource("Mesh_Vinyl")
+
+[node name="Label" type="MeshInstance3D" parent="Cabinet/Disc"]
+position = Vector3(0, 0.032, 0)
+mesh = SubResource("Mesh_Label")
+
+[node name="Spindle" type="MeshInstance3D" parent="Cabinet/Disc"]
+position = Vector3(0, 0.041, 0)
+mesh = SubResource("Mesh_Spindle")
+
+[node name="Horn" type="Node3D" parent="Cabinet"]
+position = Vector3(0.135, 0.19, -0.04)
+
+[node name="Bell" type="MeshInstance3D" parent="Cabinet/Horn"]
+mesh = ExtResource("HornMesh")
+
+[node name="Collar" type="MeshInstance3D" parent="Cabinet/Horn"]
+position = Vector3(0, 0.019, 0)
+mesh = SubResource("Mesh_Collar")
+
+[node name="ToneArm" type="MeshInstance3D" parent="Cabinet/Horn"]
+position = Vector3(-0.04, 0.057, 0.04)
+rotation_degrees = Vector3(69, 0, 74)
+mesh = SubResource("Mesh_ToneArm")
+
+[node name="Fragments" type="Node3D" parent="."]
+visible = false
+
+[node name="Fragment1" type="MeshInstance3D" parent="Fragments"]
+position = Vector3(-0.18, 0.97, 0.05)
+mesh = SubResource("Mesh_Fragment1")
+
+[node name="Fragment2" type="MeshInstance3D" parent="Fragments"]
+position = Vector3(0.1, 1.03, 0.03)
+rotation_degrees = Vector3(23, 41, 13)
+mesh = SubResource("Mesh_Fragment2")
+
+[node name="Fragment3" type="MeshInstance3D" parent="Fragments"]
+position = Vector3(0.14, 1.16, 0.014)
+rotation_degrees = Vector3(46, 82, 26)
+mesh = SubResource("Mesh_Fragment3")
+
+[node name="Fragment4" type="MeshInstance3D" parent="Fragments"]
+position = Vector3(0.11, 1.28, 0.03)
+rotation_degrees = Vector3(69, 123, 39)
+mesh = SubResource("Mesh_Fragment4")
+
+[node name="Fragment5" type="MeshInstance3D" parent="Fragments"]
+position = Vector3(-0.03, 1.26, 0.16)
+rotation_degrees = Vector3(92, 164, 52)
+mesh = SubResource("Mesh_Fragment5")
+
+[node name="Fragment6" type="MeshInstance3D" parent="Fragments"]
+position = Vector3(-0.15, 1.04, 0.16)
+rotation_degrees = Vector3(115, 205, 65)
+mesh = SubResource("Mesh_Fragment6")

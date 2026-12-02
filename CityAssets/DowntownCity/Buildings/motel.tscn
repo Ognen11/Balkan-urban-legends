@@ -24,6 +24,7 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_open.wav" id="22_orqw2"]
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/door_close.wav" id="23_8t5g8"]
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="24_i1ohl"]
+[ext_resource type="PackedScene" path="res://CityAssets/Props/motel_upload_station.tscn" id="UploadStation"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
@@ -2013,6 +2014,10 @@ mesh = SubResource("ArrayMesh_udb23")
 [node name="Room_01" type="Node3D" parent="EmptyInterior/Level_01" unique_id=1231829489]
 metadata/enterable = true
 
+[node name="UploadStation" parent="EmptyInterior/Level_01/Room_01" instance=ExtResource("UploadStation")]
+position = Vector3(-12.1, 0.06, -1.50)
+rotation = Vector3(0, 3.1415927, 0)
+
 [node name="Floor" type="Node3D" parent="EmptyInterior/Level_01/Room_01" unique_id=1284287286]
 
 [node name="Tile_1_1" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01/Floor" unique_id=843497890]
@@ -2038,6 +2043,15 @@ surface_material_override/0 = ExtResource("19_8ai44")
 [node name="Room_01DoorFrame" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01" unique_id=530317618]
 transform = Transform3D(-1.6, 0, -8.742278e-08, 0, 1, 0, 1.3987645e-07, 0, -1, -12.1, 0, -6)
 mesh = SubResource("ArrayMesh_qo2nv")
+
+[node name="RoomNumber" type="Label3D" parent="EmptyInterior/Level_01/Room_01"]
+position = Vector3(-12.1, 2.33, -6.24)
+rotation = Vector3(0, 3.1415927, 0)
+modulate = Color(0.78, 0.70, 0.56, 1)
+text = "01"
+font_size = 36
+outline_size = 3
+pixel_size = 0.0035
 
 [node name="Room_01Door_West" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_01" unique_id=958028026]
 transform = Transform3D(-0.25, 0, -8.742278e-08, 0, 1, 0, 2.1855694e-08, 0, -1, -10.25, 0, -6.2)
