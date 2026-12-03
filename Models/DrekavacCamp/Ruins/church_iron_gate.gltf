@@ -1,0 +1,333 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.5.48",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Left gate-col",
+      "rotation": [
+        0,
+        -0.6755901575088501,
+        0,
+        0.7372773885726929
+      ],
+      "translation": [
+        -1.4259999990463257,
+        0,
+        0
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Right gate-col",
+      "rotation": [
+        0,
+        0.6755901575088501,
+        0,
+        0.7372773885726929
+      ],
+      "translation": [
+        1.4259999990463257,
+        0,
+        0
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "Bolt gate",
+      "rotation": [
+        0,
+        0.6755901575088501,
+        0,
+        0.7372773885726929
+      ],
+      "translation": [
+        1.4259999990463257,
+        0,
+        0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Weathered iron",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        },
+        "metallicFactor": 1.0,
+        "roughnessFactor": 1.0
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "iron_gate_01_left_door.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "iron_gate_01_right_door.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "iron_gate_01_bolt.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 11046,
+      "max": [
+        1.4245219230651855,
+        2.9207804203033447,
+        0.03695067763328552
+      ],
+      "min": [
+        -0.007621884346008301,
+        -0.007873366586863995,
+        -0.023921901360154152
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 11046,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 11046,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 54492,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 11576,
+      "max": [
+        0.007621884346008301,
+        2.9207804203033447,
+        0.0615086555480957
+      ],
+      "min": [
+        -1.462319016456604,
+        -0.007873366586863995,
+        -0.023921901360154152
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 11576,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 11576,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 56976,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 251,
+      "max": [
+        -1.2513104677200317,
+        1.0337485074996948,
+        0.0361134372651577
+      ],
+      "min": [
+        -1.4911465644836426,
+        0.9212461113929749,
+        0.023413358256220818
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 251,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 251,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 1224,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 132552,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 132552,
+      "byteOffset": 132552,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 88368,
+      "byteOffset": 265104,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 108984,
+      "byteOffset": 353472,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 138912,
+      "byteOffset": 462456,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 138912,
+      "byteOffset": 601368,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 92608,
+      "byteOffset": 740280,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 113952,
+      "byteOffset": 832888,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3012,
+      "byteOffset": 946840,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3012,
+      "byteOffset": 949852,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2008,
+      "byteOffset": 952864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 2448,
+      "byteOffset": 954872,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 957320,
+      "uri": "church_iron_gate.bin"
+    }
+  ],
+  "images": [
+    {
+      "uri": "large_iron_gate_diff_1k.jpg"
+    },
+    {
+      "uri": "large_iron_gate_normal.png"
+    },
+    {
+      "uri": "large_iron_gate_metal_rough.png"
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    }
+  ]
+}

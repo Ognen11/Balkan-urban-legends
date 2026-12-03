@@ -21,6 +21,10 @@ Sanity below 20 increases blur and head bob. At zero sanity, you begin losing he
 - Select **WorldEnvironment** and open its **Environment** resource to edit fog and background lighting. The outdoor depth-of-field settings are in `Models/BabaRoga/baba_roga_exterior.gd` and take effect with **Graphics → Volumetric fog** enabled.
 - Shared materials live in `materials/`. The front door and the stone beside it have editable height maps that activate within 11 metres. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
 
+## Drekavac campsite
+
+The forest campsite has a restored stone church and two ruined houses. The buildings use weathered plank floors. The houses have glazed windows with dark wood frames, and their doors and furniture have collision. The west house entrance has a splintered door leaf and a second leaf folded against the wall. Inside the church, 14 candle flames flicker independently.
+
 ## Working on different levels
 
 Clone the repository once and use that same folder for future updates. Before starting work, save your scenes and run `git pull --ff-only origin main` on your local `main`. Git applies the differences since your last update, including added or deleted assets. Godot imports changed assets when it opens the project.

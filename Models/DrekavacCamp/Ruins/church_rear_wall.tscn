@@ -1,0 +1,42 @@
+[gd_scene format=4]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png" id="1_cw7j7"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png" id="2_ynafx"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png" id="3_enn0r"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m63fp"]
+resource_name = "Church_wall"
+albedo_texture = ExtResource("1_cw7j7")
+metallic_texture = ExtResource("2_ynafx")
+metallic_texture_channel = 2
+roughness = 0.96
+roughness_texture = ExtResource("2_ynafx")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_enn0r")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ky2ur"]
+_surfaces = [{
+"aabb": AABB(-4.08, -0.24, -5.05, 8.16, 7.5629997, 0.32000017),
+"attribute_data": PackedByteArray("lQ/jvzIrDsCVD+M/ULTVPZUP479QtNU9lQ/jvzIrDsCVD+O/ULTVPZUP4z9QtNU9lQ/jP1C01T0AAAAAO8VLwJUP4z8yKw7AlQ/jP1C01T2VD+M/MisOwAAAAAA7xUvAAAAAADvFS8CVD+M/ULTVPZUP478yKw7AAAAAADvFS8CVD+O/MisOwJUP4z9QtNU9AAAAAAAAAACVD2NAAAAAAJUPY0A7eA4+AAAAAAAAAACVD2NAO3gOPgAAAAA7eA4+AAAAAAAAAADU2BRAAAAAANTYFEA7eA4+AAAAAAAAAADU2BRAO3gOPgAAAAA7eA4+AAAAAAAAAACSKgFAAAAAAJIqAUA7eA4+AAAAAAAAAACSKgFAO3gOPgAAAAA7eA4+AAAAAAAAAACSKgFAAAAAAJIqAUA7eA4+AAAAAAAAAACSKgFAO3gOPgAAAAA7eA4+AAAAAAAAAADU2BRAAAAAANTYFEA7eA4+AAAAAAAAAADU2BRAO3gOPgAAAAA7eA4+"),
+"format": 34359738391,
+"material": SubResource("StandardMaterial3D_m63fp"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("XI+CQHl+o0CamaHAXI+CwI/Cdb6amaHAXI+CQI/Cdb6amaHAXI+CQHl+o0ApXJfAXI+CQI/Cdb4pXJfAXI+CwI/Cdb4pXJfAXI+CwI/Cdb6amaHAAAAAgARW6kCamaHAXI+CwHl+o0CamaHAXI+CwI/Cdb4pXJfAXI+CwHl+o0ApXJfAAAAAgARW6kApXJfAAAAAgARW6kCamaHAXI+CwI/Cdb6amaHAXI+CQHl+o0CamaHAAAAAgARW6kApXJfAXI+CQHl+o0ApXJfAXI+CwI/Cdb4pXJfAXI+CQI/Cdb6amaHAXI+CwI/Cdb6amaHAXI+CwI/Cdb4pXJfAXI+CQI/Cdb6amaHAXI+CwI/Cdb4pXJfAXI+CQI/Cdb4pXJfAXI+CwI/Cdb6amaHAXI+CwHl+o0CamaHAXI+CwHl+o0ApXJfAXI+CwI/Cdb6amaHAXI+CwHl+o0ApXJfAXI+CwI/Cdb4pXJfAXI+CwHl+o0CamaHAAAAAgARW6kCamaHAAAAAgARW6kApXJfAXI+CwHl+o0CamaHAAAAAgARW6kApXJfAXI+CwHl+o0ApXJfAAAAAgARW6kCamaHAXI+CQHl+o0CamaHAXI+CQHl+o0ApXJfAAAAAgARW6kCamaHAXI+CQHl+o0ApXJfAAAAAgARW6kApXJfAXI+CQHl+o0CamaHAXI+CQI/Cdb6amaHAXI+CQI/Cdb4pXJfAXI+CQHl+o0CamaHAXI+CQI/Cdb4pXJfAXI+CQHl+o0ApXJfA/////wAA/7//////AAD/v/////8AAP+//3//fwAA/z//f/9/AAD/P/9//38AAP8//////wAA/7//////AAD/v/////8AAP+//3//fwAA/z//f/9/AAD/P/9//38AAP8//////wAA/7//////AAD/v/////8AAP+//3//fwAA/z//f/9/AAD/P/9//38AAP8//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/AAD/f/9///8AAP9//3///wAA/3//f///AAD/f/9///8AAP9//3///wAA/3//f///+VL50vnSgtb5UvnS+dKC1vlS+dL50oLW+VL50vnSgtb5UvnS+dKC1vlS+dL50oLWBa350vnSfKkFrfnS+dJ8qQWt+dL50nypBa350vnSfKkFrfnS+dJ8qQWt+dL50nyp////f/9/AID///9//38AgP///3//fwCA////f/9/AID///9//38AgP///3//fwCA")
+}]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_qf43q"]
+data = PackedVector3Array(4.08, 5.1092, -5.0499997, -4.08, -0.24, -5.0499997, 4.08, -0.24, -5.0499997, 4.08, 5.1092, -4.73, 4.08, -0.24, -4.73, -4.08, -0.24, -4.73, -4.08, -0.24, -5.0499997, 0, 7.323, -5.0499997, -4.08, 5.1092, -5.0499997, -4.08, -0.24, -4.73, -4.08, 5.1092, -4.73, 0, 7.323, -4.73, 0, 7.323, -5.0499997, -4.08, -0.24, -5.0499997, 4.08, 5.1092, -5.0499997, 0, 7.323, -4.73, 4.08, 5.1092, -4.73, -4.08, -0.24, -4.73, 4.08, -0.24, -5.0499997, -4.08, -0.24, -5.0499997, -4.08, -0.24, -4.73, 4.08, -0.24, -5.0499997, -4.08, -0.24, -4.73, 4.08, -0.24, -4.73, -4.08, -0.24, -5.0499997, -4.08, 5.1092, -5.0499997, -4.08, 5.1092, -4.73, -4.08, -0.24, -5.0499997, -4.08, 5.1092, -4.73, -4.08, -0.24, -4.73, -4.08, 5.1092, -5.0499997, 0, 7.323, -5.0499997, 0, 7.323, -4.73, -4.08, 5.1092, -5.0499997, 0, 7.323, -4.73, -4.08, 5.1092, -4.73, 0, 7.323, -5.0499997, 4.08, 5.1092, -5.0499997, 4.08, 5.1092, -4.73, 0, 7.323, -5.0499997, 4.08, 5.1092, -4.73, 0, 7.323, -4.73, 4.08, 5.1092, -5.0499997, 4.08, -0.24, -5.0499997, 4.08, -0.24, -4.73, 4.08, 5.1092, -5.0499997, 4.08, -0.24, -4.73, 4.08, 5.1092, -4.73)
+
+[node name="RearStoneWall" type="Node3D" unique_id=2134326359]
+
+[node name="StoneGable" type="MeshInstance3D" parent="." unique_id=206985682]
+mesh = SubResource("ArrayMesh_ky2ur")
+
+[node name="StoneCollision" type="StaticBody3D" parent="." unique_id=1906072662]
+
+[node name="Shape" type="CollisionShape3D" parent="StoneCollision" unique_id=1160421947]
+shape = SubResource("ConcavePolygonShape3D_qf43q")

@@ -1,0 +1,29 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/plank_floor.tres" id="1_20hp4"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_qd5bx"]
+_surfaces = [{
+"aabb": AABB(-3.39, -0.09, -4.92, 6.78, 1e-05, 9.73),
+"attribute_data": PackedByteArray("wdLJv7B0EsDB0sk/sHQSwMHSyT9vLg9AwdLJv7B0EsDB0sk/by4PQMHSyb9vLg9A"),
+"format": 34359738391,
+"material": ExtResource("1_20hp4"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("w/VYwOxRuL2kcJ3Aw/VYQOxRuL2kcJ3Aw/VYQOxRuL2F65lAw/VYwOxRuL2kcJ3Aw/VYQOxRuL2F65lAw/VYwOxRuL2F65lA/3///////7//f///////v/9///////+//3///////7//f///////v/9///////+/")
+}]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vqryb"]
+size = Vector3(6.78, 0.14, 9.73)
+
+[node name="ChurchPlankFloor" type="Node3D" unique_id=1418481663]
+
+[node name="WeatheredPlankFloor" type="MeshInstance3D" parent="." unique_id=702559871]
+mesh = SubResource("ArrayMesh_qd5bx")
+
+[node name="PlankFloorCollision" type="StaticBody3D" parent="." unique_id=1186347158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, -0.055000067)
+
+[node name="Shape" type="CollisionShape3D" parent="PlankFloorCollision" unique_id=295735920]
+shape = SubResource("BoxShape3D_vqryb")
