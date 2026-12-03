@@ -103,6 +103,122 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Build and dress the Drekavac forest campsite</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/c64f4ed5719a0a401492b58c22e9ee528c5dacfd)
+
+<pre>Modified  Drekavac.tscn
+Modified  DrekavacTerrainData/fir_forest.scn
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/church_plank_floor.tscn
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/plank_floor.tres
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_albedo.jpg
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_albedo.jpg.import
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_normal.png
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_normal.png.import
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_roughness.png
+Added  Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_roughness.png.import
+Added  Models/DrekavacCamp/Ruins/bed_frame_collision.res
+Added  Models/DrekavacCamp/Ruins/cabinet_collision.res
+Added  Models/DrekavacCamp/Ruins/castle_door_collision.res
+Added  Models/DrekavacCamp/Ruins/church_iron_gate.bin
+Added  Models/DrekavacCamp/Ruins/church_iron_gate.gltf
+Added  Models/DrekavacCamp/Ruins/church_iron_gate.gltf.import
+Added  Models/DrekavacCamp/Ruins/church_plank_roof.tscn
+Added  Models/DrekavacCamp/Ruins/church_rear_wall.tscn
+Added  Models/DrekavacCamp/Ruins/east_house_ruin.tscn
+Added  Models/DrekavacCamp/Ruins/large_iron_gate_diff_1k.jpg
+Added  Models/DrekavacCamp/Ruins/large_iron_gate_diff_1k.jpg.import
+Added  Models/DrekavacCamp/Ruins/large_iron_gate_metal_rough.png
+Added  Models/DrekavacCamp/Ruins/large_iron_gate_metal_rough.png.import
+Added  Models/DrekavacCamp/Ruins/large_iron_gate_normal.png
+Added  Models/DrekavacCamp/Ruins/large_iron_gate_normal.png.import
+Added  Models/DrekavacCamp/Ruins/mirror_collision.res
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_diff_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_diff_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_nor_gl_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_nor_gl_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_rough_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_rough_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_trim_diff_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_trim_diff_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_trim_nor_gl_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_trim_nor_gl_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_trim_rough_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_trim_rough_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_unique_mask_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_unique_mask_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png.import
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png
+Added  Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png.import
+Added  Models/DrekavacCamp/Ruins/restored_church.tscn
+Added  Models/DrekavacCamp/Ruins/ruined_church.bin
+Added  Models/DrekavacCamp/Ruins/ruined_church.gltf
+Added  Models/DrekavacCamp/Ruins/ruined_church.gltf.import
+Added  Models/DrekavacCamp/Ruins/shelf_collision.res
+Added  Models/DrekavacCamp/Ruins/west_house_door.tscn
+Added  Models/DrekavacCamp/Ruins/west_house_ruin.tscn
+Added  Models/DrekavacCamp/Shelf_01_1k.glb
+Added  Models/DrekavacCamp/Shelf_01_1k.glb.import
+Added  Models/DrekavacCamp/Shelf_01_1k_Shelf_01_diff.png.jpg
+Added  Models/DrekavacCamp/Shelf_01_1k_Shelf_01_diff.png.jpg.import
+Added  Models/DrekavacCamp/Shelf_01_1k_Shelf_01_metallic.png.png
+Added  Models/DrekavacCamp/Shelf_01_1k_Shelf_01_metallic.png.png.import
+Added  Models/DrekavacCamp/Shelf_01_1k_Shelf_01_nor_gl.png.png
+Added  Models/DrekavacCamp/Shelf_01_1k_Shelf_01_nor_gl.png.png.import
+Added  Models/DrekavacCamp/brass_candleholders_1k.glb
+Added  Models/DrekavacCamp/brass_candleholders_1k.glb.import
+Added  Models/DrekavacCamp/brass_candleholders_1k_Image.png
+Added  Models/DrekavacCamp/brass_candleholders_1k_Image.png.import
+Added  Models/DrekavacCamp/candle_flame.gd
+Added  Models/DrekavacCamp/candle_flame.gd.uid
+Added  Models/DrekavacCamp/candle_flame.gdshader
+Added  Models/DrekavacCamp/candle_flame.gdshader.uid
+Added  Models/DrekavacCamp/candle_flame.tscn
+Added  Models/DrekavacCamp/large_castle_door_1k.glb
+Added  Models/DrekavacCamp/large_castle_door_1k.glb.import
+Added  Models/DrekavacCamp/large_castle_door_1k_large_castle_door_diff.jpg
+Added  Models/DrekavacCamp/large_castle_door_1k_large_castle_door_diff.jpg.import
+Added  Models/DrekavacCamp/large_castle_door_1k_large_castle_door_metal-large_castle_door_rough.png
+Added  Models/DrekavacCamp/large_castle_door_1k_large_castle_door_metal-large_castle_door_rough.png.import
+Added  Models/DrekavacCamp/large_castle_door_1k_large_castle_door_nor_gl.png
+Added  Models/DrekavacCamp/large_castle_door_1k_large_castle_door_nor_gl.png.import
+Added  Models/DrekavacCamp/old_bed_frame_1k.glb
+Added  Models/DrekavacCamp/old_bed_frame_1k.glb.import
+Added  Models/DrekavacCamp/old_bed_frame_1k_old_bed_frame_diff.jpg
+Added  Models/DrekavacCamp/old_bed_frame_1k_old_bed_frame_diff.jpg.import
+Added  Models/DrekavacCamp/old_bed_frame_1k_old_bed_frame_metal-old_bed_frame_rough.png
+Added  Models/DrekavacCamp/old_bed_frame_1k_old_bed_frame_metal-old_bed_frame_rough.png.import
+Added  Models/DrekavacCamp/old_bed_frame_1k_old_bed_frame_nor_gl.png
+Added  Models/DrekavacCamp/old_bed_frame_1k_old_bed_frame_nor_gl.png.import
+Added  Models/DrekavacCamp/ornate_mirror_01_1k.glb
+Added  Models/DrekavacCamp/ornate_mirror_01_1k.glb.import
+Added  Models/DrekavacCamp/ornate_mirror_01_1k_ornate_mirror_01_diff.jpg
+Added  Models/DrekavacCamp/ornate_mirror_01_1k_ornate_mirror_01_diff.jpg.import
+Added  Models/DrekavacCamp/ornate_mirror_01_1k_ornate_mirror_01_metallic-ornate_mirror_01_roughness.png
+Added  Models/DrekavacCamp/ornate_mirror_01_1k_ornate_mirror_01_metallic-ornate_mirror_01_roughness.png.import
+Added  Models/DrekavacCamp/ornate_mirror_01_1k_ornate_mirror_01_nor_gl.png
+Added  Models/DrekavacCamp/ornate_mirror_01_1k_ornate_mirror_01_nor_gl.png.import
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k.glb
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k.glb.import
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_diff.jpg
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_diff.jpg.import
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_metal-painted_wooden_cabinet_rough.png
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_metal-painted_wooden_cabinet_rough.png.import
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_nor_gl.png
+Added  Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_nor_gl.png.import
+Added  Models/DrekavacCamp/stone_fire_pit_1k.glb
+Added  Models/DrekavacCamp/stone_fire_pit_1k.glb.import
+Added  Models/DrekavacCamp/stone_fire_pit_1k_stone_fire_pit_diff.jpg
+Added  Models/DrekavacCamp/stone_fire_pit_1k_stone_fire_pit_diff.jpg.import
+Added  Models/DrekavacCamp/stone_fire_pit_1k_stone_fire_pit_nor_gl.png
+Added  Models/DrekavacCamp/stone_fire_pit_1k_stone_fire_pit_nor_gl.png.import
+Added  Models/DrekavacCamp/stone_fire_pit_1k_stone_fire_pit_rough.png
+Added  Models/DrekavacCamp/stone_fire_pit_1k_stone_fire_pit_rough.png.import</pre>
+</details>
+
 <details><summary>Expand Serbian Dancing Lady city and update Baba Roga</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/00f4bbe858dd71b5c7cab15d441b1b4dae1a4fa7)
@@ -1440,55 +1556,4 @@ Modified  project.godot</pre>
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/ef95f3e3dbceaa9f27bf596412077311c9ded38a)
 
 <pre>Modified  baba_roga.tscn</pre>
-</details>
-
-<details><summary>Add Baba Roga quest, cauldron routine, and eye throw</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/c606b58f79bfb8f9d8a0c6573efd4418ea52fb38)
-
-<pre>Added  Items/adventure_inventory.gd
-Added  Items/adventure_inventory.gd.uid
-Added  Items/adventure_menu.gd
-Added  Items/adventure_menu.gd.uid
-Added  Items/baba_roga_eye.gdshader
-Added  Items/baba_roga_eye.gdshader.uid
-Added  Items/baba_roga_eye.tscn
-Added  Items/baba_roga_eye_icon.png
-Added  Items/baba_roga_eye_icon.png.import
-Added  Items/baba_roga_eye_model.tscn
-Added  Items/baba_roga_scroll_portrait.png
-Added  Items/baba_roga_scroll_portrait.png.import
-Added  Items/blinding_despair.tscn
-Added  Items/blinding_despair_bottle.tscn
-Added  Items/blinding_despair_icon.png
-Added  Items/blinding_despair_icon.png.import
-Added  Items/blinding_despair_projectile.gd
-Added  Items/blinding_despair_projectile.gd.uid
-Added  Items/blinding_despair_projectile.tscn
-Added  Items/field_scroll_icon.png
-Added  Items/field_scroll_icon.png.import
-Added  Items/mountain_eye_glow.gdshader
-Added  Items/mountain_eye_glow.gdshader.uid
-Added  Items/mountain_eye_socket.gd
-Added  Items/mountain_eye_socket.gd.uid
-Added  Items/mountain_eye_socket.tscn
-Added  Items/parchment.gdshader
-Added  Items/parchment.gdshader.uid
-Modified  Items/pickup.gd
-Added  Items/summit_chest.gd
-Added  Items/summit_chest.gd.uid
-Added  Items/summit_chest.tscn
-Modified  Models/BabaRoga/baba_roga.gd
-Modified  Models/BabaRoga/cauldron.gd
-Modified  Models/BabaRoga/cauldron.tscn
-Modified  Models/BabaRoga/cauldron_broth.gdshader
-Added  Models/BabaRoga/potion_shelf.tscn
-Modified  Models/Flashlight/flashlight.gd
-Modified  Models/Player/Emotes/player_emotes.gd
-Modified  Textures/gray_rocks_diff_1k.jpg.import
-Modified  UI/game_settings.gd
-Modified  baba_roga.tscn
-Modified  character_body_3d.gd
-Modified  player.tscn
-Modified  project.godot</pre>
 </details>
