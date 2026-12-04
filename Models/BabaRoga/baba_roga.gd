@@ -317,7 +317,7 @@ func _physics_process(delta: float) -> void:
 			flashlight_exposure += delta
 			var required := strong_beam_seconds if AdventureInventory.baba_roga_blinded else weak_beam_seconds
 			if flashlight_exposure >= required:
-				_defeat(high_beam.owner as Player)
+				_defeat(high_beam.caretaker.get_parent() as Player)
 		else:
 			flashlight_exposure = move_toward(flashlight_exposure, 0.0, delta * 2.0)
 		return
@@ -332,7 +332,7 @@ func _physics_process(delta: float) -> void:
 		_rest_upper_body(delta)
 		return
 	if high_beam:
-		target = high_beam.owner as Player
+		target = high_beam.caretaker.get_parent() as Player
 		flee_direction = global_position - target.global_position
 		flee_direction.y = 0.0
 		flee_direction = flee_direction.normalized()
@@ -801,7 +801,7 @@ func _find_illuminating_high_beam() -> Flashlight:
 		var beam := node as Flashlight
 		if not _is_active_high_beam(beam):
 			continue
-		var player := beam.owner as Player
+		var player := beam.caretaker.get_parent() as Player
 		if player == null or player.health == 0 or player.is_hiding() or not player.is_in_group("player"):
 			continue
 
