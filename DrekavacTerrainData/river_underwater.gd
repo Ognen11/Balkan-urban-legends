@@ -13,6 +13,10 @@ var player_submerged := false
 
 
 func _ready() -> void:
+	var surface_light := get_node_or_null("RiverSurfaceLight") as DirectionalLight3D
+	if surface_light:
+		surface_light.light_specular = 0.32
+		surface_light.light_energy *= 0.76
 	# Derive the water volume from the mesh so width and height edits remain supported.
 	var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for vertex in vertices:

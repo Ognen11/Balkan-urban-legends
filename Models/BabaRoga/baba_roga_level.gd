@@ -55,14 +55,19 @@ var outdoor_camera_environment: Environment
 var player_was_inside := false
 
 func _ready() -> void:
+	environment.tonemap_exposure = 0.23
+	environment.adjustment_saturation = 0.91
 	outdoor_camera_environment = player_camera.environment
 	indoor_environment = Environment.new()
 	indoor_environment.background_mode = Environment.BG_COLOR
 	indoor_environment.background_color = Color.BLACK
-	indoor_environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	indoor_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	indoor_environment.ambient_light_color = Color(0.29, 0.32, 0.40)
+	indoor_environment.ambient_light_energy = 0.12
 	indoor_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	indoor_environment.fog_enabled = false
 	indoor_environment.volumetric_fog_enabled = false
+	indoor_environment.adjustment_saturation = 0.94
 	_update_house_environment()
 	_batch_lamps()
 	_setup_atmosphere()

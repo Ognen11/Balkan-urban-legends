@@ -5,6 +5,8 @@ const WardSurface = preload("res://Models/Buildings/Hospital/ward_surface.gdshad
 const LastDanceEnding = preload("res://UI/last_dance_ending.tscn")
 const BUILDING_BARRIER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
+const HospitalFern := preload("res://Models/polyhaven/fern_02/fern_02_1k.gltf")
+const PlanterStone := preload("res://materials/weathered_wall_stone.tres")
 
 var _buildings: Dictionary[Node3D, AABB] = {}
 @onready var _player: CharacterBody3D = $CharacterBody3D2
@@ -25,6 +27,10 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	var night: Environment = $WorldEnvironment.environment
+	night.adjustment_saturation = 0.92
+	night.adjustment_contrast = 1.03
+	_dress_hospital_entry()
 	_streets.region = Rect2i(-99, -99, 199, 199)
 	_streets.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_streets.update()
@@ -274,6 +280,29 @@ func _nearest_street(point: Vector2) -> Vector2i:
 				closest = cell
 				distance = length_squared
 	return closest
+
+
+func _dress_hospital_entry() -> void:
+	var hospital := $Hospital as Node3D
+	var stone := BoxMesh.new()
+	stone.size = Vector3(1.25, 0.43, 0.58)
+	stone.material = PlanterStone
+	for side: float in [-1.0, 1.0]:
+		var planter := MeshInstance3D.new()
+		planter.name = "WestPlanter" if side < 0.0 else "EastPlanter"
+		planter.mesh = stone
+		planter.position = Vector3(side * 2.66, 0.215, 1.1)
+		planter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		planter.visibility_range_end = 65.0
+		hospital.add_child(planter)
+		var leaves := HospitalFern.instantiate() as Node3D
+		leaves.position = Vector3(0.0, 0.19, 0.0)
+		leaves.scale = Vector3.ONE * 0.68
+		leaves.rotation.y = side * 0.7
+		planter.add_child(leaves)
+		for mesh: MeshInstance3D in leaves.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mesh.visibility_range_end = 65.0
 
 
 func _block_street(bounds: AABB) -> void:

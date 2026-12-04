@@ -88,15 +88,18 @@ void fragment() {
 
 	float metallic_tex = dot(triplanar_texture(texture_metallic, uv1_power_normal, uv1_triplanar_pos), metallic_texture_channel);
 	METALLIC = metallic_tex * metallic;
-	SPECULAR = specular;
+	SPECULAR = specular * 0.58;
 
 	vec4 roughness_texture_channel = vec4(1.0, 0.0, 0.0, 0.0);
 	float roughness_tex = dot(triplanar_texture(texture_roughness, uv1_power_normal, uv1_triplanar_pos), roughness_texture_channel);
-	ROUGHNESS = roughness_tex * roughness;
+	ROUGHNESS = clamp(0.16 + roughness_tex * roughness, 0.16, 1.0);
 
 	// Normal Map: Enabled
 	NORMAL_MAP = triplanar_texture(texture_normal, uv1_power_normal, uv1_triplanar_pos).rgb;
 	NORMAL_MAP_DEPTH = normal_scale * stream_strength;
+	// The shallow band picks up silty bank color while the deeper channel stays cool.
+	ALBEDO *= mix(vec3(1.14, 1.06, 0.77), vec3(0.81, 0.96, 1.05),
+		smoothstep(0.0, 1.1, water_depth));
 
 	// Reconstruct the water normal for refraction and the underwater edge tint.
 	vec3 unpacked_normal = NORMAL_MAP;

@@ -6,6 +6,15 @@
 [ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_diff_1k.png" id="4_nuiel"]
 [ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_rough_1k.png" id="5_bdwka"]
 [ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_nor_gl_1k.png" id="6_pgr8a"]
+[ext_resource type="Shader" path="res://materials/damp_masonry.gdshader" id="7_masonry"]
+[ext_resource type="PackedScene" path="res://Models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf" id="8_bucket"]
+[ext_resource type="PackedScene" path="res://Models/polyhaven/dry_branches_medium_01/dry_branches_medium_01_1k.gltf" id="9_branches"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_damp_stone"]
+shader = ExtResource("7_masonry")
+shader_parameter/stone_albedo = ExtResource("1_knm5e")
+shader_parameter/stone_roughness = ExtResource("2_kxyum")
+shader_parameter/stone_normal = ExtResource("3_jbrdo")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m63fp"]
 resource_name = "Church_wall"
@@ -299,6 +308,7 @@ shape = SubResource("ConcavePolygonShape3D_or61m")
 
 [node name="WestStoneWall" type="MeshInstance3D" parent="." unique_id=1129205035]
 mesh = SubResource("ArrayMesh_72yax")
+material_override = SubResource("ShaderMaterial_damp_stone")
 
 [node name="StoneCollision" type="StaticBody3D" parent="." unique_id=2082693287]
 
@@ -307,6 +317,7 @@ shape = SubResource("ConcavePolygonShape3D_0d3ag")
 
 [node name="EastStoneWall" type="MeshInstance3D" parent="." unique_id=1039036582]
 mesh = SubResource("ArrayMesh_45h23")
+material_override = SubResource("ShaderMaterial_damp_stone")
 
 [node name="@StaticBody3D@2" type="StaticBody3D" parent="." unique_id=534224092]
 
@@ -320,3 +331,12 @@ mesh = SubResource("ArrayMesh_abq7j")
 
 [node name="Shape" type="CollisionShape3D" parent="@StaticBody3D@3" unique_id=263103450]
 shape = SubResource("ConcavePolygonShape3D_bviij")
+
+[node name="AltarBucket" parent="." instance=ExtResource("8_bucket")]
+position = Vector3(1.6, 0.035, -3.2)
+rotation = Vector3(0, 0.8, 0)
+
+[node name="FallenBranches" parent="." instance=ExtResource("9_branches")]
+position = Vector3(-2.65, 0.02, 2.45)
+rotation = Vector3(0, -0.8, 0)
+scale = Vector3(0.65, 0.65, 0.65)
