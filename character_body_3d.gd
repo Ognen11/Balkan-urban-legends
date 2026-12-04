@@ -139,6 +139,7 @@ var breath_phase := 0.0
 var camera_sway := Vector2.ZERO
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
+var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
 var watching_witch := false
 var mental_health_damage_time := 0.0
 var mental_health_effect := 0.0
@@ -148,6 +149,7 @@ var drowning_time := 0.0
 
 
 func _ready() -> void:
+	_interaction_probe.exclude(get_rid())
 	health_changed.connect(_update_health_display)
 	retry_button.pressed.connect(_retry_level)
 	_update_health_display(health)
@@ -156,7 +158,7 @@ func _ready() -> void:
 		AdventureInventory.take(&"flashlight", "Flashlight")
 	if get_parent().has_node("SummitChest") and not has_inventory_item(&"flashlight"):
 		show_interaction_message("The chest ahead holds a flashlight.")
-	AdventureInventory.save_checkpoint()
+	AdventureInventory.save_checkpoint(get_parent().scene_file_path)
 	_refresh_inventory()
 	_setup_input()
 	breath_meter.max_value = BREATH_HOLD_LIMIT
@@ -244,6 +246,8 @@ func _retry_level() -> void:
 	var tree := get_tree()
 	if tree.reload_current_scene() == OK:
 		tree.paused = false
+	else:
+		death_subtitle.text = "Could not reload the chapter. Try again."
 
 
 func _setup_input() -> void:
@@ -941,31 +945,20 @@ func _update_pickup_target() -> void:
 	pickup_prompt.hide()
 	if not is_gameplay_input_available():
 		return
-	var start := camera.global_position
-	var query := PhysicsRayQueryParameters3D.create(start, start - camera.global_basis.z * PICKUP_DISTANCE, 129, [get_rid()])
-	query.collide_with_areas = true
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
+	var target := _interaction_probe.target(camera, PICKUP_DISTANCE)
+	if not target:
 		return
-	var target := hit.collider as Node
 	var key := _interact_key_label()
 	if target.is_in_group("pickup"):
 		aimed_pickup = target
 		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if AdventureInventory.has_space() else "Inventory full"
-		pickup_prompt.show()
-		return
-	while target:
-		if target.is_in_group("interactable"):
-			aimed_interaction = target
-			pickup_prompt.text = target.interaction_prompt(key)
-			pickup_prompt.show()
-			return
-		if target.is_in_group("interactable_door"):
-			aimed_door = target
-			pickup_prompt.text = aimed_door.interaction_prompt(key)
-			pickup_prompt.show()
-			return
-		target = target.get_parent()
+	elif target.is_in_group("interactable"):
+		aimed_interaction = target
+		pickup_prompt.text = target.interaction_prompt(key)
+	else:
+		aimed_door = target
+		pickup_prompt.text = target.interaction_prompt(key)
+	pickup_prompt.show()
 
 
 func _interact_key_label() -> String:

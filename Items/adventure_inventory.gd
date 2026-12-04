@@ -3,6 +3,7 @@ extends Node
 signal scroll_completed
 signal item_added(item_id: StringName)
 
+const CheckpointStore := preload("res://Items/checkpoint_store.gd")
 const SLOT_COUNT := 15
 const HOTBAR_COUNT := 5
 const FLASHLIGHT_BAR_COUNT := 4
@@ -30,6 +31,9 @@ var baba_roga_blinded := false
 var baba_roga_defeated := false
 var baba_roga_drop_position := Vector3.ZERO
 var checkpoint: Dictionary
+var _checkpoint_store := CheckpointStore.new()
+var _checkpoint_chapter := ""
+var _started_campaign := false
 ## Session-only. Checkpoint retries deliberately do not rewind captures.
 var catch_count := 0
 
@@ -37,6 +41,22 @@ var catch_count := 0
 func _init() -> void:
 	for index in SLOT_COUNT:
 		slots.append({})
+
+
+func _ready() -> void:
+	get_tree().node_added.connect(_on_chapter_added)
+
+
+func _on_chapter_added(node: Node) -> void:
+	if node.get_parent() != get_tree().root or not CheckpointStore.CHAPTERS.has(node.scene_file_path):
+		return
+	_checkpoint_chapter = node.scene_file_path
+	if not _started_campaign:
+		_started_campaign = true
+		var saved := _checkpoint_store.load_chapter(_checkpoint_chapter)
+		if not saved.is_empty():
+			checkpoint = saved
+			restore_checkpoint()
 
 
 func find(item_id: StringName) -> int:
@@ -125,6 +145,8 @@ func all_scroll_quests_complete() -> bool:
 
 
 func consume(index: int, respawn_source := false) -> void:
+	if item_at(index).is_empty():
+		return
 	var entry := slots[index]
 	entry["count"] -= 1
 	if entry["count"] > 0:
@@ -132,7 +154,13 @@ func consume(index: int, respawn_source := false) -> void:
 	if respawn_source:
 		collected.erase(entry["key"])
 		var source: Node = entry["source"].get_ref() if entry["source"] else null
-		if is_instance_valid(source):
+		var scene := get_tree().current_scene
+		if not is_instance_valid(source) and scene:
+			var key: String = entry["key"]
+			var prefix := scene.scene_file_path + ":"
+			if key.begins_with(prefix):
+				source = scene.get_node_or_null(NodePath(key.trim_prefix(prefix)))
+		if is_instance_valid(source) and source.has_method("respawn"):
 			source.respawn()
 	slots[index] = {}
 	if equipped_slot == index:
@@ -140,6 +168,8 @@ func consume(index: int, respawn_source := false) -> void:
 
 
 func swap(from_slot: int, to_slot: int) -> void:
+	if from_slot < 0 or from_slot >= SLOT_COUNT or to_slot < 0 or to_slot >= SLOT_COUNT:
+		return
 	var item := slots[from_slot]
 	slots[from_slot] = slots[to_slot]
 	slots[to_slot] = item
@@ -151,12 +181,12 @@ func swap(from_slot: int, to_slot: int) -> void:
 
 func source_key(node: Node) -> String:
 	var scene := node
-	while scene.get_parent() != get_tree().root:
+	while scene.get_parent() and scene.get_parent() != get_tree().root:
 		scene = scene.get_parent()
 	return "%s:%s" % [scene.scene_file_path, scene.get_path_to(node)]
 
 
-func save_checkpoint() -> void:
+func save_checkpoint(chapter: String = "") -> void:
 	checkpoint = {
 		"slots": slots.duplicate(true),
 		"collected": collected.duplicate(),
@@ -169,10 +199,17 @@ func save_checkpoint() -> void:
 		"defeated": baba_roga_defeated,
 		"drop_position": baba_roga_drop_position,
 	}
+	if chapter.is_empty() or chapter != _checkpoint_chapter:
+		return
+	var error := _checkpoint_store.save_chapter(chapter, checkpoint)
+	if error != OK:
+		push_warning("Could not write checkpoint for %s (%s)." % [chapter, error_string(error)])
 
 
 func restore_checkpoint() -> void:
-	slots = checkpoint["slots"].duplicate(true)
+	if checkpoint.is_empty():
+		return
+	slots.assign(checkpoint["slots"].duplicate(true))
 	collected = checkpoint["collected"].duplicate()
 	completed_quests = checkpoint.get("quests", checkpoint.get("weaknesses", {})).duplicate()
 	unlocked_doors = checkpoint.get("unlocked_doors", {}).duplicate()

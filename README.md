@@ -29,7 +29,9 @@ The forest campsite has a restored stone church and two ruined houses. The build
 
 Clone the repository once and use that same folder for future updates. Before starting work, save your scenes and run `git pull --ff-only origin main` on your local `main`. Git applies the differences since your last update, including added or deleted assets. Godot imports changed assets when it opens the project.
 
-Commit each level edit together with its dependencies. Include new textures, models, scripts, Godot UID and import settings files, and any changed terrain region files. Baba Roga uses `TerrainData/` and Drekavac uses `DrekavacTerrainData/`. The generated `.godot/` cache stays local.
+Commit each level edit together with its dependencies. Include new textures, models, scripts, Godot UID and import settings files, and any changed terrain region files. Baba Roga uses `BabaRogaTerrainData/` and Drekavac uses `DrekavacTerrainData/`. The generated `.godot/` cache stays local.
+
+Each chapter records its entry inventory and completed objectives locally. Retry still restarts at the chapter entrance. A fresh launch restores the entry checkpoint for the chapter opened, and an interrupted write falls back to the previous valid checkpoint.
 
 For example, a Baba Roga update can change `baba_roga.tscn` and a texture it references. Pulling that commit brings in both files. If both players edit separate levels, their scene files can be merged independently. Coordinate edits to shared files such as `player.tscn`. If Git reports overlapping edits or diverging branches, save local work on a branch and merge the changes before pushing.
 
