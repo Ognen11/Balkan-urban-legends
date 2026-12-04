@@ -921,6 +921,54 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wi80e")
 
+[sub_resource type="StandardMaterial3D" id="SignMetal"]
+albedo_color = Color(0.39, 0.34, 0.28, 1)
+metallic = 0.69
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="SignEnamel"]
+albedo_color = Color(0.22, 0.18, 0.095, 1)
+metallic = 0.24
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="SignLetters"]
+albedo_color = Color(0.91, 0.80, 0.55, 1)
+metallic = 0.27
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.91, 0.80, 0.55, 1)
+emission_energy_multiplier = 0.095
+
+[sub_resource type="BoxMesh" id="SignWallMount"]
+material = SubResource("SignMetal")
+size = Vector3(3.18, 0.53, 0.085)
+
+[sub_resource type="BoxMesh" id="SignPaintedFace"]
+material = SubResource("SignEnamel")
+size = Vector3(3.09, 0.446, 0.033)
+
+[sub_resource type="CylinderMesh" id="SignBolt"]
+material = SubResource("SignMetal")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.020
+radial_segments = 6
+rings = 0
+
+[sub_resource type="TextMesh" id="SignName"]
+material = SubResource("SignLetters")
+text = "LIQUOR STORE"
+font_size = 55
+pixel_size = 0.006
+depth = 0.022
+
+[sub_resource type="TextMesh" id="SignSubtitle"]
+material = SubResource("SignLetters")
+text = "PIĆE  I  DUHAN"
+font_size = 29
+pixel_size = 0.0037
+depth = 0.012
+
 [node name="LiquorStore" type="Node3D" unique_id=1730714075]
 metadata/storeys = 1
 metadata/rooms = 0
@@ -1153,19 +1201,43 @@ mesh = SubResource("ArrayMesh_dhnu8")
 surface_material_override/0 = SubResource("ShaderMaterial_8lhob")
 
 [node name="FrontSign" type="Node3D" parent="Exterior" unique_id=760507461]
+position = Vector3(0, 2.71, 0)
 
-[node name="SignPlate" type="MeshInstance3D" parent="Exterior/FrontSign" unique_id=240227152]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, 0.09)
-mesh = SubResource("BoxMesh_yttsb")
+[node name="WallMount" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, 0, 0.026)
+mesh = SubResource("SignWallMount")
 
-[node name="Name" type="Label3D" parent="Exterior/FrontSign" unique_id=581535290]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, 0.127)
-pixel_size = 0.0062
-modulate = Color(0.84, 0.8, 0.68, 1)
-outline_modulate = Color(0.11, 0.105, 0.086, 1)
-text = "LIQUOR STORE"
-font_size = 50
-outline_size = 2
+[node name="PaintedFace" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, 0, 0.077)
+mesh = SubResource("SignPaintedFace")
+
+[node name="RaisedName" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, 0.063, 0.099)
+mesh = SubResource("SignName")
+
+[node name="RaisedSubtitle" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, -0.144, 0.098)
+mesh = SubResource("SignSubtitle")
+
+[node name="Bolt1" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(-1.46, -0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
+
+[node name="Bolt2" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(1.46, -0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
+
+[node name="Bolt3" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(-1.46, 0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
+
+[node name="Bolt4" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(1.46, 0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
 
 [node name="Hallway" type="Node3D" parent="." unique_id=1656933913]
 

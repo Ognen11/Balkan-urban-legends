@@ -26,6 +26,7 @@ var completed_quests: Dictionary = {}
 var unlocked_doors: Dictionary = {}
 var equipped_slot := -1
 var has_flashlight := false
+var has_headlamp := false
 var flashlight_charge := 100.0
 var baba_roga_blinded := false
 var baba_roga_defeated := false
@@ -83,6 +84,14 @@ func take(item_id: StringName, display_name: String, key: String = "", source: N
 		if has_flashlight:
 			return false
 		has_flashlight = true
+		if not key.is_empty():
+			collected[key] = true
+		item_added.emit(item_id)
+		return true
+	if item_id == &"headlamp":
+		if has_headlamp:
+			return false
+		has_headlamp = true
 		if not key.is_empty():
 			collected[key] = true
 		item_added.emit(item_id)
@@ -194,6 +203,7 @@ func save_checkpoint(chapter: String = "") -> void:
 		"unlocked_doors": unlocked_doors.duplicate(),
 		"equipped": equipped_slot,
 		"has_flashlight": has_flashlight,
+		"has_headlamp": has_headlamp,
 		"charge": flashlight_charge,
 		"blinded": baba_roga_blinded,
 		"defeated": baba_roga_defeated,
@@ -215,6 +225,7 @@ func restore_checkpoint() -> void:
 	unlocked_doors = checkpoint.get("unlocked_doors", {}).duplicate()
 	equipped_slot = checkpoint["equipped"]
 	has_flashlight = checkpoint.get("has_flashlight", false)
+	has_headlamp = checkpoint.get("has_headlamp", false)
 	var old_flashlight_slot := find(&"flashlight")
 	if old_flashlight_slot >= 0:
 		has_flashlight = true

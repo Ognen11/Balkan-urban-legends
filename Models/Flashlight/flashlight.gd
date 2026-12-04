@@ -2,8 +2,9 @@ extends SpotLight3D
 
 enum Mode { OFF, LOW, HIGH }
 
-@onready var caretaker: Node3D = owner.get_node("Caretaker")
-@onready var head: Node3D = owner.get_node("Head")
+var player: CharacterBody3D
+@onready var caretaker: Node3D = player.get_node("Caretaker")
+@onready var head: Node3D = player.get_node("Head")
 var mode := Mode.OFF
 var raised := 0.0
 var battery := 100.0
@@ -12,12 +13,12 @@ var aim_pitch := 0.0
 
 
 func _ready() -> void:
-	battery = 100.0 if owner.permanent_flashlight else AdventureInventory.flashlight_charge
+	battery = 100.0 if player.unlimited_flashlight else AdventureInventory.flashlight_charge
 	_set_mode(Mode.OFF)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not owner.is_gameplay_input_available():
+	if not player.is_gameplay_input_available():
 		return
 	if event.is_action_pressed("flashlight_toggle") and not event.is_echo():
 		cycle_mode()
@@ -25,7 +26,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func cycle_mode() -> void:
-	if not owner.has_inventory_item(&"flashlight") or battery <= 0.0:
+	if not player.has_inventory_item(&"flashlight") or (not player.unlimited_flashlight and battery <= 0.0):
 		_set_mode(Mode.OFF)
 		return
 	_set_mode((mode + 1) % 3)
@@ -35,8 +36,17 @@ func switch_off() -> void:
 	_set_mode(Mode.OFF)
 
 
+func switch_on() -> void:
+	if mode == Mode.OFF:
+		cycle_mode()
+
+
 func _set_mode(next_mode: int) -> void:
 	mode = next_mode as Mode
+	if player.uses_headlamp:
+		caretaker.configure_headlamp_beam(self, mode)
+		caretaker.headlamp_mode = next_mode if AdventureInventory.has_headlamp else -1
+		return
 	visible = mode != Mode.OFF
 	if visible:
 		get_parent().show()
@@ -53,17 +63,21 @@ func recharge() -> void:
 
 
 func _update_battery_display() -> void:
-	if owner.permanent_flashlight:
+	if player.unlimited_flashlight:
 		return
 	AdventureInventory.flashlight_charge = battery
 	var bars := AdventureInventory.flashlight_bars()
 	if bars != displayed_bars:
 		displayed_bars = bars
-		owner._refresh_inventory()
+		player._refresh_inventory()
 
 
 func _process(delta: float) -> void:
-	if mode != Mode.OFF and not owner.permanent_flashlight:
+	if player.uses_headlamp:
+		if AdventureInventory.has_headlamp:
+			caretaker.headlamp_pitch = head.rotation.x
+		return
+	if mode != Mode.OFF and not player.unlimited_flashlight:
 		var drain := 5.0 if mode == Mode.HIGH else 0.3
 		battery = maxf(0.0, battery - drain * delta)
 		if battery == 0.0:

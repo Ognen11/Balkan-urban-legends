@@ -23,6 +23,8 @@
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="21_mvony"]
 
 [ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer_pickup.tscn" id="CityProp"]
+[ext_resource type="PackedScene" path="res://Models/Player/HeadlampCap.glb" id="HeadlampCap"]
+[ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
@@ -668,6 +670,57 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wi80e")
 
+[sub_resource type="StandardMaterial3D" id="SignMetal"]
+albedo_color = Color(0.39, 0.34, 0.28, 1)
+metallic = 0.69
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="SignEnamel"]
+albedo_color = Color(0.27, 0.105, 0.075, 1)
+metallic = 0.24
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="SignLetters"]
+albedo_color = Color(0.92, 0.76, 0.52, 1)
+metallic = 0.27
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.92, 0.76, 0.52, 1)
+emission_energy_multiplier = 0.095
+
+[sub_resource type="BoxMesh" id="SignWallMount"]
+material = SubResource("SignMetal")
+size = Vector3(3.18, 0.53, 0.085)
+
+[sub_resource type="BoxMesh" id="SignPaintedFace"]
+material = SubResource("SignEnamel")
+size = Vector3(3.09, 0.446, 0.033)
+
+[sub_resource type="CylinderMesh" id="SignBolt"]
+material = SubResource("SignMetal")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.020
+radial_segments = 6
+rings = 0
+
+[sub_resource type="TextMesh" id="SignName"]
+material = SubResource("SignLetters")
+text = "RESTAURANT"
+font_size = 55
+pixel_size = 0.006
+depth = 0.022
+
+[sub_resource type="TextMesh" id="SignSubtitle"]
+material = SubResource("SignLetters")
+text = "DOMAĆA KUHINJA"
+font_size = 29
+pixel_size = 0.0037
+depth = 0.012
+
+[sub_resource type="BoxShape3D" id="HeadlampShape"]
+size = Vector3(0.34, 0.20, 0.38)
+
 [node name="Restaurant" type="Node3D" unique_id=808851069]
 metadata/storeys = 1
 metadata/rooms = 0
@@ -941,19 +994,43 @@ mesh = SubResource("ArrayMesh_yk20v")
 surface_material_override/0 = SubResource("ShaderMaterial_cre1b")
 
 [node name="FrontSign" type="Node3D" parent="Exterior" unique_id=50936504]
+position = Vector3(0, 2.71, 0)
 
-[node name="SignPlate" type="MeshInstance3D" parent="Exterior/FrontSign" unique_id=714275747]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, 0.09)
-mesh = SubResource("BoxMesh_wdh8l")
+[node name="WallMount" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, 0, 0.026)
+mesh = SubResource("SignWallMount")
 
-[node name="Name" type="Label3D" parent="Exterior/FrontSign" unique_id=1424430137]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, 0.127)
-pixel_size = 0.0062
-modulate = Color(0.84, 0.8, 0.68, 1)
-outline_modulate = Color(0.11, 0.105, 0.086, 1)
-text = "RESTAURANT"
-font_size = 50
-outline_size = 2
+[node name="PaintedFace" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, 0, 0.077)
+mesh = SubResource("SignPaintedFace")
+
+[node name="RaisedName" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, 0.063, 0.099)
+mesh = SubResource("SignName")
+
+[node name="RaisedSubtitle" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(0, -0.144, 0.098)
+mesh = SubResource("SignSubtitle")
+
+[node name="Bolt1" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(-1.46, -0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
+
+[node name="Bolt2" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(1.46, -0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
+
+[node name="Bolt3" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(-1.46, 0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
+
+[node name="Bolt4" type="MeshInstance3D" parent="Exterior/FrontSign"]
+position = Vector3(1.46, 0.17, 0.098)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("SignBolt")
 
 [node name="Hallway" type="Node3D" parent="." unique_id=82620304]
 
@@ -1173,3 +1250,28 @@ mesh = SubResource("ArrayMesh_xculo")
 [node name="SledgehammerPickup" parent="." instance=ExtResource("CityProp")]
 position = Vector3(1.9, 0.125, -1.15)
 rotation_degrees = Vector3(0, 22, -90)
+
+[node name="HeadlampPickup" type="Area3D" parent="EmptyInterior/DiningRoom" groups=["pickup"]]
+position = Vector3(2.49, 0.09, -1.98)
+rotation_degrees = Vector3(0, -32, 0)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("Pickup")
+item_id = &"headlamp"
+display_name = "Headlamp cap"
+pickup_message = "Headlamp cap equipped. Press F to switch between low beam, high beam, and off."
+
+[node name="Cap" parent="EmptyInterior/DiningRoom/HeadlampPickup" instance=ExtResource("HeadlampCap")]
+
+[node name="Collision" type="CollisionShape3D" parent="EmptyInterior/DiningRoom/HeadlampPickup"]
+position = Vector3(0, 0.047, -0.027)
+shape = SubResource("HeadlampShape")
+
+[node name="PickupLight" type="OmniLight3D" parent="EmptyInterior/DiningRoom" groups=["restaurant_pickup_light"]]
+position = Vector3(2.15, 2.38, -1.75)
+light_color = Color(1, 0.79, 0.56, 1)
+light_energy = 1.25
+light_indirect_energy = 0.0
+omni_range = 5.4
+omni_attenuation = 1.35

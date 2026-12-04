@@ -7,8 +7,12 @@ const WALK: StringName = &"StreetWalk"
 const RUN: StringName = &"StreetRun"
 const ROOF_THROW: StringName = &"RoofThrow"
 const RoofGrin = preload("res://Models/SerbianDancingLady/roof_grin.gd")
+const Aura = preload("res://Models/SerbianDancingLady/lady_aura.gdshader")
+const StepUp := preload("res://Models/step_up.gd")
+const Stride := preload("res://Models/Player/sprint_stride.gd")
 const INDOOR_ATTACK: StringName = &"GrabShakeEat"
 const WORLD_SOLIDS := 1
+const DANCE_UPLIGHT_LAYER := 1 << 11
 const CitySightLines = preload("res://Models/SerbianDancingLady/city_sight_lines.gd")
 const EYE_HEIGHT := 1.50
 const TORSO_HEIGHT := 1.15
@@ -17,11 +21,15 @@ const DANCE_COOLDOWN := 10.0
 const CHASE_CATCH_DISTANCE := 0.55
 const CHASE_RELEASE_MARGIN := 8.0
 const CHASE_SIGHT_GRACE := 1.8
-const FOLLOW_RADIUS := 30.0
+const FOLLOW_RADIUS := 50.0
 const FOLLOW_REPLAN_DISTANCE := 4.0
 const FOLLOW_LEG_TIME := 8.0
 const ROOF_TELEPORT_TIME := 0.35
-const ROOF_RELEASE_TIME := 1.62
+const ROOF_SMILE_START := 0.52
+const ROOF_SMILE_END := ROOF_SMILE_START + 2.0
+const ROOF_HOLD_POSE := 1.04
+const ROOF_POSE_HOLD := ROOF_SMILE_END - ROOF_HOLD_POSE
+const ROOF_RELEASE_TIME := 1.62 + ROOF_POSE_HOLD
 
 @export var patrol_waypoints := PackedVector3Array()
 @export var walk_speed := 1.75
@@ -59,7 +67,11 @@ var _capture_time := 0.0
 var _bite_impact := false
 var _head_bone := -1
 var _chest_bone := -1
+var _dance_glow: Node3D
+var _dance_pool: MeshInstance3D
 var _mouth_offset: Vector3
+var _street_step_rise := 0.0
+var _steps := StepUp.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -73,10 +85,11 @@ func _ready() -> void:
 		animation_player.play(DANCE)
 		set_physics_process(false)
 		return
+	_prepare_dance_glow()
 	animation_player.get_animation(DANCE).loop_mode = Animation.LOOP_NONE
 	animation_player.animation_finished.connect(_on_animation_finished)
 	animation_player.get_animation(WALK).loop_mode = Animation.LOOP_LINEAR
-	animation_player.get_animation(RUN).loop_mode = Animation.LOOP_LINEAR
+	_prepare_run()
 	_city = get_parent_node_3d()
 	_sight.index_buildings(get_parent())
 	floor_snap_length = 0.25
@@ -110,6 +123,9 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	if _street_step_rise > 0.0:
+		apply_floor_snap()
+		_street_step_rise = 0.0
 
 
 func _update_city_encounter(delta: float) -> void:
@@ -167,7 +183,7 @@ func _start_chase() -> void:
 	_route_refresh_left = 0.0
 	dance_music.stop()
 	animation_player.speed_scale = 1.0
-	animation_player.play(RUN, 0.16)
+	animation_player.play(&"Locomotion/StreetRun", 0.16)
 
 
 func _has_clear_street_view(feet: Vector3) -> bool:
@@ -184,15 +200,15 @@ func can_be_photographed(camera: Camera3D, frame: Rect2, photo_range: float, exc
 	var space := get_world_3d().direct_space_state
 	var ignore: Array[RID] = excluded.duplicate()
 	ignore.append(get_rid())
-	for height in [EYE_HEIGHT, TORSO_HEIGHT]:
-		var point := global_position + Vector3.UP * float(height)
+	for point: Vector3 in [_skeleton.to_global(_skeleton.get_bone_global_pose(_head_bone).origin),
+			_sighting_focus_position()]:
 		if origin.distance_squared_to(point) > photo_range * photo_range or camera.is_position_behind(point):
-			return false
+			continue
 		if not frame.has_point((camera.unproject_position(point) - viewport.position) / viewport.size):
-			return false
-		if not _sight.can_see(space, origin, point, ignore):
-			return false
-	return true
+			continue
+		if _sight.can_see(space, origin, point, ignore):
+			return true
+	return false
 
 
 func _pursue(delta: float, target: Vector3, hiding_in_vehicle: bool) -> void:
@@ -213,6 +229,7 @@ func _run_toward(target: Vector3, delta: float) -> void:
 	var move := _route_toward(target, delta)
 	_face(move, 1.0 - exp(-13.0 * delta))
 	var speed: float = maxf(_player.sprint_speed - 0.55, 0.5)
+	animation_player.speed_scale = speed / 6.45
 	_drive_street(move, speed, delta)
 
 
@@ -220,16 +237,12 @@ func _drive_street(move: Vector3, speed: float, delta: float) -> void:
 	var motion := move.limit_length(speed * delta)
 	velocity.x = motion.x / delta
 	velocity.z = motion.z / delta
-	if is_on_floor() and motion.length_squared() > 0.000001 and test_move(global_transform, motion):
-		var raised := global_transform.translated(Vector3.UP * 0.30)
-		if not test_move(raised, motion):
-			global_position.y += 0.30
+	_street_step_rise = _steps.climb(self, motion, 0.30)
 
 
 func _route_toward(target: Vector3, delta: float) -> Vector3:
 	_route_refresh_left -= delta
-	if _route_refresh_left <= 0.0 or global_position.slide(Vector3.UP).distance_squared_to(
-			_route_point.slide(Vector3.UP)) < 0.24:
+	if _route_refresh_left <= 0.0:
 		_route_point = _city.street_step(global_position, target, _excluded)
 		_route_refresh_left = 0.15
 	return (_route_point - global_position).slide(Vector3.UP)
@@ -244,7 +257,7 @@ func _follow_street(delta: float) -> void:
 		_update_follow_target(gap, distance, delta)
 		destination = _follow_target
 		var catch_up_speed: float = maxf(walk_speed, _player.walk_speed + 0.75)
-		speed = lerpf(walk_speed, catch_up_speed, smoothstep(18.0, FOLLOW_RADIUS, distance))
+		speed = lerpf(walk_speed, catch_up_speed, smoothstep(27.0, FOLLOW_RADIUS, distance))
 	if destination == Vector3.INF:
 		destination = _city.to_global(patrol_waypoints[_waypoint])
 		if (destination - global_position).slide(Vector3.UP).length_squared() < WAYPOINT_RADIUS * WAYPOINT_RADIUS:
@@ -276,9 +289,62 @@ func _update_follow_target(gap: Vector3, distance: float, delta: float) -> void:
 	if distance < 24.0:
 		direction = direction.rotated(PI / 3.0)
 	_follow_target = _city.nearby_street_point(center, direction, global_position.y)
+	if distance > FOLLOW_RADIUS and is_instance_valid(_camera) and not _visible_to_player(global_position):
+		for angle in [PI, PI * 0.6, -PI * 0.6, 0.0]:
+			var candidate: Vector3 = _city.nearby_street_point(center, direction.rotated(angle), global_position.y)
+			if candidate == Vector3.INF or _visible_to_player(candidate):
+				continue
+			var ground := _find_floor(get_world_3d().direct_space_state, candidate + Vector3.UP)
+			if not ground.is_empty():
+				global_position = ground.position + Vector3.UP * 0.05
+				velocity = Vector3.ZERO
+				reset_physics_interpolation()
+				_follow_target = candidate
+				return
 	if _follow_target == Vector3.INF:
-		var point := center + direction * 18.0
+		var point := center + direction * 31.0
 		_follow_target = Vector3(point.x, global_position.y, point.y)
+
+
+func _visible_to_player(feet: Vector3) -> bool:
+	var point := feet + Vector3.UP * TORSO_HEIGHT
+	if not _camera.is_position_in_frustum(point):
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(_camera.global_position, point, WORLD_SOLIDS, _excluded)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _prepare_run() -> void:
+	var clip := animation_player.get_animation(RUN).duplicate() as Animation
+	clip.loop_mode = Animation.LOOP_LINEAR
+	var root := animation_player.get_node(animation_player.root_node)
+	var rig_path := root.get_path_to(_skeleton)
+	for side in 2:
+		var suffix := ".L" if side == 0 else ".R"
+		var bones := ["Thigh", "Shin", "Foot", "UpperArm", "Forearm"]
+		for joint in bones.size():
+			var bone_name: String = bones[joint] + suffix
+			var bone := _skeleton.find_bone(bone_name)
+			var track := clip.find_track(NodePath("%s:%s" % [rig_path, bone_name]), Animation.TYPE_ROTATION_3D)
+			if track == -1:
+				continue
+			for key in range(clip.track_get_key_count(track) - 1, -1, -1):
+				clip.track_remove_key(track, key)
+			for sample in 19:
+				var t := float(sample) / 18.0
+				var phase := t + side * 0.5
+				var leg := Stride.leg(phase)
+				var arm := Stride.arm(phase + 0.5)
+				var angle: float = leg[joint] if joint < 3 else arm[joint - 3]
+				var turn := Stride.pitch(_skeleton, bone, angle)
+				if joint == 3:
+					var parent := _skeleton.get_bone_global_rest(_skeleton.get_bone_parent(bone)).basis
+					var axis := (parent.inverse() * Vector3.BACK).normalized()
+					turn = Quaternion(axis, deg_to_rad(-51.0 if side == 0 else 51.0)) * turn
+				clip.rotation_track_insert_key(track, t * clip.length, turn)
+	var library := AnimationLibrary.new()
+	library.add_animation(RUN, clip)
+	animation_player.add_animation_library(&"Locomotion", library)
 
 
 func _update_indoor_sighting(building: Node3D) -> void:
@@ -310,10 +376,53 @@ func _start_dance(to_player: Vector3, watched: bool) -> void:
 	_indoor_witness = null
 	_dance_was_watched = watched
 	_face(to_player, 1.0)
+	_set_dance_glow(true)
 	animation_player.speed_scale = 1.0
 	animation_player.play(DANCE, 0.12)
 	dance_music.play()
 	_player.begin_sighting_focus(_sighting_focus_position)
+
+
+func _prepare_dance_glow() -> void:
+	for mesh: MeshInstance3D in $Visual.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers |= DANCE_UPLIGHT_LAYER
+	_dance_glow = Node3D.new()
+	_dance_glow.name = "DanceGlow"
+	_dance_glow.hide()
+	add_child(_dance_glow)
+
+	var material := ShaderMaterial.new()
+	material.shader = Aura
+	var disk := QuadMesh.new()
+	disk.size = Vector2(2.45, 2.45)
+	disk.material = material
+	_dance_pool = MeshInstance3D.new()
+	_dance_pool.mesh = disk
+	_dance_pool.rotation.x = -PI * 0.5
+	_dance_pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dance_pool.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_dance_glow.add_child(_dance_pool)
+
+	var uplight := OmniLight3D.new()
+	uplight.position = Vector3(-0.18, 0.12, -0.78)
+	uplight.light_color = Color(0.92, 0.96, 1, 1)
+	uplight.light_energy = 1.65
+	uplight.light_cull_mask = DANCE_UPLIGHT_LAYER
+	uplight.light_indirect_energy = 0.0
+	uplight.light_volumetric_fog_energy = 0.0
+	uplight.omni_range = 2.55
+	uplight.omni_attenuation = 1.3
+	_dance_glow.add_child(uplight)
+
+
+func _set_dance_glow(enabled: bool) -> void:
+	if not _dance_glow:
+		return
+	if enabled:
+		var ground := _find_floor(get_world_3d().direct_space_state, global_position + Vector3.UP * 0.35)
+		var floor_point: Vector3 = ground.get("position", global_position)
+		_dance_pool.position.y = floor_point.y - global_position.y + 0.024
+	_dance_glow.visible = enabled
 
 
 func _on_animation_finished(animation: StringName) -> void:
@@ -378,6 +487,7 @@ func _try_indoor_capture(space: PhysicsDirectSpaceState3D, building: Node3D) -> 
 			reset_physics_interpolation()
 			_grab_origin = ground
 			_state = State.INDOOR_CAPTURE
+			_set_dance_glow(false)
 			_capture_time = 0.0
 			_bite_impact = false
 			dance_music.stop()
@@ -424,13 +534,15 @@ func _begin_roof_capture() -> void:
 	_patrol_position = global_position
 	_grab_origin = _player.global_position - Vector3.UP
 	_state = State.ROOF_CAPTURE
+	_set_dance_glow(false)
 	_capture_time = 0.0
 	_face(_grab_origin - global_position, 1.0)
 	velocity = Vector3.ZERO
 	if not is_instance_valid(_roof_grin):
 		_roof_grin = RoofGrin.new()
 		_roof_grin.configure(_skeleton)
-	animation_player.play(ROOF_THROW, 0.08)
+	animation_player.play(ROOF_THROW)
+	animation_player.pause()
 
 
 func _update_roof_capture(delta: float) -> void:
@@ -439,12 +551,16 @@ func _update_roof_capture(delta: float) -> void:
 		return
 	if _capture_time >= ROOF_RELEASE_TIME:
 		_capture_time += delta
+		animation_player.seek(minf(_capture_time - ROOF_POSE_HOLD, 1.9), true)
 		_update_roof_grin()
 		return
 	var last := _capture_time
 	_capture_time += delta
+	var held := clampf(_capture_time - ROOF_HOLD_POSE, 0.0, ROOF_POSE_HOLD)
+	animation_player.seek(_capture_time - held, true)
 	var forward: Vector3 = _city.roof_throw_direction()
-	if last < ROOF_TELEPORT_TIME and _capture_time >= ROOF_TELEPORT_TIME:
+	var teleported := last < ROOF_TELEPORT_TIME and _capture_time >= ROOF_TELEPORT_TIME
+	if teleported:
 		global_position = _city.roof_throw_origin()
 		_face(forward, 1.0)
 		reset_physics_interpolation()
@@ -452,22 +568,32 @@ func _update_roof_capture(delta: float) -> void:
 		jumpscare.play()
 	var reach := smoothstep(0.0, ROOF_TELEPORT_TIME, _capture_time)
 	var grip := _grab_origin.lerp(to_global(Vector3(0, 0, -0.65)), reach)
-	var focus := _skeleton.to_global(_skeleton.get_bone_global_pose(_head_bone) * _mouth_offset)
+	var focus := _roof_face()
 	_player.follow_capture(grip + Vector3.UP * (0.54 * reach), focus, delta)
 	_update_roof_grin()
-	if _capture_time >= 1.39:
-		_player.turn_for_roof_release(forward, smoothstep(1.39, ROOF_RELEASE_TIME, _capture_time))
-	if last < ROOF_TELEPORT_TIME and _capture_time >= ROOF_TELEPORT_TIME:
+	if _capture_time >= ROOF_TELEPORT_TIME:
+		_player.aim_roof_camera(focus, _smile_weight())
+	if teleported:
 		_player.reset_physics_interpolation()
 	if _capture_time >= ROOF_RELEASE_TIME:
-		_player.launch_roof_fall(forward)
+		_player.launch_roof_fall(forward, _roof_face)
+
+
+func _roof_face() -> Vector3:
+	return _skeleton.to_global(_skeleton.get_bone_global_pose(_head_bone) * _mouth_offset)
+
+
+func _smile_weight() -> float:
+	return smoothstep(ROOF_SMILE_START, ROOF_SMILE_START + 0.27, _capture_time) * (
+		1.0 - smoothstep(ROOF_SMILE_END - 0.22, ROOF_SMILE_END, _capture_time))
 
 
 func _update_roof_grin() -> void:
-	_roof_grin.present(smoothstep(0.48, 1.01, _capture_time) * (1.0 - smoothstep(1.58, 1.83, _capture_time)))
+	_roof_grin.present(_smile_weight())
 
 
 func _resume_patrol() -> void:
+	_set_dance_glow(false)
 	if is_instance_valid(_roof_grin):
 		_roof_grin.hide()
 	_indoor_witness = null

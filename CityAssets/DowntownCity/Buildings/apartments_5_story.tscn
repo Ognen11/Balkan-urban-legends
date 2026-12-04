@@ -960,17 +960,11 @@ size = Vector3(5.75, 3, 0.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_10n3o"]
 size = Vector3(3.2, 3, 0.2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ofkpg"]
-size = Vector3(1.35, 0.2690625, 0.32)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_apdot"]
 size = Vector3(2.82, 0.13, 1.74)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mgwrq"]
 size = Vector3(2.9, 1.05, 0.1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bpr03"]
-size = Vector3(1.35, 0.2725, 0.32)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tkv8g"]
 size = Vector3(14.4, 0.13, 8.1)
@@ -1083,7 +1077,20 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ceyrw")
 
+[sub_resource type="ConvexPolygonShape3D" id="Flight_1"]
+points = PackedVector3Array(-0.675, 0, 0.012, 0.675, 0, 0.012, -0.675, 1.4725, -2.572, 0.675, 1.4725, -2.572, -0.675, -0.17, 0.012, 0.675, -0.17, 0.012, -0.675, 1.3025, -2.572, 0.675, 1.3025, -2.572)
+
+[sub_resource type="ConvexPolygonShape3D" id="Flight_2"]
+points = PackedVector3Array(-0.675, 0, -0.012, 0.675, 0, -0.012, -0.675, 1.4725, 2.572, 0.675, 1.4725, 2.572, -0.675, -0.17, -0.012, 0.675, -0.17, -0.012, -0.675, 1.3025, 2.572, 0.675, 1.3025, 2.572)
+
+[sub_resource type="ConvexPolygonShape3D" id="Flight_3"]
+points = PackedVector3Array(-0.675, 0, 0.012, 0.675, 0, 0.012, -0.675, 1.5, -2.572, 0.675, 1.5, -2.572, -0.675, -0.17, 0.012, 0.675, -0.17, 0.012, -0.675, 1.33, -2.572, 0.675, 1.33, -2.572)
+
+[sub_resource type="ConvexPolygonShape3D" id="Flight_4"]
+points = PackedVector3Array(-0.675, 0, -0.012, 0.675, 0, -0.012, -0.675, 1.5, 2.572, 0.675, 1.5, 2.572, -0.675, -0.17, -0.012, 0.675, -0.17, -0.012, -0.675, 1.33, 2.572, 0.675, 1.33, 2.572)
+
 [node name="Apartments5Story" type="Node3D" unique_id=1949291156]
+metadata/wood_room_floors = true
 metadata/storeys = 5
 metadata/rooms = 10
 metadata/footprint_metres = Vector2(14.4, 14)
@@ -3794,69 +3801,13 @@ shape = SubResource("BoxShape3D_bqusl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.325, 13.5, -8.1)
 shape = SubResource("BoxShape3D_pqtsv")
 
-[node name="Switchback_01_WestTread_01" type="CollisionShape3D" parent="Collisions" unique_id=724850140]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 0.10453125, -8.26)
-shape = SubResource("BoxShape3D_ofkpg")
+[node name="Switchback_01_WestTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(-0.725, 0.055, -8.1)
+shape = SubResource("Flight_1")
 
-[node name="Switchback_01_EastTread_01" type="CollisionShape3D" parent="Collisions" unique_id=1311772685]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 1.5770313, -10.5)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_02" type="CollisionShape3D" parent="Collisions" unique_id=1518911579]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 0.28859374, -8.58)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_02" type="CollisionShape3D" parent="Collisions" unique_id=1966169059]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 1.7610937, -10.18)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_03" type="CollisionShape3D" parent="Collisions" unique_id=3645981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 0.47265625, -8.9)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_03" type="CollisionShape3D" parent="Collisions" unique_id=1650947266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 1.9451562, -9.86)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_04" type="CollisionShape3D" parent="Collisions" unique_id=1488815372]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 0.65671873, -9.22)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_04" type="CollisionShape3D" parent="Collisions" unique_id=1351161490]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 2.1292188, -9.54)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_05" type="CollisionShape3D" parent="Collisions" unique_id=1336227331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 0.8407813, -9.54)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_05" type="CollisionShape3D" parent="Collisions" unique_id=1371055971]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 2.3132813, -9.22)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_06" type="CollisionShape3D" parent="Collisions" unique_id=697524433]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 1.0248437, -9.86)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_06" type="CollisionShape3D" parent="Collisions" unique_id=61430598]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 2.4973438, -8.9)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_07" type="CollisionShape3D" parent="Collisions" unique_id=1820994797]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 1.2089063, -10.18)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_07" type="CollisionShape3D" parent="Collisions" unique_id=1023409510]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 2.6814063, -8.58)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_WestTread_08" type="CollisionShape3D" parent="Collisions" unique_id=1500436624]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 1.3929688, -10.5)
-shape = SubResource("BoxShape3D_ofkpg")
-
-[node name="Switchback_01_EastTread_08" type="CollisionShape3D" parent="Collisions" unique_id=1800817605]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 2.8654687, -8.26)
-shape = SubResource("BoxShape3D_ofkpg")
+[node name="Switchback_01_EastTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(0.725, 1.5275, -10.66)
+shape = SubResource("Flight_2")
 
 [node name="Switchback_01_TurnLanding" type="CollisionShape3D" parent="Collisions" unique_id=1020968666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4625, -11.53)
@@ -3866,69 +3817,13 @@ shape = SubResource("BoxShape3D_apdot")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0525, -12.4)
 shape = SubResource("BoxShape3D_mgwrq")
 
-[node name="Switchback_02_WestTread_01" type="CollisionShape3D" parent="Collisions" unique_id=1418383628]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3.05125, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_02_WestTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(-0.725, 3, -8.1)
+shape = SubResource("Flight_3")
 
-[node name="Switchback_02_EastTread_01" type="CollisionShape3D" parent="Collisions" unique_id=353961504]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 4.55125, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_02" type="CollisionShape3D" parent="Collisions" unique_id=88383973]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3.23875, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_02" type="CollisionShape3D" parent="Collisions" unique_id=594400554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 4.73875, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_03" type="CollisionShape3D" parent="Collisions" unique_id=954143824]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3.42625, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_03" type="CollisionShape3D" parent="Collisions" unique_id=332956205]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 4.92625, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_04" type="CollisionShape3D" parent="Collisions" unique_id=1828460641]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3.61375, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_04" type="CollisionShape3D" parent="Collisions" unique_id=702305388]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 5.11375, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_05" type="CollisionShape3D" parent="Collisions" unique_id=2033921398]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3.80125, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_05" type="CollisionShape3D" parent="Collisions" unique_id=2147408480]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 5.30125, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_06" type="CollisionShape3D" parent="Collisions" unique_id=1366130781]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3.98875, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_06" type="CollisionShape3D" parent="Collisions" unique_id=120877845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 5.48875, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_07" type="CollisionShape3D" parent="Collisions" unique_id=1731185754]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 4.17625, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_07" type="CollisionShape3D" parent="Collisions" unique_id=1396774972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 5.67625, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_WestTread_08" type="CollisionShape3D" parent="Collisions" unique_id=1862134779]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 4.36375, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_02_EastTread_08" type="CollisionShape3D" parent="Collisions" unique_id=1891230786]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 5.86375, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_02_EastTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(0.725, 4.5, -10.66)
+shape = SubResource("Flight_4")
 
 [node name="Switchback_02_TurnLanding" type="CollisionShape3D" parent="Collisions" unique_id=1758566514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.435, -11.53)
@@ -3938,69 +3833,13 @@ shape = SubResource("BoxShape3D_apdot")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.025, -12.4)
 shape = SubResource("BoxShape3D_mgwrq")
 
-[node name="Switchback_03_WestTread_01" type="CollisionShape3D" parent="Collisions" unique_id=1971874898]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6.05125, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_03_WestTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(-0.725, 6, -8.1)
+shape = SubResource("Flight_3")
 
-[node name="Switchback_03_EastTread_01" type="CollisionShape3D" parent="Collisions" unique_id=367014600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 7.55125, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_02" type="CollisionShape3D" parent="Collisions" unique_id=539281339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6.23875, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_02" type="CollisionShape3D" parent="Collisions" unique_id=1182654090]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 7.73875, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_03" type="CollisionShape3D" parent="Collisions" unique_id=1360716586]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6.42625, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_03" type="CollisionShape3D" parent="Collisions" unique_id=623219623]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 7.92625, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_04" type="CollisionShape3D" parent="Collisions" unique_id=1804870974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6.61375, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_04" type="CollisionShape3D" parent="Collisions" unique_id=339081848]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8.11375, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_05" type="CollisionShape3D" parent="Collisions" unique_id=619022969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6.80125, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_05" type="CollisionShape3D" parent="Collisions" unique_id=1118018473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8.30125, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_06" type="CollisionShape3D" parent="Collisions" unique_id=1252319652]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6.98875, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_06" type="CollisionShape3D" parent="Collisions" unique_id=35440724]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8.48875, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_07" type="CollisionShape3D" parent="Collisions" unique_id=2016561773]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 7.17625, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_07" type="CollisionShape3D" parent="Collisions" unique_id=927248246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8.67625, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_WestTread_08" type="CollisionShape3D" parent="Collisions" unique_id=1125436079]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 7.36375, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_03_EastTread_08" type="CollisionShape3D" parent="Collisions" unique_id=867213945]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8.86375, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_03_EastTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(0.725, 7.5, -10.66)
+shape = SubResource("Flight_4")
 
 [node name="Switchback_03_TurnLanding" type="CollisionShape3D" parent="Collisions" unique_id=865347535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.435, -11.53)
@@ -4010,69 +3849,13 @@ shape = SubResource("BoxShape3D_apdot")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.025, -12.4)
 shape = SubResource("BoxShape3D_mgwrq")
 
-[node name="Switchback_04_WestTread_01" type="CollisionShape3D" parent="Collisions" unique_id=147172759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9.05125, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_04_WestTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(-0.725, 9, -8.1)
+shape = SubResource("Flight_3")
 
-[node name="Switchback_04_EastTread_01" type="CollisionShape3D" parent="Collisions" unique_id=1884910264]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 10.55125, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_02" type="CollisionShape3D" parent="Collisions" unique_id=712401359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9.23875, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_02" type="CollisionShape3D" parent="Collisions" unique_id=1915807908]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 10.73875, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_03" type="CollisionShape3D" parent="Collisions" unique_id=1024210968]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9.42625, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_03" type="CollisionShape3D" parent="Collisions" unique_id=736509466]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 10.92625, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_04" type="CollisionShape3D" parent="Collisions" unique_id=530336399]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9.61375, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_04" type="CollisionShape3D" parent="Collisions" unique_id=755301534]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 11.11375, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_05" type="CollisionShape3D" parent="Collisions" unique_id=2006250456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9.80125, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_05" type="CollisionShape3D" parent="Collisions" unique_id=1003767570]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 11.30125, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_06" type="CollisionShape3D" parent="Collisions" unique_id=1363518739]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9.98875, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_06" type="CollisionShape3D" parent="Collisions" unique_id=288906837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 11.48875, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_07" type="CollisionShape3D" parent="Collisions" unique_id=33461894]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 10.17625, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_07" type="CollisionShape3D" parent="Collisions" unique_id=1844635337]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 11.67625, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_WestTread_08" type="CollisionShape3D" parent="Collisions" unique_id=323838223]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 10.36375, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_04_EastTread_08" type="CollisionShape3D" parent="Collisions" unique_id=767574769]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 11.86375, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_04_EastTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(0.725, 10.5, -10.66)
+shape = SubResource("Flight_4")
 
 [node name="Switchback_04_TurnLanding" type="CollisionShape3D" parent="Collisions" unique_id=1696479423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.435, -11.53)
@@ -4082,69 +3865,13 @@ shape = SubResource("BoxShape3D_apdot")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.025, -12.4)
 shape = SubResource("BoxShape3D_mgwrq")
 
-[node name="Switchback_05_WestTread_01" type="CollisionShape3D" parent="Collisions" unique_id=809654807]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12.05125, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_05_WestTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(-0.725, 12, -8.1)
+shape = SubResource("Flight_3")
 
-[node name="Switchback_05_EastTread_01" type="CollisionShape3D" parent="Collisions" unique_id=53038295]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 13.55125, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_02" type="CollisionShape3D" parent="Collisions" unique_id=1200094554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12.23875, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_02" type="CollisionShape3D" parent="Collisions" unique_id=1548647958]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 13.73875, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_03" type="CollisionShape3D" parent="Collisions" unique_id=1384154919]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12.42625, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_03" type="CollisionShape3D" parent="Collisions" unique_id=1969687508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 13.92625, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_04" type="CollisionShape3D" parent="Collisions" unique_id=1551902900]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12.61375, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_04" type="CollisionShape3D" parent="Collisions" unique_id=489118216]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 14.11375, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_05" type="CollisionShape3D" parent="Collisions" unique_id=1797637591]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12.80125, -9.54)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_05" type="CollisionShape3D" parent="Collisions" unique_id=439095146]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 14.30125, -9.22)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_06" type="CollisionShape3D" parent="Collisions" unique_id=1619583275]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12.98875, -9.86)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_06" type="CollisionShape3D" parent="Collisions" unique_id=1511113554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 14.48875, -8.9)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_07" type="CollisionShape3D" parent="Collisions" unique_id=683670452]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 13.17625, -10.18)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_07" type="CollisionShape3D" parent="Collisions" unique_id=1184364651]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 14.67625, -8.58)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_WestTread_08" type="CollisionShape3D" parent="Collisions" unique_id=349287267]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 13.36375, -10.5)
-shape = SubResource("BoxShape3D_bpr03")
-
-[node name="Switchback_05_EastTread_08" type="CollisionShape3D" parent="Collisions" unique_id=1752866909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 14.86375, -8.26)
-shape = SubResource("BoxShape3D_bpr03")
+[node name="Switchback_05_EastTread_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(0.725, 13.5, -10.66)
+shape = SubResource("Flight_4")
 
 [node name="Switchback_05_TurnLanding" type="CollisionShape3D" parent="Collisions" unique_id=488967186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.435, -11.53)

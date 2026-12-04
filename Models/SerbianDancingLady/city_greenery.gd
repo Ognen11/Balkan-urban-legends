@@ -5,10 +5,13 @@ const DRY_GRASS := preload("res://Models/polyhaven/grass_bermuda_01/bermuda_dry.
 const GRASS_MATERIAL := preload("res://Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres")
 const TREE := preload("res://CityAssets/ParkTree.tscn")
 const BENCH := preload("res://CityAssets/ParkBench.tscn")
+const WOODLAND_TREE := preload("res://tree.glb")
 
 var _random := RandomNumberGenerator.new()
 var _bush := SphereMesh.new()
 var _litter := BoxMesh.new()
+var _vehicle_bounds: Array[AABB] = []
+var _paving_footprints: Array[Rect2] = []
 
 
 func populate(city: Node3D) -> void:
@@ -21,6 +24,12 @@ func populate(city: Node3D) -> void:
 	var grass := _mesh_from(GRASS)
 	var straw := _mesh_from(DRY_GRASS)
 	var terrain: Terrain3D = city.get_node("Terrain3D")
+	for vehicle: Node3D in city.get_node("ParkedVehicles").get_children():
+		_vehicle_bounds.append(_walk_bounds(vehicle.get_node("BodyCollision")))
+	for paving: CollisionShape3D in get_tree().get_nodes_in_group(&"paving_footprint"):
+		if city.is_ancestor_of(paving):
+			var bounds := _walk_bounds(paving)
+			_paving_footprints.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 	for plot: Node3D in city.get_node("CitySidewalkLayout").get_children():
 		if not String(plot.name).begins_with("Block_") or plot.name in [&"Block_B3", &"Block_B4"]:
 			continue
@@ -69,6 +78,144 @@ func populate(city: Node3D) -> void:
 		_batch(planting, "DryGrass", straw, straw_points, Vector3(1.25, 2.75, 1.25), 0.67, 1.16, 35.0, GRASS_MATERIAL)
 		_batch(planting, "Shrubs", _bush, shrubs, Vector3(1.0, 0.61, 0.94), 0.75, 1.55, 55.0)
 		_batch(planting, "Litter", _litter, litter, Vector3.ONE, 0.7, 1.1, 27.0)
+	_populate_woodland(city, terrain, straw)
+	_dress_curbs(city)
+
+
+func _dress_curbs(city: Node3D) -> void:
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.22, 0.19, 0.17)
+	iron.roughness = 0.75
+	iron.metallic = 0.67
+	var frame := BoxMesh.new()
+	frame.size = Vector3(0.56, 0.022, 0.31)
+	frame.material = iron
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.035, 0.042, 0.035)
+	dark.roughness = 0.95
+	var slot := BoxMesh.new()
+	slot.size = Vector3(0.022, 0.007, 0.22)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(iron)
+	tool.append_from(frame, 0, Transform3D.IDENTITY)
+	var grate := tool.commit()
+	tool.clear()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(dark)
+	for index in 9:
+		tool.append_from(slot, 0, Transform3D(Basis.IDENTITY, Vector3((index - 4) * 0.047, 0.012, 0)))
+	tool.commit(grate)
+	var walks := city.get_node("CitySidewalkLayout/Perimeter/WalkableSurfaces")
+	var terrain: Terrain3D = city.get_node("Terrain3D")
+	var edges := {
+		"WestWalk": Vector2.RIGHT, "EastWalk": Vector2.LEFT, "NorthWalk": Vector2.DOWN,
+		"SouthwestWalk": Vector2.UP, "SoutheastWalk": Vector2.UP
+	}
+	for walk: String in edges:
+		var bounds := _walk_bounds(walks.get_node(walk))
+		var road: Vector2 = edges[walk]
+		var along := road.orthogonal()
+		var middle := Vector2(bounds.get_center().x, bounds.get_center().z)
+		var width := Vector2(bounds.size.x, bounds.size.z)
+		var curb := middle + road * (width.dot(road.abs()) * 0.5 + 0.32)
+		var length := width.dot(along.abs())
+		var poses: Array[Transform3D] = []
+		for distance in range(6, floori(length) - 4, 18):
+			var point := curb + along * (distance - length * 0.5)
+			var ground := _grounded(point, terrain)
+			if _available(ground, city, 0.4):
+				var turn := PI * 0.5 if absf(road.x) > 0.5 else 0.0
+				poses.append(Transform3D(Basis(Vector3.UP, turn), ground + Vector3.UP * 0.016))
+		if not poses.is_empty():
+			var batch := _make_batch(self, grate, poses, [])
+			batch.name = "Drains_%s" % walk
+			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _populate_woodland(city: Node3D, terrain: Terrain3D, understory: Mesh) -> void:
+	var sidewalk := city.get_node("CitySidewalkLayout/Perimeter/WalkableSurfaces")
+	var west := _walk_bounds(sidewalk.get_node("WestWalk")).position.x
+	var east := _walk_bounds(sidewalk.get_node("EastWalk")).end.x
+	var north := _walk_bounds(sidewalk.get_node("NorthWalk")).position.z
+	var south := _walk_bounds(sidewalk.get_node("SouthwestWalk")).end.z
+	var gate_west := _walk_bounds(sidewalk.get_node("ExitWestWalk")).position.x - 2.4
+	var gate_east := _walk_bounds(sidewalk.get_node("ExitEastWalk")).end.x + 2.4
+	var fence := city.get_node("CityFencePerimeter")
+	var minimum := Vector2(fence.get_node("West").position.x, fence.get_node("North").position.z) + Vector2.ONE * 2.7
+	var maximum := Vector2(fence.get_node("East").position.x, fence.get_node("South").position.z) - Vector2.ONE * 2.7
+	var model := WOODLAND_TREE.instantiate()
+	var tree_parts := {}
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		tree_parts[part.mesh] = part.transform
+	model.free()
+	var groves := {}
+	var collision := StaticBody3D.new()
+	collision.name = "WoodlandTrunks"
+	collision.collision_mask = 0
+	add_child(collision)
+	var trunk := CylinderShape3D.new()
+	trunk.height = 2.45
+	trunk.radius = 0.33
+	for z in range(ceili(minimum.y), floori(maximum.y), 6):
+		for x in range(ceili(minimum.x), floori(maximum.x), 6):
+			var point := Vector2(x + _random.randf_range(-1.3, 1.3), z + _random.randf_range(-1.3, 1.3)).clamp(minimum, maximum)
+			var outer := point.x < west - 2.4 or point.x > east + 2.4 or point.y < north - 2.4 or point.y > south + 2.4
+			var at_gate := point.y > south - 5.0 and point.x > gate_west and point.x < gate_east
+			if not outer or at_gate or _random.randf() < 0.14:
+				continue
+			var ground := _grounded(point, terrain)
+			if not _available(ground, city, 1.7):
+				continue
+			var cell := Vector2i(floori(point.x / 18.0), floori(point.y / 18.0))
+			var size := _random.randf_range(0.68, 1.40)
+			var crown := _random.randf_range(0.78, 1.16)
+			var lean := Vector3(_random.randf_range(-0.045, 0.045), _random.randf_range(-PI, PI),
+				_random.randf_range(-0.045, 0.045))
+			var pose := Transform3D(Basis.from_euler(lean).scaled(Vector3(crown, 1.0, crown) * size), ground)
+			if not groves.has(cell):
+				groves[cell] = [] as Array[Transform3D]
+			groves[cell].append(pose)
+			var collider := CollisionShape3D.new()
+			collider.shape = trunk
+			collider.position = ground + Vector3.UP * (trunk.height * 0.49)
+			collision.add_child(collider)
+			city._block_street(AABB(ground - Vector3(0.63, 0.0, 0.63), Vector3(1.26, 2.7, 1.26)))
+	for cell: Vector2i in groves:
+		var grove := Node3D.new()
+		grove.name = "Grove_%d_%d" % [cell.x, cell.y]
+		add_child(grove)
+		var ground_cover: Array[Vector3] = []
+		var shade: Array[Color] = []
+		for pose: Transform3D in groves[cell]:
+			shade.append(Color(0.68, 0.77, 0.64).lerp(Color.WHITE, _random.randf_range(0.10, 1.0)))
+			for cluster in 3:
+				var point := Vector2(pose.origin.x, pose.origin.z) + Vector2.from_angle(_random.randf() * TAU) * _random.randf_range(0.7, 1.7)
+				var ground := _grounded(point, terrain)
+				if ground.is_finite():
+					ground_cover.append(ground)
+		for mesh: Mesh in tree_parts:
+			var placements: Array[Transform3D] = []
+			for pose: Transform3D in groves[cell]:
+				placements.append(pose * tree_parts[mesh])
+			_make_batch(grove, mesh, placements, shade)
+		_batch(grove, "ForestFloor", understory, ground_cover, Vector3(1.5, 2.1, 1.5), 0.75, 1.42, 50.0, GRASS_MATERIAL)
+
+
+func _make_batch(parent: Node3D, mesh: Mesh, poses: Array[Transform3D], colors: Array[Color]) -> MultiMeshInstance3D:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = not colors.is_empty()
+	batch.mesh = mesh
+	batch.instance_count = poses.size()
+	for index in poses.size():
+		batch.set_instance_transform(index, poses[index])
+		if batch.use_colors:
+			batch.set_instance_color(index, colors[index])
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = batch
+	parent.add_child(instance)
+	return instance
 
 
 func _plantable_rect(plot: Node3D) -> Rect2:
@@ -102,15 +249,15 @@ func _grounded(point: Vector2, terrain: Terrain3D) -> Vector3:
 func _available(point: Vector3, city: Node3D, border: float) -> bool:
 	if not is_finite(point.y):
 		return false
+	for footprint in _paving_footprints:
+		if footprint.grow(border).has_point(Vector2(point.x, point.z)):
+			return false
 	var ground := point + Vector3.UP * 0.50
 	for bounds: AABB in city._buildings.values():
 		if bounds.grow(border).has_point(ground):
 			return false
-	for vehicle: Node3D in city.get_node("ParkedVehicles").get_children():
-		var local := vehicle.to_local(ground)
-		var body: CollisionShape3D = vehicle.get_node("BodyCollision")
-		var size: Vector3 = body.shape.size
-		if absf(local.x) < size.x / 2 + border and absf(local.z) < size.z / 2 + border:
+	for bounds in _vehicle_bounds:
+		if bounds.grow(border).has_point(ground):
 			return false
 	return true
 

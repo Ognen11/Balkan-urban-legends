@@ -36,3 +36,15 @@ The following recordings are used in-game under the [Pixabay Content License](ht
 | [Cemetery Wind](https://pixabay.com/sound-effects/cemetery-wind-467488/) | DRAGON-STUDIO | `alley_wind_gust.mp3` |
 
 The new street props were modeled for this project in Blender. The editable source is in `CityAssets/StreetPilot/BlenderSource/`.
+
+## Footsteps
+
+Each recording was edited into individual footsteps for the game under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+| Surface | Recording | Creator |
+| --- | --- | --- |
+| Wood | [Footsteps Walking Boots Parquet 1](https://pixabay.com/sound-effects/film-special-effects-footsteps-walking-boots-parquet-1-420135/) | SoundReality |
+| Concrete and stone | [concrete footsteps 1](https://pixabay.com/sound-effects/film-special-effects-concrete-footsteps-1-6265/) | patchytherat (Freesound) |
+| Gravel | [Walking On a Gravel](https://pixabay.com/sound-effects/city-walking-on-a-gravel-169409/) | kokoreli777 |
+| Grass | [Walking through grass](https://pixabay.com/sound-effects/film-special-effects-walking-through-grass-80308/) | freesound_community |
+| Dirt | [Running on dirt road](https://pixabay.com/sound-effects/film-special-effects-running-on-dirt-road-345729/) | spinopel |

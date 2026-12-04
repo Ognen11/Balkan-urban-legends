@@ -1151,6 +1151,15 @@ shader = ExtResource("Dressing_39_c1o63")
 shader_parameter/fear = 0.0
 shader_parameter/capture = 0.0
 
+[sub_resource type="ConvexPolygonShape3D" id="UpstairsWalkableFlight"]
+points = PackedVector3Array(12.59, 0.748, -1.53, 12.59, 0.748, 0.42, 8.49, 4.75, -1.53, 8.49, 4.75, 0.42, 8.1, 4.75, -1.53, 8.1, 4.75, 0.42, 12.59, 0.578, -1.53, 12.59, 0.578, 0.42, 8.49, 4.58, -1.53, 8.49, 4.58, 0.42, 8.1, 4.58, -1.53, 8.1, 4.58, 0.42)
+
+[sub_resource type="ConvexPolygonShape3D" id="CellarWalkableFlight"]
+points = PackedVector3Array(7.49, -2.4, -3.32, 7.49, -2.4, -1.72, 12.22, 0.748, -3.32, 12.22, 0.748, -1.72, 7.49, -2.57, -3.32, 7.49, -2.57, -1.72, 12.22, 0.578, -3.32, 12.22, 0.578, -1.72)
+
+[sub_resource type="BoxShape3D" id="StairRailCollision"]
+size = Vector3(1, 5.8142395, 0.06323242)
+
 [node name="BabaRoga" type="Node3D" unique_id=1201485262 node_paths=PackedStringArray("dust", "breath", "post")]
 script = ExtResource("Level")
 dust = NodePath("BabaRogasHouse/InteriorDust")
@@ -2537,7 +2546,23 @@ material = ExtResource("Dressing_4_yyx0s")
 
 [node name="Stairs" type="CSGCombiner3D" parent="BabaRogasHouse" unique_id=172952343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3541336, 1.2659491, 0.4824295)
-use_collision = true
+
+[node name="StairCollision" type="StaticBody3D" parent="BabaRogasHouse"]
+collision_mask = 0
+
+[node name="UpstairsRamp" type="CollisionShape3D" parent="BabaRogasHouse/StairCollision"]
+shape = SubResource("UpstairsWalkableFlight")
+
+[node name="CellarRamp" type="CollisionShape3D" parent="BabaRogasHouse/StairCollision"]
+shape = SubResource("CellarWalkableFlight")
+
+[node name="UpperRail" type="CollisionShape3D" parent="BabaRogasHouse/StairCollision"]
+transform = Transform3D(0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 0, 0, 0, 1, 9.9639664, 2.385127, 0.453785)
+shape = SubResource("StairRailCollision")
+
+[node name="LowerRail" type="CollisionShape3D" parent="BabaRogasHouse/StairCollision"]
+transform = Transform3D(0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 0, 0, 0, 1, 9.932988, 2.285743, -1.577553)
+shape = SubResource("StairRailCollision")
 
 [node name="CSGBox3D" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=2062447236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.440216, -0.3980713, -1.011795)
@@ -2665,7 +2690,6 @@ material = SubResource("StandardMaterial3D_urcp0")
 
 [node name="Stairs" type="CSGPolygon3D" parent="BabaRogasHouse/Basement" unique_id=338806088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.52, -2.4, -1.72)
-use_collision = true
 polygon = PackedVector2Array(0, 0, 0, 0.225, 0.36, 0.225, 0.36, 0.45, 0.72, 0.45, 0.72, 0.675, 1.08, 0.675, 1.08, 0.9, 1.44, 0.9, 1.44, 1.125, 1.8, 1.125, 1.8, 1.35, 2.16, 1.35, 2.16, 1.575, 2.52, 1.575, 2.52, 1.8, 2.88, 1.8, 2.88, 2.025, 3.24, 2.025, 3.24, 2.25, 3.6, 2.25, 3.6, 2.475, 3.96, 2.475, 3.96, 2.7, 4.32, 2.7, 4.32, 2.925, 4.68, 2.925, 4.68, 2.58)
 depth = 1.6
 material = SubResource("StandardMaterial3D_urcp0")

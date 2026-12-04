@@ -1,6 +1,9 @@
 extends Node3D
 
 const GATE_CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
+const Bucket := preload("res://Models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf")
+const Barrel := preload("res://Models/polyhaven/wine_barrel_01/wine_barrel_01_1k.gltf")
+const Branches := preload("res://Models/polyhaven/dry_branches_medium_01/dry_branches_medium_01_1k.gltf")
 
 @export_group("Atmosphere")
 @export var close_parallax_distance := 11.0
@@ -75,6 +78,30 @@ func _ready() -> void:
 	for collection: Node in get_tree().get_nodes_in_group("yard_scatter_source"):
 		if collection is Node3D and is_ancestor_of(collection):
 			_batch_scatter(collection)
+	_dress_approach()
+
+
+func _dress_approach() -> void:
+	var props := Node3D.new()
+	props.name = "AbandonedYard"
+	add_child(props)
+	_place_dressing(props, Barrel, Vector3(2.45, 0, 9.1), -0.38, 0.76)
+	_place_dressing(props, Bucket, Vector3(2.8, 0, 9.75), 0.28, 0.82)
+	_place_dressing(props, Branches, Vector3(1.6, 0, 9.5), -1.18, 0.80)
+	_place_dressing(props, Branches, Vector3(15.8, 0, 9.6), 2.53, 0.95)
+	# Piles off the track leave the gate and sight lines to the house clear.
+	for distance: float in [22.0, 26.5, 32.0, 36.5]:
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var x := _path_x(distance) + side * rng.randf_range(2.6, 4.6)
+		_place_dressing(props, Branches, Vector3(x, 0, distance), rng.randf_range(-PI, PI), rng.randf_range(0.72, 1.15))
+
+
+func _place_dressing(parent: Node3D, scene: PackedScene, point: Vector3, heading: float, size: float) -> void:
+	var item := scene.instantiate() as Node3D
+	parent.add_child(item, true)
+	item.position = _on_ground(point)
+	item.rotation.y = heading
+	item.scale *= size
 
 
 func _batch_static_props() -> void:

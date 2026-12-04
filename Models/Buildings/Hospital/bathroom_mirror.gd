@@ -1,12 +1,11 @@
 extends Node3D
 
-const APPARITION = preload("res://Models/SerbianDancingLady/serbian_dancing_lady_animated.glb")
+const Apparition = preload("res://Models/SerbianDancingLady/lady_apparition.gd")
 const APPARITION_LAYER := 1 << 16
 const REFLECTION_LIGHT_LAYER := 1 << 15
 const GLASS_LAYER := 1 << 14
 const FACE_LAYER := 2
 const GLASS_SIZE := Vector2(1.28, 0.98)
-const SCARE_SECONDS := 1.8
 
 @onready var _mirror_material: ShaderMaterial = $Glass.get_active_material(0)
 @onready var _view: SubViewport = $Reflection
@@ -14,7 +13,6 @@ const SCARE_SECONDS := 1.8
 @onready var _bounce: OmniLight3D = $ReflectedFlashlight
 @onready var _room_light: Light3D = $"../BathroomLight"
 var _player: CharacterBody3D
-var _apparition: Node3D
 var _seen := false
 var _reflecting := false
 
@@ -28,9 +26,7 @@ func _ready() -> void:
 	_view.world_3d = camera.get_world_3d()
 	_mirror_material.set_shader_parameter("reflection", _view.get_texture())
 	_bounce.light_cull_mask = REFLECTION_LIGHT_LAYER | FACE_LAYER | APPARITION_LAYER
-	for mesh: MeshInstance3D in _player.get_node("Caretaker/Model").find_children("*", "MeshInstance3D", true, false):
-		mesh.layers |= REFLECTION_LIGHT_LAYER
-	_lens.cull_mask = (camera.cull_mask | FACE_LAYER | APPARITION_LAYER) & ~GLASS_LAYER
+	_lens.cull_mask = (camera.cull_mask | FACE_LAYER | APPARITION_LAYER) & ~(GLASS_LAYER | 4)
 	camera.cull_mask &= ~APPARITION_LAYER
 	$Glass.set_deferred("layers", GLASS_LAYER)
 
@@ -77,26 +73,7 @@ func _looking_at_glass(view: Transform3D) -> bool:
 
 func _show_apparition(eye: Vector3) -> void:
 	_seen = true
-	_apparition = APPARITION.instantiate()
-	for mesh: MeshInstance3D in _apparition.find_children("*", "MeshInstance3D", true, false):
-		mesh.layers = APPARITION_LAYER
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_apparition)
 	var side := -1.0 if eye.x > 0.0 else 1.0
 	var offset := Vector3(clampf(eye.x + side * 0.52, -2.1, 2.1),
 		to_local(_player.global_position - Vector3.UP * 0.99).y, eye.z + 0.90)
-	_apparition.position = offset
-	_apparition.rotation.y = PI
-	var light := OmniLight3D.new()
-	light.light_cull_mask = APPARITION_LAYER
-	light.light_color = Color(0.67, 0.78, 0.93)
-	light.light_energy = 1.15
-	light.omni_range = 2.4
-	light.position = Vector3(-0.20, 1.50, 0.63)
-	_apparition.add_child(light)
-	var animation: AnimationPlayer = _apparition.get_node("AnimationPlayer")
-	animation.play("StreetWalk")
-	animation.seek(0.1, true)
-	animation.pause()
-	await get_tree().create_timer(SCARE_SECONDS, false).timeout
-	_apparition.queue_free()
+	Apparition.appear(self, offset, PI, APPARITION_LAYER)

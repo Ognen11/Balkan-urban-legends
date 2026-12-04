@@ -1,18 +1,14 @@
 [gd_scene format=3 uid="uid://i5avv3fex3h4"]
 
 [ext_resource type="Script" uid="uid://cladtuxabcmcc" path="res://Items/adventure_menu.gd" id="AdventureMenu"]
-[ext_resource type="Script" uid="uid://cet4l1uwv1sr8" path="res://Models/Player/player_appearance.gd" id="Appearance"]
-[ext_resource type="PackedScene" uid="uid://byrof12v5trco" path="res://Models/Player/Caretaker.glb" id="Character"]
 [ext_resource type="Texture2D" uid="uid://688pmpox2cfd" path="res://Items/cigarette_box_icon.png" id="CigaretteIcon"]
 [ext_resource type="AudioStream" uid="uid://dr141paovjae6" path="res://SFX/BabaRogaSFX/damage_taken.mp3" id="DamageSound"]
 [ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="DespairBottle"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/first_person_hand.tscn" id="EmoteHand"]
 [ext_resource type="Script" uid="uid://cwpxae5buevtw" path="res://Models/Player/Emotes/player_emotes.gd" id="Emotes"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/exhale_smoke.tscn" id="Exhale"]
-[ext_resource type="Script" uid="uid://s6fpllsgo4ag" path="res://Models/Flashlight/flashlight.gd" id="LightControl"]
 [ext_resource type="Script" uid="uid://ca820aa0w64og" path="res://character_body_3d.gd" id="Movement"]
 [ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
-[ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
 [ext_resource type="Script" uid="uid://bvwpb61jfu75k" path="res://SFX/world_audio.gd" id="WorldAudio"]
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
 [ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
@@ -22,8 +18,15 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
 
 [ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer.tscn" id="Sledgehammer"]
+[ext_resource type="Shader" path="res://UI/motion_blur.gdshader" id="MotionBlur"]
+[ext_resource type="PackedScene" path="res://Models/Player/player_avatar.tscn" id="Avatar"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
+resource_local_to_scene = true
+
+[sub_resource type="ShaderMaterial" id="MotionBlurMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("MotionBlur")
 
 [sub_resource type="ShaderMaterial" id="MentalHealthBlurMaterial"]
 resource_local_to_scene = true
@@ -99,6 +102,17 @@ scale = Vector3(0.72, 0.72, 0.72)
 
 [node name="Sledgehammer" parent="Head/Camera3D/HammerPivot" instance=ExtResource("Sledgehammer")]
 
+[node name="MotionBlur" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Blur" type="ColorRect" parent="MotionBlur"]
+visible = false
+material = SubResource("MotionBlurMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="CaptureLight" type="OmniLight3D" parent="Head/Camera3D" unique_id=2117779901]
 visible = false
 light_color = Color(0.68, 0.78, 1, 1)
@@ -129,23 +143,7 @@ visible = false
 visible = false
 script = ExtResource("HeldScroll")
 
-[node name="Caretaker" type="Node3D" parent="." unique_id=813231689]
-script = ExtResource("Appearance")
-
-[node name="Model" parent="Caretaker" unique_id=77249576 instance=ExtResource("Character")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -0.9962, 0)
-
-[node name="FlashlightMount" type="Node3D" parent="Caretaker" unique_id=1477357510]
-
-[node name="Flashlight" parent="Caretaker/FlashlightMount" unique_id=425905249 instance=ExtResource("Torch")]
-visible = false
-
-[node name="Beam" type="SpotLight3D" parent="Caretaker/FlashlightMount/Flashlight" unique_id=530715515 groups=["player_flashlight"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 0.051, -0.164)
-visible = false
-light_color = Color(1, 0.94, 0.82, 1)
-shadow_enabled = true
-script = ExtResource("LightControl")
+[node name="Caretaker" parent="." instance=ExtResource("Avatar")]
 
 [node name="DamageSound" type="AudioStreamPlayer3D" parent="." unique_id=856279355]
 process_mode = 3

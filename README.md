@@ -1,6 +1,14 @@
 # Balkan Urban Legends
 
-A Godot 4.7 horror game with two levels. Open `baba_roga.tscn` or `Drekavac.tscn` in Godot and press **F6** to play that level. Both instance `player.tscn`. Edit that scene to update the player and flashlight across both levels.
+A Godot 4.7 horror game. Open `baba_roga.tscn`, `Drekavac.tscn`, or `SerbianDancingLady.tscn` and press **F6** to play that chapter. All three use `player.tscn`. Hold **Ctrl** to crouch. **F1** gives a thumbs-up and **F2** gives the middle-finger gesture.
+
+## Multiplayer integration
+
+Use `Models/Player/player_avatar.tscn` for observers. The local controller already embeds it as `Caretaker`. Give the controller and its remote replicas the same parent path and set matching multiplayer authority IDs before they enter the scene tree. The avatar synchronizes its presentation transform, gait, crouch, and hammer visibility. Reliable RPCs play both gestures and the hammer swing.
+
+The game still uses local scene transitions, inventory, chapter objectives, and monster AI. An online session needs a shared scene and spawn lifecycle, server-owned progression and enemy state, and server validation of actions that affect the world.
+
+Run the gameplay and local ENet checks from the project directory with `godot --headless --fixed-fps 60 --script res://tests/gameplay_smoke.gd`.
 
 ## Baba Roga level
 

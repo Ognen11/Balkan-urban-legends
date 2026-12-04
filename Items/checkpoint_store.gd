@@ -113,6 +113,8 @@ func _valid_state(state: Dictionary) -> bool:
 	for field in ["has_flashlight", "blinded", "defeated"]:
 		if state.get(field) is not bool:
 			return false
+	if state.get("has_headlamp", false) is not bool:
+		return false
 	var equipped: Variant = state.get("equipped")
 	var charge: Variant = state.get("charge")
 	var drop: Variant = state.get("drop_position")

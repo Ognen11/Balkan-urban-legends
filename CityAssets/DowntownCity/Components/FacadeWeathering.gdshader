@@ -10,6 +10,7 @@ uniform vec4 facade_tint : source_color = vec4(1.0);
 uniform vec3 uv_scale = vec3(1.0);
 uniform vec3 uv_offset = vec3(0.0);
 uniform float wear_strength : hint_range(0.0, 1.0) = 0.45;
+uniform float whitewash : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_position;
 varying float local_height;
@@ -31,9 +32,12 @@ void fragment() {
 	float lower_edge = 1.0 - smoothstep(0.02, 0.85, local_height);
 	float wear = wear_strength * clamp(runoff * 0.56 + lower_edge * 0.34, 0.0, 1.0);
 
-	ALBEDO = mix(base, base * 0.50 + dirt * 0.18, wear);
+	vec3 weathered = mix(base, base * 0.50 + dirt * 0.18, wear);
+	float relief = dot(weathered, vec3(0.299, 0.587, 0.114));
+	vec3 paint = vec3(0.88, 0.91, 0.92) * (0.72 + relief * 0.28 - wear * 0.23);
+	ALBEDO = mix(weathered, paint, whitewash);
 	NORMAL_MAP = texture(facade_normal, atlas_uv).rgb;
 	AO = mix(orm.r, orm.r * 0.78, wear);
 	ROUGHNESS = mix(orm.g, 0.97, wear);
-	METALLIC = mix(orm.b, orm.b * 0.62, wear);
+	METALLIC = mix(orm.b, orm.b * 0.62, wear) * (1.0 - whitewash);
 }

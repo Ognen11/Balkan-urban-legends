@@ -19,17 +19,44 @@
 [ext_resource type="PackedScene" uid="uid://d1ib4vm4e0ryy" path="res://Models/Buildings/ApartmentProps/chess_set.glb" id="Chess"]
 [ext_resource type="Script" uid="uid://3n20glq6hpkm" path="res://Models/SerbianDancingLady/city_level.gd" id="City"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/city_streetlights.tscn" id="CityLamps"]
-[ext_resource type="PackedScene" path="res://CityAssets/StreetPilot/residential_street.tscn" id="StreetPilot"]
 [ext_resource type="PackedScene" uid="uid://cn1qsearvhvh4" path="res://Models/Buildings/ApartmentProps/vintage_day_bed.glb" id="DayBed"]
+[ext_resource type="Texture2D" uid="uid://ysjbjp3l435i" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="DrivewayColor"]
 [ext_resource type="PackedScene" uid="uid://cot35y0cm4fmc" path="res://Models/Buildings/ApartmentProps/rubber_duck_toy.glb" id="Duck"]
 [ext_resource type="PackedScene" uid="uid://qidardif44dv" path="res://Models/Buildings/ApartmentProps/ceiling_fan.glb" id="Fan"]
+[ext_resource type="Material" path="res://materials/weathered_wall_stone.tres" id="ForecourtStone"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/hatchback.tscn" id="Hatchback"]
+[ext_resource type="PackedScene" uid="uid://dvs4ije2ljlpu" path="res://Models/polyhaven/fern_02/fern_02_1k.gltf" id="HospitalFern"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/hospital_parking.tscn" id="HospitalParking"]
 [ext_resource type="Terrain3DAssets" uid="uid://boaggj3fk6qh5" path="res://SerbianDancingLadyTerrainData/terrain_assets.tres" id="LevelTerrainAssets"]
-[ext_resource type="Environment" uid="uid://dypfcbu3bsuaf" path="res://materials/baba_roga_night_environment.tres" id="NightEnvironment"]
+[ext_resource type="Environment" uid="uid://bvsherkiidh8p" path="res://materials/serbian_city_night_environment.tres" id="NightEnvironment"]
+[ext_resource type="Texture2D" uid="uid://cyl7iy1whlw04" path="res://CityAssets/Textures/sidewalk_concrete_color.png" id="PavementColor"]
+[ext_resource type="Texture2D" uid="uid://bxpc6caickffm" path="res://CityAssets/Textures/sidewalk_concrete_normal.png" id="PavementNormal"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/sedan.tscn" id="Sedan"]
+[ext_resource type="PackedScene" path="res://CityAssets/StreetPilot/residential_street.tscn" id="StreetPilot"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/truck.tscn" id="Truck"]
 [ext_resource type="PackedScene" uid="uid://64g8rjmjufjt" path="res://Models/Buildings/ApartmentProps/television_01.glb" id="TV"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/electrical_warning_box.tscn" id="WarningBox"]
+
+[sub_resource type="Gradient" id="Gradient_ahpwy"]
+offsets = PackedFloat32Array(0.2, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_48rwm"]
+noise_type = 2
+frequency = 0.03
+cellular_jitter = 3.0
+cellular_return_type = 0
+domain_warp_enabled = true
+domain_warp_type = 1
+domain_warp_amplitude = 50.0
+domain_warp_fractal_type = 2
+domain_warp_fractal_lacunarity = 1.5
+domain_warp_fractal_gain = 1.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tbb30"]
+noise = SubResource("FastNoiseLite_48rwm")
+color_ramp = SubResource("Gradient_ahpwy")
+seamless = true
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_lfpwe"]
 _shader_parameters = {
@@ -40,11 +67,21 @@ _shader_parameters = {
 &"flat_terrain_normals": null,
 &"general_uniforms": null,
 &"ground_level": null,
+&"macro_variation": null,
+&"macro_variation1": Color(0.78, 0.81, 0.74, 1),
+&"macro_variation2": Color(0.88, 0.8, 0.72, 1),
+&"macro_variation_slope": null,
 &"mipmap_bias": null,
 &"mipmaps": null,
+&"noise1_angle": null,
+&"noise1_offset": null,
+&"noise1_scale": null,
+&"noise2_scale": null,
+&"noise_texture": SubResource("NoiseTexture2D_tbb30"),
 &"private": null,
 &"region_blend": null
 }
+macro_variation_enabled = true
 
 [sub_resource type="BoxShape3D" id="ApartmentBedShape"]
 size = Vector3(1.93, 0.57, 0.83)
@@ -55,6 +92,135 @@ size = Vector3(2.42, 0.67, 0.5)
 [sub_resource type="BoxShape3D" id="ApartmentChairShape"]
 size = Vector3(0.83, 0.67, 0.94)
 
+[sub_resource type="StandardMaterial3D" id="HospitalSignBacking"]
+albedo_color = Color(0.073, 0.084, 0.093, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="HospitalSignPanel"]
+material = SubResource("HospitalSignBacking")
+size = Vector3(17.4, 2.35, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="HospitalSignNeon"]
+disable_fog = true
+albedo_color = Color(0.69, 0.018, 0.022, 1)
+roughness = 0.38
+emission_enabled = true
+emission = Color(1, 0.026, 0.042, 1)
+emission_energy_multiplier = 3.3
+
+[sub_resource type="TextMesh" id="HospitalSignText"]
+resource_local_to_scene = true
+material = SubResource("HospitalSignNeon")
+text = "HOSPITAL +"
+font_size = 100
+pixel_size = 0.026
+depth = 0.085
+
+[sub_resource type="StandardMaterial3D" id="ForecourtPavement"]
+albedo_color = Color(0.7, 0.73, 0.72, 1)
+albedo_texture = ExtResource("PavementColor")
+roughness = 0.91
+normal_enabled = true
+normal_scale = 0.52
+normal_texture = ExtResource("PavementNormal")
+uv1_scale = Vector3(0.56, 0.56, 0.56)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="ArrivalPlazaMesh"]
+material = SubResource("ForecourtPavement")
+size = Vector3(21.8, 0.13, 9.48)
+
+[sub_resource type="BoxShape3D" id="ArrivalPlazaShape"]
+size = Vector3(21.8, 0.13, 9.48)
+
+[sub_resource type="StandardMaterial3D" id="ForecourtWalkway"]
+albedo_color = Color(0.89, 0.87, 0.79, 1)
+albedo_texture = ExtResource("PavementColor")
+roughness = 0.83
+normal_enabled = true
+normal_scale = 0.47
+normal_texture = ExtResource("PavementNormal")
+uv1_scale = Vector3(0.68, 0.68, 0.68)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="HospitalWalkwayMesh"]
+material = SubResource("ForecourtWalkway")
+size = Vector3(3.45, 0.15, 34.7)
+
+[sub_resource type="BoxShape3D" id="HospitalWalkwayShape"]
+size = Vector3(3.45, 0.15, 34.7)
+
+[sub_resource type="StandardMaterial3D" id="HospitalDriveway"]
+albedo_color = Color(0.49, 0.52, 0.55, 1)
+albedo_texture = ExtResource("DrivewayColor")
+roughness = 0.95
+uv1_scale = Vector3(0.36, 0.36, 0.36)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="HospitalDrivewayMesh"]
+material = SubResource("HospitalDriveway")
+size = Vector3(5.9, 0.09, 8.8)
+
+[sub_resource type="BoxShape3D" id="HospitalDrivewayShape"]
+size = Vector3(5.9, 0.09, 8.8)
+
+[sub_resource type="BoxMesh" id="CanopyRoofMesh"]
+material = SubResource("ForecourtPavement")
+size = Vector3(4.72, 0.28, 6.96)
+
+[sub_resource type="BoxShape3D" id="CanopyRoofShape"]
+size = Vector3(4.72, 0.28, 6.96)
+
+[sub_resource type="StandardMaterial3D" id="CanopyFrame"]
+albedo_color = Color(0.12, 0.17, 0.19, 1)
+metallic = 0.28
+roughness = 0.64
+
+[sub_resource type="BoxMesh" id="CanopyFasciaMesh"]
+material = SubResource("CanopyFrame")
+size = Vector3(4.76, 0.4, 0.21)
+
+[sub_resource type="BoxMesh" id="CanopyPostMesh"]
+material = SubResource("CanopyFrame")
+size = Vector3(0.22, 3.13, 0.22)
+
+[sub_resource type="BoxShape3D" id="CanopyPostShape"]
+size = Vector3(0.22, 3.13, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="EntryFixtureGlass"]
+albedo_color = Color(0.86, 0.87, 0.73, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.91, 0.68, 1)
+emission_energy_multiplier = 1.3
+
+[sub_resource type="BoxMesh" id="CanopyFixtureMesh"]
+material = SubResource("EntryFixtureGlass")
+size = Vector3(0.89, 0.047, 0.18)
+
+[sub_resource type="BoxMesh" id="HospitalPlanterMesh"]
+material = ExtResource("ForecourtStone")
+size = Vector3(1.25, 0.43, 0.58)
+
+[sub_resource type="StandardMaterial3D" id="FountainMetal"]
+albedo_color = Color(0.23, 0.18, 0.12, 1)
+metallic = 0.63
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="PathMarkerPostMesh"]
+material = SubResource("CanopyFrame")
+top_radius = 0.096
+bottom_radius = 0.108
+height = 0.81
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="PathMarkerLensMesh"]
+material = SubResource("EntryFixtureGlass")
+top_radius = 0.078
+bottom_radius = 0.078
+height = 0.11
+radial_segments = 10
+
 [node name="SerbianDancingLady" type="Node3D" unique_id=67468008 groups=["city_level"]]
 script = ExtResource("City")
 
@@ -64,6 +230,7 @@ patrol_waypoints = PackedVector3Array(-62.5, 0, 34, -62.5, 0, 0, -62.5, 0, -64.5
 
 [node name="CharacterBody3D2" parent="." unique_id=1147698803 instance=ExtResource("2_o6ney")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.817833, 0.98440164, 99.62239)
+uses_headlamp = true
 
 [node name="ElectricalWarningBox" parent="." unique_id=1012522370 instance=ExtResource("WarningBox")]
 transform = Transform3D(0.95233357, 0, -0.30505863, 0, 1, 0, 0.30505863, 0, 0.95233357, -60.92, 0, 96.82)
@@ -468,6 +635,750 @@ omni_range = 4.3
 [node name="Hospital" parent="." unique_id=447844459 instance=ExtResource("13_bumpn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.775507, 0, -43.477463)
 
+[node name="FrontSign" parent="Hospital/Exterior" parent_id_path=PackedInt32Array(447844459, 698439463) index="11" unique_id=207852183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.71, 0)
+
+[node name="WallMount" parent="Hospital/Exterior/FrontSign" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.026)
+
+[node name="PaintedFace" parent="Hospital/Exterior/FrontSign" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.077)
+
+[node name="RaisedName" parent="Hospital/Exterior/FrontSign" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.063, 0.099)
+
+[node name="RaisedSubtitle" parent="Hospital/Exterior/FrontSign" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.144, 0.098)
+
+[node name="Bolt1" parent="Hospital/Exterior/FrontSign" index="4"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -1.46, -0.17, 0.098)
+
+[node name="Bolt2" parent="Hospital/Exterior/FrontSign" index="5"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 1.46, -0.17, 0.098)
+
+[node name="Bolt3" parent="Hospital/Exterior/FrontSign" index="6"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -1.46, 0.17, 0.098)
+
+[node name="Bolt4" parent="Hospital/Exterior/FrontSign" index="7"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 1.46, 0.17, 0.098)
+
+[node name="Reception" parent="Hospital/Hallway/Landing_01" parent_id_path=PackedInt32Array(447844459, 979066295) index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.258, 0.056, -3.48)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_01/Room_01" parent_id_path=PackedInt32Array(447844459, 1260686041) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.33, 0.055, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_01/Room_01" parent_id_path=PackedInt32Array(447844459, 1260686041) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92, 0.055, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_01/Room_02" parent_id_path=PackedInt32Array(447844459, 1996998155) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.27, 0.055, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_01/Room_02" parent_id_path=PackedInt32Array(447844459, 1996998155) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 0.055, -2.14)
+
+[node name="BathroomFixtures" parent="Hospital/EmptyInterior/Level_01/Room_03" parent_id_path=PackedInt32Array(447844459, 169337212) index="0"]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 1.94, 0.055, -3.05)
+
+[node name="BathroomSign" parent="Hospital/EmptyInterior/Level_01/Room_03" parent_id_path=PackedInt32Array(447844459, 169337212) index="1"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.2, 2.48, -6.229)
+
+[node name="RaisedName" parent="Hospital/EmptyInterior/Level_01/Room_03/BathroomSign" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.026)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_01/Room_04" parent_id_path=PackedInt32Array(447844459, 1152938342) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.33, 0.055, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_01/Room_04" parent_id_path=PackedInt32Array(447844459, 1152938342) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.92, 0.055, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_02/Room_05" parent_id_path=PackedInt32Array(447844459, 1916275452) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.47, 3, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_02/Room_05" parent_id_path=PackedInt32Array(447844459, 1916275452) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.88, 3, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_02/Room_06" parent_id_path=PackedInt32Array(447844459, 2090128310) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.13, 3, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_02/Room_06" parent_id_path=PackedInt32Array(447844459, 2090128310) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.72, 3, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_02/Room_07" parent_id_path=PackedInt32Array(447844459, 1174694452) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.13, 3, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_02/Room_07" parent_id_path=PackedInt32Array(447844459, 1174694452) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 3, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_02/Room_08" parent_id_path=PackedInt32Array(447844459, 1321468383) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.47, 3, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_02/Room_08" parent_id_path=PackedInt32Array(447844459, 1321468383) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.88, 3, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_03/Room_09" parent_id_path=PackedInt32Array(447844459, 1234154855) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.33, 6, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_03/Room_09" parent_id_path=PackedInt32Array(447844459, 1234154855) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92, 6, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_03/Room_10" parent_id_path=PackedInt32Array(447844459, 1147444323) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.27, 6, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_03/Room_10" parent_id_path=PackedInt32Array(447844459, 1147444323) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 6, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_03/Room_11" parent_id_path=PackedInt32Array(447844459, 1902131611) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.27, 6, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_03/Room_11" parent_id_path=PackedInt32Array(447844459, 1902131611) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 6, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_03/Room_12" parent_id_path=PackedInt32Array(447844459, 249262121) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.33, 6, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_03/Room_12" parent_id_path=PackedInt32Array(447844459, 249262121) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.92, 6, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_04/Room_13" parent_id_path=PackedInt32Array(447844459, 173292253) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.47, 9, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_04/Room_13" parent_id_path=PackedInt32Array(447844459, 173292253) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.88, 9, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_04/Room_14" parent_id_path=PackedInt32Array(447844459, 132433453) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.13, 9, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_04/Room_14" parent_id_path=PackedInt32Array(447844459, 132433453) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.72, 9, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_04/Room_15" parent_id_path=PackedInt32Array(447844459, 56194396) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.13, 9, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_04/Room_15" parent_id_path=PackedInt32Array(447844459, 56194396) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 9, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_04/Room_16" parent_id_path=PackedInt32Array(447844459, 358555766) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.47, 9, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_04/Room_16" parent_id_path=PackedInt32Array(447844459, 358555766) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.88, 9, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_05/Room_17" parent_id_path=PackedInt32Array(447844459, 403397038) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.33, 12, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_05/Room_17" parent_id_path=PackedInt32Array(447844459, 403397038) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92, 12, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_05/Room_18" parent_id_path=PackedInt32Array(447844459, 171510748) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.27, 12, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_05/Room_18" parent_id_path=PackedInt32Array(447844459, 171510748) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 12, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_05/Room_19" parent_id_path=PackedInt32Array(447844459, 892764558) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.27, 12, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_05/Room_19" parent_id_path=PackedInt32Array(447844459, 892764558) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 12, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_05/Room_20" parent_id_path=PackedInt32Array(447844459, 167526902) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.33, 12, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_05/Room_20" parent_id_path=PackedInt32Array(447844459, 167526902) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.92, 12, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_06/Room_21" parent_id_path=PackedInt32Array(447844459, 1820107523) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.47, 15, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_06/Room_21" parent_id_path=PackedInt32Array(447844459, 1820107523) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.88, 15, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_06/Room_22" parent_id_path=PackedInt32Array(447844459, 480119775) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.13, 15, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_06/Room_22" parent_id_path=PackedInt32Array(447844459, 480119775) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.72, 15, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_06/Room_23" parent_id_path=PackedInt32Array(447844459, 1629470212) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.13, 15, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_06/Room_23" parent_id_path=PackedInt32Array(447844459, 1629470212) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 15, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_06/Room_24" parent_id_path=PackedInt32Array(447844459, 960763688) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.47, 15, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_06/Room_24" parent_id_path=PackedInt32Array(447844459, 960763688) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.88, 15, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_07/Room_25" parent_id_path=PackedInt32Array(447844459, 1598183103) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.33, 18, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_07/Room_25" parent_id_path=PackedInt32Array(447844459, 1598183103) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92, 18, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_07/Room_26" parent_id_path=PackedInt32Array(447844459, 238633185) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.27, 18, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_07/Room_26" parent_id_path=PackedInt32Array(447844459, 238633185) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 18, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_07/Room_27" parent_id_path=PackedInt32Array(447844459, 211517387) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.27, 18, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_07/Room_27" parent_id_path=PackedInt32Array(447844459, 211517387) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 18, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_07/Room_28" parent_id_path=PackedInt32Array(447844459, 2051512567) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.33, 18, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_07/Room_28" parent_id_path=PackedInt32Array(447844459, 2051512567) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.92, 18, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_08/Room_29" parent_id_path=PackedInt32Array(447844459, 1223928350) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.47, 21, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_08/Room_29" parent_id_path=PackedInt32Array(447844459, 1223928350) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.88, 21, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_08/Room_30" parent_id_path=PackedInt32Array(447844459, 1496326394) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.13, 21, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_08/Room_30" parent_id_path=PackedInt32Array(447844459, 1496326394) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.72, 21, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_08/Room_31" parent_id_path=PackedInt32Array(447844459, 661526541) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.13, 21, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_08/Room_31" parent_id_path=PackedInt32Array(447844459, 661526541) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 21, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_08/Room_32" parent_id_path=PackedInt32Array(447844459, 2046826806) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.47, 21, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_08/Room_32" parent_id_path=PackedInt32Array(447844459, 2046826806) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.88, 21, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_09/Room_33" parent_id_path=PackedInt32Array(447844459, 43837412) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.33, 24, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_09/Room_33" parent_id_path=PackedInt32Array(447844459, 43837412) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92, 24, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_09/Room_34" parent_id_path=PackedInt32Array(447844459, 1345243204) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.27, 24, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_09/Room_34" parent_id_path=PackedInt32Array(447844459, 1345243204) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 24, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_09/Room_35" parent_id_path=PackedInt32Array(447844459, 508431266) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.27, 24, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_09/Room_35" parent_id_path=PackedInt32Array(447844459, 508431266) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 24, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_09/Room_36" parent_id_path=PackedInt32Array(447844459, 1795540471) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.33, 24, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_09/Room_36" parent_id_path=PackedInt32Array(447844459, 1795540471) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.92, 24, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_10/Room_37" parent_id_path=PackedInt32Array(447844459, 1457976639) index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.47, 27, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_10/Room_37" parent_id_path=PackedInt32Array(447844459, 1457976639) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.88, 27, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_10/Room_38" parent_id_path=PackedInt32Array(447844459, 445229651) index="6"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.13, 27, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_10/Room_38" parent_id_path=PackedInt32Array(447844459, 445229651) index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.72, 27, -2.14)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_10/Room_39" parent_id_path=PackedInt32Array(447844459, 1992359097) index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.13, 27, -3.25)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_10/Room_39" parent_id_path=PackedInt32Array(447844459, 1992359097) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.72, 27, -3.28)
+
+[node name="WardBed" parent="Hospital/EmptyInterior/Level_10/Room_40" parent_id_path=PackedInt32Array(447844459, 1054906836) index="5"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.47, 27, -2.7)
+
+[node name="BedsideSupplies" parent="Hospital/EmptyInterior/Level_10/Room_40" parent_id_path=PackedInt32Array(447844459, 1054906836) index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.88, 27, -2.14)
+
+[node name="FlashlightCutoff" parent="Hospital/Doors/Room_03Door" parent_id_path=PackedInt32Array(447844459, 304557770) index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.3, -3)
+
+[node name="Switchback_01_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="443"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 0.055, -8.1)
+
+[node name="Switchback_01_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="444"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 1.5275, -10.66)
+
+[node name="Switchback_02_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="447"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 3, -8.1)
+
+[node name="Switchback_02_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="448"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 4.5, -10.66)
+
+[node name="Switchback_03_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="451"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 6, -8.1)
+
+[node name="Switchback_03_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="452"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 7.5, -10.66)
+
+[node name="Switchback_04_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="455"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 9, -8.1)
+
+[node name="Switchback_04_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="456"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 10.5, -10.66)
+
+[node name="Switchback_05_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="459"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 12, -8.1)
+
+[node name="Switchback_05_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="460"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 13.5, -10.66)
+
+[node name="Switchback_06_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="463"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 15, -8.1)
+
+[node name="Switchback_06_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="464"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 16.5, -10.66)
+
+[node name="Switchback_07_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="467"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 18, -8.1)
+
+[node name="Switchback_07_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="468"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 19.5, -10.66)
+
+[node name="Switchback_08_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="471"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 21, -8.1)
+
+[node name="Switchback_08_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="472"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 22.5, -10.66)
+
+[node name="Switchback_09_WestTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="475"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.725, 24, -8.1)
+
+[node name="Switchback_09_EastTread_WalkableFlight" parent="Hospital/Collisions" parent_id_path=PackedInt32Array(447844459, 1877350530) index="476"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 25.5, -10.66)
+
+[node name="FacadeFill" parent="Hospital/Roof" parent_id_path=PackedInt32Array(447844459, 1932200897) index="0"]
+transform = Transform3D(0.8910065, -0.14780484, 0.42925644, 0, 0.94551855, 0.32556814, -0.4539905, -0.29008335, 0.8424632, 0, 0, 0)
+
+[node name="RoofSign" type="Node3D" parent="Hospital" unique_id=1838192641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.98, 0.36)
+
+[node name="Backing" type="MeshInstance3D" parent="Hospital/RoofSign" unique_id=248992794]
+mesh = SubResource("HospitalSignPanel")
+
+[node name="NeonLetters" type="MeshInstance3D" parent="Hospital/RoofSign" unique_id=1113309777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.18)
+cast_shadow = 0
+mesh = SubResource("HospitalSignText")
+
+[node name="RedSpill" type="OmniLight3D" parent="Hospital/RoofSign" unique_id=2056455898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.4)
+light_color = Color(1, 0.028, 0.043, 1)
+light_energy = 2.35
+light_indirect_energy = 0.0
+omni_range = 7.8
+omni_attenuation = 1.38
+
+[node name="Forecourt" type="Node3D" parent="Hospital" unique_id=2070067209]
+
+[node name="Parking" parent="Hospital/Forecourt" unique_id=213131915 instance=ExtResource("HospitalParking")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.076, 17.75)
+
+[node name="Surface" parent="Hospital/Forecourt/Parking/ParkingDeck" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+
+[node name="Asphalt" parent="Hospital/Forecourt/Parking" index="1"]
+transform = Transform3D(24.6, 0, 0, 0, 0.12, 0, 0, 0, 16.24, 0, -0.06, 0)
+
+[node name="ServiceLine0" parent="Hospital/Forecourt/Parking" index="2"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, -8.5, 0.007, -4.8)
+
+[node name="ServiceLine1" parent="Hospital/Forecourt/Parking" index="3"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, -5.2, 0.007, -4.8)
+
+[node name="ServiceLine2" parent="Hospital/Forecourt/Parking" index="4"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, -1.9, 0.007, -4.8)
+
+[node name="ServiceLine3" parent="Hospital/Forecourt/Parking" index="5"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, -11.8, 0.007, -4.8)
+
+[node name="ServiceLine4" parent="Hospital/Forecourt/Parking" index="6"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, 1.9, 0.007, -4.8)
+
+[node name="ServiceEnd" parent="Hospital/Forecourt/Parking" index="7"]
+transform = Transform3D(9.9, 0, 0, 0, 0.014, 0, 0, 0, 0.08, -6.85, 0.007, -7.7)
+
+[node name="VisitorLine0" parent="Hospital/Forecourt/Parking" index="8"]
+transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, -11.8, 0.007, 5.27)
+
+[node name="VisitorLine1" parent="Hospital/Forecourt/Parking" index="9"]
+transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, -8.5, 0.007, 5.27)
+
+[node name="VisitorLine2" parent="Hospital/Forecourt/Parking" index="10"]
+transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, -5.2, 0.007, 5.27)
+
+[node name="VisitorLine3" parent="Hospital/Forecourt/Parking" index="11"]
+transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, -1.9, 0.007, 5.27)
+
+[node name="VisitorLine4" parent="Hospital/Forecourt/Parking" index="12"]
+transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, 1.9, 0.007, 5.27)
+
+[node name="VisitorLine5" parent="Hospital/Forecourt/Parking" index="13"]
+transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, 5.2, 0.007, 5.27)
+
+[node name="VisitorEnd" parent="Hospital/Forecourt/Parking" index="14"]
+transform = Transform3D(9.9, 0, 0, 0, 0.014, 0, 0, 0, 0.085, -6.85, 0.007, 7.91)
+
+[node name="InformationPost" parent="Hospital/Forecourt/Parking" index="15"]
+transform = Transform3D(0.11, 0, 0, 0, 1.72, 0, 0, 0, 0.11, -3.24, 0.86, 8.29)
+
+[node name="InformationPanel" parent="Hospital/Forecourt/Parking" index="16"]
+transform = Transform3D(2.62, 0, 0, 0, 0.74, 0, 0, 0, 0.075, -3.24, 1.85, 8.29)
+
+[node name="ParkingLabel" parent="Hospital/Forecourt/Parking" index="17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.24, 2.018, 8.335)
+
+[node name="ParkingDirections" parent="Hospital/Forecourt/Parking" index="18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.24, 1.767, 8.335)
+
+[node name="LotLampPost" parent="Hospital/Forecourt/Parking" index="19"]
+transform = Transform3D(0.13, 0, 0, 0, 4.56, 0, 0, 0, 0.13, -12.08, 2.28, 0.72)
+
+[node name="LotLampArm" parent="Hospital/Forecourt/Parking" index="20"]
+transform = Transform3D(1.13, 0, 0, 0, 0.13, 0, 0, 0, 0.13, -11.58, 4.51, 0.72)
+
+[node name="LotLampFixture" parent="Hospital/Forecourt/Parking" index="21"]
+transform = Transform3D(0.57, 0, 0, 0, 0.2, 0, 0, 0, 0.3, -11.06, 4.5, 0.72)
+
+[node name="LotLamp" parent="Hospital/Forecourt/Parking" index="22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.06, 4.35, 0.72)
+omni_range = 18.0
+
+[node name="EastBayDivider1" parent="Hospital/Forecourt/Parking" index="23"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, 5.2, 0.007, -4.8)
+
+[node name="EastBayDivider2" parent="Hospital/Forecourt/Parking" index="24"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, 8.5, 0.007, -4.8)
+
+[node name="EastBayDivider3" parent="Hospital/Forecourt/Parking" index="25"]
+transform = Transform3D(0.09, 0, 0, 0, 0.014, 0, 0, 0, 5.8, 11.8, 0.007, -4.8)
+
+[node name="EastBayEnd" parent="Hospital/Forecourt/Parking" index="26"]
+transform = Transform3D(9.9, 0, 0, 0, 0.014, 0, 0, 0, 0.08, 6.85, 0.007, -7.7)
+
+[node name="EastVisitorEnd" parent="Hospital/Forecourt/Parking" index="27"]
+transform = Transform3D(3.3, 0, 0, 0, 0.014, 0, 0, 0, 0.085, 3.55, 0.007, 7.91)
+
+[node name="EastLampPost" parent="Hospital/Forecourt/Parking" index="28"]
+transform = Transform3D(0.13, 0, 0, 0, 4.56, 0, 0, 0, 0.13, 12.08, 2.28, 0.72)
+
+[node name="EastLampArm" parent="Hospital/Forecourt/Parking" index="29"]
+transform = Transform3D(1.13, 0, 0, 0, 0.13, 0, 0, 0, 0.13, 11.58, 4.51, 0.72)
+
+[node name="EastLampFixture" parent="Hospital/Forecourt/Parking" index="30"]
+transform = Transform3D(0.57, 0, 0, 0, 0.2, 0, 0, 0, 0.3, 11.06, 4.5, 0.72)
+
+[node name="EastLotLamp" parent="Hospital/Forecourt/Parking" index="31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.06, 4.35, 0.72)
+
+[node name="Ambulance01" parent="Hospital/Forecourt/Parking" index="32"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.85, 0.01, -4.83)
+
+[node name="BodyCollision" parent="Hospital/Forecourt/Parking/Ambulance01" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="LeftServiceName" parent="Hospital/Forecourt/Parking/Ambulance01" index="2"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.009, 1.47, 1.17)
+
+[node name="LeftMedicalMark" parent="Hospital/Forecourt/Parking/Ambulance01" index="3"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.015, 1.95, 1.95)
+
+[node name="RightServiceName" parent="Hospital/Forecourt/Parking/Ambulance01" index="4"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.009, 1.47, 1.17)
+
+[node name="RightMedicalMark" parent="Hospital/Forecourt/Parking/Ambulance01" index="5"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.015, 1.95, 1.95)
+
+[node name="RearServiceName" parent="Hospital/Forecourt/Parking/Ambulance01" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.492, 2.61)
+
+[node name="FrontServiceName" parent="Hospital/Forecourt/Parking/Ambulance01" index="7"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.121, -2.585)
+
+[node name="Ambulance02" parent="Hospital/Forecourt/Parking" index="33"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.55, 0.01, -4.83)
+
+[node name="BodyCollision" parent="Hospital/Forecourt/Parking/Ambulance02" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="LeftServiceName" parent="Hospital/Forecourt/Parking/Ambulance02" index="2"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.009, 1.47, 1.17)
+
+[node name="LeftMedicalMark" parent="Hospital/Forecourt/Parking/Ambulance02" index="3"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.015, 1.95, 1.95)
+
+[node name="RightServiceName" parent="Hospital/Forecourt/Parking/Ambulance02" index="4"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.009, 1.47, 1.17)
+
+[node name="RightMedicalMark" parent="Hospital/Forecourt/Parking/Ambulance02" index="5"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.015, 1.95, 1.95)
+
+[node name="RearServiceName" parent="Hospital/Forecourt/Parking/Ambulance02" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.492, 2.61)
+
+[node name="FrontServiceName" parent="Hospital/Forecourt/Parking/Ambulance02" index="7"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.121, -2.585)
+
+[node name="ArrivalPlaza" type="StaticBody3D" parent="Hospital/Forecourt" unique_id=192762786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.041, 4.93)
+collision_mask = 0
+metadata/footstep_surface = &"stone"
+
+[node name="Paving" type="MeshInstance3D" parent="Hospital/Forecourt/ArrivalPlaza" unique_id=719424614]
+mesh = SubResource("ArrivalPlazaMesh")
+
+[node name="Surface" type="CollisionShape3D" parent="Hospital/Forecourt/ArrivalPlaza" unique_id=1242120623 groups=["paving_footprint"]]
+shape = SubResource("ArrivalPlazaShape")
+
+[node name="EntranceWalkway" type="StaticBody3D" parent="Hospital/Forecourt" unique_id=1518844477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.087, 17.34)
+collision_mask = 0
+metadata/footstep_surface = &"stone"
+
+[node name="Paving" type="MeshInstance3D" parent="Hospital/Forecourt/EntranceWalkway" unique_id=787883798]
+mesh = SubResource("HospitalWalkwayMesh")
+
+[node name="Surface" type="CollisionShape3D" parent="Hospital/Forecourt/EntranceWalkway" unique_id=1542819888 groups=["paving_footprint"]]
+shape = SubResource("HospitalWalkwayShape")
+
+[node name="Driveway" type="StaticBody3D" parent="Hospital/Forecourt" unique_id=181553292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.55, 0.032, 30.27)
+collision_mask = 0
+metadata/footstep_surface = &"stone"
+
+[node name="Asphalt" type="MeshInstance3D" parent="Hospital/Forecourt/Driveway" unique_id=1954599488]
+mesh = SubResource("HospitalDrivewayMesh")
+
+[node name="Surface" type="CollisionShape3D" parent="Hospital/Forecourt/Driveway" unique_id=1172426781 groups=["paving_footprint"]]
+shape = SubResource("HospitalDrivewayShape")
+
+[node name="CoveredEntrance" type="StaticBody3D" parent="Hospital/Forecourt" unique_id=925696447]
+collision_mask = 0
+
+[node name="Roof" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1080597018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, 3.26)
+mesh = SubResource("CanopyRoofMesh")
+
+[node name="RoofCollision" type="CollisionShape3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=763149181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, 3.26)
+shape = SubResource("CanopyRoofShape")
+
+[node name="FrontFascia" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=668465042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.36, 6.74)
+mesh = SubResource("CanopyFasciaMesh")
+
+[node name="EntranceSign" type="Label3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1080289246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.36, 6.85)
+pixel_size = 0.0043
+modulate = Color(0.88, 0.91, 0.91, 1)
+text = "ENTRANCE"
+font_size = 60
+outline_size = 0
+
+[node name="WestFrontPost" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=159141201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 1.69, 6.2)
+mesh = SubResource("CanopyPostMesh")
+
+[node name="WestFrontPostCollision" type="CollisionShape3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1924840153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 1.69, 6.2)
+shape = SubResource("CanopyPostShape")
+
+[node name="EastFrontPost" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1774923859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 1.69, 6.2)
+mesh = SubResource("CanopyPostMesh")
+
+[node name="EastFrontPostCollision" type="CollisionShape3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1870526181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 1.69, 6.2)
+shape = SubResource("CanopyPostShape")
+
+[node name="WestRearPost" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=833463449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 1.69, 0.74)
+mesh = SubResource("CanopyPostMesh")
+
+[node name="WestRearPostCollision" type="CollisionShape3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=172362525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 1.69, 0.74)
+shape = SubResource("CanopyPostShape")
+
+[node name="EastRearPost" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1720591596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 1.69, 0.74)
+mesh = SubResource("CanopyPostMesh")
+
+[node name="EastRearPostCollision" type="CollisionShape3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1983170437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 1.69, 0.74)
+shape = SubResource("CanopyPostShape")
+
+[node name="FrontFixture" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1934684511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 5.23)
+cast_shadow = 0
+mesh = SubResource("CanopyFixtureMesh")
+
+[node name="Downlight" type="SpotLight3D" parent="Hospital/Forecourt/CoveredEntrance/FrontFixture" unique_id=1955285021]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.044, 0)
+light_color = Color(1, 0.92, 0.79, 1)
+light_energy = 3.5
+spot_range = 8.0
+spot_attenuation = 1.5
+spot_angle = 61.0
+
+[node name="RearFixture" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1299906916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.26, 1.72)
+cast_shadow = 0
+mesh = SubResource("CanopyFixtureMesh")
+
+[node name="Downlight" type="SpotLight3D" parent="Hospital/Forecourt/CoveredEntrance/RearFixture" unique_id=687687612]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.044, 0)
+light_color = Color(1, 0.92, 0.79, 1)
+light_energy = 3.1
+spot_range = 7.2
+spot_attenuation = 1.5
+spot_angle = 61.0
+
+[node name="WestPlanter" type="MeshInstance3D" parent="Hospital/Forecourt" unique_id=977259780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.08, 0.32, 1.2)
+mesh = SubResource("HospitalPlanterMesh")
+
+[node name="Fern" parent="Hospital/Forecourt/WestPlanter" unique_id=2115847024 instance=ExtResource("HospitalFern")]
+transform = Transform3D(0.5209102, 0, -0.43709555, 0, 0.68, 0, 0.43709555, 0, 0.5209102, 0, 0.19, 0)
+
+[node name="EastPlanter" type="MeshInstance3D" parent="Hospital/Forecourt" unique_id=158543240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.08, 0.32, 1.2)
+mesh = SubResource("HospitalPlanterMesh")
+
+[node name="Fern" parent="Hospital/Forecourt/EastPlanter" unique_id=1821376779 instance=ExtResource("HospitalFern")]
+transform = Transform3D(0.5209102, 0, 0.43709555, 0, 0.68, 0, -0.43709555, 0, 0.5209102, 0, 0.19, 0)
+
+[node name="DryFountain" type="CSGCombiner3D" parent="Hospital/Forecourt" unique_id=936681791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.45, 0.106, 5.56)
+use_collision = true
+collision_mask = 0
+
+[node name="Plinth" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=289728647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.069, 0)
+radius = 2.15
+height = 0.14
+sides = 24
+material = ExtResource("ForecourtStone")
+
+[node name="Basin" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=1032713054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+radius = 1.99
+height = 0.59
+sides = 24
+material = ExtResource("ForecourtStone")
+
+[node name="DryBowl" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain/Basin" unique_id=668512916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+operation = 2
+radius = 1.75
+height = 0.63
+sides = 24
+material = ExtResource("ForecourtStone")
+
+[node name="BasinRim" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=25926262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.657, 0)
+radius = 2.064
+height = 0.16
+sides = 24
+material = ExtResource("ForecourtStone")
+
+[node name="RimOpening" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain/BasinRim" unique_id=1041465358]
+operation = 2
+radius = 1.72
+height = 0.22
+sides = 24
+material = ExtResource("ForecourtStone")
+
+[node name="PedestalBase" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=1162780593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.295, 0)
+radius = 0.48
+height = 0.25
+sides = 16
+material = ExtResource("ForecourtStone")
+
+[node name="Pedestal" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=2057568238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+radius = 0.25
+height = 0.56
+sides = 16
+material = ExtResource("ForecourtStone")
+
+[node name="UpperBowl" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=1852955989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+radius = 0.68
+height = 0.27
+sides = 20
+material = ExtResource("ForecourtStone")
+
+[node name="UpperBowlOpening" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain/UpperBowl" unique_id=1640844338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.112, 0)
+operation = 2
+radius = 0.54
+height = 0.19
+sides = 20
+material = ExtResource("ForecourtStone")
+
+[node name="DryNozzle" type="CSGCylinder3D" parent="Hospital/Forecourt/DryFountain" unique_id=1751268490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
+radius = 0.053
+height = 0.19
+sides = 12
+material = SubResource("FountainMetal")
+
+[node name="FountainLamp" type="OmniLight3D" parent="Hospital/Forecourt" unique_id=1752932266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42, 2.54, 6.05)
+light_color = Color(0.86, 0.91, 1, 1)
+light_energy = 2.45
+omni_range = 8.4
+omni_attenuation = 1.65
+
+[node name="ParkingWalkMarker" type="MeshInstance3D" parent="Hospital/Forecourt" unique_id=1381110027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.56, 11)
+mesh = SubResource("PathMarkerPostMesh")
+
+[node name="Lens" type="MeshInstance3D" parent="Hospital/Forecourt/ParkingWalkMarker" unique_id=611555085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.386, 0)
+cast_shadow = 0
+mesh = SubResource("PathMarkerLensMesh")
+
+[node name="Light" type="OmniLight3D" parent="Hospital/Forecourt/ParkingWalkMarker" unique_id=1679605730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+light_color = Color(1, 0.91, 0.68, 1)
+light_energy = 0.6
+omni_range = 4.8
+
+[node name="StreetWalkMarker" type="MeshInstance3D" parent="Hospital/Forecourt" unique_id=1224734276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.56, 27.1)
+mesh = SubResource("PathMarkerPostMesh")
+
+[node name="Lens" type="MeshInstance3D" parent="Hospital/Forecourt/StreetWalkMarker" unique_id=1721374537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.386, 0)
+cast_shadow = 0
+mesh = SubResource("PathMarkerLensMesh")
+
+[node name="Light" type="OmniLight3D" parent="Hospital/Forecourt/StreetWalkMarker" unique_id=1127985366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+light_color = Color(1, 0.91, 0.68, 1)
+light_energy = 0.6
+omni_range = 4.8
+
 [node name="LiquorStore" parent="." unique_id=1730714075 instance=ExtResource("14_5bit3")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -71.85751, 0, 18.587467)
 
@@ -536,4 +1447,9 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -74.
 [node name="Apartments5Story5" parent="." unique_id=788035999 instance=ExtResource("12_cbi3x")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -74.484764, 0, -18.419842)
 
-[node name="ResidentialStreetPilot" parent="." instance=ExtResource("StreetPilot")]
+[node name="ResidentialStreetPilot" parent="." unique_id=1958222384 instance=ExtResource("StreetPilot")]
+
+[editable path="Hospital"]
+[editable path="Hospital/Forecourt/Parking"]
+[editable path="Hospital/Forecourt/Parking/Ambulance01"]
+[editable path="Hospital/Forecourt/Parking/Ambulance02"]

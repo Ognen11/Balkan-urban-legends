@@ -1,0 +1,247 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/ambulance.tscn" id="Ambulance"]
+[ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="AsphaltTexture"]
+
+[sub_resource type="StandardMaterial3D" id="Asphalt"]
+albedo_color = Color(0.49, 0.52, 0.55, 1)
+albedo_texture = ExtResource("AsphaltTexture")
+uv1_triplanar = true
+uv1_scale = Vector3(0.36, 0.36, 0.36)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="WhitePaint"]
+albedo_color = Color(0.71, 0.73, 0.69, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="YellowPaint"]
+albedo_color = Color(0.74, 0.56, 0.12, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Pole"]
+albedo_color = Color(0.12, 0.17, 0.17, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Sign"]
+albedo_color = Color(0.049, 0.125, 0.16, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Box"]
+
+[sub_resource type="BoxShape3D" id="DeckShape"]
+size = Vector3(24.6, 0.12, 16.24)
+
+[node name="HospitalParking" type="Node3D"]
+
+[node name="ParkingDeck" type="StaticBody3D" parent="."]
+collision_mask = 0
+metadata/footstep_surface = &"stone"
+
+[node name="Surface" type="CollisionShape3D" parent="ParkingDeck" groups=["paving_footprint"]]
+position = Vector3(0, -0.06, 0)
+shape = SubResource("DeckShape")
+
+[node name="Asphalt" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.06, 0)
+scale = Vector3(24.6, 0.12, 16.24)
+material_override = SubResource("Asphalt")
+mesh = SubResource("Box")
+
+[node name="ServiceLine0" type="MeshInstance3D" parent="."]
+position = Vector3(-8.5, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("YellowPaint")
+mesh = SubResource("Box")
+
+[node name="ServiceLine1" type="MeshInstance3D" parent="."]
+position = Vector3(-5.2, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("YellowPaint")
+mesh = SubResource("Box")
+
+[node name="ServiceLine2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.9, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("YellowPaint")
+mesh = SubResource("Box")
+
+[node name="ServiceLine3" type="MeshInstance3D" parent="."]
+position = Vector3(-11.8, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="ServiceLine4" type="MeshInstance3D" parent="."]
+position = Vector3(1.9, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="ServiceEnd" type="MeshInstance3D" parent="."]
+position = Vector3(-6.85, 0.007, -7.7)
+scale = Vector3(9.9, 0.014, 0.08)
+material_override = SubResource("YellowPaint")
+mesh = SubResource("Box")
+
+[node name="VisitorLine0" type="MeshInstance3D" parent="."]
+position = Vector3(-11.8, 0.007, 5.27)
+scale = Vector3(0.084, 0.014, 5.28)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="VisitorLine1" type="MeshInstance3D" parent="."]
+position = Vector3(-8.5, 0.007, 5.27)
+scale = Vector3(0.084, 0.014, 5.28)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="VisitorLine2" type="MeshInstance3D" parent="."]
+position = Vector3(-5.2, 0.007, 5.27)
+scale = Vector3(0.084, 0.014, 5.28)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="VisitorLine3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.9, 0.007, 5.27)
+scale = Vector3(0.084, 0.014, 5.28)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="VisitorLine4" type="MeshInstance3D" parent="."]
+position = Vector3(1.9, 0.007, 5.27)
+scale = Vector3(0.084, 0.014, 5.28)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="VisitorLine5" type="MeshInstance3D" parent="."]
+position = Vector3(5.2, 0.007, 5.27)
+scale = Vector3(0.084, 0.014, 5.28)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="VisitorEnd" type="MeshInstance3D" parent="."]
+position = Vector3(-6.85, 0.007, 7.91)
+scale = Vector3(9.9, 0.014, 0.085)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="InformationPost" type="MeshInstance3D" parent="."]
+position = Vector3(-3.24, 0.86, 8.29)
+scale = Vector3(0.11, 1.72, 0.11)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+[node name="InformationPanel" type="MeshInstance3D" parent="."]
+position = Vector3(-3.24, 1.85, 8.29)
+scale = Vector3(2.62, 0.74, 0.075)
+material_override = SubResource("Sign")
+mesh = SubResource("Box")
+
+[node name="ParkingLabel" type="Label3D" parent="."]
+position = Vector3(-3.24, 2.018, 8.335)
+rotation_degrees = Vector3(0, 0, 0)
+text = "HOSPITAL PARKING"
+font_size = 52
+pixel_size = 0.005
+modulate = Color(0.83, 0.89, 0.92, 1)
+outline_size = 0
+shaded = true
+
+[node name="ParkingDirections" type="Label3D" parent="."]
+position = Vector3(-3.24, 1.767, 8.335)
+rotation_degrees = Vector3(0, 0, 0)
+text = "AMBULANCE BAYS  /  VISITORS"
+font_size = 52
+pixel_size = 0.003
+modulate = Color(0.83, 0.89, 0.92, 1)
+outline_size = 0
+shaded = true
+
+[node name="LotLampPost" type="MeshInstance3D" parent="."]
+position = Vector3(-12.08, 2.28, 0.72)
+scale = Vector3(0.13, 4.56, 0.13)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+[node name="LotLampArm" type="MeshInstance3D" parent="."]
+position = Vector3(-11.58, 4.51, 0.72)
+scale = Vector3(1.13, 0.13, 0.13)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+[node name="LotLampFixture" type="MeshInstance3D" parent="."]
+position = Vector3(-11.06, 4.5, 0.72)
+scale = Vector3(0.57, 0.2, 0.3)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+
+[node name="LotLamp" type="OmniLight3D" parent="."]
+position = Vector3(-11.06, 4.35, 0.72)
+light_color = Color(0.79, 0.86, 1, 1)
+light_energy = 3.8
+omni_range = 18
+omni_attenuation = 1.42
+
+[node name="EastBayDivider1" type="MeshInstance3D" parent="."]
+position = Vector3(5.2, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="EastBayDivider2" type="MeshInstance3D" parent="."]
+position = Vector3(8.5, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="EastBayDivider3" type="MeshInstance3D" parent="."]
+position = Vector3(11.8, 0.007, -4.8)
+scale = Vector3(0.09, 0.014, 5.8)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="EastBayEnd" type="MeshInstance3D" parent="."]
+position = Vector3(6.85, 0.007, -7.7)
+scale = Vector3(9.9, 0.014, 0.08)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="EastVisitorEnd" type="MeshInstance3D" parent="."]
+position = Vector3(3.55, 0.007, 7.91)
+scale = Vector3(3.3, 0.014, 0.085)
+material_override = SubResource("WhitePaint")
+mesh = SubResource("Box")
+
+[node name="EastLampPost" type="MeshInstance3D" parent="."]
+position = Vector3(12.08, 2.28, 0.72)
+scale = Vector3(0.13, 4.56, 0.13)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+[node name="EastLampArm" type="MeshInstance3D" parent="."]
+position = Vector3(11.58, 4.51, 0.72)
+scale = Vector3(1.13, 0.13, 0.13)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+[node name="EastLampFixture" type="MeshInstance3D" parent="."]
+position = Vector3(11.06, 4.5, 0.72)
+scale = Vector3(0.57, 0.2, 0.3)
+material_override = SubResource("Pole")
+mesh = SubResource("Box")
+
+[node name="EastLotLamp" type="OmniLight3D" parent="."]
+position = Vector3(11.06, 4.35, 0.72)
+light_color = Color(0.79, 0.86, 1, 1)
+light_energy = 3.8
+omni_range = 18.0
+omni_attenuation = 1.42
+
+[node name="Ambulance01" parent="." instance=ExtResource("Ambulance")]
+position = Vector3(-6.85, 0.01, -4.83)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Ambulance02" parent="." instance=ExtResource("Ambulance")]
+position = Vector3(-3.55, 0.01, -4.83)
+rotation_degrees = Vector3(0, 180, 0)

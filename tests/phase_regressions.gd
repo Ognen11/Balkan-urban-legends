@@ -57,6 +57,7 @@ func _run() -> void:
 	next.free()
 	await _test_sight_line()
 	await _test_drekavac_bridge()
+	await _test_city_interior_lighting()
 	print("Phase regressions: %d failures" % failures)
 	quit(failures)
 
@@ -107,6 +108,48 @@ func _test_drekavac_bridge() -> void:
 	creature.global_position = route.entry(1)
 	creature._bridge_waypoint(route.entry(1))
 	_check(creature.bridge_destination == -1, "Drekavac leaves the crossing at the far bank")
+
+
+func _test_city_interior_lighting() -> void:
+	if change_scene_to_file("res://SerbianDancingLady.tscn") != OK:
+		_check(false, "load the city")
+		return
+	await scene_changed
+	var city := current_scene
+	var facade := city.get_node("Restaurant/Exterior/Facade_01/FrontEntranceFrame") as MeshInstance3D
+	var interior := facade.get_node_or_null(^"InteriorWall") as MeshInstance3D
+	if not interior:
+		_check(false, "restaurant facade has a separate interior surface")
+		return
+	var material := interior.get_active_material(0) as BaseMaterial3D
+	var flashlight: Light3D = city.get_node("CharacterBody3D2").flashlight
+	var moon := city.get_node("ColdMoonLight") as Light3D
+	_check(facade.mesh.get_surface_count() == 3 and interior.mesh.get_surface_count() == 1,
+		"splitting the facade preserves all four surfaces")
+	_check(material and material.disable_ambient_light and material.disable_fog
+		and (interior.layers & flashlight.light_cull_mask) != 0
+		and (interior.layers & moon.light_cull_mask) == 0
+		and (facade.layers & moon.light_cull_mask) != 0,
+		"facade interior responds to the flashlight and exterior responds to moonlight")
+	var player := city.get_node("CharacterBody3D2")
+	var pickup := city.get_node("Restaurant/EmptyInterior/DiningRoom/HeadlampPickup")
+	var hospital_door := city.get_node("Hospital/Doors/FrontEntrance")
+	var inventory := root.get_node("AdventureInventory")
+	inventory.has_flashlight = true
+	hospital_door.interact(player)
+	flashlight.cycle_mode()
+	_check(not hospital_door.is_open and not hospital_door._player_reaching and not flashlight.visible,
+		"the city and hospital require the restaurant headlamp")
+	_check(pickup.collect(player) and not pickup.visible and player.caretaker._headlamp.visible and flashlight.visible,
+		"collecting the headlamp equips the cap and lights the beam")
+	var charge: float = inventory.flashlight_charge
+	flashlight.cycle_mode()
+	flashlight._process(100.0)
+	_check(flashlight.mode == 2 and flashlight.visible and flashlight.battery == 100.0
+		and inventory.flashlight_charge == charge, "the headlamp stays lit at full power")
+	city.get_node("Hospital/Doors/Room_03Door")._on_flashlight_cutoff_body_entered(player)
+	_check(not flashlight.visible and player.caretaker._headlamp.visible,
+		"the hospital interruption switches off the beam while the cap stays equipped")
 
 
 func _check(condition: bool, message: String) -> void:

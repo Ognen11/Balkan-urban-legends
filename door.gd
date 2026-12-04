@@ -6,6 +6,7 @@ const LATCH := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 @export var open_time: float = 0.4
 @export var interact_distance: float = 2.5
 @export var locked: bool = false
+@export var requires_headlamp := false
 @export var unlock_item: StringName
 @export var opening_clip: AudioStream
 @export var closing_clip: AudioStream
@@ -46,6 +47,9 @@ func _on_flashlight_cutoff_body_entered(body: Node3D) -> void:
 
 func interact(player: CharacterBody3D) -> void:
 	if _player_reaching:
+		return
+	if requires_headlamp and not player.has_inventory_item(&"headlamp"):
+		player.show_interaction_message("Find the headlamp in the restaurant before entering the hospital.")
 		return
 	if locked:
 		if unlock_item == &"" or not player.has_inventory_item(unlock_item):

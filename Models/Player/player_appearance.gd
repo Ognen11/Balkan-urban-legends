@@ -2,10 +2,13 @@ extends Node3D
 
 const PLAYER_HIDDEN_LAYER := 2
 const WORLD_LAYER := 1
+const Stride := preload("res://Models/Player/sprint_stride.gd")
+const Hammer := preload("res://CityAssets/Props/sledgehammer.tscn")
+const HeadlampCap := preload("res://Models/Player/HeadlampCap.glb")
+const ACTION_DURATION := 1.46
+enum HeadlampMode { UNEQUIPPED = -1, OFF, LOW, HIGH }
 
 @onready var skeleton: Skeleton3D = $Model.find_child("Skeleton3D", true, false)
-@onready var left_arm: MeshInstance3D = skeleton.get_node("LeftArm")
-@onready var right_arm: MeshInstance3D = skeleton.get_node("RightArm")
 @onready var flashlight_mount: Node3D = $FlashlightMount
 
 var upper_arm: int
@@ -25,11 +28,48 @@ var finger_axes: Array[Vector3] = []
 var finger_bends: Array[float] = []
 var raise_weight := -1.0
 var aim_pitch := 0.0
+var _first_person := false
+var _received_transform := false
+var _action: StringName
+var _action_time := 0.0
+var _gait_phase := 0.0
+var _gait_weight := 0.0
+var _crouch_weight := 0.0
+var _gait_bones: Array[PackedInt32Array] = []
+var _spine: int
+var _left_fingers: Array[int] = []
+var _left_finger_axes: Array[Vector3] = []
+var _left_hand_frame: Basis
+var _left_hand_rest: Basis
+var _left_elbow_direction: Vector3
+var _left_wrist_direction: Vector3
+var _hammer: Node3D
+var _headlamp: Node3D
+var _headlamp_beam: SpotLight3D
+@export var observed_speed := 0.0
+@export var observed_sprint := false
+@export var observed_crouch := false
+@export var hammer_equipped := false
+@export var observed_transform := Transform3D(Basis.IDENTITY, Vector3.INF)
+@export var headlamp_mode := int(HeadlampMode.UNEQUIPPED):
+	set(value):
+		headlamp_mode = value
+		if is_node_ready():
+			_update_headlamp()
+@export var headlamp_pitch := 0.0:
+	set(value):
+		headlamp_pitch = value
+		if _headlamp_beam:
+			_headlamp_beam.rotation.x = value
 
 
 func _ready() -> void:
-	var face: MeshInstance3D = skeleton.get_node("Face")
-	face.layers = PLAYER_HIDDEN_LAYER
+	_spine = skeleton.find_bone("spine02")
+	for side in ["L", "R"]:
+		var bones := PackedInt32Array()
+		for part in ["upperleg01", "lowerleg01", "foot", "upperarm01", "lowerarm01", "wrist"]:
+			bones.append(skeleton.find_bone("%s.%s" % [part, side]))
+		_gait_bones.append(bones)
 	upper_arm = skeleton.find_bone("upperarm01.R")
 	forearm = skeleton.find_bone("lowerarm01.R")
 	forearm_tip = skeleton.find_bone("lowerarm02.R")
@@ -58,16 +98,211 @@ func _ready() -> void:
 			finger_joints.append(bone)
 			finger_axes.append((rest.basis.inverse() * axis).normalized())
 			finger_bends.append(bends[joint - 1])
+	_prepare_left_arm()
+	_hammer = Hammer.instantiate()
+	_hammer.scale = Vector3.ONE * 0.86
+	add_child(_hammer)
+	_hammer.hide()
+	_update_headlamp()
+
+
+func set_first_person(enabled: bool) -> void:
+	_first_person = enabled
+	for part: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
+		part.layers = PLAYER_HIDDEN_LAYER if enabled else WORLD_LAYER
+	for part: MeshInstance3D in flashlight_mount.find_children("*", "MeshInstance3D", true, false):
+		part.layers = 4 if enabled else WORLD_LAYER
+	for part: MeshInstance3D in _hammer.find_children("*", "MeshInstance3D", true, false):
+		part.layers = PLAYER_HIDDEN_LAYER if enabled else WORLD_LAYER
+	if _headlamp:
+		_set_headlamp_layers()
+		_update_headlamp()
+
+
+func _mount_headlamp() -> void:
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "HeadlampAttachment"
+	attachment.bone_name = "head"
+	skeleton.add_child(attachment)
+	var rest_in_avatar := global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_rest(attachment.bone_idx)
+	_headlamp = HeadlampCap.instantiate()
+	_headlamp.transform = rest_in_avatar.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(0, 0.546, -0.071))
+	attachment.add_child(_headlamp)
+	_set_headlamp_layers()
+	_headlamp_beam = SpotLight3D.new()
+	_headlamp_beam.name = "HeadlampBeam"
+	_headlamp_beam.hide()
+	_headlamp_beam.position = Vector3(0, 0.08, -0.166)
+	_headlamp_beam.rotation.x = headlamp_pitch
+	_headlamp_beam.light_color = Color(1, 0.94, 0.82)
+	_headlamp_beam.add_to_group(&"remote_headlamp_beam")
+	_headlamp.add_child(_headlamp_beam)
+
+
+func _set_headlamp_layers() -> void:
+	for part: MeshInstance3D in _headlamp.find_children("*", "MeshInstance3D", true, false):
+		part.layers = PLAYER_HIDDEN_LAYER if _first_person else WORLD_LAYER
+
+
+func _update_headlamp() -> void:
+	if headlamp_mode >= HeadlampMode.OFF and not _headlamp:
+		_mount_headlamp()
+	if _headlamp:
+		_headlamp.visible = headlamp_mode >= HeadlampMode.OFF
+		configure_headlamp_beam(_headlamp_beam, HeadlampMode.OFF if _first_person else headlamp_mode)
+
+
+static func configure_headlamp_beam(beam: SpotLight3D, mode: int) -> void:
+	beam.visible = mode > HeadlampMode.OFF
+	beam.light_energy = 4.5 if mode == HeadlampMode.HIGH else 2.6
+	beam.spot_range = 28.0 if mode == HeadlampMode.HIGH else 12.0
+	beam.spot_angle = 32.0 if mode == HeadlampMode.HIGH else 48.0
+
+
+func broadcast_action(action: StringName) -> void:
+	_play_action(action)
+	if multiplayer.has_multiplayer_peer() and not multiplayer.get_peers().is_empty() and is_multiplayer_authority():
+		_play_action.rpc(action)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _play_action(action: StringName) -> void:
+	if action not in [&"like", &"middle", &"hammer"]:
+		return
+	_action = action
+	_action_time = 0.0
+
+
+func update_locomotion(speed: float, sprinting: bool, crouching: bool) -> void:
+	observed_speed = speed
+	observed_sprint = sprinting
+	observed_crouch = crouching
+
+
+func _physics_process(delta: float) -> void:
+	if _first_person:
+		observed_transform = global_transform
+	elif multiplayer.has_multiplayer_peer() and not is_multiplayer_authority() and observed_transform.origin.is_finite():
+		if not _received_transform or global_position.distance_squared_to(observed_transform.origin) > 16.0:
+			global_transform = observed_transform
+			reset_physics_interpolation()
+			_received_transform = true
+		else:
+			global_transform = global_transform.interpolate_with(observed_transform, 1.0 - exp(-14.0 * delta))
+	if visible:
+		_update_pose(delta)
+
+
+func _update_pose(delta: float) -> void:
+	var crouch_target := float(observed_crouch)
+	if (observed_speed < 0.12 and _gait_weight == 0.0 and _crouch_weight == crouch_target
+			and _action.is_empty() and not hammer_equipped and not _hammer.visible):
+		return
+	_gait_weight = move_toward(_gait_weight, smoothstep(0.12, 1.6, observed_speed), delta * 7.0)
+	_crouch_weight = move_toward(_crouch_weight, crouch_target, delta * 7.0)
+	_gait_phase = fposmod(_gait_phase + delta * observed_speed / (3.55 if observed_sprint else 2.42), 1.0)
+	var flight := absf(sin(_gait_phase * TAU)) * 0.045 * _gait_weight if observed_sprint else 0.0
+	$Model.position.y = -0.9962 - 0.23 * _crouch_weight + flight
+	_pose_pitch(_spine, _gait_weight * (11.0 if observed_sprint else 2.0) + _crouch_weight * 21.0)
+	var factor := (1.0 if observed_sprint else 0.43) * _gait_weight
+	for side in 2:
+		var bones := _gait_bones[side]
+		var phase := _gait_phase + side * 0.5
+		var leg := Stride.leg(phase)
+		var arm := Stride.arm(phase + 0.5)
+		_pose_pitch(bones[0], leg.x * factor - 47.0 * _crouch_weight)
+		_pose_pitch(bones[1], leg.y * factor + 76.0 * _crouch_weight)
+		_pose_pitch(bones[2], leg.z * factor - 29.0 * _crouch_weight)
+		if side == 0 or raise_weight <= 0.0:
+			var upper := bones[3]
+			var swing := Quaternion(Vector3.RIGHT, deg_to_rad(arm.x * factor))
+			var rest := skeleton.get_bone_global_rest(upper).basis.get_rotation_quaternion()
+			_set_bone_turn(upper, swing * rest)
+			_pose_pitch(bones[4], arm.y * factor)
+			_pose_pitch(bones[5], 0.0)
+	_hammer.visible = hammer_equipped
+	if not _action.is_empty():
+		_action_time += delta
+		if _action == &"hammer":
+			_pose_hammer()
+			if _action_time >= 0.66:
+				_action = &""
+		else:
+			_pose_gesture()
+			if _action_time >= ACTION_DURATION:
+				_action = &""
+	elif _hammer.visible:
+		_pose_hammer()
+
+
+func _pose_pitch(bone: int, degrees: float) -> void:
+	skeleton.set_bone_pose_rotation(bone, Stride.pitch(skeleton, bone, degrees))
+
+
+func _prepare_left_arm() -> void:
+	var bones := _gait_bones[0]
+	var shoulder := skeleton.get_bone_global_rest(bones[3]).origin
+	var elbow := skeleton.get_bone_global_rest(bones[4]).origin
+	var hand := skeleton.get_bone_global_rest(bones[5])
+	_left_elbow_direction = shoulder.direction_to(elbow)
+	_left_wrist_direction = elbow.direction_to(hand.origin)
+	_left_hand_rest = hand.basis
+	_left_hand_frame = _hand_frame(_rest_point("finger3-1.L") - hand.origin,
+		_rest_point("finger2-1.L") - _rest_point("finger5-1.L"))
+	for digit in range(1, 6):
+		for joint in range(1, 4):
+			var bone := skeleton.find_bone("finger%d-%d.L" % [digit, joint])
+			var rest := skeleton.get_bone_global_rest(bone).basis
+			_left_fingers.append(bone)
+			_left_finger_axes.append((rest.inverse() * rest.y.cross(_left_hand_frame.z)).normalized())
+
+
+func _pose_gesture() -> void:
+	var bones := _gait_bones[0]
+	var weight := smoothstep(0.0, 0.32, _action_time) * (1.0 - smoothstep(1.06, ACTION_DURATION, _action_time))
+	var like := _action == &"like"
+	var to_rig := skeleton.global_basis.inverse() * global_basis
+	var upper := (to_rig * Vector3(-0.38, -0.77, -0.51)).normalized()
+	var forearm := (to_rig * Vector3(-0.02, 0.85, -0.53)).normalized()
+	var target := _hand_frame(to_rig * (Vector3(-0.06, 0.13, -1.0) if like else Vector3(-0.06, 0.96, -0.23)),
+		to_rig * (Vector3(0.03, 1.0, 0.04) if like else Vector3(1.0, 0.05, 0.06)))
+	_blend_bone_turn(bones[3], Quaternion(_left_elbow_direction, upper) * skeleton.get_bone_global_rest(bones[3]).basis.get_rotation_quaternion(), weight)
+	_blend_bone_turn(bones[4], Quaternion(_left_wrist_direction, forearm) * skeleton.get_bone_global_rest(bones[4]).basis.get_rotation_quaternion(), weight)
+	_blend_bone_turn(bones[5], (target * _left_hand_frame.transposed() * _left_hand_rest).get_rotation_quaternion(), weight)
+	for i in _left_fingers.size():
+		var digit := i / 3
+		var curl: float = 0.02 if digit == (0 if like else 2) else [0.83, 1.33, 0.83][i % 3]
+		if not like and digit == 0:
+			curl = [0.42, 0.73, 0.66][i % 3]
+		var finger := _left_fingers[i]
+		var rest := skeleton.get_bone_rest(finger).basis.get_rotation_quaternion()
+		skeleton.set_bone_pose_rotation(finger, rest * Quaternion(_left_finger_axes[i], curl * weight))
+
+
+func _pose_hammer() -> void:
+	var wound := smoothstep(0.0, 0.23, _action_time) if _action == &"hammer" else 0.0
+	var strike := smoothstep(0.23, 0.37, _action_time) * (1.0 - smoothstep(0.37, 0.66, _action_time)) if _action == &"hammer" else 0.0
+	_pose_pitch(upper_arm, -18.0 - strike * 42.0)
+	_pose_pitch(forearm, -43.0 - wound * 36.0 + strike * 22.0)
+	var hand := skeleton.get_bone_global_pose(wrist)
+	_hammer.position = to_local(skeleton.to_global(hand.origin)) + Vector3.FORWARD * 0.035
+	_hammer.rotation = Vector3(-0.4 + wound * 0.8 - strike * 1.3, 0.03, -0.13)
+
+
+func _blend_bone_turn(bone: int, target: Quaternion, weight: float) -> void:
+	var current := skeleton.get_bone_global_pose(bone).basis.get_rotation_quaternion()
+	_set_bone_turn(bone, current.slerp(target, weight))
 
 
 func set_emote_arm_hidden(is_right: bool, hidden: bool) -> void:
-	var arm := right_arm if is_right else left_arm
-	arm.layers = PLAYER_HIDDEN_LAYER if hidden else WORLD_LAYER
 	if is_right:
 		flashlight_mount.visible = not hidden
 
 
 func aim_flashlight(weight: float, pitch: float) -> void:
+	if hammer_equipped:
+		raise_weight = -1.0
+		return
 	if is_equal_approx(weight, raise_weight) and (is_zero_approx(weight) or is_equal_approx(pitch, aim_pitch)):
 		return
 	raise_weight = weight

@@ -92,7 +92,8 @@ func _take_dance_photo(level: Node, camera: Camera3D) -> void:
 	var exclusions: Array[RID] = [owner.get_rid()]
 	if owner.is_peeking():
 		exclusions.append(owner.hiding_spot.get_rid())
-	if not level.get_node("CharacterBody3D").can_be_photographed(camera, FRAME, photo_range, exclusions):
+	var lady: CharacterBody3D = level.get_node(^"CharacterBody3D")
+	if not lady.can_be_photographed(camera, FRAME, maxf(photo_range, lady.sight_range), exclusions):
 		owner.show_interaction_message("Frame the Lady while she is dancing.")
 		return
 	taking_photo = true

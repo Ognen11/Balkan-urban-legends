@@ -25,7 +25,7 @@ const QUALITY_PRESETS := [
 ]
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
-	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "interact":KEY_E, "flashlight_toggle":KEY_F, "camera_mode":KEY_C}
+	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "crouch":KEY_CTRL, "interact":KEY_E, "flashlight_toggle":KEY_F, "camera_mode":KEY_C}
 
 var defaults := {}
 var values := {}

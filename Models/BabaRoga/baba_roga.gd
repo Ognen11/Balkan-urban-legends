@@ -6,6 +6,7 @@ const EyeDrop := preload("res://Items/baba_roga_eye.tscn")
 const EyeModel := preload("res://Items/baba_roga_eye_model.tscn")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
+const StepUp := preload("res://Models/step_up.gd")
 const SNEAK_CUE := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const FIRST_SCREAM_DELAY := 10.0
 const SCREAM_MIN_INTERVAL := 30.0
@@ -45,6 +46,7 @@ var flee_direction := Vector3.FORWARD
 const CROUCH_ANGLE := deg_to_rad(37.0)
 const BITE_OPEN_ANGLE := 0.82
 const STEP_HEIGHT := 0.45
+var _steps := StepUp.new()
 
 @export var chase_speed: float = 3.0
 @export var patrol_speed: float = 1.95
@@ -1304,30 +1306,7 @@ func _move_body(movement: Vector3, delta: float) -> void:
 	velocity.z = movement.z * speed
 	velocity.y = minf(velocity.y, 0.0) - gravity * delta
 	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
-	if is_on_floor() and not motion.is_zero_approx():
-		_step_up(motion)
+	var stepped := _steps.climb(self, motion, STEP_HEIGHT)
 	move_and_slide()
-
-
-func _step_up(motion: Vector3) -> void:
-	if not test_move(global_transform, motion):
-		return
-	var lift := Vector3.UP * STEP_HEIGHT
-	if test_move(global_transform, lift):
-		return
-
-	var forward := motion.normalized() * 0.20
-	var raised := global_transform.translated(lift)
-	if test_move(raised, forward):
-		return
-
-	var landing := raised.translated(forward)
-	var floor_hit := KinematicCollision3D.new()
-	if not test_move(landing, -lift, floor_hit):
-		return
-	if floor_hit.get_normal().dot(Vector3.UP) < cos(floor_max_angle):
-		return
-
-	var step := (lift + floor_hit.get_travel()).y
-	if step > 0.02:
-		global_position += forward + Vector3.UP * (step + safe_margin)
+	if stepped > 0.0:
+		apply_floor_snap()

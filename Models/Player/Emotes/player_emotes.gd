@@ -6,7 +6,7 @@ const REST := Vector3(-0.30, -0.56, -0.44)
 const RELAXED := [Vector3(0.18, 0.28, 0.16), Vector3(0.14, 0.24, 0.15), Vector3(0.10, 0.18, 0.10), Vector3(0.08, 0.16, 0.10), Vector3(0.16, 0.12, 0.08)]
 # Little, ring, middle, index, thumb. Each entry contains the three joint bends.
 const LIKE := [Vector3(1.12, 1.58, 0.90), Vector3(1.15, 1.62, 0.92), Vector3(1.12, 1.60, 0.88), Vector3(1.08, 1.54, 0.82), Vector3(0.03, 0.08, 0.04)]
-const MIDDLE := [Vector3(1.06, 1.62, 0.95), Vector3(1.10, 1.65, 0.92), Vector3(0.04, 0.04, 0.06), Vector3(1.10, 1.60, 0.90), Vector3(0.12, 0.18, 0.12)]
+const MIDDLE := [Vector3(1.06, 1.62, 0.95), Vector3(1.10, 1.65, 0.92), Vector3(0.04, 0.04, 0.06), Vector3(1.10, 1.60, 0.90), Vector3(0.69, 0.73, 0.45)]
 const SMOKE := [Vector3(0.73, 0.91, 0.58), Vector3(0.64, 0.86, 0.46), Vector3(0.17, 0.26, 0.14), Vector3(0.12, 0.23, 0.11), Vector3(0.30, 0.37, 0.16)]
 const PACK_GRIP := [Vector3(0.54, 0.79, 0.42), Vector3(0.49, 0.75, 0.40), Vector3(0.44, 0.72, 0.37), Vector3(0.38, 0.61, 0.35), Vector3(0.43, 0.35, 0.17)]
 const HANDLE_GRIP := [Vector3(0.72, 0.92, 0.48), Vector3(0.66, 0.90, 0.52), Vector3(0.60, 0.84, 0.53), Vector3(0.49, 0.78, 0.46), Vector3(0.47, 0.36, 0.20)]
@@ -14,6 +14,7 @@ const HANDLE_GRIP := [Vector3(0.72, 0.92, 0.48), Vector3(0.66, 0.90, 0.52), Vect
 @onready var hand: Node3D = $Hand
 @onready var fill: OmniLight3D = $EmoteFill
 @onready var caretaker: Node3D = owner.get_node("Caretaker")
+@onready var hammer: Node3D = get_parent().get_node("HammerPivot")
 @onready var skeleton: Skeleton3D = $Hand/Anatomy.find_children("*", "Skeleton3D", true, false)[0]
 @onready var pack: Node3D = $Hand/Pack
 @onready var cigarette: Node3D = $Hand/Cigarette
@@ -31,6 +32,7 @@ var right_sleeve: MeshInstance3D
 var pose: Array = RELAXED.duplicate()
 var thumb_swing := 0.0
 var right_borrowed := false
+var is_gripping_hammer := false
 var flame_time := 0.0
 var mental_health_reward := 0.0
 
@@ -60,11 +62,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match event.physical_keycode:
 		KEY_F1:
-			mental_health_reward = 0.1
-			_gesture(LIKE, 0.85, (Basis(Vector3.BACK, deg_to_rad(-90.0)) * Basis.from_euler(Vector3(0.10, -0.45, 0.0))).get_euler())
+			caretaker.broadcast_action(&"like")
+			_gesture(LIKE, 0.64, Vector3(-0.24, -0.42, -1.22))
 		KEY_F2:
-			mental_health_reward = -0.1
-			_gesture(MIDDLE, 0.08, Vector3(0.08, -0.48, -0.55))
+			caretaker.broadcast_action(&"middle")
+			_gesture(MIDDLE, -0.93, Vector3(-0.12, -0.38, -0.26))
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 			var slot: int = event.physical_keycode - KEY_1
 			if not smoke_from_slot(slot):
@@ -109,6 +111,17 @@ func _reach_handle(pivot: Node3D, contact: Vector3, start: Transform3D, weight: 
 
 
 func _process(delta: float) -> void:
+	if hammer.visible != is_gripping_hammer:
+		is_gripping_hammer = hammer.visible
+		if is_gripping_hammer:
+			right_hand.show()
+			Arm.bend_fingers(right_skeleton, HANDLE_GRIP, -0.52)
+		elif not right_borrowed:
+			right_hand.hide()
+	if is_gripping_hammer:
+		var grip := global_transform.affine_inverse() * hammer.global_transform
+		right_hand.position = grip * Vector3(0.025, 0.078, -0.035)
+		right_hand.basis = grip.basis.orthonormalized() * Basis.from_euler(Vector3(0.0, 0.14, -0.72))
 	left_sleeve.visible = hand.visible
 	right_sleeve.visible = right_hand.visible
 	if hand.visible:
@@ -137,11 +150,10 @@ func _begin() -> void:
 
 func _gesture(target: Array, swing: float, rotation_target: Vector3) -> void:
 	_begin()
-	_move(hand, Vector3(-0.19, -0.235, -0.48), rotation_target, 0.36)
+	_move(hand, Vector3(-0.19, -0.24, -0.49), rotation_target, 0.32)
 	_animate_pose(target, swing, 0.30)
-	sequence.tween_interval(1.15)
-	_move(hand, Vector3(-0.185, -0.232, -0.478), rotation_target + Vector3(0.025, 0.035, 0.015), 0.25)
-	_lower()
+	sequence.tween_interval(0.74)
+	_move(hand, REST, Vector3(0.10, -0.3, -0.15), 0.40)
 
 
 func _smoke_cigarette() -> void:

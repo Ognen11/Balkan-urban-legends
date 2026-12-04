@@ -1,7 +1,7 @@
 extends Node3D
 
 @export_group("Creature Surface")
-@export var detail_normal_strength := 0.62
+@export var detail_normal_strength := 0.85
 @export var skin_scattering := 0.20
 @export var milk_eye_emission := 0.17
 @export var scattering_distance := 9.0
@@ -9,18 +9,11 @@ extends Node3D
 var skin: StandardMaterial3D
 
 
+const SkinNormals := preload("res://Models/BabaRoga/weathered_skin_normal.res")
+const SkinRoughness := preload("res://Models/BabaRoga/weathered_skin_roughness.res")
+
+
 func configure(model: Node3D) -> void:
-	var skin_noise := FastNoiseLite.new()
-	skin_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
-	skin_noise.frequency = 0.11
-	skin_noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-	var normal_map := NoiseTexture2D.new()
-	normal_map.width = 128
-	normal_map.height = 128
-	normal_map.seamless = true
-	normal_map.as_normal_map = true
-	normal_map.bump_strength = 3.4
-	normal_map.noise = skin_noise
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		for index in mesh.mesh.get_surface_count():
@@ -32,10 +25,11 @@ func configure(model: Node3D) -> void:
 				"WeatheredSkin":
 					skin = base.duplicate() as StandardMaterial3D
 					skin.albedo_color *= Color(0.94, 0.98, 0.90)
-					if not skin.normal_texture:
-						skin.normal_enabled = true
-						skin.normal_texture = normal_map
-						skin.normal_scale = detail_normal_strength
+					skin.normal_enabled = true
+					skin.normal_texture = SkinNormals
+					skin.normal_scale = detail_normal_strength
+					skin.roughness = 0.90
+					skin.roughness_texture = SkinRoughness
 					skin.subsurf_scatter_strength = skin_scattering
 					skin.rim_enabled = true
 					skin.rim = 0.32

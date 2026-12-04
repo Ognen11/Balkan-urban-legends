@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cet4l1uwv1sr8" path="res://Models/Player/player_appearance.gd" id="Appearance"]
+[ext_resource type="PackedScene" uid="uid://byrof12v5trco" path="res://Models/Player/Caretaker.glb" id="Character"]
+[ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
+
+[sub_resource type="SceneReplicationConfig" id="LocomotionReplication"]
+properties/0/path = NodePath(".:observed_speed")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:observed_sprint")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:observed_crouch")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:hammer_equipped")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:observed_transform")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath(".:headlamp_mode")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+properties/6/path = NodePath(".:headlamp_pitch")
+properties/6/spawn = true
+properties/6/replication_mode = 1
+
+[node name="Caretaker" type="Node3D" unique_id=813231689]
+script = ExtResource("Appearance")
+
+[node name="PoseSync" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.05
+replication_config = SubResource("LocomotionReplication")
+
+[node name="Model" parent="." unique_id=77249576 instance=ExtResource("Character")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -0.9962, 0)
+
+[node name="FlashlightMount" type="Node3D" parent="." unique_id=1477357510]
+
+[node name="Flashlight" parent="FlashlightMount" unique_id=425905249 instance=ExtResource("Torch")]
+visible = false
+
+[node name="Beam" type="SpotLight3D" parent="FlashlightMount/Flashlight" unique_id=530715515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 0.051, -0.164)
+visible = false
+light_color = Color(1, 0.94, 0.82, 1)
+shadow_enabled = true

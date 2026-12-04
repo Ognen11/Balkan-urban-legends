@@ -1,14 +1,19 @@
 extends Node3D
 
 const WOOD := preload("res://SFX/BabaRogaSFX/footsteps_wood.mp3")
-const OUTSIDE := preload("res://SFX/BabaRogaSFX/footsteps_outside.mp3")
-const BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
+const STEP_STREAMS := {
+	&"wood": preload("res://SFX/Footsteps/wood.res"),
+	&"stone": preload("res://SFX/Footsteps/stone.res"),
+	&"gravel": preload("res://SFX/Footsteps/gravel.res"),
+	&"grass": preload("res://SFX/Footsteps/grass.res"),
+	&"dirt": preload("res://SFX/Footsteps/dirt.res"),
+}
+const BREATH := preload("res://SFX/player_exertion.res")
 const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
 const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23, "Street": 0.14}
 const Tones := preload("res://SFX/ambience_tones.gd")
-const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 
 @export_group("House Ambience")
 @export var hush_radius := 10.0
@@ -24,24 +29,22 @@ const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 @onready var player := get_parent() as CharacterBody3D
 var listener: Camera3D
 var house: Node3D
+var city: Node3D
 var street_pilot: Node3D
 var witch: CharacterBody3D
 var drekavac: CharacterBody3D
 var terrain_data: Object
+var terrain_surfaces: Array[StringName] = []
 var emitters: Dictionary = {}
 var footsteps: AudioStreamPlayer3D
 var monster_steps: AudioStreamPlayer3D
-var breathing: AudioStreamPlayer3D
+var breathing: AudioStreamPlayer
 var music: AudioStreamPlayer
 var step_distance := 0.0
-var last_step := -1
-var step_left := 0.0
-var step_gain := -9.0
 var monster_step_left := 0.0
-var monster_step_sample := -1
 var acoustics_left := 0.0
 var ambience_left := 8.0
-var breath_left := 0.0
+var exertion := 0.0
 var last_position := Vector3.INF
 var bed: AudioStreamPlayer3D
 var pulse: AudioStreamPlayer
@@ -62,12 +65,16 @@ func _setup() -> void:
 	var scene := get_tree().current_scene
 	listener = player.camera
 	house = scene.get_node_or_null("BabaRogasHouse") as Node3D
+	city = scene as Node3D if scene.is_in_group("city_level") else null
 	street_pilot = get_tree().get_first_node_in_group(&"residential_street_pilot") as Node3D
 	witch = get_tree().get_first_node_in_group("baba_roga") as CharacterBody3D
 	drekavac = scene.get_node_or_null("DrekavacCreature") as CharacterBody3D
-	var terrain := scene.get_node_or_null("Terrain3D")
+	var terrain := scene.get_node_or_null("Terrain3D") as Terrain3D
 	if terrain:
-		terrain_data = terrain.get("data")
+		terrain_data = terrain.data
+		if terrain.assets:
+			for texture in terrain.assets.texture_list:
+				terrain_surfaces.append(_terrain_surface(texture.name.to_lower()) if texture else &"dirt")
 	for category in CATEGORIES:
 		_bus(category, &"Master")
 	for source: AudioStreamPlayer3D in scene.find_children("*", "AudioStreamPlayer3D", true, false):
@@ -76,9 +83,11 @@ func _setup() -> void:
 	footsteps = _emitter(self, &"SFX", 1.4, 14.0)
 	if is_instance_valid(witch):
 		monster_steps = _emitter(witch, &"Voice/Monster", 2.2, 20.0)
-	breathing = _emitter(self, &"SFX", 1.0, 5.0)
+	breathing = AudioStreamPlayer.new()
+	breathing.bus = &"SFX"
 	breathing.stream = BREATH
-	breathing.position.y = 0.65
+	breathing.volume_db = -60.0
+	add_child(breathing)
 	bed = _emitter(self, &"Ambience", 8.0, 56.0)
 	bed.top_level = true
 	bed.global_position = player.global_position + Vector3(5, 3, -5)
@@ -119,11 +128,7 @@ func _physics_process(delta: float) -> void:
 				emitters.erase(source)
 			elif source.playing:
 				_update_source(source)
-	breath_left = maxf(0.0, breath_left - delta)
-	if player.is_on_floor() and player.velocity.slide(Vector3.UP).length() > player.walk_speed * 1.2 and breath_left == 0.0:
-		breath_left = 5.0
-		breathing.volume_db = -17.0
-		breathing.play()
+	_update_breathing(delta)
 	var on_pilot_street: bool = street_pilot and street_pilot.contains(listener.global_position)
 	ambience_left -= delta
 	if ambience_left <= 0.0:
@@ -302,41 +307,52 @@ func _update_source(source: AudioStreamPlayer3D) -> void:
 
 func _update_steps(delta: float) -> void:
 	var point := player.global_position
-	var traveled := point.distance_to(last_position)
+	var traveled := (point - last_position).slide(Vector3.UP).length() if last_position.is_finite() else 0.0
 	last_position = point
-	step_left = maxf(0.0, step_left - delta)
-	if step_left == 0.0 and footsteps.playing:
-		footsteps.stop()
-	elif step_left < 0.07 and footsteps.playing:
-		footsteps.volume_db = step_gain - (1.0 - step_left / 0.07) * 19.0
-	if not player.is_on_floor() or traveled > 1.0 or player.velocity.slide(Vector3.UP).length_squared() < 0.7:
+	if not player.is_gameplay_input_available() or not player.is_on_floor() or traveled > 0.50:
+		step_distance = 0.0
 		return
-	var running: bool = player.velocity.slide(Vector3.UP).length() > player.walk_speed * 1.2
+	if traveled < 0.003:
+		step_distance = move_toward(step_distance, 0.0, delta * 1.7)
+		return
+	var running: bool = player.is_sprinting
+	var crouched: bool = player.is_crouching
+	var stride := 1.75 if running else (0.73 if crouched else 1.21)
 	step_distance += traveled
-	if step_distance < (1.75 if running else 1.42):
+	if step_distance < stride:
 		return
-	step_distance = 0.0
+	step_distance -= stride
 	var surface := _surface(point - Vector3.UP)
-	var clip := WOOD if surface == &"wood" else OUTSIDE
-	var sample := (last_step + randi_range(1, OFFSETS.size() - 1)) % OFFSETS.size()
-	last_step = sample
-	footsteps.stream = clip
-	footsteps.pitch_scale = randf_range(0.93, 1.07) * (1.24 if surface == &"stone" else (0.82 if surface == &"grass" else 1.0))
-	step_gain = randf_range(-13.0, -10.0) + (3.0 if running else 0.0)
-	footsteps.volume_db = step_gain
+	var clip: AudioStream = STEP_STREAMS[surface]
+	if footsteps.stream != clip:
+		footsteps.stream = clip
+	footsteps.pitch_scale = 1.10 if running else (0.92 if crouched else 1.0)
+	footsteps.volume_db = -22.0 + (3.0 if running else (-4.0 if crouched else 0.0))
+	footsteps.position.y = -0.75
 	footsteps.attenuation_filter_cutoff_hz = 2600.0 if surface == &"grass" else 8500.0
 	_update_source(footsteps)
-	footsteps.play(OFFSETS[sample])
-	step_left = 0.30
-	report_noise(point, 19.0 if running else 6.0)
+	footsteps.play()
+	report_noise(point, 19.0 if running else (3.5 if crouched else 6.0))
+
+
+func _update_breathing(delta: float) -> void:
+	var running: bool = player.is_sprinting and player.get_real_velocity().length_squared() > 18.0
+	exertion = move_toward(exertion, 1.0 if running else 0.0, delta * (0.44 if running else 0.19))
+	var active: bool = (not bite_muted and not is_instance_valid(player.captor) and player.oxygen >= player.MAX_OXYGEN
+		and not player.is_hiding())
+	var gain := lerpf(-50.0, -26.0, smoothstep(0.13, 0.87, exertion)) if active else -60.0
+	breathing.volume_db = move_toward(breathing.volume_db, gain, delta * 20.0)
+	if active and exertion > 0.26 and not breathing.playing:
+		breathing.pitch_scale = randf_range(0.91, 1.00)
+		breathing.play()
+	elif breathing.playing and breathing.volume_db <= -48.0:
+		breathing.stop()
 
 
 func _update_monster_steps(delta: float) -> void:
 	if not is_instance_valid(monster_steps):
 		return
 	monster_step_left -= delta
-	if monster_steps.playing and monster_step_left < 0.18:
-		monster_steps.stop()
 	if monster_step_left > 0.0 or not witch.is_on_floor() or not witch.is_in_group("baba_roga"):
 		return
 	if listener.global_position.distance_squared_to(witch.global_position) > 20.0 * 20.0:
@@ -345,12 +361,13 @@ func _update_monster_steps(delta: float) -> void:
 	if speed < 0.55:
 		return
 	var surface := _surface(witch.global_position)
-	monster_step_sample = (monster_step_sample + randi_range(1, OFFSETS.size() - 1)) % OFFSETS.size()
-	monster_steps.stream = WOOD if surface == &"wood" else OUTSIDE
+	var clip: AudioStream = STEP_STREAMS[surface]
+	if monster_steps.stream != clip:
+		monster_steps.stream = clip
 	monster_steps.pitch_scale = randf_range(0.64, 0.78)
 	monster_steps.volume_db = randf_range(-15.0, -11.5)
 	_update_source(monster_steps)
-	monster_steps.play(OFFSETS[monster_step_sample])
+	monster_steps.play()
 	monster_step_left = clampf(1.35 / speed, 0.35, 0.80)
 
 
@@ -360,13 +377,44 @@ func _surface(point: Vector3) -> StringName:
 			return &"stone"
 		"Hallway", "SmallRoom", "Bedroom":
 			return &"wood"
-	if terrain_data and terrain_data.has_method("get_texture_id"):
-		var texture: Vector3 = terrain_data.call("get_texture_id", point)
+	var ground := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.42,
+		point - Vector3.UP * 0.48, 1, [player.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(ground)
+	var collider := hit.get("collider") as Node
+	if collider:
+		var override: StringName = collider.get_meta(&"footstep_surface", &"")
+		if STEP_STREAMS.has(override):
+			return override
+		var names := str(collider.name).to_lower()
+		if collider is CollisionObject3D:
+			var shape := collider.shape_owner_get_owner(collider.shape_find_owner(hit["shape"])) as Node
+			if shape:
+				var shape_name := str(shape.name).to_lower()
+				if shape_name.ends_with("_floor") and collider.get_parent().has_meta(&"wood_room_floors"):
+					return &"wood"
+				names += " " + shape_name
+		if "wood" in names or "plank" in names or "trunk" in names:
+			return &"wood"
+		if collider.name == &"WalkableSurfaces":
+			return &"stone"
+	if city and city.building_at(point):
+		return &"stone"
+	if terrain_data:
+		var texture: Vector3 = terrain_data.get_texture_id(hit.get("position", point))
 		if texture.is_finite():
-			if int(texture.x) == 1:
-				return &"grass"
-			if int(texture.x) == 2:
-				return &"stone"
+			var index := int(texture.y if texture.z > 0.5 else texture.x)
+			if index >= 0 and index < terrain_surfaces.size():
+				return terrain_surfaces[index]
+	return &"dirt"
+
+
+func _terrain_surface(label: String) -> StringName:
+	if "gravel" in label or "gray rocks" in label or "gray_rocks" in label:
+		return &"gravel"
+	if "grass" in label:
+		return &"grass"
+	if "asphalt" in label or "rock face" in label or "rock_face" in label:
+		return &"stone"
 	return &"dirt"
 
 

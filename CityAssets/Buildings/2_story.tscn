@@ -463,9 +463,6 @@ size = Vector3(3, 0.2, 1.65)
 [sub_resource type="BoxShape3D" id="BoxShape3D_0cf1c"]
 size = Vector3(3, 0.2, 6.15)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_nue40"]
-size = Vector3(1.343, 0.26875, 0.3)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_axjom"]
 size = Vector3(2.8, 0.2, 1.68)
 
@@ -491,6 +488,12 @@ uv1_triplanar = true
 [sub_resource type="BoxMesh" id="BoxMesh_cfg0u"]
 material = SubResource("StandardMaterial3D_mmq5e")
 size = Vector3(3, 0.2, 12)
+
+[sub_resource type="ConvexPolygonShape3D" id="Flight_1"]
+points = PackedVector3Array(-0.6715, 0, 0.012, 0.6715, 0, 0.012, -0.6715, 1.47, -2.412, 0.6715, 1.47, -2.412, -0.6715, -0.17, 0.012, 0.6715, -0.17, 0.012, -0.6715, 1.3, -2.412, 0.6715, 1.3, -2.412)
+
+[sub_resource type="ConvexPolygonShape3D" id="Flight_2"]
+points = PackedVector3Array(-0.6715, 0, -0.012, 0.6715, 0, -0.012, -0.6715, 1.47, 2.412, 0.6715, 1.47, 2.412, -0.6715, -0.17, -0.012, 0.6715, -0.17, -0.012, -0.6715, 1.3, 2.412, 0.6715, 1.3, 2.412)
 
 [node name="2_Story" type="Node3D" unique_id=600081098]
 
@@ -1117,69 +1120,13 @@ shape = SubResource("BoxShape3D_y6cvn")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.4692856e-09, 5.6, -6.076)
 shape = SubResource("BoxShape3D_lcqbu")
 
-[node name="Switchback_01_UpWest_01" type="CollisionShape3D" parent="Collisions" unique_id=1892800009]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 0.109375, -7.95)
-shape = SubResource("BoxShape3D_nue40")
+[node name="Switchback_01_UpWest_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(-0.7235, 0.06, -7.8)
+shape = SubResource("Flight_1")
 
-[node name="Switchback_01_UpEast_01" type="CollisionShape3D" parent="Collisions" unique_id=1665497371]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 1.579375, -10.05)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_02" type="CollisionShape3D" parent="Collisions" unique_id=1536791653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 0.293125, -8.25)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_02" type="CollisionShape3D" parent="Collisions" unique_id=568585959]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 1.763125, -9.75)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_03" type="CollisionShape3D" parent="Collisions" unique_id=250445484]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 0.476875, -8.55)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_03" type="CollisionShape3D" parent="Collisions" unique_id=1939847202]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 1.946875, -9.45)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_04" type="CollisionShape3D" parent="Collisions" unique_id=1129515094]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 0.660625, -8.85)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_04" type="CollisionShape3D" parent="Collisions" unique_id=480292615]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 2.130625, -9.15)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_05" type="CollisionShape3D" parent="Collisions" unique_id=839540079]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 0.844375, -9.15)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_05" type="CollisionShape3D" parent="Collisions" unique_id=497149803]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 2.314375, -8.85)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_06" type="CollisionShape3D" parent="Collisions" unique_id=1846819842]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 1.028125, -9.45)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_06" type="CollisionShape3D" parent="Collisions" unique_id=201533915]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 2.498125, -8.55)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_07" type="CollisionShape3D" parent="Collisions" unique_id=1261754726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 1.211875, -9.75)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_07" type="CollisionShape3D" parent="Collisions" unique_id=1355107535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 2.681875, -8.25)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpWest_08" type="CollisionShape3D" parent="Collisions" unique_id=1333733959]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7235, 1.395625, -10.05)
-shape = SubResource("BoxShape3D_nue40")
-
-[node name="Switchback_01_UpEast_08" type="CollisionShape3D" parent="Collisions" unique_id=275070117]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7235, 2.865625, -7.95)
-shape = SubResource("BoxShape3D_nue40")
+[node name="Switchback_01_UpEast_WalkableFlight" type="CollisionShape3D" parent="Collisions"]
+position = Vector3(0.7235, 1.53, -10.2)
+shape = SubResource("Flight_2")
 
 [node name="Switchback_01_HalfLanding" type="CollisionShape3D" parent="Collisions" unique_id=1939612668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.43, -11.04)

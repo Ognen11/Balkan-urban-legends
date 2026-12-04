@@ -1,37 +1,36 @@
 extends Node3D
 
 const CityGreenery = preload("res://Models/SerbianDancingLady/city_greenery.gd")
-const WardSurface = preload("res://Models/Buildings/Hospital/ward_surface.gdshader")
 const LastDanceEnding = preload("res://UI/last_dance_ending.tscn")
+const Apparition = preload("res://Models/SerbianDancingLady/lady_apparition.gd")
 const BUILDING_BARRIER := 1 << 17
+const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
-const HospitalFern := preload("res://Models/polyhaven/fern_02/fern_02_1k.gltf")
-const PlanterStone := preload("res://materials/weathered_wall_stone.tres")
+const HOSPITAL_EXTERIOR_LAYER := 1 << 12
+const HALL_APPARITION_LAYER := 1 << 13
+const HALL_EXIT := AABB(Vector3(-10.8, 3.45, -7.9), Vector3(8.5, 1.5, 1.38))
+const HALL_APPARITION_POINT := Vector3(4.7, 3.04, -7.05)
+const NO_STREET_CELL := Vector2i(10000, 10000)
 
 var _buildings: Dictionary[Node3D, AABB] = {}
 @onready var _player: CharacterBody3D = $CharacterBody3D2
 var _streets := AStarGrid2D.new()
 var _gramophone_total := 0
 var _gramophones_broken := 0
+var _hall_scare_pending := false
+@onready var _scare_building: Node3D = $Apartments3Story
 var dance_photo: Texture2D
 var level_finished := false
-
-
-func _enter_tree() -> void:
-	# The autoload already carries the run inventory through scene changes.
-	if OS.is_debug_build():
-		if AdventureInventory.find(&"cigarette_box") < 0:
-			AdventureInventory.take(&"cigarette_box", "Cigarettes")
-		if not AdventureInventory.has_flashlight:
-			AdventureInventory.take(&"flashlight", "Flashlight")
 
 
 func _ready() -> void:
 	var night: Environment = $WorldEnvironment.environment
 	night.adjustment_saturation = 0.92
 	night.adjustment_contrast = 1.03
-	_dress_hospital_entry()
-	_streets.region = Rect2i(-99, -99, 199, 199)
+	var fence := $CityFencePerimeter
+	var northwest := Vector2i(ceili(fence.get_node("West").position.x), ceili(fence.get_node("North").position.z))
+	var southeast := Vector2i(floori(fence.get_node("East").position.x), floori(fence.get_node("South").position.z))
+	_streets.region = Rect2i(northwest, southeast - northwest + Vector2i.ONE)
 	_streets.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_streets.update()
 	# Block the Lady at the footprint even when a physical door is open.
@@ -62,7 +61,9 @@ func _ready() -> void:
 			_block_street(bounds.grow(0.42))
 	add_child(barriers)
 	$CharacterBody3D.collision_mask |= BUILDING_BARRIER
-	for vehicle: StaticBody3D in $ParkedVehicles.get_children():
+	for vehicle: StaticBody3D in $ParkedVehicles.get_children() + get_tree().get_nodes_in_group(&"ambulance"):
+		if not is_ancestor_of(vehicle):
+			continue
 		var body: CollisionShape3D = vehicle.get_node("BodyCollision")
 		var size: Vector3 = body.shape.size
 		_block_street((body.global_transform * AABB(-size * 0.5, size)).grow(0.39))
@@ -72,6 +73,11 @@ func _ready() -> void:
 		if _streets.region.has_point(cell):
 			_streets.set_point_solid(cell)
 
+	var greenery := CityGreenery.new()
+	greenery.name = "StreetGreenery"
+	add_child(greenery)
+	greenery.populate(self)
+
 	var lady: CharacterBody3D = $CharacterBody3D
 	var player_center := Vector2(_player.global_position.x, _player.global_position.z)
 	var spawn_direction := Vector2(lady.global_position.x, lady.global_position.z) - player_center
@@ -80,11 +86,9 @@ func _ready() -> void:
 		lady.global_position = lady_start
 		lady.reset_physics_interpolation()
 
-	var greenery := CityGreenery.new()
-	greenery.name = "StreetGreenery"
-	add_child(greenery)
-	greenery.populate(self)
-	_prepare_hospital()
+	_prepare_building_lighting()
+	var scare_gramophone := _scare_building.get_node(^"EmptyInterior/Level_02/Apartment_04/GramophoneTable")
+	scare_gramophone.instrument_broken.connect(_arm_hall_scare)
 	for gramophone in get_tree().get_nodes_in_group("gramophone"):
 		if is_ancestor_of(gramophone):
 			_gramophone_total += 1
@@ -96,7 +100,7 @@ func _ready() -> void:
 
 
 func _on_objective_item_added(item_id: StringName) -> void:
-	if item_id in [&"sledgehammer", &"patient_list"]:
+	if item_id in [&"headlamp", &"sledgehammer", &"patient_list"]:
 		_update_objective()
 
 
@@ -114,12 +118,14 @@ func _show_gramophone_progress() -> void:
 
 
 func _update_objective() -> void:
-	if not _player.has_inventory_item(&"sledgehammer"):
+	if not _player.has_inventory_item(&"headlamp"):
+		_player.set_objective_text("Find the headlamp", -1.0, "Hint: Restaurant, next to the sledgehammer")
+	elif not _player.has_inventory_item(&"sledgehammer"):
 		_player.set_objective_text("Find a sledgehammer", -1.0, "Hint: Restaurant")
 	elif _gramophones_broken < _gramophone_total:
 		_show_gramophone_progress()
 	elif not AdventureInventory.quest_complete(&"patient_list"):
-		_player.set_objective_text("Find the hospital patient list", -1.0, "Hint: Bring a flashlight")
+		_player.set_objective_text("Find the hospital patient list", -1.0, "Hint: Use the headlamp")
 	elif not dance_photo:
 		var camera_key: String = _player.control_key_label(&"camera_mode", "C")
 		_player.set_objective_text("The Last Dance", -1.0, "Photograph her dancing from a window.\n%s opens the camera." % camera_key)
@@ -154,32 +160,74 @@ func finish_last_dance() -> void:
 func _physics_process(_delta: float) -> void:
 	var in_hospital := building_at(_player.global_position - Vector3.UP) == $Hospital
 	_player.set_location_blur(0.18 if in_hospital else 0.0)
+	if _hall_scare_pending:
+		_try_hall_scare()
 
 
-func _prepare_hospital() -> void:
+func _arm_hall_scare() -> void:
+	_hall_scare_pending = true
+
+
+func _try_hall_scare() -> void:
+	if not HALL_EXIT.has_point(_scare_building.to_local(_player.global_position)):
+		return
+	var camera: Camera3D = _player.camera
+	var target := _scare_building.to_global(HALL_APPARITION_POINT + Vector3.UP * 1.43)
+	if not camera.current or not camera.is_position_in_frustum(target):
+		return
+	var ray := PhysicsRayQueryParameters3D.create(camera.global_position, target, 1, [_player.get_rid()])
+	if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		return
+	_hall_scare_pending = false
+	Apparition.appear(_scare_building, HALL_APPARITION_POINT, -PI * 0.5, HALL_APPARITION_LAYER)
+
+
+func _prepare_building_lighting() -> void:
+	var interior_layers := CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER
 	for light: Light3D in find_children("*", "Light3D", true, false):
 		if light.is_in_group("hospital_interior_light"):
 			light.light_cull_mask = HOSPITAL_INTERIOR_LAYER
-		elif light != _player.flashlight:
-			light.light_cull_mask &= ~HOSPITAL_INTERIOR_LAYER
-	_player.flashlight.light_cull_mask |= HOSPITAL_INTERIOR_LAYER
+		elif light.is_in_group("hospital_facade_light"):
+			light.light_cull_mask = HOSPITAL_EXTERIOR_LAYER
+		elif light.is_in_group("restaurant_pickup_light"):
+			light.light_cull_mask = CITY_INTERIOR_LAYER
+		elif light != _player.flashlight and not light.is_in_group("remote_headlamp_beam"):
+			light.light_cull_mask &= ~(interior_layers | HALL_APPARITION_LAYER)
+	_player.flashlight.light_cull_mask |= interior_layers
 	var dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D] = {}
-	for section: Node3D in [$Hospital/EmptyInterior, $Hospital/Hallway, $Hospital/Doors]:
-		for geometry: GeometryInstance3D in section.find_children("*", "GeometryInstance3D", true, false):
-			if $Hospital/Doors/FrontEntrance.is_ancestor_of(geometry):
+	var split_facades: Dictionary[Mesh, Array] = {}
+	for building: Node3D in _buildings:
+		var layer := HOSPITAL_INTERIOR_LAYER if building == $Hospital else CITY_INTERIOR_LAYER
+		var front_entrance := building.get_node_or_null(^"Doors/FrontEntrance")
+		for path: NodePath in [^"EmptyInterior", ^"EnterableApartment", ^"Furnishings", ^"Hallway", ^"Doors", ^"SledgehammerPickup"]:
+			var section := building.get_node_or_null(path)
+			if not section:
 				continue
-			geometry.layers = HOSPITAL_INTERIOR_LAYER
-			geometry.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-			if geometry.material_override:
-				geometry.material_override = _hospital_material(geometry.material_override, dark_materials)
-			elif geometry is MeshInstance3D and geometry.mesh:
-				for surface in geometry.mesh.get_surface_count():
-					var material: Material = geometry.get_active_material(surface)
-					geometry.set_surface_override_material(surface, _hospital_material(material, dark_materials))
-	_isolate_hospital_facade_interior()
+			for geometry: GeometryInstance3D in section.find_children("*", "GeometryInstance3D", true, false):
+				if front_entrance and front_entrance.is_ancestor_of(geometry):
+					continue
+				_darken_geometry(geometry, layer, dark_materials)
+		for facade: MeshInstance3D in building.get_node(^"Exterior").find_children("*", "MeshInstance3D", true, false):
+			if facade.name == &"InteriorPlaster":
+				_darken_geometry(facade, layer, dark_materials)
+			else:
+				_isolate_facade_interior(facade, layer, split_facades, dark_materials)
+				if building == $Hospital and facade.layers != HOSPITAL_INTERIOR_LAYER:
+					facade.layers = HOSPITAL_EXTERIOR_LAYER
 
 
-func _hospital_material(material: Material, dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D]) -> Material:
+func _darken_geometry(geometry: GeometryInstance3D, layer: int, dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D]) -> void:
+	geometry.layers = layer
+	geometry.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	if geometry.material_override:
+		geometry.material_override = _interior_material(geometry.material_override, dark_materials)
+	elif geometry is MeshInstance3D and geometry.mesh:
+		for surface in geometry.mesh.get_surface_count():
+			var material: Material = geometry.get_active_material(surface)
+			geometry.set_surface_override_material(surface, _interior_material(material, dark_materials))
+
+
+func _interior_material(material: Material, dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D]) -> Material:
 	var base := material as BaseMaterial3D
 	if not base:
 		return material
@@ -191,38 +239,56 @@ func _hospital_material(material: Material, dark_materials: Dictionary[BaseMater
 	return dark_materials[base]
 
 
-func _isolate_hospital_facade_interior() -> void:
-	# The window modules share a mesh with separate inside and outside surfaces.
-	var inner_meshes: Dictionary[Mesh, ArrayMesh] = {}
-	var outer_meshes: Dictionary[Mesh, ArrayMesh] = {}
-	for facade: MeshInstance3D in $Hospital/Exterior.find_children("*", "MeshInstance3D", true, false):
-		var source := facade.mesh
-		if not source or source.get_surface_count() < 2:
-			continue
-		var paint := facade.get_active_material(0) as ShaderMaterial
-		if not paint or paint.shader != WardSurface:
-			continue
-		if not inner_meshes.has(source):
-			var inner := ArrayMesh.new()
-			var outer := ArrayMesh.new()
-			inner.add_surface_from_arrays(source.surface_get_primitive_type(0), source.surface_get_arrays(0))
-			for surface in range(1, source.get_surface_count()):
-				outer.add_surface_from_arrays(source.surface_get_primitive_type(surface), source.surface_get_arrays(surface))
-			inner_meshes[source] = inner
-			outer_meshes[source] = outer
-		var materials: Array[Material] = []
-		for surface in range(1, source.get_surface_count()):
-			materials.append(facade.get_active_material(surface))
-		var interior := MeshInstance3D.new()
-		interior.name = "InteriorWall"
-		interior.mesh = inner_meshes[source]
-		interior.material_override = paint
-		interior.layers = HOSPITAL_INTERIOR_LAYER
-		interior.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		facade.add_child(interior)
-		facade.mesh = outer_meshes[source]
-		for surface in materials.size():
-			facade.set_surface_override_material(surface, materials[surface])
+func _isolate_facade_interior(facade: MeshInstance3D, layer: int, split_facades: Dictionary[Mesh, Array],
+		dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D]) -> void:
+	# Downtown wall modules combine interior plaster and exterior masonry in one mesh.
+	var source := facade.mesh as ArrayMesh
+	if not source:
+		return
+	if not split_facades.has(source):
+		var inside: Array[int] = []
+		var outside: Array[int] = []
+		for surface in source.get_surface_count():
+			var material := source.surface_get_material(surface)
+			if material and material.resource_name.begins_with("MI_Interior"):
+				inside.append(surface)
+			else:
+				outside.append(surface)
+		if inside.is_empty() or outside.is_empty():
+			split_facades[source] = [inside, outside]
+		else:
+			split_facades[source] = [inside, outside, _mesh_without_surfaces(source, outside), _mesh_without_surfaces(source, inside)]
+	var parts := split_facades[source]
+	var inside: Array[int] = parts[0]
+	var outside: Array[int] = parts[1]
+	if inside.is_empty():
+		return
+	if outside.is_empty():
+		_darken_geometry(facade, layer, dark_materials)
+		return
+	var materials: Array[Material] = []
+	for surface in source.get_surface_count():
+		materials.append(facade.get_active_material(surface))
+	var interior := MeshInstance3D.new()
+	interior.name = "InteriorWall"
+	interior.mesh = parts[2]
+	interior.cast_shadow = facade.cast_shadow
+	for index in inside.size():
+		interior.set_surface_override_material(index, materials[inside[index]])
+	_darken_geometry(interior, layer, dark_materials)
+	facade.add_child(interior)
+	facade.material_override = null
+	facade.mesh = parts[3]
+	for index in outside.size():
+		facade.set_surface_override_material(index, materials[outside[index]])
+
+
+func _mesh_without_surfaces(source: ArrayMesh, surfaces: Array[int]) -> ArrayMesh:
+	var mesh := source.duplicate() as ArrayMesh
+	mesh.shadow_mesh = null
+	for index in range(surfaces.size() - 1, -1, -1):
+		mesh.surface_remove(surfaces[index])
+	return mesh
 
 
 func building_at(feet: Vector3) -> Node3D:
@@ -235,7 +301,7 @@ func building_at(feet: Vector3) -> Node3D:
 func nearby_street_point(center: Vector2, direction: Vector2, height: float) -> Vector3:
 	for angle in [0.0, -PI / 4.0, PI / 4.0, -PI / 2.0, PI / 2.0, -3.0 * PI / 4.0, 3.0 * PI / 4.0, PI]:
 		var bearing := direction.rotated(angle)
-		for radius in [18.0, 24.0, 12.0]:
+		for radius in [31.0, 38.0, 24.0, 18.0]:
 			var cell := _nearest_street(center + bearing * float(radius))
 			if _streets.region.has_point(cell):
 				return Vector3(cell.x, height, cell.y)
@@ -248,7 +314,7 @@ func street_step(from: Vector3, to: Vector3, excluded: Array[RID]) -> Vector3:
 		return to
 	var source := _nearest_street(Vector2(from.x, from.z))
 	var goal := _nearest_street(Vector2(to.x, to.z))
-	if source == Vector2i(-100, -100) or goal == Vector2i(-100, -100):
+	if source == NO_STREET_CELL or goal == NO_STREET_CELL:
 		return from
 	var path := _streets.get_point_path(source, goal)
 	for point in path:
@@ -268,7 +334,7 @@ func roof_throw_direction() -> Vector3:
 
 func _nearest_street(point: Vector2) -> Vector2i:
 	var center := Vector2i(point.round())
-	var closest := Vector2i(-100, -100)
+	var closest := NO_STREET_CELL
 	var distance := INF
 	for y in range(center.y - 2, center.y + 3):
 		for x in range(center.x - 2, center.x + 3):
@@ -280,29 +346,6 @@ func _nearest_street(point: Vector2) -> Vector2i:
 				closest = cell
 				distance = length_squared
 	return closest
-
-
-func _dress_hospital_entry() -> void:
-	var hospital := $Hospital as Node3D
-	var stone := BoxMesh.new()
-	stone.size = Vector3(1.25, 0.43, 0.58)
-	stone.material = PlanterStone
-	for side: float in [-1.0, 1.0]:
-		var planter := MeshInstance3D.new()
-		planter.name = "WestPlanter" if side < 0.0 else "EastPlanter"
-		planter.mesh = stone
-		planter.position = Vector3(side * 2.66, 0.215, 1.1)
-		planter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		planter.visibility_range_end = 65.0
-		hospital.add_child(planter)
-		var leaves := HospitalFern.instantiate() as Node3D
-		leaves.position = Vector3(0.0, 0.19, 0.0)
-		leaves.scale = Vector3.ONE * 0.68
-		leaves.rotation.y = side * 0.7
-		planter.add_child(leaves)
-		for mesh: MeshInstance3D in leaves.find_children("*", "MeshInstance3D", true, false):
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mesh.visibility_range_end = 65.0
 
 
 func _block_street(bounds: AABB) -> void:

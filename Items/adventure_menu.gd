@@ -127,7 +127,7 @@ func _build_quick_controls(controls: VBoxContainer) -> void:
 	flashlight_battery = BatteryBars.new()
 	flashlight_battery.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	flashlight_row.add_child(flashlight_battery)
-	if owner.permanent_flashlight:
+	if owner.unlimited_flashlight:
 		flashlight_battery.hide()
 		var unlimited := _label("∞", 24, Color.WHITE)
 		unlimited.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -183,8 +183,9 @@ func refresh_control_hints() -> void:
 		owner.control_key_label(&"move_right", "D"),
 	])
 	var move := "WASD" if "".join(move_keys) == "WASD" else " / ".join(move_keys)
-	control_hints.text = "%s - Use/Hide\n%s - Move\n%s - Jump" % [
+	control_hints.text = "%s - Use/Hide\n%s - Move\n%s - Jump\n%s - Crouch" % [
 		owner.control_key_label(&"interact", "E"), move, owner.control_key_label(&"jump", "Space"),
+		owner.control_key_label(&"crouch", "Ctrl"),
 	]
 
 
@@ -497,7 +498,7 @@ func update_slot_count(label: Label, entry: Dictionary) -> void:
 func refresh() -> void:
 	if slots.is_empty():
 		return
-	flashlight_row.visible = AdventureInventory.has_flashlight
+	flashlight_row.visible = owner.has_inventory_item(&"flashlight")
 	flashlight_battery.refresh()
 	if city_quest_label:
 		var objectives := PackedStringArray()

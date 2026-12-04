@@ -3,6 +3,8 @@ extends CharacterBody3D
 signal health_changed(current_health: int)
 
 const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn")
+const StepUp := preload("res://Models/step_up.gd")
+const FlashlightControl := preload("res://Models/Flashlight/flashlight.gd")
 
 const MAX_HEALTH := 100
 const LOW_MENTAL_HEALTH := 20.0
@@ -34,7 +36,7 @@ var struggle_drain_delay := 0.0
 var last_struggle_direction := 0
 const PICKUP_DISTANCE := 2.5
 
-@onready var flashlight: SpotLight3D = $Caretaker/FlashlightMount/Flashlight/Beam
+@onready var flashlight: SpotLight3D = get_node(^"Head/Beam" if uses_headlamp else ^"Caretaker/FlashlightMount/Flashlight/Beam")
 @onready var caretaker: Node3D = $Caretaker
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var camera_rest := camera.position
@@ -43,6 +45,7 @@ const PICKUP_DISTANCE := 2.5
 @onready var mental_health_blur: ShaderMaterial = $MentalHealthFX/Blur.material
 @onready var sighting_fx: CanvasLayer = $SightingFX
 @onready var sighting_blur: ShaderMaterial = $SightingFX/Blur.material
+@onready var motion_blur: ColorRect = $MotionBlur/Blur
 @onready var emotes: Node3D = $Head/Camera3D/Emotes
 @onready var hammer_pivot: Node3D = $Head/Camera3D/HammerPivot
 @onready var hammer_rest := hammer_pivot.rotation_degrees
@@ -72,12 +75,16 @@ const PICKUP_DISTANCE := 2.5
 @export var walk_speed: float = 4.0
 @export var sprint_speed: float = 7.0
 @export var sprint_duration: float = 8.0
-@export var jump_velocity: float = 4.5
+@export var jump_velocity: float = 3.35
 @export var mouse_sensitivity: float = 0.002
 var invert_mouse_y := false
 @export var ground_acceleration: float = 12.0
 @export var air_acceleration: float = 3.0
 @export var permanent_flashlight := false
+@export var uses_headlamp := false
+var unlimited_flashlight: bool:
+	get:
+		return permanent_flashlight or uses_headlamp
 @export_group("Potion Aim")
 ## Turn off to throw immediately on left-click without a trajectory guide.
 @export var show_potion_arc := true
@@ -114,8 +121,8 @@ var captured_fov := 75.0
 var capture_committed := false
 var scripted_capture := false
 var _roof_fall := false
-var _roof_fall_elapsed := 0.0
-var _roof_launch_yaw := 0.0
+var _roof_focus: Callable
+var _roof_fall_time := 0.0
 var _location_blur := 0.0
 var _hammer_swing: Tween
 var _sighting_point: Callable
@@ -129,9 +136,20 @@ var preview_projectile: Node3D
 var preview_node: MeshInstance3D
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-const STEP_HEIGHT := 0.3
+const STEP_HEIGHT := 0.32
+const CROUCH_DROP := 0.57
+@onready var body_collider: CollisionShape3D = $CollisionShape3D
+@onready var body_capsule := body_collider.shape as CapsuleShape3D
+@onready var standing_height := body_capsule.height
 @onready var head: Node3D = $Head
 @onready var standing_head_position := head.position
+var is_crouching := false
+var is_sprinting := false
+var _head_step_offset := 0.0
+var _turn_blur := Vector2.ZERO
+var _blur_velocity := Vector2.ZERO
+var _stand_probe := SphereShape3D.new()
+var _steps := StepUp.new()
 var sprint_energy := 1.0
 var exhausted := false
 var movement_phase := 0.0
@@ -142,11 +160,24 @@ var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
 var watching_witch := false
+var _has_witch := false
 var mental_health_damage_time := 0.0
 var mental_health_effect := 0.0
 var oxygen := MAX_OXYGEN
 var breath_held_time := 0.0
 var drowning_time := 0.0
+
+
+func _enter_tree() -> void:
+	var beam: SpotLight3D = get_node(^"Caretaker/FlashlightMount/Flashlight/Beam")
+	beam.set_script(FlashlightControl)
+	beam.player = self
+	if uses_headlamp:
+		beam.owner = null
+		beam.reparent($Head, false)
+		beam.position = Vector3(0, 0.12, -0.11)
+		beam.shadow_caster_mask &= ~2
+	beam.add_to_group("player_flashlight")
 
 
 func _ready() -> void:
@@ -157,11 +188,16 @@ func _ready() -> void:
 	change_mental_health(0.0)
 	if permanent_flashlight and not has_inventory_item(&"flashlight"):
 		AdventureInventory.take(&"flashlight", "Flashlight")
+	if uses_headlamp and has_inventory_item(&"headlamp"):
+		flashlight.switch_on()
 	if get_parent().has_node("SummitChest") and not has_inventory_item(&"flashlight"):
 		show_interaction_message("The chest ahead holds a flashlight.")
 	AdventureInventory.save_checkpoint(get_parent().scene_file_path)
 	_refresh_inventory()
 	_setup_input()
+	_has_witch = get_tree().has_group(&"baba_roga")
+	_stand_probe.radius = body_capsule.radius
+	caretaker.set_first_person(true)
 	breath_meter.max_value = BREATH_HOLD_LIMIT
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -258,6 +294,7 @@ func _setup_input() -> void:
 	_add_key("move_right", KEY_D)
 	_add_key("jump", KEY_SPACE)
 	_add_key("sprint", KEY_SHIFT)
+	_add_key("crouch", KEY_CTRL)
 	_add_key("camera_mode", KEY_C)
 	_add_key("hold_breath", KEY_G)
 
@@ -272,7 +309,7 @@ func _add_key(action: String, key: Key) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and is_sighting_focus_active():
+	if is_instance_valid(captor) or _roof_fall or is_sighting_focus_active():
 		return
 	if is_hiding():
 		if event is InputEventMouseMotion and _wants_to_peek():
@@ -284,6 +321,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_sway.x = clampf(camera_sway.x - event.relative.x * 0.00045, -0.035, 0.035)
 		var vertical_direction := 1.0 if invert_mouse_y else -1.0
+		_turn_blur += Vector2(event.relative.x, -event.relative.y * vertical_direction) * mouse_sensitivity
 		head.rotate_x(vertical_direction * event.relative.y * mouse_sensitivity)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
@@ -295,6 +333,10 @@ func _physics_process(delta: float) -> void:
 	if _roof_fall:
 		_update_roof_fall(delta)
 		return
+	if not is_gameplay_input_available():
+		_clear_motion_blur()
+		is_sprinting = false
+		caretaker.update_locomotion(0.0, false, is_crouching)
 	if is_hiding():
 		if hiding_spot.is_in_group("city_vehicle") and is_sighting_focus_active():
 			_update_sighting_focus(delta)
@@ -308,7 +350,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if capture_light.visible:
 		end_capture()
-	head.position.y = move_toward(head.position.y, standing_head_position.y, 4.0 * delta)
+	if is_gameplay_input_available():
+		_update_crouch(Input.is_action_pressed("crouch"))
 	pickup_check_left -= delta
 	if pickup_check_left <= 0.0:
 		pickup_check_left = 0.05
@@ -317,7 +360,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(aimed_interaction) and aimed_interaction.has_method("hold_interact"):
 			aimed_interaction.hold_interact(delta)
 	sanity_check_left -= delta
-	if sanity_check_left <= 0.0:
+	if _has_witch and sanity_check_left <= 0.0:
 		sanity_check_left = 0.10
 		watching_witch = _is_looking_at_baba_roga()
 	if watching_witch and is_gameplay_input_available():
@@ -327,7 +370,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	# Jump
-	if is_gameplay_input_available() and Input.is_action_just_pressed("jump") and is_on_floor():
+	if is_gameplay_input_available() and not is_crouching and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
 	# Movement direction relative to where the player is facing
@@ -335,8 +378,8 @@ func _physics_process(delta: float) -> void:
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Sprint only while moving forward
-	var wants_sprint := Input.is_action_pressed("sprint") and input_dir.y < 0.0
-	var is_sprinting := wants_sprint and not exhausted
+	var wants_sprint := not is_crouching and Input.is_action_pressed("sprint") and input_dir.y < 0.0
+	is_sprinting = wants_sprint and not exhausted and is_on_floor()
 	if is_sprinting:
 		sprint_energy = maxf(0.0, sprint_energy - delta / maxf(1.0, sprint_duration))
 		exhausted = is_zero_approx(sprint_energy)
@@ -344,7 +387,7 @@ func _physics_process(delta: float) -> void:
 		sprint_energy = minf(1.0, sprint_energy + delta * (0.12 if wants_sprint else 0.22))
 		if sprint_energy > 0.28 and not wants_sprint:
 			exhausted = false
-	var target_speed := sprint_speed if is_sprinting else walk_speed
+	var target_speed := walk_speed * 0.49 if is_crouching else (sprint_speed if is_sprinting else walk_speed)
 
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
 	var target_velocity := direction * target_speed
@@ -359,9 +402,16 @@ func _physics_process(delta: float) -> void:
 	var was_grounded := is_on_floor()
 	# Step up onto stairs before moving
 	var horizontal_motion := Vector3(velocity.x, 0.0, velocity.z) * delta
-	try_step_up(horizontal_motion)
-
+	var rise := _steps.climb(self, horizontal_motion, STEP_HEIGHT)
 	move_and_slide()
+	if rise > 0.0:
+		apply_floor_snap()
+		_head_step_offset -= rise
+	_head_step_offset = move_toward(_head_step_offset, 0.0, 3.5 * delta)
+	var eye_height := standing_head_position.y - (CROUCH_DROP if is_crouching else 0.0)
+	head.position.y = move_toward(head.position.y, eye_height + _head_step_offset, 7.0 * delta)
+	caretaker.update_locomotion(get_real_velocity().slide(Vector3.UP).length() if is_on_floor() else 0.0,
+		is_sprinting, is_crouching)
 	var drop := previous_height - global_position.y
 	if was_grounded and is_on_floor() and drop > 0.03 and drop < 0.38:
 		_descent_camera_offset = minf(0.16, _descent_camera_offset + drop)
@@ -370,7 +420,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_camera_feel(delta: float) -> void:
-	var speed := velocity.slide(Vector3.UP).length()
+	var speed := get_real_velocity().slide(Vector3.UP).length()
 	var motion := clampf(speed / sprint_speed, 0.0, 1.0) if is_on_floor() else 0.0
 	movement_phase += speed * delta * lerpf(1.65, 2.15, mental_health_effect)
 	breath_phase += delta * (lerpf(1.4, 3.2, 1.0 - sprint_energy) + mental_health_effect * 3.0)
@@ -384,12 +434,50 @@ func _update_camera_feel(delta: float) -> void:
 	camera.position = camera.position.lerp(camera_rest + offset, blend)
 	var roll := sin(movement_phase * 0.5) * motion * lerpf(0.011, 0.038, mental_health_effect)
 	camera.rotation.z = lerpf(camera.rotation.z, camera_sway.x + roll, blend)
+	if is_gameplay_input_available() and not is_sighting_focus_active():
+		var target := (_turn_blur * 0.14).limit_length(0.012)
+		_blur_velocity = _blur_velocity.lerp(target, 1.0 - exp(-17.0 * delta))
+		_turn_blur = Vector2.ZERO
+		var sprint_blur := smoothstep(walk_speed, sprint_speed, speed) * 0.008 if is_sprinting else 0.0
+		motion_blur.visible = _blur_velocity.length_squared() > 0.00000016 or sprint_blur > 0.0004
+		if motion_blur.visible:
+			motion_blur.material.set_shader_parameter("turn", _blur_velocity)
+			motion_blur.material.set_shader_parameter("sprint", sprint_blur)
+
+
+func _clear_motion_blur() -> void:
+	motion_blur.hide()
+	_turn_blur = Vector2.ZERO
+	_blur_velocity = Vector2.ZERO
+
+
+func _update_crouch(wants_crouch: bool) -> void:
+	if wants_crouch == is_crouching:
+		return
+	if wants_crouch and not is_on_floor():
+		return
+	if not wants_crouch:
+		var cap := body_collider.global_position + Vector3.UP * (body_capsule.height * 0.5 - body_capsule.radius)
+		var probe := PhysicsShapeQueryParameters3D.new()
+		probe.shape = _stand_probe
+		probe.transform.origin = cap
+		probe.motion = Vector3.UP * CROUCH_DROP
+		probe.exclude = [get_rid()]
+		probe.collision_mask = collision_mask
+		var sweep := get_world_3d().direct_space_state.cast_motion(probe)
+		if sweep.size() != 2 or sweep[0] < 1.0:
+			return
+	is_crouching = wants_crouch
+	var drop := CROUCH_DROP if is_crouching else 0.0
+	body_capsule.height = standing_height - drop
+	body_collider.position.y = -drop * 0.5
 
 
 func begin_sighting_focus(focus_point: Callable) -> void:
 	if is_sighting_focus_active() or inventory_menu.is_open():
 		return
 	set_camcorder_active(false)
+	_clear_motion_blur()
 	_sighting_point = focus_point
 	_sighting_elapsed = 0.0
 	_sighting_fov = camera.fov
@@ -440,6 +528,7 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 	_end_sighting_focus()
 	set_camcorder_active(false)
 	captor = by
+	_clear_motion_blur()
 	captured_fov = camera.fov
 	capture_committed = false
 	scripted_capture = not allow_struggle
@@ -567,6 +656,7 @@ func end_capture() -> void:
 	_update_equipped_model()
 	caretaker.show()
 	capture_light.hide()
+	capture_light.light_energy = 0.65
 	struggle_hud.hide()
 
 
@@ -599,32 +689,33 @@ func cut_to_bite_impact(play_player_scream := true) -> void:
 	capture_scream.play()
 
 
-func turn_for_roof_release(direction: Vector3, progress: float) -> void:
-	var outward := atan2(-direction.x, -direction.z)
-	rotation.y = outward - PI + PI * progress
+func aim_roof_camera(focus: Vector3, zoom: float) -> void:
+	var aim := camera.global_position.direction_to(focus)
+	if not aim.is_zero_approx():
+		if aim.slide(Vector3.UP).length_squared() > 0.000001:
+			rotation.y = atan2(-aim.x, -aim.z)
+		head.rotation = Vector3(asin(clampf(aim.y, -1.0, 1.0)), 0.0, 0.0)
+	camera.rotation.z = 0.0
+	camera.fov = maxf(25.0, captured_fov - zoom * 9.0)
+	capture_light.light_energy = lerpf(0.65, 1.25, zoom)
 
 
-func launch_roof_fall(direction: Vector3) -> void:
+func launch_roof_fall(direction: Vector3, focus: Callable) -> void:
 	_roof_fall = true
-	_roof_fall_elapsed = 0.0
-	_roof_launch_yaw = atan2(-direction.x, -direction.z)
+	_roof_fall_time = 0.0
+	_roof_focus = focus
 	velocity = direction * 5.7 + Vector3.UP * 3.6
 
 
 func _update_roof_fall(delta: float) -> void:
-	_roof_fall_elapsed += delta
+	_roof_fall_time += delta
 	velocity.y -= gravity * delta
 	move_and_slide()
-	var turn := smoothstep(0.0, 0.46, _roof_fall_elapsed)
-	if is_instance_valid(captor):
-		var look := camera.global_position.direction_to(captor.global_position + Vector3.UP * 1.5)
-		var back_yaw := atan2(-look.x, -look.z)
-		# Keep the turn in one direction at the 180-degree boundary.
-		rotation.y = _roof_launch_yaw + fposmod(back_yaw - _roof_launch_yaw, TAU) * turn
-		head.rotation.x = lerpf(-0.08, asin(clampf(look.y, -1.0, 1.0)), turn)
-	camera.rotation.z = sin(PI * turn) * 0.23
-	if is_on_floor():
+	if _roof_focus.is_valid():
+		aim_roof_camera(_roof_focus.call(), 1.0 - smoothstep(0.0, 0.45, _roof_fall_time))
+	if (is_on_floor() and _roof_fall_time > 0.35) or _roof_fall_time > 7.0:
 		_roof_fall = false
+		_roof_focus = Callable()
 		finish_capture("The Serbian Dancing Lady threw you from the hospital.")
 
 
@@ -637,21 +728,6 @@ func finish_capture(message := "Baba Roga ate you.") -> void:
 	if bite_curtain:
 		bite_curtain.hide()
 	take_damage(health)
-
-
-func try_step_up(horizontal_motion: Vector3) -> void:
-	if not is_on_floor():
-		return
-	if horizontal_motion.length() < 0.001:
-		return
-
-	# Blocked by something ahead at current height?
-	if test_move(global_transform, horizontal_motion):
-		# Is the path clear if we raise the body by STEP_HEIGHT?
-		var raised := Transform3D(global_transform.basis,
-			global_transform.origin + Vector3.UP * STEP_HEIGHT)
-		if not test_move(raised, horizontal_motion):
-			global_position.y += STEP_HEIGHT
 
 
 func change_mental_health(amount: float) -> void:
@@ -695,7 +771,9 @@ func set_objective_text(text: String, progress: float = -1.0, hint: String = "")
 
 func has_inventory_item(item_id: StringName) -> bool:
 	if item_id == &"flashlight":
-		return AdventureInventory.has_flashlight
+		return AdventureInventory.has_headlamp if uses_headlamp else AdventureInventory.has_flashlight
+	if item_id == &"headlamp":
+		return AdventureInventory.has_headlamp
 	return AdventureInventory.find(item_id) >= 0
 
 
@@ -704,6 +782,8 @@ func add_inventory_item(item_id: StringName, display_name: String, source: Node 
 		key = AdventureInventory.source_key(source)
 	if not AdventureInventory.take(item_id, display_name, key, source):
 		return false
+	if uses_headlamp and item_id == &"headlamp":
+		flashlight.switch_on()
 	_refresh_inventory()
 	return true
 
@@ -740,6 +820,7 @@ func _update_equipped_model() -> void:
 	held_scroll.set_displayed(can_show_equipment and equipped_item == &"field_scroll")
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 	hammer_pivot.visible = can_show_equipment and equipped_item == &"sledgehammer"
+	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
 
 
 func is_gameplay_input_available() -> bool:
@@ -959,7 +1040,8 @@ func _update_pickup_target() -> void:
 	var key := _interact_key_label()
 	if target.is_in_group("pickup"):
 		aimed_pickup = target
-		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if AdventureInventory.has_space() else "Inventory full"
+		var has_space: bool = AdventureInventory.has_space() or target.get("item_id") == &"headlamp"
+		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if has_space else "Inventory full"
 	elif target.is_in_group("interactable"):
 		aimed_interaction = target
 		pickup_prompt.text = target.interaction_prompt(key)
@@ -1075,10 +1157,13 @@ func _swing_sledgehammer() -> void:
 	if not hammer_pivot.visible or (_hammer_swing and _hammer_swing.is_running()):
 		return
 	_hammer_swing = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", Vector3(-83, -18, -53), 0.23).set_trans(Tween.TRANS_SINE)
-	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", Vector3(52, -8, 13), 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	caretaker.broadcast_action(&"hammer")
+	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", Vector3(28, -5, -18), 0.23).set_trans(Tween.TRANS_SINE)
+	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", Vector3(-101, -4, 12), 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_hammer_swing.parallel().tween_property(hammer_pivot, "position", Vector3(0.17, -0.32, -0.67), 0.14)
 	_hammer_swing.tween_callback(_strike_with_sledgehammer)
 	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", hammer_rest, 0.29).set_trans(Tween.TRANS_SINE)
+	_hammer_swing.parallel().tween_property(hammer_pivot, "position", Vector3(0.35, -0.43, -0.47), 0.29)
 
 
 func _strike_with_sledgehammer() -> void:
@@ -1103,7 +1188,7 @@ func _is_looking_at_baba_roga() -> bool:
 func use_inventory_slot(slot: int) -> void:
 	match AdventureInventory.item_at(slot):
 		&"battery":
-			if not has_inventory_item(&"flashlight") or flashlight.battery >= 100.0:
+			if unlimited_flashlight or not has_inventory_item(&"flashlight") or flashlight.battery >= 100.0:
 				show_interaction_message("The flashlight does not need a battery.")
 				return
 			flashlight.recharge()
