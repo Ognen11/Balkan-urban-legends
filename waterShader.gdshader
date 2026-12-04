@@ -37,6 +37,7 @@ uniform float shore_fade_distance : hint_range(0.05, 2.0, 0.05) = 0.4;
 uniform float stream_length : hint_range(1.0, 5000.0) = 1498.535;
 uniform float stream_width : hint_range(1.0, 100.0) = 32.0;
 uniform float bank_blend_distance : hint_range(0.1, 5.0, 0.1) = 1.5;
+uniform bool full_refraction = true;
 varying vec3 water_world_position;
 
 void vertex() {
@@ -97,38 +98,47 @@ void fragment() {
 	NORMAL_MAP = triplanar_texture(texture_normal, uv1_power_normal, uv1_triplanar_pos).rgb;
 	NORMAL_MAP_DEPTH = normal_scale * stream_strength;
 
-	// Refraction: Enabled (with normal map texture)
+	// Reconstruct the water normal for refraction and the underwater edge tint.
 	vec3 unpacked_normal = NORMAL_MAP;
 	unpacked_normal.xy = unpacked_normal.xy * 2.0 - 1.0;
 	unpacked_normal.z = sqrt(max(0.0, 1.0 - dot(unpacked_normal.xy, unpacked_normal.xy)));
 	vec3 ref_normal = normalize(TANGENT * unpacked_normal.x * NORMAL_MAP_DEPTH
 		+ BINORMAL * unpacked_normal.y * NORMAL_MAP_DEPTH + NORMAL * max(unpacked_normal.z, 0.1));
-	float edge_refraction = smoothstep(0.0, shore_fade_distance * 2.0, water_depth);
-	vec2 ref_ofs = clamp(SCREEN_UV - ref_normal.xy
-		* dot(triplanar_texture(texture_refraction, uv1_power_normal, uv1_triplanar_pos), refraction_texture_channel)
-		* refraction * edge_refraction * stream_strength, vec2(0.001), vec2(0.999));
-
-	float ref_amount = 1.0 - albedo.a * albedo_tex.a;
-
-	vec3 refracted_view = scene_view_position(ref_ofs, INV_PROJECTION_MATRIX);
-	vec3 refracted_world = (INV_VIEW_MATRIX * vec4(refracted_view, 1.0)).xyz;
-	// Reject dry banks and foreground objects instead of stretching them into the river.
-	float correct_side = FRONT_FACING ? step(refracted_world.y, water_world_position.y - 0.02)
-		: step(water_world_position.y - 0.03, refracted_world.y);
-	float valid_refraction = correct_side * smoothstep(0.0, 0.3, VERTEX.z - refracted_view.z);
-
-	// If the depth buffer is lower then the model's Z position, use the refracted UV, otherwise use the normal screen UV.
-	// At low depth differences, decrease refraction intensity to avoid sudden discontinuities.
-	EMISSION += textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), ROUGHNESS * 8.0).rgb * ref_amount * EXPOSURE;
-	ALBEDO *= 1.0 - ref_amount;
-	// Force transparency on the material (required for refraction).
 	ALPHA = shoreline;
-	if (!FRONT_FACING) {
+	if (!full_refraction) {
 		float grazing = pow(1.0 - clamp(abs(dot(ref_normal, VIEW)), 0.0, 1.0), 3.0);
-		vec3 transmitted = textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), 0.5).rgb;
-		vec3 water_tint = mix(vec3(1.0), albedo.rgb, 0.24 + 0.26 * grazing);
-		vec3 surface_glint = albedo.rgb * (0.045 + 0.19 * grazing) * stream_strength;
-		EMISSION = (transmitted * water_tint + surface_glint) * EXPOSURE;
-		ALPHA *= mix(0.67, 0.92, grazing);
+		ALPHA *= mix(0.32, 0.62, grazing);
+		if (!FRONT_FACING) {
+			EMISSION = ALBEDO * 0.16 * EXPOSURE;
+			ALPHA *= 0.85;
+		}
+	} else {
+		float edge_refraction = smoothstep(0.0, shore_fade_distance * 2.0, water_depth);
+		vec2 ref_ofs = clamp(SCREEN_UV - ref_normal.xy
+			* dot(triplanar_texture(texture_refraction, uv1_power_normal, uv1_triplanar_pos), refraction_texture_channel)
+			* refraction * edge_refraction * stream_strength, vec2(0.001), vec2(0.999));
+
+		float ref_amount = 1.0 - albedo.a * albedo_tex.a;
+
+		vec3 refracted_view = scene_view_position(ref_ofs, INV_PROJECTION_MATRIX);
+		vec3 refracted_world = (INV_VIEW_MATRIX * vec4(refracted_view, 1.0)).xyz;
+		// Reject dry banks and foreground objects instead of stretching them into the river.
+		float correct_side = FRONT_FACING ? step(refracted_world.y, water_world_position.y - 0.02)
+			: step(water_world_position.y - 0.03, refracted_world.y);
+		float valid_refraction = correct_side * smoothstep(0.0, 0.3, VERTEX.z - refracted_view.z);
+
+		// If the depth buffer is lower then the model's Z position, use the refracted UV, otherwise use the normal screen UV.
+		// At low depth differences, decrease refraction intensity to avoid sudden discontinuities.
+		EMISSION += textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), ROUGHNESS * 8.0).rgb * ref_amount * EXPOSURE;
+		ALBEDO *= 1.0 - ref_amount;
+		// Force transparency on the material (required for refraction).
+		if (!FRONT_FACING) {
+			float grazing = pow(1.0 - clamp(abs(dot(ref_normal, VIEW)), 0.0, 1.0), 3.0);
+			vec3 transmitted = textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), 0.5).rgb;
+			vec3 water_tint = mix(vec3(1.0), albedo.rgb, 0.24 + 0.26 * grazing);
+			vec3 surface_glint = albedo.rgb * (0.045 + 0.19 * grazing) * stream_strength;
+			EMISSION = (transmitted * water_tint + surface_glint) * EXPOSURE;
+			ALPHA *= mix(0.67, 0.92, grazing);
+		}
 	}
 }

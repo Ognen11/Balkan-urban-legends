@@ -3,8 +3,6 @@ extends Node3D
 const GATE_CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 
 @export_group("Atmosphere")
-## The standard outdoor preset renders 3D below native resolution. HUD stays native.
-@export_range(0.6, 1.0, 0.01) var outdoor_render_scale_cap := 0.86
 @export var close_parallax_distance := 11.0
 @export var scene_update_interval := 0.10
 @export var first_flight_after := 58.0
@@ -27,14 +25,12 @@ const GATE_CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 @onready var player := level.get_node("CharacterBody3D") as CharacterBody3D
 var rng := RandomNumberGenerator.new()
 var close_parallax_materials: Dictionary[MeshInstance3D, BaseMaterial3D] = {}
-var depth_attributes := CameraAttributesPractical.new()
 var elapsed := 0.0
 var next_update := 0.0
 var motion_noise := FastNoiseLite.new()
 var gate_creaked := false
 var flight_left := 0.0
 var next_flight := 0.0
-var requested_render_scale := 1.0
 var lantern_rest := 0.0
 var porch_energy := 0.0
 var moon_energy := 0.0
@@ -48,9 +44,6 @@ func _ready() -> void:
 	rng.seed = 1901
 	next_flight = first_flight_after
 	motion_noise.frequency = 0.70
-	depth_attributes.dof_blur_far_distance = 42.0
-	depth_attributes.dof_blur_far_transition = 55.0
-	depth_attributes.dof_blur_amount = 0.08
 	if lantern_holder:
 		lantern_rest = lantern_holder.rotation.z
 	if porch_light:
@@ -211,11 +204,6 @@ func _process(delta: float) -> void:
 	var outside := position_.z >= 8.01 or position_.z < -4.03 or position_.x < 3.94 or position_.x > 16.06 or position_.y > 9.0
 	var environment: Environment = level.environment
 	var high := environment.volumetric_fog_enabled
-	var viewport := get_viewport()
-	requested_render_scale = clampf(float(level.settings.values.get("render_scale", 100)) * 0.01, 0.5, 1.0)
-	var render_scale := minf(requested_render_scale, outdoor_render_scale_cap) if outside and not high else requested_render_scale
-	if not is_equal_approx(viewport.scaling_3d_scale, render_scale):
-		viewport.scaling_3d_scale = render_scale
 	var ambient_occlusion: bool = level.settings.values.get("ssao", true)
 	var use_ssao := ambient_occlusion and (high or not outside)
 	if environment.ssao_enabled != use_ssao:
@@ -227,12 +215,6 @@ func _process(delta: float) -> void:
 		moonlight.light_energy = moon_energy if outside else moon_energy * 0.35
 	if drifting_leaves:
 		drifting_leaves.emitting = near and outside and level.settings.values.get("particles", 1) > 0
-	if camera == player.camera:
-		if camera.attributes == null and high and outside:
-			depth_attributes.dof_blur_far_enabled = true
-			camera.attributes = depth_attributes
-		elif camera.attributes == depth_attributes and (not high or not outside):
-			camera.attributes = null
 	var parallax_range_squared := close_parallax_distance * close_parallax_distance
 	for surface: MeshInstance3D in close_parallax_materials:
 		var material: BaseMaterial3D = close_parallax_materials[surface]
@@ -254,9 +236,3 @@ func _process(delta: float) -> void:
 			flier.position = flight_origin
 			flier.show()
 			flight_left = 5.6
-
-
-func _exit_tree() -> void:
-	var viewport := get_viewport()
-	if viewport:
-		viewport.scaling_3d_scale = requested_render_scale

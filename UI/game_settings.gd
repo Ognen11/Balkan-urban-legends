@@ -6,18 +6,22 @@ const PRESET_VERSION := 2
 const PRESET_NAMES := ["Low","Medium","High","Ultra"]
 # Preserve full texture resolution and native rendering even on the faster presets.
 const QUALITY_PRESETS := [
-	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
+	{"msaa":0, "fxaa":true, "render_scale":100, "texture_detail":0, "world_detail":0,
 		"tree_detail":18, "tree_distance":250, "shadows":true, "shadow_resolution":0,
-		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":0},
+		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false,
+		"depth_of_field":false, "water_refraction":false, "particles":0},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
 		"tree_detail":22, "tree_distance":350, "shadows":true, "shadow_resolution":1,
-		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":1},
+		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false,
+		"depth_of_field":false, "water_refraction":true, "particles":1},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":28, "tree_distance":450, "shadows":true, "shadow_resolution":1,
-		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false, "particles":2},
+		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false,
+		"depth_of_field":false, "water_refraction":true, "particles":2},
 	{"msaa":2, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":32, "tree_distance":600, "shadows":true, "shadow_resolution":2,
-		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":true, "particles":2},
+		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":true,
+		"depth_of_field":true, "water_refraction":true, "particles":2},
 ]
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
@@ -47,6 +51,11 @@ var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var menu_open := false
 var player: CharacterBody3D
 var forest: Node3D
+var terrain_tree_assets: Dictionary[Terrain3DMeshAsset, PackedFloat32Array] = {}
+var woodland_batches: Array[GeometryInstance3D] = []
+var directional_ranges: Dictionary[DirectionalLight3D, float] = {}
+var depth_attributes: CameraAttributesPractical
+var river_material: ShaderMaterial
 var category_buttons: Array[Button] = []
 
 const INK := Color("ede7d8")
@@ -105,11 +114,15 @@ func _ready() -> void:
 func _initialize() -> void:
 	var scene := get_tree().current_scene
 	forest = scene.get_node_or_null("FirForest")
+	_setup_quality_targets(scene)
 	for node in scene.find_children("*", "", true, false):
 		if node is WorldEnvironment and node.environment and not environments.has(node.environment):
 			environments.append(node.environment)
 		if node is Light3D:
 			lights[node] = node.shadow_enabled
+		if node is DirectionalLight3D:
+			var directional := node as DirectionalLight3D
+			directional_ranges[directional] = directional.directional_shadow_max_distance
 		if node is GPUParticles3D or node is CPUParticles3D:
 			particles[node] = node.amount
 		if node is AudioStreamPlayer or node is AudioStreamPlayer3D:
@@ -149,8 +162,11 @@ func _initialize() -> void:
 	var config := ConfigFile.new()
 	var loaded_config := config.load(CONFIG_PATH) == OK
 	if loaded_config:
+		var saved_preset := clampi(int(config.get_value("settings", "quality_preset", 2)), 0, QUALITY_PRESETS.size() - 1)
+		for option in ["depth_of_field", "water_refraction"]:
+			values[option] = QUALITY_PRESETS[saved_preset][option]
 		for key in defaults:
-			var loaded = config.get_value("settings", key, defaults[key])
+			var loaded = config.get_value("settings", key, values[key])
 			if typeof(loaded) == typeof(defaults[key]) or (loaded is float and defaults[key] is int) or (loaded is int and defaults[key] is float):
 				values[key] = loaded
 	if loaded_config and int(config.get_value("meta","preset_version",0)) < PRESET_VERSION:
@@ -166,6 +182,34 @@ func _initialize() -> void:
 	_build_menu()
 	_apply(values, loaded_config)
 	get_tree().node_added.connect(_on_node_added)
+
+
+func _setup_quality_targets(scene: Node) -> void:
+	var camera: Camera3D = player.camera
+	if camera.attributes is CameraAttributesPractical:
+		depth_attributes = camera.attributes.duplicate()
+		camera.attributes = depth_attributes
+	var river := scene.get_node_or_null("River") as MeshInstance3D
+	if river and river.material_override is ShaderMaterial:
+		river_material = river.material_override.duplicate()
+		river.material_override = river_material
+	var terrain := scene.get_node_or_null("Terrain3D") as Terrain3D
+	if terrain and scene.has_node("TerrainTreeCollision"):
+		for index in [0, 3]:
+			var asset := terrain.assets.get_mesh_asset(index)
+			if asset == null or asset.lod_count < 2:
+				continue
+			var ranges := PackedFloat32Array()
+			for lod in asset.lod_count:
+				ranges.append(asset.get("lod%d_range" % lod))
+			terrain_tree_assets[asset] = ranges
+	var greenery := scene.get_node_or_null("StreetGreenery")
+	if greenery:
+		for grove in greenery.get_children():
+			if grove.name.begins_with("Grove_"):
+				for batch in grove.get_children():
+					if batch is MultiMeshInstance3D and batch.visibility_range_end <= 0.0:
+						woodland_batches.append(batch as MultiMeshInstance3D)
 
 
 func _on_node_added(node: Node) -> void:
@@ -410,7 +454,7 @@ func _build_menu() -> void:
 	var graphics := _tab("Graphics")
 	var presets := HBoxContainer.new()
 	graphics.add_child(presets)
-	for quality in ["Low","Medium","High","Ultra"]:
+	for quality in PRESET_NAMES:
 		_button(presets,quality,_preset.bind(quality))
 	_choice(graphics,"MSAA","msaa",["Off","2×","4×","8×"])
 	_toggle(graphics,"FXAA","fxaa")
@@ -422,6 +466,8 @@ func _build_menu() -> void:
 	_toggle(graphics,"Screen-space reflections","ssr")
 	_toggle(graphics,"Distance fog","fog")
 	_toggle(graphics,"Volumetric fog","volumetric_fog")
+	_toggle(graphics,"Depth of field","depth_of_field")
+	_toggle(graphics,"Water refraction","water_refraction")
 	_choice(graphics,"Particle detail","particles",["Low","Medium","High"])
 	var controls := _tab("Controls")
 	_slider(controls,"Vertical field of view (degrees)","fov",55,110,1)
@@ -689,6 +735,7 @@ func _save() -> void:
 
 func _apply(settings: Dictionary, change_display: bool) -> void:
 	var viewport := get_viewport()
+	var detail := clampi(int(settings.world_detail), 0, 2)
 	viewport.msaa_3d = clampi(int(settings.msaa),0,3)
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if settings.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.scaling_3d_scale = clampf(float(settings.render_scale)/100,0.5,1)
@@ -696,7 +743,7 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	viewport.fsr_sharpness = 0.2
 	viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_16X
 	viewport.texture_mipmap_bias = [0.0,0.75,1.5][clampi(int(settings.texture_detail),0,2)]
-	viewport.mesh_lod_threshold = [4.0,2.0,1.0][clampi(int(settings.world_detail),0,2)]
+	viewport.mesh_lod_threshold = [4.0,2.0,1.0][detail]
 	viewport.positional_shadow_atlas_size = [1024,2048,4096,8192][clampi(int(settings.shadow_resolution),0,3)]
 	# Half-resolution AO and a small filtered fog volume keep the expensive effects bounded.
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM,true,0.5,2,30.0,80.0)
@@ -709,10 +756,11 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		DisplayServer.window_set_mode([DisplayServer.WINDOW_MODE_WINDOWED,DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN][mode])
 		if mode != 1:
 			DisplayServer.window_set_size(RESOLUTIONS[clampi(int(settings.resolution),0,3)])
-	if forest:
-		forest.detail_distance = clampf(float(settings.tree_detail),10,100)
-		forest.game_render_distance = maxf(float(settings.tree_distance),0)
-		forest.last_camera_position = Vector3.INF
+	_apply_vegetation(settings)
+	if depth_attributes:
+		depth_attributes.dof_blur_far_enabled = settings.depth_of_field
+	if river_material:
+		river_material.set_shader_parameter("full_refraction", settings.water_refraction)
 	for environment in environments:
 		var baseline: Array = environment_baselines[environment]
 		environment.sdfgi_enabled = settings.sdfgi
@@ -743,6 +791,9 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	for light in lights:
 		if is_instance_valid(light):
 			light.shadow_enabled = bool(settings.shadows) and lights[light]
+	for light in directional_ranges:
+		if is_instance_valid(light):
+			light.directional_shadow_max_distance = minf(directional_ranges[light], [32.0, 48.0, 80.0][detail])
 	for effect in particles:
 		if is_instance_valid(effect):
 			_apply_particle(effect,int(settings.particles))
@@ -764,3 +815,23 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		key_event.physical_keycode = int(settings["key_"+action])
 		InputMap.action_add_event(action,key_event)
 	player.inventory_menu.refresh_control_hints()
+
+
+func _apply_vegetation(settings: Dictionary) -> void:
+	var near_distance := clampf(float(settings.tree_detail), 10.0, 100.0)
+	var far_distance := maxf(float(settings.tree_distance), 0.0)
+	if forest:
+		forest.set_quality(near_distance, far_distance, settings.shadows and int(settings.world_detail) > 0)
+	for asset in terrain_tree_assets:
+		var ranges := terrain_tree_assets[asset]
+		for lod in ranges.size():
+			var property := "lod%d_range" % lod
+			var distance := ranges[lod] * (minf(near_distance / 28.0, 1.2) if lod == 0 else 1.0)
+			if far_distance > 0.0:
+				distance = minf(distance, far_distance)
+			if not is_equal_approx(float(asset.get(property)), distance):
+				asset.set(property, distance)
+	for batch in woodland_batches:
+		if is_instance_valid(batch):
+			batch.lod_bias = clampf(near_distance / 28.0, 0.55, 1.15)
+			batch.visibility_range_end = far_distance

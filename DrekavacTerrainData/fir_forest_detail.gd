@@ -35,6 +35,7 @@ class TreeBatch:
 	var detail_count := 0
 	var detailed_buffer: MultiMesh
 	var distant_buffer: MultiMesh
+	var shadow_setting: GeometryInstance3D.ShadowCastingSetting
 
 var batches: Array[TreeBatch] = []
 var spatial_cells := {}
@@ -42,6 +43,7 @@ var active_batches := {}
 var update_queue: Array[TreeBatch] = []
 var last_camera_position := Vector3.INF
 var editor_update_time := 0.0
+var near_shadows := true
 
 
 func _enter_tree() -> void:
@@ -64,6 +66,7 @@ func _ready() -> void:
 			batch.distant = distant
 			batch.original_detailed = child.multimesh
 			batch.original_distant = distant.multimesh
+			batch.shadow_setting = child.cast_shadow
 			batch.bounds = child.global_transform * batch.original_detailed.get_aabb()
 			if Engine.is_editor_hint():
 				batch.detailed.visibility_range_end = 0.0
@@ -95,6 +98,18 @@ func _apply_render_distance() -> void:
 					child.visibility_range_end = cutoff
 
 
+func set_quality(near_distance: float, far_distance: float, shadows: bool) -> void:
+	if not is_equal_approx(detail_distance, near_distance):
+		detail_distance = near_distance
+		last_camera_position = Vector3.INF
+	if not is_equal_approx(game_render_distance, far_distance):
+		game_render_distance = far_distance
+	if near_shadows != shadows:
+		near_shadows = shadows
+		for batch in batches:
+			batch.detailed.cast_shadow = batch.shadow_setting if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		editor_update_time += delta
@@ -115,6 +130,8 @@ func _process(delta: float) -> void:
 	if camera_position.distance_squared_to(last_camera_position) >= CAMERA_STEP * CAMERA_STEP:
 		last_camera_position = camera_position
 		_queue_nearby_batches(camera_position,exit_distance)
+	if update_queue.is_empty():
+		return
 	var start := Time.get_ticks_usec()
 	while not update_queue.is_empty() and Time.get_ticks_usec()-start < UPDATE_BUDGET_USEC:
 		var batch := update_queue.pop_back() as TreeBatch
@@ -134,10 +151,8 @@ func _queue_nearby_batches(camera_position: Vector3, distance: float) -> void:
 			for batch: TreeBatch in spatial_cells.get(Vector2i(x,z),[]):
 				if batch.bounds.grow(distance).has_point(camera_position):
 					candidates[batch] = true
-	for batch: TreeBatch in active_batches.keys():
-		if not candidates.has(batch):
-			_restore_distant_batch(batch)
-			active_batches.erase(batch)
+	# Retire batches under the same budget as entering detail, including after teleports.
+	candidates.merge(active_batches)
 	update_queue.assign(candidates.keys())
 	# Pop the closest batches first and leave the remaining work for following frames.
 	update_queue.sort_custom(func(a: TreeBatch,b: TreeBatch):
