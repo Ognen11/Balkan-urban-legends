@@ -7,7 +7,7 @@ const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
 const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23}
-const ROOM_TONE_FREQUENCIES := {&"parlor": 59.0, &"hall": 47.0, &"cellar": 34.0, &"bedroom": 68.0}
+const Tones := preload("res://SFX/ambience_tones.gd")
 const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 
 @export_group("House Ambience")
@@ -25,6 +25,7 @@ const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 var listener: Camera3D
 var house: Node3D
 var witch: CharacterBody3D
+var drekavac: CharacterBody3D
 var terrain_data: Object
 var emitters: Dictionary = {}
 var footsteps: AudioStreamPlayer3D
@@ -47,7 +48,6 @@ var distant_sounds: Array[AudioStream] = []
 var tones: Dictionary = {}
 var current_room := ""
 var hush := 0.0
-var effects: Dictionary = {}
 var bite_muted := false
 var signature_left := 1.4
 
@@ -62,6 +62,7 @@ func _setup() -> void:
 	listener = player.camera
 	house = scene.get_node_or_null("BabaRogasHouse") as Node3D
 	witch = get_tree().get_first_node_in_group("baba_roga") as CharacterBody3D
+	drekavac = scene.get_node_or_null("DrekavacCreature") as CharacterBody3D
 	var terrain := scene.get_node_or_null("Terrain3D")
 	if terrain:
 		terrain_data = terrain.get("data")
@@ -79,25 +80,25 @@ func _setup() -> void:
 	bed = _emitter(self, &"Ambience", 8.0, 56.0)
 	bed.top_level = true
 	bed.global_position = player.global_position + Vector3(5, 3, -5)
-	bed.stream = _tone(&"wind")
+	bed.stream = Tones.stream(&"wind")
 	tones = {"Outdoors": bed.stream}
 	if house:
-		tones["SmallRoom"] = _tone(&"parlor")
-		tones["Hallway"] = _tone(&"hall")
-		tones["Bedroom"] = _tone(&"bedroom")
-		tones["Cellar"] = _tone(&"cellar")
+		tones["SmallRoom"] = Tones.stream(&"parlor")
+		tones["Hallway"] = Tones.stream(&"hall")
+		tones["Bedroom"] = Tones.stream(&"bedroom")
+		tones["Cellar"] = Tones.stream(&"cellar")
 	bed.volume_db = -27.0
 	bed.play()
-	distant_sounds = [_tone(&"insects"), _tone(&"dogs"), WHISPERS]
+	distant_sounds = [Tones.stream(&"insects"), Tones.stream(&"dogs"), WHISPERS]
 	music = AudioStreamPlayer.new()
 	music.bus = &"Music"
-	music.stream = _tone(&"drone")
+	music.stream = Tones.stream(&"drone")
 	music.volume_db = -58.0
 	add_child(music)
 	music.play()
 	pulse = AudioStreamPlayer.new()
 	pulse.bus = &"SFX"
-	pulse.stream = _tone(&"heartbeat")
+	pulse.stream = Tones.stream(&"heartbeat")
 	add_child(pulse)
 
 
@@ -132,6 +133,9 @@ func _physics_process(delta: float) -> void:
 		tension = lerpf(-58.0, -26.0, 1.0 - smoothstep(6.0, 26.0, distance))
 		if witch.target == player and witch.chase_sound.playing:
 			tension = -18.0
+	if is_instance_valid(drekavac) and drekavac.chasing and player.oxygen > 0.0:
+		var distance := player.global_position.distance_to(drekavac.global_position)
+		tension = lerpf(-56.0, -30.0, 1.0 - smoothstep(5.0, 24.0, distance))
 	music.volume_db = move_toward(music.volume_db, -72.0 if bite_muted else tension, delta * 10.0)
 	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted else room_tone_volume - 43.0 * hush, delta * 25.0)
 
@@ -178,9 +182,7 @@ func heartbeat(strength: float) -> void:
 
 
 func play_effect_at(effect: StringName, origin: Vector3, category: StringName, volume: float, distance: float) -> void:
-	if not effects.has(effect):
-		effects[effect] = _tone(effect)
-	play_at(effects[effect], origin, category, volume, distance, randf_range(0.93, 1.07))
+	play_at(Tones.stream(effect), origin, category, volume, distance, randf_range(0.93, 1.07))
 
 
 func bite_silence() -> void:
@@ -371,65 +373,3 @@ func _play_ambience() -> void:
 	var angle := randf() * TAU
 	var direction := Vector3(cos(angle), 0, sin(angle))
 	play_at(distant_sounds.pick_random(), player.global_position + direction * randf_range(15.0, 27.0), &"Ambience", -26.0, 46.0)
-
-
-func _tone(kind: StringName) -> AudioStreamWAV:
-	# Small synthesized beds keep the ambience independent of external downloads.
-	var rate := 8000
-	var length := int(rate * 0.32) if kind == &"heartbeat" else rate * 3
-	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack"]:
-		length = int(rate * 0.72)
-	var samples := PackedByteArray()
-	samples.resize(length * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 313
-	var wind := 0.0
-	for i in length:
-		var t := float(i) / rate
-		var wave := 0.0
-		match kind:
-			&"wind":
-				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.07)
-				wave = wind * (0.5 - 0.5 * cos(t * TAU / 3.0))
-			&"drone":
-				wave = 0.25 * sin(TAU * 41.0 * t) + 0.18 * sin(TAU * 57.0 * t)
-			&"parlor", &"hall", &"cellar", &"bedroom":
-				var frequency: float = ROOM_TONE_FREQUENCIES[kind]
-				wave = sin(TAU * frequency * t) * (0.055 + 0.027 * sin(t * TAU / 3.0))
-			&"insects":
-				var chirp := pow(maxf(0.0, sin(t * TAU * 2.1)), 6.0)
-				wave = chirp * sin(TAU * 2250.0 * t) * 0.11
-			&"dogs":
-				var bark := exp(-fposmod(t + 0.45, 0.8) * 24.0)
-				wave = bark * (sin(TAU * (195.0 + 16.0 * sin(t * TAU * 2.0)) * t) * 0.23 + rng.randf_range(-0.09, 0.09))
-			&"heartbeat":
-				var beats := exp(-t * 31.0) + (exp(-(t - 0.13) * 38.0) * 0.65 if t > 0.13 else 0.0)
-				wave = beats * sin(TAU * 58.0 * t) * 0.5
-			&"hiss":
-				wave = rng.randf_range(-0.32, 0.32) * exp(-t * 6.0) * minf(1.0, t * 55.0)
-			&"screech":
-				var carrier := sin(TAU * (288.0 * t - 90.0 * t * t) + sin(TAU * 32.0 * t))
-				wave = (carrier * 0.39 + rng.randf_range(-0.19, 0.19)) * exp(-t * 4.0) * minf(1.0, t * 39.0)
-			&"rasp":
-				var throat := pow(absf(sin(TAU * 27.0 * t)), 1.8)
-				wave = (sin(TAU * (78.0 * t + 8.0 * t * t)) * 0.20 + rng.randf_range(-0.27, 0.27)) * throat * exp(-t * 4.0)
-			&"crunch":
-				var crackle := exp(-t * 19.0) + exp(-absf(t - 0.082) * 44.0) * 0.65
-				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.33)
-				wave = (wind * 0.53 + sin(TAU * 92.0 * t) * 0.28) * crackle
-			&"crack":
-				wave = (rng.randf_range(-0.61, 0.61) + sin(TAU * 630.0 * t) * 0.18) * exp(-t * 45.0)
-			&"humming":
-				var line := 116.0 * t + 6.0 * maxf(0.0, t - 0.49) + 9.0 * maxf(0.0, t - 1.09) - 21.0 * maxf(0.0, t - 1.42)
-				var starts := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(2.12, 3.0, t))
-				var throat := sin(TAU * line + 0.27 * sin(t * TAU * 4.7))
-				wave = (throat * 0.23 + pow(absf(throat), 5.0) * rng.randf_range(-0.26, 0.26)) * starts
-		samples.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 32767))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = rate
-	stream.data = samples
-	if kind in [&"wind", &"drone", &"parlor", &"hall", &"cellar", &"bedroom"]:
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		stream.loop_end = length
-	return stream

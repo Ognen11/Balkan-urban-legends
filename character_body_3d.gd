@@ -137,6 +137,7 @@ var exhausted := false
 var movement_phase := 0.0
 var breath_phase := 0.0
 var camera_sway := Vector2.ZERO
+var _descent_camera_offset := 0.0
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
@@ -354,11 +355,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x += escape_velocity.x * escape_left
 		velocity.z += escape_velocity.z * escape_left
 
+	var previous_height := global_position.y
+	var was_grounded := is_on_floor()
 	# Step up onto stairs before moving
 	var horizontal_motion := Vector3(velocity.x, 0.0, velocity.z) * delta
 	try_step_up(horizontal_motion)
 
 	move_and_slide()
+	var drop := previous_height - global_position.y
+	if was_grounded and is_on_floor() and drop > 0.03 and drop < 0.38:
+		_descent_camera_offset = minf(0.16, _descent_camera_offset + drop)
 	_update_camera_feel(delta)
 	_update_sighting_focus(delta)
 
@@ -372,6 +378,8 @@ func _update_camera_feel(delta: float) -> void:
 	var offset := Vector3(sin(movement_phase * 0.5) * motion * 0.021,
 		cos(movement_phase) * motion * 0.023 + sin(breath_phase) * lerpf(0.013, 0.004, sprint_energy), 0.0)
 	offset *= 1.0 + mental_health_effect * 2.5
+	_descent_camera_offset = move_toward(_descent_camera_offset, 0.0, 2.2 * delta)
+	offset.y += _descent_camera_offset
 	var blend := 1.0 - exp(-delta * 10.0)
 	camera.position = camera.position.lerp(camera_rest + offset, blend)
 	var roll := sin(movement_phase * 0.5) * motion * lerpf(0.011, 0.038, mental_health_effect)

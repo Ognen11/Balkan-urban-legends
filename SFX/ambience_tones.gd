@@ -1,0 +1,73 @@
+extends RefCounted
+
+const ROOM_TONE_FREQUENCIES := {&"parlor": 59.0, &"hall": 47.0, &"cellar": 34.0, &"bedroom": 68.0}
+
+static var _streams: Dictionary[StringName, AudioStreamWAV] = {}
+
+
+static func stream(kind: StringName) -> AudioStreamWAV:
+	if not _streams.has(kind):
+		_streams[kind] = _build(kind)
+	return _streams[kind]
+
+
+static func _build(kind: StringName) -> AudioStreamWAV:
+	# Small synthesized beds keep the ambience independent of external downloads.
+	var rate := 8000
+	var length := int(rate * 0.32) if kind == &"heartbeat" else rate * 3
+	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack"]:
+		length = int(rate * 0.72)
+	var samples := PackedByteArray()
+	samples.resize(length * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 313
+	var wind := 0.0
+	for i in length:
+		var t := float(i) / rate
+		var wave := 0.0
+		match kind:
+			&"wind":
+				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.07)
+				wave = wind * (0.5 - 0.5 * cos(t * TAU / 3.0))
+			&"drone":
+				wave = 0.25 * sin(TAU * 41.0 * t) + 0.18 * sin(TAU * 57.0 * t)
+			&"parlor", &"hall", &"cellar", &"bedroom":
+				var frequency: float = ROOM_TONE_FREQUENCIES[kind]
+				wave = sin(TAU * frequency * t) * (0.055 + 0.027 * sin(t * TAU / 3.0))
+			&"insects":
+				var chirp := pow(maxf(0.0, sin(t * TAU * 2.1)), 6.0)
+				wave = chirp * sin(TAU * 2250.0 * t) * 0.11
+			&"dogs":
+				var bark := exp(-fposmod(t + 0.45, 0.8) * 24.0)
+				wave = bark * (sin(TAU * (195.0 + 16.0 * sin(t * TAU * 2.0)) * t) * 0.23 + rng.randf_range(-0.09, 0.09))
+			&"heartbeat":
+				var beats := exp(-t * 31.0) + (exp(-(t - 0.13) * 38.0) * 0.65 if t > 0.13 else 0.0)
+				wave = beats * sin(TAU * 58.0 * t) * 0.5
+			&"hiss":
+				wave = rng.randf_range(-0.32, 0.32) * exp(-t * 6.0) * minf(1.0, t * 55.0)
+			&"screech":
+				var carrier := sin(TAU * (288.0 * t - 90.0 * t * t) + sin(TAU * 32.0 * t))
+				wave = (carrier * 0.39 + rng.randf_range(-0.19, 0.19)) * exp(-t * 4.0) * minf(1.0, t * 39.0)
+			&"rasp":
+				var throat := pow(absf(sin(TAU * 27.0 * t)), 1.8)
+				wave = (sin(TAU * (78.0 * t + 8.0 * t * t)) * 0.20 + rng.randf_range(-0.27, 0.27)) * throat * exp(-t * 4.0)
+			&"crunch":
+				var crackle := exp(-t * 19.0) + exp(-absf(t - 0.082) * 44.0) * 0.65
+				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.33)
+				wave = (wind * 0.53 + sin(TAU * 92.0 * t) * 0.28) * crackle
+			&"crack":
+				wave = (rng.randf_range(-0.61, 0.61) + sin(TAU * 630.0 * t) * 0.18) * exp(-t * 45.0)
+			&"humming":
+				var line := 116.0 * t + 6.0 * maxf(0.0, t - 0.49) + 9.0 * maxf(0.0, t - 1.09) - 21.0 * maxf(0.0, t - 1.42)
+				var starts := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(2.12, 3.0, t))
+				var throat := sin(TAU * line + 0.27 * sin(t * TAU * 4.7))
+				wave = (throat * 0.23 + pow(absf(throat), 5.0) * rng.randf_range(-0.26, 0.26)) * starts
+		samples.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 32767))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = samples
+	if kind in [&"wind", &"drone", &"parlor", &"hall", &"cellar", &"bedroom"]:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = length
+	return stream

@@ -160,6 +160,7 @@ var search_pause := 0.0
 var travel_progress := Vector3.INF
 var travel_stuck := 0.0
 var travel_goal := Vector3.INF
+var _sight_line := preload("res://Models/sight_line.gd").new()
 var clue_goal := Vector3.INF
 var door_pose_left := 0.0
 @onready var model: Node3D = $Model
@@ -454,6 +455,10 @@ func _chase(delta: float, perception_tick: bool) -> void:
 		chase_sound.play()
 		return
 	_travel_to(last_known_position, delta)
+	if travel_stuck >= 3.3 and global_position.distance_squared_to(last_known_position) > 2.2 * 2.2:
+		chase_sound.stop()
+		_enter_state(State.HUNT, 12.0)
+		return
 	_pose_upper_body(delta, 16.0)
 
 
@@ -638,8 +643,7 @@ func _find_nearby_player() -> Player:
 	var forward := global_basis.z
 	if not tracking and distance > 3.24 and forward.dot(offset.normalized()) < cos(deg_to_rad(vision_cone_degrees * 0.5)):
 		return null
-	var ray := PhysicsRayQueryParameters3D.create(eye, view_position, 1, [get_rid(), observer.get_rid()])
-	return observer if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else null
+	return observer if _sight_line.is_clear(self, observer, eye, view_position, 1) else null
 
 
 func _at_spawn_summit(player: Player) -> bool:
@@ -1018,9 +1022,7 @@ func _can_grab_player() -> bool:
 		return false
 	if global_position.distance_squared_to(_player_feet()) > GRAB_RANGE * GRAB_RANGE:
 		return false
-	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, target.global_position)
-	ray.exclude = [get_rid(), target.get_rid()]
-	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	return _sight_line.is_clear(self, target, global_position + Vector3.UP, target.global_position)
 
 
 func _begin_drag() -> bool:
@@ -1212,7 +1214,10 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 		navigation.target_position = goal
 		retarget_time = RETARGET_INTERVAL if distance_to_observer < 20.0 else 0.65
 	# Retry blocked paths once without teleporting the enemy past a door or obstacle.
-	if travel_goal.distance_squared_to(goal) > 1.0 or travel_progress.distance_squared_to(global_position) > 0.16:
+	var target_changed := not travel_goal.is_finite()
+	if state != State.CHASE and travel_goal.distance_squared_to(goal) > 1.0:
+		target_changed = true
+	if target_changed or travel_progress.distance_squared_to(global_position) > 0.16:
 		travel_goal = goal
 		travel_progress = global_position
 		travel_stuck = 0.0

@@ -46,6 +46,12 @@ var leap_duration := 1.0
 var perch_left := 0.0
 var bridge := BridgeRoute.new()
 var bridge_destination := -1
+var _sight_line := preload("res://Models/sight_line.gd").new()
+var _terrain_ray := PhysicsRayQueryParameters3D.new()
+var _progress_position := Vector3.INF
+var _blocked_time := 0.0
+var _detour_left := 0.0
+var _detour_direction := Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
@@ -134,6 +140,7 @@ func _update_steering(elapsed: float) -> void:
 			if bridge_destination >= 0:
 				bridge_destination = 0 if bridge.distance_along(global_position) < bridge.length * 0.5 else 1
 	if is_screaming:
+		_reset_steering_progress()
 		steering = Vector3.ZERO
 		return
 
@@ -147,12 +154,50 @@ func _update_steering(elapsed: float) -> void:
 	steering = Vector3.ZERO
 	if desired.length() > stopping_distance:
 		steering = desired.normalized() if bridge_destination >= 0 else _steer_toward(desired.normalized())
+		if grounded and bridge_destination < 0:
+			_avoid_stall(desired.normalized(), elapsed)
+		else:
+			_reset_steering_progress()
+	else:
+		_reset_steering_progress()
 
 	var moving := not steering.is_zero_approx()
 	if is_walking != moving:
 		is_walking = moving
 		_play_locomotion()
 	animation_player.speed_scale = (1.65 if chasing else 2.1) if moving and bridge_destination < 0 and (chasing or run_left > 0.0) else 1.0
+
+
+func _avoid_stall(desired: Vector3, elapsed: float) -> void:
+	if _detour_left > 0.0:
+		_detour_left -= elapsed
+		if _heading_is_clear(_detour_direction, 1.65):
+			steering = _detour_direction
+			return
+		_detour_left = 0.0
+	if _progress_position.distance_squared_to(global_position) > 0.34 * 0.34:
+		_progress_position = global_position
+		_blocked_time = 0.0
+		return
+	_blocked_time += elapsed
+	if _blocked_time < 0.95:
+		return
+	_blocked_time = 0.0
+	for angle: float in [90.0, -90.0, 135.0, -135.0]:
+		var side := desired.rotated(Vector3.UP, deg_to_rad(angle))
+		if _heading_is_clear(side, 1.65):
+			_detour_direction = side
+			_detour_left = 0.8
+			steering = side
+			return
+	if not chasing:
+		goal = Vector3.INF
+
+
+func _reset_steering_progress() -> void:
+	_progress_position = global_position
+	_blocked_time = 0.0
+	_detour_left = 0.0
 
 
 func _bridge_waypoint(target: Vector3) -> Vector3:
@@ -300,6 +345,7 @@ func _face_position(point: Vector3) -> void:
 
 
 func _finish_tree_leaps() -> void:
+	_reset_steering_progress()
 	leap_route.clear()
 	perch_trunks.clear()
 	goal = Vector3.INF
@@ -377,13 +423,14 @@ func _dry_ground(point: Vector3) -> Vector3:
 func _can_see_player() -> bool:
 	var eye := global_position + Vector3.UP * 0.95
 	var target := player.global_position + Vector3.UP * 1.15
-	var hit := _ray(eye, target, [get_rid()])
-	return hit.is_empty() or hit.get("collider") == player
+	return _sight_line.is_clear(self, player, eye, target)
 
 
 func _ray(from: Vector3, to: Vector3, exclusions: Array[RID]) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, 0xffffffff, exclusions)
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	_terrain_ray.from = from
+	_terrain_ray.to = to
+	_terrain_ray.exclude = exclusions
+	return get_world_3d().direct_space_state.intersect_ray(_terrain_ray)
 
 
 func _flat_offset(point: Vector3) -> Vector3:
