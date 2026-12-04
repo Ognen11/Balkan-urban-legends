@@ -24,6 +24,10 @@ const EYE_FLIGHT_TIME := 0.95
 const CAULDRON_INTERVAL := 60.0
 const STIR_DURATION := 12.0
 const LADLE_GRIP_DISTANCE := 0.88
+const BEDROOM_STAIR := [
+	Vector3(12.74, 0.75, 1.08), Vector3(12.74, 0.75, -0.55),
+	Vector3(7.82, 4.75, -0.55), Vector3(7.82, 4.75, 0.94),
+]
 const STIR_PALM_OFFSET := Vector3(0.0, 0.067, 0.0)
 enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR, SNEAK }
 var state := State.PATROL
@@ -161,6 +165,8 @@ var travel_progress := Vector3.INF
 var travel_stuck := 0.0
 var travel_goal := Vector3.INF
 var _sight_line := preload("res://Models/sight_line.gd").new()
+var _stair_direction := 0
+var _stair_leg := 0
 var clue_goal := Vector3.INF
 var door_pose_left := 0.0
 @onready var model: Node3D = $Model
@@ -754,8 +760,9 @@ func _choose_roaming_goal(map: RID) -> Vector3:
 		leaving_cauldron = false
 	# Visit the ground floor and leave the house before roaming the woods.
 	if roam_stage == 0:
-		if global_position.y > 1.5:
-			return NavigationServer3D.map_get_closest_point(map, global_position - Vector3.UP * 4.0)
+		var house := get_parent() as Node3D
+		if house.to_local(global_position).y > 1.5:
+			return NavigationServer3D.map_get_closest_point(map, house.to_global(Vector3(12.8, 0.85, 1.3)))
 		roam_stage = 1
 	if roam_stage == 1:
 		for door: Node3D in cached_doors:
@@ -1225,9 +1232,12 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	if travel_stuck - delta < 2.0 and travel_stuck >= 2.0:
 		navigation.target_position = goal
 	var next := navigation.get_next_path_position()
+	var stair_target := _bedroom_stair_target(goal)
+	if stair_target.is_finite():
+		next = stair_target
 	var movement := next - global_position
 	movement.y = 0.0
-	if navigation.is_navigation_finished():
+	if not stair_target.is_finite() and navigation.is_navigation_finished():
 		movement = Vector3.ZERO
 		if state == State.CHECK_CAULDRON and global_position.distance_to(goal) < 0.65:
 			movement = (goal - global_position).slide(Vector3.UP)
@@ -1235,6 +1245,45 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	movement = movement.normalized() * minf(1.0, distance / maxf(_movement_speed() * delta, 0.001))
 	_face_toward(global_position + movement, delta, 6.0)
 	_move_body(movement, delta)
+
+
+func _bedroom_stair_target(goal: Vector3) -> Vector3:
+	var house := get_parent() as Node3D
+	var feet := house.to_local(global_position)
+	if feet.x < 6.9 or feet.x > 13.8 or feet.z < -1.4 or feet.z > 1.9:
+		_stair_direction = 0
+		return Vector3.INF
+	if _stair_direction == 0:
+		var first_height := INF
+		var last_height := INF
+		for point in navigation.get_current_navigation_path():
+			var local := house.to_local(point)
+			if local.x > 7.7 and local.x < 12.6 and absf(local.z + 0.55) < 1.08 and local.y > 1.05 and local.y < 4.7:
+				if not is_finite(first_height):
+					first_height = local.y
+				last_height = local.y
+		if not is_finite(first_height) or absf(last_height - first_height) < 0.36:
+			return Vector3.INF
+		var going_up := last_height > first_height
+		if (feet.y < 1.18 and not going_up) or (feet.y > 4.45 and going_up):
+			return Vector3.INF
+		_stair_direction = 1 if going_up else -1
+		_stair_leg = 0 if _stair_direction > 0 else 3
+		# A route refreshed mid-flight only needs the far landing.
+		if feet.y > 1.20 and feet.y < 4.48 and absf(feet.z + 0.55) < 0.73:
+			_stair_leg = 2 if _stair_direction > 0 else 1
+	var waypoint: Vector3 = BEDROOM_STAIR[_stair_leg]
+	if (feet - waypoint).slide(Vector3.UP).length_squared() <= 0.16 * 0.16 and absf(feet.y - waypoint.y) < 0.38:
+		_stair_leg += _stair_direction
+		if _stair_leg < 0 or _stair_leg >= BEDROOM_STAIR.size():
+			_stair_direction = 0
+			navigation.target_position = goal
+			return Vector3.INF
+		waypoint = BEDROOM_STAIR[_stair_leg]
+	# The old path follows the rail edge and measures stair progress in 3D against
+	# the tread mesh. Center the capsule over the walkable ramp instead.
+	return house.to_global(waypoint)
+
 
 func _movement_speed() -> float:
 	if state == State.DRAG or state == State.EAT:
