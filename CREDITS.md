@@ -24,3 +24,15 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | CC0 | `Textures/wood` |
 | [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01) | CC0 | `Models/polyhaven` |
 | [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) | CC0 | `Models/polyhaven` |
+
+## Serbian Dancing Lady residential street
+
+The following recordings are used in-game under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+| Recording | Creator | Local file under `SFX/SerbianDancingLady/StreetPilot/` |
+| --- | --- | --- |
+| [Fluorescent Light](https://pixabay.com/sound-effects/film-special-effects-fluorescent-light-186080/) | SoundReality | `streetlamp_electrical_hum.mp3` |
+| [Night Village Ambience · Dogs Barking](https://pixabay.com/sound-effects/nature-night-village-ambience-dogs-barking-155059/) | SoundsForYou | `distant_courtyard_dogs.mp3` |
+| [Cemetery Wind](https://pixabay.com/sound-effects/cemetery-wind-467488/) | DRAGON-STUDIO | `alley_wind_gust.mp3` |
+
+The new street props were modeled for this project in Blender. The editable source is in `CityAssets/StreetPilot/BlenderSource/`.

@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://d1ib4vm4e0ryy" path="res://Models/Buildings/ApartmentProps/chess_set.glb" id="Chess"]
 [ext_resource type="Script" uid="uid://3n20glq6hpkm" path="res://Models/SerbianDancingLady/city_level.gd" id="City"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/city_streetlights.tscn" id="CityLamps"]
+[ext_resource type="PackedScene" path="res://CityAssets/StreetPilot/residential_street.tscn" id="StreetPilot"]
 [ext_resource type="PackedScene" uid="uid://cn1qsearvhvh4" path="res://Models/Buildings/ApartmentProps/vintage_day_bed.glb" id="DayBed"]
 [ext_resource type="PackedScene" uid="uid://cot35y0cm4fmc" path="res://Models/Buildings/ApartmentProps/rubber_duck_toy.glb" id="Duck"]
 [ext_resource type="PackedScene" uid="uid://qidardif44dv" path="res://Models/Buildings/ApartmentProps/ceiling_fan.glb" id="Fan"]
@@ -534,3 +535,5 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -74.
 
 [node name="Apartments5Story5" parent="." unique_id=788035999 instance=ExtResource("12_cbi3x")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -74.484764, 0, -18.419842)
+
+[node name="ResidentialStreetPilot" parent="." instance=ExtResource("StreetPilot")]

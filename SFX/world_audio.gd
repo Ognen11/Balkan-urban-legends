@@ -6,7 +6,7 @@ const BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
-const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23}
+const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23, "Street": 0.14}
 const Tones := preload("res://SFX/ambience_tones.gd")
 const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 
@@ -24,6 +24,7 @@ const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 @onready var player := get_parent() as CharacterBody3D
 var listener: Camera3D
 var house: Node3D
+var street_pilot: Node3D
 var witch: CharacterBody3D
 var drekavac: CharacterBody3D
 var terrain_data: Object
@@ -61,6 +62,7 @@ func _setup() -> void:
 	var scene := get_tree().current_scene
 	listener = player.camera
 	house = scene.get_node_or_null("BabaRogasHouse") as Node3D
+	street_pilot = get_tree().get_first_node_in_group(&"residential_street_pilot") as Node3D
 	witch = get_tree().get_first_node_in_group("baba_roga") as CharacterBody3D
 	drekavac = scene.get_node_or_null("DrekavacCreature") as CharacterBody3D
 	var terrain := scene.get_node_or_null("Terrain3D")
@@ -122,9 +124,10 @@ func _physics_process(delta: float) -> void:
 		breath_left = 5.0
 		breathing.volume_db = -17.0
 		breathing.play()
+	var on_pilot_street: bool = street_pilot and street_pilot.contains(listener.global_position)
 	ambience_left -= delta
 	if ambience_left <= 0.0:
-		if hush < 0.35:
+		if hush < 0.35 and not on_pilot_street:
 			_play_ambience()
 		ambience_left = randf_range(house_cue_min_delay, house_cue_max_delay)
 	var tension := -58.0
@@ -137,7 +140,8 @@ func _physics_process(delta: float) -> void:
 		var distance := player.global_position.distance_to(drekavac.global_position)
 		tension = lerpf(-56.0, -30.0, 1.0 - smoothstep(5.0, 24.0, distance))
 	music.volume_db = move_toward(music.volume_db, -72.0 if bite_muted else tension, delta * 10.0)
-	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted else room_tone_volume - 43.0 * hush, delta * 25.0)
+	var street_offset: float = street_pilot.ambience_offset() if on_pilot_street else 0.0
+	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted else room_tone_volume - 43.0 * hush + street_offset, delta * 25.0)
 
 
 func _update_room_tone() -> void:
@@ -269,6 +273,8 @@ func _update_source(source: AudioStreamPlayer3D) -> void:
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		blocked = not hit.is_empty() and end.distance_squared_to(hit.position) > 0.09
 	var room := _room(start)
+	if source == footsteps and street_pilot and street_pilot.contains(start):
+		room = "Street"
 	var wet: float = ROOM_WET[room]
 	if not blocked and wet == 0.0:
 		source.bus = category

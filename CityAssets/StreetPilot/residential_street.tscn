@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://CityAssets/StreetPilot/residential_street.gd" id="1"]
+[ext_resource type="PackedScene" path="res://CityAssets/StreetPilot/residential_street_dressing.glb" id="2"]
+
+[node name="ResidentialStreetPilot" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Dressing" parent="." instance=ExtResource("2")]
+position = Vector3(-42, 0, 34)
+
+[node name="KioskName" type="Label3D" parent="."]
+position = Vector3(-48, 2.215, 38.95)
+rotation = Vector3(0, 3.1415927, 0)
+pixel_size = 0.0049
+modulate = Color(0.68, 0.62, 0.47, 1)
+outline_size = 1
+text = "Т Р А Ф И К А"
+font_size = 38
+shaded = true
+
+[node name="BusStopName" type="Label3D" parent="."]
+position = Vector3(-29.4, 2.45, 28.848)
+pixel_size = 0.0041
+modulate = Color(0.64, 0.65, 0.57, 1)
+outline_size = 1
+text = "УЛИЦА ЛИПА"
+font_size = 31
+shaded = true
+
+[node name="Timetable" type="Label3D" parent="."]
+position = Vector3(-30.28, 1.63, 27.691)
+pixel_size = 0.00122
+modulate = Color(0.16, 0.16, 0.13, 1)
+outline_size = 0
+text = "7  ·  РЕД ВОЖЊЕ
+05:20   06:10
+06:45   07:15
+07:40   08:05
+22:50   23:30"
+font_size = 26
+shaded = true
