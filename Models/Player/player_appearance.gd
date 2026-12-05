@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_HIDDEN_LAYER := 2
 const WORLD_LAYER := 1
+const CROUCH_HIPS := Vector3(0, -0.30, -0.11)
 
 @onready var skeleton: Skeleton3D = $Model.find_child("Skeleton3D", true, false)
 @onready var left_arm: MeshInstance3D = skeleton.get_node("LeftArm")
@@ -25,11 +26,23 @@ var finger_axes: Array[Vector3] = []
 var finger_bends: Array[float] = []
 var raise_weight := -1.0
 var aim_pitch := 0.0
+var crouch_root: int
+var crouch_spine: int
+var crouch_legs: Array[Vector3i] = []
+var last_crouch_weight := 0.0
 
 
 func _ready() -> void:
 	var face: MeshInstance3D = skeleton.get_node("Face")
 	face.layers = PLAYER_HIDDEN_LAYER
+	crouch_root = skeleton.find_bone("root")
+	crouch_spine = skeleton.find_bone("spine05")
+	for side in [".L", ".R"]:
+		crouch_legs.append(Vector3i(
+			skeleton.find_bone("upperleg01" + side),
+			skeleton.find_bone("lowerleg01" + side),
+			skeleton.find_bone("foot" + side)
+		))
 	upper_arm = skeleton.find_bone("upperarm01.R")
 	forearm = skeleton.find_bone("lowerarm01.R")
 	forearm_tip = skeleton.find_bone("lowerarm02.R")
@@ -50,7 +63,7 @@ func _ready() -> void:
 
 	var palm_normal := -rest_hand_frame.z
 	for digit in range(1, 6):
-		var bends := Vector3(0.08, -0.28, -0.40) if digit == 1 else Vector3(0.66, 0.95, 0.62)
+		var bends := Vector3(0.08, -0.28, -0.40) if digit == 1 else Vector3(0.78, 0.95, 0.68)
 		for joint in range(1, 4):
 			var bone := skeleton.find_bone("finger%d-%d.R" % [digit, joint])
 			var rest := skeleton.get_bone_global_rest(bone)
@@ -65,6 +78,51 @@ func set_emote_arm_hidden(is_right: bool, hidden: bool) -> void:
 	arm.layers = PLAYER_HIDDEN_LAYER if hidden else WORLD_LAYER
 	if is_right:
 		flashlight_mount.visible = not hidden
+
+
+func pose_crouch(weight: float, motion: Vector3, phase: float) -> void:
+	if weight == 0.0 and last_crouch_weight == 0.0:
+		return
+	if weight != last_crouch_weight:
+		raise_weight = -1.0  # Refresh the flashlight mount after the torso moves.
+	last_crouch_weight = weight
+	var root_rest := skeleton.get_bone_rest(crouch_root)
+	skeleton.set_bone_pose_position(crouch_root, root_rest.origin + CROUCH_HIPS * weight)
+	var spine_rest := skeleton.get_bone_global_rest(crouch_spine).basis.get_rotation_quaternion()
+	_set_bone_turn(crouch_spine, Quaternion(Vector3.RIGHT, 0.36 * weight) * spine_rest)
+	var stride := skeleton.global_basis.inverse() * motion.limit_length(1.0) * weight
+	for index in crouch_legs.size():
+		var swing := phase + PI * index
+		var foot_offset := stride * (cos(swing) * 0.085)
+		foot_offset.y = stride.length() * maxf(sin(swing), 0.0) * 0.045
+		_pose_crouch_leg(crouch_legs[index], weight, foot_offset)
+
+
+func _pose_crouch_leg(leg: Vector3i, weight: float, foot_offset: Vector3) -> void:
+	var hip_rest := skeleton.get_bone_global_rest(leg.x)
+	var knee_rest := skeleton.get_bone_global_rest(leg.y)
+	var foot_rest := skeleton.get_bone_global_rest(leg.z)
+	if weight == 0.0:
+		for bone in [leg.x, leg.y, leg.z]:
+			skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+		return
+	var hip := skeleton.get_bone_global_pose(leg.x).origin
+	var side := signf(hip_rest.origin.x)
+	var stance := Vector3(side * 0.035, 0.0, -0.045)
+	var ankle := foot_rest.origin + stance * weight + foot_offset
+	var thigh := knee_rest.origin - hip_rest.origin
+	var shin := foot_rest.origin - knee_rest.origin
+	var axis := hip.direction_to(ankle)
+	var reach := minf(hip.distance_to(ankle), thigh.length() + shin.length() - 0.0001)
+	var along := (thigh.length_squared() - shin.length_squared() + reach * reach) / (2.0 * reach)
+	var rest_axis := hip_rest.origin.direction_to(foot_rest.origin)
+	# The imported rig faces +Z. Guide each knee outside the shirt as the hips sit back.
+	var knee_pole := Vector3(side * 0.30, 0.0, 1.0).normalized()
+	var knee_forward := thigh.slide(rest_axis).normalized().lerp(knee_pole, weight).slide(axis).normalized()
+	var knee := hip + axis * along + knee_forward * sqrt(maxf(0.0, thigh.length_squared() - along * along))
+	_set_bone_turn(leg.x, Quaternion(thigh.normalized(), hip.direction_to(knee)) * hip_rest.basis.get_rotation_quaternion())
+	_set_bone_turn(leg.y, Quaternion(shin.normalized(), knee.direction_to(ankle)) * knee_rest.basis.get_rotation_quaternion())
+	_set_bone_turn(leg.z, foot_rest.basis.get_rotation_quaternion())
 
 
 func aim_flashlight(weight: float, pitch: float) -> void:
@@ -108,7 +166,9 @@ func aim_flashlight(weight: float, pitch: float) -> void:
 	var grip := hand.origin.lerp(knuckle.origin, 0.73) + palm * 0.022
 	flashlight_mount.basis = flashlight_basis
 	# Center the existing torch handle on the grip point.
-	flashlight_mount.position = to_local(skeleton.to_global(grip)) - flashlight_basis * Vector3(-0.019, 0.051, 0.009)
+	var torch_handle_center := Vector3(-0.019, 0.051, 0.009)
+	var finger_contact := Vector3(-0.011, -0.004, 0.0)
+	flashlight_mount.position = to_local(skeleton.to_global(grip)) + flashlight_basis * (finger_contact - torch_handle_center)
 
 
 func _rest_point(bone_name: String) -> Vector3:

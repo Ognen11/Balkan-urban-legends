@@ -1,43 +1,50 @@
 [gd_scene format=3 uid="uid://i5avv3fex3h4"]
 
 [ext_resource type="Script" uid="uid://cladtuxabcmcc" path="res://Items/adventure_menu.gd" id="AdventureMenu"]
-[ext_resource type="Script" uid="uid://cet4l1uwv1sr8" path="res://Models/Player/player_appearance.gd" id="Appearance"]
-[ext_resource type="PackedScene" uid="uid://byrof12v5trco" path="res://Models/Player/Caretaker.glb" id="Character"]
+[ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
+[ext_resource type="AudioStream" uid="uid://ld718p0j5cac" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
+[ext_resource type="PackedScene" path="res://Models/Player/caretaker.tscn" id="CaretakerModel"]
 [ext_resource type="Texture2D" uid="uid://688pmpox2cfd" path="res://Items/cigarette_box_icon.png" id="CigaretteIcon"]
 [ext_resource type="AudioStream" uid="uid://dr141paovjae6" path="res://SFX/BabaRogaSFX/damage_taken.mp3" id="DamageSound"]
 [ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="DespairBottle"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/first_person_hand.tscn" id="EmoteHand"]
 [ext_resource type="Script" uid="uid://cwpxae5buevtw" path="res://Models/Player/Emotes/player_emotes.gd" id="Emotes"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/exhale_smoke.tscn" id="Exhale"]
-[ext_resource type="Script" uid="uid://s6fpllsgo4ag" path="res://Models/Flashlight/flashlight.gd" id="LightControl"]
-[ext_resource type="Script" uid="uid://ca820aa0w64og" path="res://character_body_3d.gd" id="Movement"]
-[ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
-[ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
-[ext_resource type="Script" uid="uid://bvwpb61jfu75k" path="res://SFX/world_audio.gd" id="WorldAudio"]
+[ext_resource type="Script" uid="uid://qvqqnfaxo4lp" path="res://Items/held_field_scroll.gd" id="HeldScroll"]
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
-[ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
-[ext_resource type="Script" path="res://UI/vital_meters.gd" id="Vitals"]
+[ext_resource type="Script" uid="uid://ca820aa0w64og" path="res://character_body_3d.gd" id="Movement"]
 [ext_resource type="PackedScene" path="res://UI/objective_tracker.tscn" id="ObjectiveTracker"]
-[ext_resource type="Script" path="res://Items/held_field_scroll.gd" id="HeldScroll"]
-[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
-
+[ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer.tscn" id="Sledgehammer"]
+[ext_resource type="Script" uid="uid://cdlhc2jl13vs6" path="res://UI/vital_meters.gd" id="Vitals"]
+[ext_resource type="AudioStream" uid="uid://x1yrgddhwbc2" path="res://Models/DrekavacCamp/Sounds/player_whistle_clean.wav" id="WhistleSound"]
+[ext_resource type="Script" uid="uid://bvwpb61jfu75k" path="res://SFX/world_audio.gd" id="WorldAudio"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
-
-[sub_resource type="ShaderMaterial" id="MentalHealthBlurMaterial"]
-resource_local_to_scene = true
-shader = ExtResource("MentalHealthBlur")
-
-[sub_resource type="ShaderMaterial" id="SightingBlurMaterial"]
-resource_local_to_scene = true
-shader = ExtResource("MentalHealthBlur")
-shader_parameter/edges_only = true
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_qxqpu"]
 dof_blur_far_enabled = true
 dof_blur_far_distance = 25.0
 dof_blur_amount = 0.05
+
+[sub_resource type="ShaderMaterial" id="MentalHealthBlurMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("MentalHealthBlur")
+shader_parameter/intensity = 0.0
+shader_parameter/edges_only = false
+
+[sub_resource type="ShaderMaterial" id="SightingBlurMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("MentalHealthBlur")
+shader_parameter/intensity = 0.0
+shader_parameter/edges_only = true
+
+[sub_resource type="StyleBoxFlat" id="CrosshairDot"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="HealthBackground"]
 bg_color = Color(0.058, 0.046, 0.049, 0.92)
@@ -50,13 +57,6 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="CrosshairDot"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StruggleFill"]
 bg_color = Color(0.85, 0.24, 0.28, 1)
@@ -81,6 +81,10 @@ script = ExtResource("SettingsMenu")
 [node name="WorldAudio" type="Node3D" parent="." unique_id=789286312]
 script = ExtResource("WorldAudio")
 
+[node name="Whistle" type="AudioStreamPlayer" parent="." unique_id=408058616]
+stream = ExtResource("WhistleSound")
+volume_db = -23.9
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=680936163]
 shape = SubResource("BodyShape")
 
@@ -91,13 +95,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.505, -0.14)
 cull_mask = 1048573
 attributes = SubResource("CameraAttributesPractical_qxqpu")
 
-[node name="HammerPivot" type="Node3D" parent="Head/Camera3D"]
+[node name="HammerPivot" type="Node3D" parent="Head/Camera3D" unique_id=1768676836]
+transform = Transform3D(0.44621626, 0.49771234, -0.26753214, -0.2429141, 0.47674575, 0.48177406, 0.5101802, -0.2083168, 0.46337926, 0.35, -0.43, -0.47)
 visible = false
-position = Vector3(0.35, -0.43, -0.47)
-rotation_degrees = Vector3(-42, -30, -27)
-scale = Vector3(0.72, 0.72, 0.72)
 
-[node name="Sledgehammer" parent="Head/Camera3D/HammerPivot" instance=ExtResource("Sledgehammer")]
+[node name="Sledgehammer" parent="Head/Camera3D/HammerPivot" unique_id=525104901 instance=ExtResource("Sledgehammer")]
 
 [node name="CaptureLight" type="OmniLight3D" parent="Head/Camera3D" unique_id=2117779901]
 visible = false
@@ -111,10 +113,10 @@ script = ExtResource("Emotes")
 [node name="Hand" parent="Head/Camera3D/Emotes" unique_id=303193489 instance=ExtResource("EmoteHand")]
 
 [node name="EmoteFill" type="OmniLight3D" parent="Head/Camera3D/Emotes" unique_id=1017481871]
-position = Vector3(0, 0.12, -0.10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.1)
 visible = false
 light_color = Color(0.79, 0.88, 1, 1)
-light_energy = 0.30
+light_energy = 0.3
 light_cull_mask = 4
 omni_range = 0.95
 
@@ -125,27 +127,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.115, -0.17)
 transform = Transform3D(0.5160431, 0.120828085, 0, -0.120677084, 0.5153982, -0.026488958, -0.006038887, 0.025791407, 0.5293376, -0.27, -0.28, -0.5)
 visible = false
 
-[node name="HeldFieldScroll" type="Node3D" parent="Head/Camera3D"]
+[node name="HeldFieldScroll" type="Node3D" parent="Head/Camera3D" unique_id=35817133]
 visible = false
 script = ExtResource("HeldScroll")
 
-[node name="Caretaker" type="Node3D" parent="." unique_id=813231689]
-script = ExtResource("Appearance")
-
-[node name="Model" parent="Caretaker" unique_id=77249576 instance=ExtResource("Character")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -0.9962, 0)
-
-[node name="FlashlightMount" type="Node3D" parent="Caretaker" unique_id=1477357510]
-
-[node name="Flashlight" parent="Caretaker/FlashlightMount" unique_id=425905249 instance=ExtResource("Torch")]
-visible = false
-
-[node name="Beam" type="SpotLight3D" parent="Caretaker/FlashlightMount/Flashlight" unique_id=530715515 groups=["player_flashlight"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 0.051, -0.164)
-visible = false
-light_color = Color(1, 0.94, 0.82, 1)
-shadow_enabled = true
-script = ExtResource("LightControl")
+[node name="Caretaker" parent="." unique_id=813231689 instance=ExtResource("CaretakerModel")]
 
 [node name="DamageSound" type="AudioStreamPlayer3D" parent="." unique_id=856279355]
 process_mode = 3
@@ -154,49 +140,53 @@ stream = ExtResource("DamageSound")
 unit_size = 1.7
 max_distance = 9.0
 
-[node name="CaptureScream" type="AudioStreamPlayer" parent="."]
+[node name="CaptureScream" type="AudioStreamPlayer" parent="." unique_id=1966906839]
 stream = ExtResource("CaptureScream")
 volume_db = -8.0
-bus = &"Voice/Monster"
 
-[node name="MentalHealthFX" type="CanvasLayer" parent="."]
-layer = 1
+[node name="MentalHealthFX" type="CanvasLayer" parent="." unique_id=1483839314]
 visible = false
 
-[node name="ScreenCopy" type="BackBufferCopy" parent="MentalHealthFX"]
+[node name="ScreenCopy" type="BackBufferCopy" parent="MentalHealthFX" unique_id=1754466992]
 copy_mode = 2
 
-[node name="Blur" type="ColorRect" parent="MentalHealthFX"]
+[node name="Blur" type="ColorRect" parent="MentalHealthFX" unique_id=488870632]
 material = SubResource("MentalHealthBlurMaterial")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="SightingFX" type="CanvasLayer" parent="."]
+[node name="SightingFX" type="CanvasLayer" parent="." unique_id=1369827498]
 layer = 2
 visible = false
 
-[node name="ScreenCopy" type="BackBufferCopy" parent="SightingFX"]
+[node name="ScreenCopy" type="BackBufferCopy" parent="SightingFX" unique_id=741637915]
 copy_mode = 2
 
-[node name="Blur" type="ColorRect" parent="SightingFX"]
+[node name="Blur" type="ColorRect" parent="SightingFX" unique_id=359382086]
 material = SubResource("SightingBlurMaterial")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Camcorder" parent="." instance=ExtResource("Camcorder")]
+[node name="Camcorder" parent="." unique_id=1787123944 instance=ExtResource("Camcorder")]
 
 [node name="HealthHUD" type="CanvasLayer" parent="." unique_id=1161722183]
 layer = 3
 
-[node name="VitalMeters" type="Control" parent="HealthHUD"]
+[node name="VitalMeters" type="Control" parent="HealthHUD" unique_id=67519760]
+layout_mode = 3
+anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("Vitals")
 
-[node name="ObjectiveTracker" parent="HealthHUD" instance=ExtResource("ObjectiveTracker")]
+[node name="ObjectiveTracker" parent="HealthHUD" unique_id=220265710 instance=ExtResource("ObjectiveTracker")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
 
 [node name="Crosshair" type="Panel" parent="HealthHUD" unique_id=178150010]
 anchors_preset = 8
@@ -387,7 +377,7 @@ theme_override_font_sizes/font_size = 15
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="QuickControls" type="VBoxContainer" parent="HealthHUD"]
+[node name="QuickControls" type="VBoxContainer" parent="HealthHUD" unique_id=1437143503]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -438,7 +428,7 @@ theme_override_font_sizes/font_size = 18
 text = "Alternate A / D or ← / →"
 horizontal_alignment = 1
 
-[node name="BreathHold" type="VBoxContainer" parent="HealthHUD"]
+[node name="BreathHold" type="VBoxContainer" parent="HealthHUD" unique_id=725234847]
 visible = false
 anchors_preset = 7
 anchor_left = 0.5
@@ -452,7 +442,7 @@ offset_bottom = -190.0
 mouse_filter = 2
 theme_override_constants/separation = 7
 
-[node name="Prompt" type="Label" parent="HealthHUD/BreathHold"]
+[node name="Prompt" type="Label" parent="HealthHUD/BreathHold" unique_id=80898665]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.97, 1, 1)
 theme_override_colors/font_outline_color = Color(0.025, 0.051, 0.063, 1)
@@ -461,7 +451,7 @@ theme_override_font_sizes/font_size = 23
 text = "Press and hold G to hold your breath"
 horizontal_alignment = 1
 
-[node name="Meter" type="ProgressBar" parent="HealthHUD/BreathHold"]
+[node name="Meter" type="ProgressBar" parent="HealthHUD/BreathHold" unique_id=1126176116]
 custom_minimum_size = Vector2(0, 9)
 layout_mode = 2
 mouse_filter = 2
@@ -470,7 +460,7 @@ theme_override_styles/fill = SubResource("BreathFill")
 step = 0.0
 show_percentage = false
 
-[node name="DrowningWarning" type="Label" parent="HealthHUD/BreathHold"]
+[node name="DrowningWarning" type="Label" parent="HealthHUD/BreathHold" unique_id=1139136461]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.42, 0.48, 1)
@@ -522,10 +512,10 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Try Again"
 
-[node name="UnderwaterFX" type="CanvasLayer" parent="."]
+[node name="UnderwaterFX" type="CanvasLayer" parent="." unique_id=1485684760]
 layer = 2
 
-[node name="Darkness" type="ColorRect" parent="UnderwaterFX"]
+[node name="Darkness" type="ColorRect" parent="UnderwaterFX" unique_id=948509735]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0

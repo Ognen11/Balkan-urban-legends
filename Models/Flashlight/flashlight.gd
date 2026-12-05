@@ -2,8 +2,9 @@ extends SpotLight3D
 
 enum Mode { OFF, LOW, HIGH }
 
-@onready var caretaker: Node3D = owner.get_node("Caretaker")
-@onready var head: Node3D = owner.get_node("Head")
+@onready var caretaker: Node3D = owner
+@onready var player := caretaker.get_parent() as CharacterBody3D
+@onready var head: Node3D = player.get_node("Head") if player else null
 var mode := Mode.OFF
 var raised := 0.0
 var battery := 100.0
@@ -12,12 +13,16 @@ var aim_pitch := 0.0
 
 
 func _ready() -> void:
-	battery = 100.0 if owner.permanent_flashlight else AdventureInventory.flashlight_charge
 	_set_mode(Mode.OFF)
+	if not player:
+		# The Caretaker can also be previewed as a standalone model.
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	battery = 100.0 if player.permanent_flashlight else AdventureInventory.flashlight_charge
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not owner.is_gameplay_input_available():
+	if not player.is_gameplay_input_available():
 		return
 	if event.is_action_pressed("flashlight_toggle") and not event.is_echo():
 		cycle_mode()
@@ -25,7 +30,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func cycle_mode() -> void:
-	if not owner.has_inventory_item(&"flashlight") or battery <= 0.0:
+	if not player.has_inventory_item(&"flashlight") or battery <= 0.0:
 		_set_mode(Mode.OFF)
 		return
 	_set_mode((mode + 1) % 3)
@@ -41,6 +46,8 @@ func _set_mode(next_mode: int) -> void:
 	if visible:
 		get_parent().show()
 	light_energy = 4.5 if mode == Mode.HIGH else 1.8
+	if player:
+		light_intensity_lumens = 1000.0 * player.flashlight_intensity_scale
 	spot_range = 28.0 if mode == Mode.HIGH else 12.0
 	spot_angle = 32.0 if mode == Mode.HIGH else 48.0
 	if mode == Mode.OFF and raised == 0.0:
@@ -53,17 +60,17 @@ func recharge() -> void:
 
 
 func _update_battery_display() -> void:
-	if owner.permanent_flashlight:
+	if player.permanent_flashlight:
 		return
 	AdventureInventory.flashlight_charge = battery
 	var bars := AdventureInventory.flashlight_bars()
 	if bars != displayed_bars:
 		displayed_bars = bars
-		owner._refresh_inventory()
+		player._refresh_inventory()
 
 
 func _process(delta: float) -> void:
-	if mode != Mode.OFF and not owner.permanent_flashlight:
+	if mode != Mode.OFF and not player.permanent_flashlight:
 		var drain := 5.0 if mode == Mode.HIGH else 0.3
 		battery = maxf(0.0, battery - drain * delta)
 		if battery == 0.0:

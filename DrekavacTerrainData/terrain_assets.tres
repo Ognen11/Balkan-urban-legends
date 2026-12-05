@@ -1,28 +1,20 @@
 [gd_resource type="Terrain3DAssets" format=3 uid="uid://c55i0irbls4hc"]
 
 [ext_resource type="Texture2D" uid="uid://dp3am756evgbk" path="res://Textures/Ground037_1K-JPG_Color.jpg" id="1_5y4vh"]
+[ext_resource type="Texture2D" uid="uid://bfmo7mvr0v0xw" path="res://Textures/ground/rocky_trail_02_diff_1k.jpg" id="7_yefkk"]
 [ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="13_gray_rocks"]
 [ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="14_rock_face"]
 [ext_resource type="Texture2D" uid="uid://dfrh8u5qdpjfe" path="res://Textures/leaf_scattered_gravel_diff_1k.jpg" id="17_leaf_gravel"]
 [ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="18_riverbed_dirt"]
-[ext_resource type="Texture2D" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_typt5"]
-transparency = 4
-cull_mode = 2
-vertex_color_use_as_albedo = true
-backlight_enabled = true
-backlight = Color(0.5, 0.5, 0.5, 1)
-distance_fade_mode = 1
-distance_fade_min_distance = 128.0
-distance_fade_max_distance = 96.0
-metadata/terrain3d_generated_material = true
+[ext_resource type="PackedScene" uid="uid://bouc6knfhgkt3" path="res://Models/polyhaven/moss_01/moss_patch.glb" id="19_moss"]
+[ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_rocky_trail_normal_roughness.res" id="TrailNormal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_ground037_normal_roughness.res" id="Ground037Normal"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_fn0pm"]
-generated_type = 1
-height_offset = 0.5
+name = "moss_patch"
+scene_file = ExtResource("19_moss")
 density = 10.0
-material_override = SubResource("StandardMaterial3D_typt5")
 last_lod = 0
 last_shadow_lod = 0
 lod0_range = 128.0
@@ -31,7 +23,7 @@ lod0_range = 128.0
 name = "grass_ground_diff_1k"
 albedo_color = Color(0.52, 0.57, 0.43, 1)
 albedo_texture = ExtResource("1_5y4vh")
-normal_texture = ExtResource("TerrainNormal")
+normal_texture = ExtResource("Ground037Normal")
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_gray_rocks"]
 name = "Gray rocks"
@@ -61,6 +53,13 @@ albedo_color = Color(0.78, 0.74, 0.66, 1)
 albedo_texture = ExtResource("18_riverbed_dirt")
 normal_texture = ExtResource("TerrainNormal")
 
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_kvjo6"]
+name = "rocky_trail_02_diff_1k"
+id = 5
+albedo_color = Color(0.47095412, 0.5173505, 0.3936269, 1)
+albedo_texture = ExtResource("7_yefkk")
+normal_texture = ExtResource("TrailNormal")
+
 [resource]
 mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_fn0pm")])
-texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_vu3le"), SubResource("Terrain3DTextureAsset_gray_rocks"), SubResource("Terrain3DTextureAsset_rock_face"), SubResource("Terrain3DTextureAsset_leaf_gravel"), SubResource("Terrain3DTextureAsset_riverbed_dirt")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_vu3le"), SubResource("Terrain3DTextureAsset_gray_rocks"), SubResource("Terrain3DTextureAsset_rock_face"), SubResource("Terrain3DTextureAsset_leaf_gravel"), SubResource("Terrain3DTextureAsset_riverbed_dirt"), SubResource("Terrain3DTextureAsset_kvjo6")])

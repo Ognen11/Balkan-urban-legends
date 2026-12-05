@@ -1557,3 +1557,9 @@ Modified  project.godot</pre>
 
 <pre>Modified  baba_roga.tscn</pre>
 </details>
+# Recent game changes
+
+## December 2026
+- Drekavac lighting: balanced the WorldEnvironment exposure and fog for the night forest, added the ground texture normal map, restored normal maps on the campsite benches and fire pit, and made candle and lantern light cast farther. The player flashlight now has stronger low and high beams.
+- Shared player: corrected the crouch pose and clearance, kept the flashlight in the shared player model, and adjusted the cross grip for either hand.
+- Ultra graphics: optimized forest distance detail and lighting effects while keeping full texture resolution.
