@@ -6,6 +6,10 @@ extends CharacterBody3D
 signal scream_started
 signal scream_finished
 
+const SCREAM_AUDIO_CUE := 0.74
+const SCREAM_RISE_END := 0.8
+const SCREAM_DESCENT_START := 3.1
+
 @export_group("Editor preview")
 @export_enum("Crawl idle", "Four-legged walk", "Standing scream") var editor_pose := 0:
 	set(value):
@@ -105,11 +109,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_screaming:
 		scream_elapsed += delta
-		if scream_elapsed >= 0.95 and not scream_audio_played:
+		var pose_time := animation_player.current_animation_position
+		animation_player.speed_scale = 0.5 if pose_time >= SCREAM_RISE_END and pose_time < SCREAM_DESCENT_START else 1.0
+		if pose_time >= SCREAM_AUDIO_CUE and not scream_audio_played:
 			scream_audio_played = true
 			if scream_sound_enabled:
 				$ScreamSound.play()
-		var stand := smoothstep(0.0,0.8,scream_elapsed)*(1.0-smoothstep(3.1,3.9,scream_elapsed))
+		var stand := smoothstep(0.0, SCREAM_RISE_END, pose_time) * (1.0 - smoothstep(SCREAM_DESCENT_START, 3.9, pose_time))
 		_update_collision(stand)
 	else:
 		_update_collision(0.0)
@@ -151,6 +157,7 @@ func scream() -> void:
 	scream_elapsed = 0.0
 	scream_audio_played = false
 	scream_timer = 0.0
+	animation_player.speed_scale = 1.0
 	animation_player.play("Scream",0.12)
 	scream_started.emit()
 
@@ -158,7 +165,7 @@ func scream() -> void:
 func _on_animation_finished(name: StringName) -> void:
 	if name == &"Scream":
 		is_screaming = false
-		$ScreamSound.stop()
+		animation_player.speed_scale = 1.0
 		_update_collision(0.0)
 		_play_locomotion()
 		scream_finished.emit()

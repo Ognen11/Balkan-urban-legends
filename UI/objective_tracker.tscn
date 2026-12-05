@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://UI/objective_tracker.gd" id="Tracker"]
 
 [sub_resource type="StyleBoxFlat" id="CardStyle"]
-content_margin_left = 19.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 13.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 bg_color = Color(0.048, 0.043, 0.04, 0.94)
 border_width_left = 1
 border_width_top = 1
@@ -44,7 +44,6 @@ mouse_filter = 2
 script = ExtResource("Tracker")
 
 [node name="Card" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(312, 0)
 layout_mode = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("CardStyle")
@@ -59,6 +58,18 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.97, 0.94, 0.88, 1)
 theme_override_font_sizes/font_size = 20
+
+[node name="Checklist" type="RichTextLabel" parent="Card/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.97, 0.94, 0.88, 1)
+theme_override_constants/line_separation = 6
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
 
 [node name="Progress" type="ProgressBar" parent="Card/Content"]
 visible = false

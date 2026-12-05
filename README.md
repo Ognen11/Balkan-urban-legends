@@ -25,6 +25,13 @@ Sanity below 20 increases blur and head bob. At zero sanity, you begin losing he
 
 The forest campsite has a restored stone church and two ruined houses. The buildings use weathered plank floors. The houses have glazed windows with dark wood frames, and their doors and furniture have collision. The west house entrance has a splintered door leaf and a second leaf folded against the wall. Inside the church, 14 candle flames flicker independently.
 
+### Latest Drekavac updates
+
+- The camp scream leads into objectives to investigate the campsite, collect the map, and find the altar cross. The map and pickups highlight when aimed at.
+- Drekavac roams near the village, investigates whistles, crosses the log bridge, and breaks off a chase when the player gets away. The cross can repel him while equipped. An enraged charge can knock it out of the player's hand for recovery.
+- Press **Left Ctrl** to crouch and **H** to whistle. The whistle plays at a consistent level for the player while Drekavac can hear it from farther away than he can see.
+- Updated the forest floor and vegetation, added matching normal maps, and improved candle, lantern, and flashlight lighting. Ultra keeps full resolution textures with lighter fog and shadow processing.
+
 ## Working on different levels
 
 Clone the repository once and use that same folder for future updates. Before starting work, save your scenes and run `git pull --ff-only origin main` on your local `main`. Git applies the differences since your last update, including added or deleted assets. Godot imports changed assets when it opens the project.

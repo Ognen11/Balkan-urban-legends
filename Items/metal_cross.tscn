@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/patriotic_jewelry_cross_plain.glb" id="1"]
+[ext_resource type="Shader" path="res://Items/cross_center_wood.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/patriotic_jewelry_cross_plain_0.jpg" id="3"]
+
+[sub_resource type="ShaderMaterial" id="CenterWood"]
+shader = ExtResource("2")
+shader_parameter/original_wood = ExtResource("3")
+
+[node name="MetalCross" type="Node3D"]
+
+[node name="JewelryCross" parent="." instance=ExtResource("1")]
+position = Vector3(-0.00011, 0.02069, 0.000728)
+scale = Vector3(0.003705, 0.003705, 0.003705)
+
+[node name="Object_2" parent="JewelryCross/Sketchfab_model/sketchfab_krzyz_obj_cleaner_materialmerger_gles" index="0"]
+surface_material_override/1 = SubResource("CenterWood")
+
+[editable path="JewelryCross"]

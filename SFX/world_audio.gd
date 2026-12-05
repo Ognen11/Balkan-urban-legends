@@ -9,6 +9,10 @@ const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
 const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23}
 const ROOM_TONE_FREQUENCIES := {&"parlor": 59.0, &"hall": 47.0, &"cellar": 34.0, &"bedroom": 68.0}
 const OFFSETS := [0.07, 0.48, 0.91, 1.35]
+const PLAYER_MOVEMENT_GAIN := 0.8
+
+@export_group("Player Movement")
+@export_range(-24.0, 0.0, 0.5, "suffix:dB") var player_movement_volume_offset_db := 0.0
 
 @export_group("House Ambience")
 @export var hush_radius := 10.0
@@ -119,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	breath_left = maxf(0.0, breath_left - delta)
 	if player.is_on_floor() and player.velocity.slide(Vector3.UP).length() > player.walk_speed * 1.2 and breath_left == 0.0:
 		breath_left = 5.0
-		breathing.volume_db = -17.0
+		breathing.volume_db = -17.0 + player_movement_volume_offset_db + linear_to_db(PLAYER_MOVEMENT_GAIN)
 		breathing.play()
 	ambience_left -= delta
 	if ambience_left <= 0.0:
@@ -304,6 +308,7 @@ func _update_steps(delta: float) -> void:
 	if not player.is_on_floor() or traveled > 1.0 or player.velocity.slide(Vector3.UP).length_squared() < 0.7:
 		return
 	var running: bool = player.velocity.slide(Vector3.UP).length() > player.walk_speed * 1.2
+	var crouched: bool = player.is_crouched
 	step_distance += traveled
 	if step_distance < (1.75 if running else 1.42):
 		return
@@ -314,13 +319,15 @@ func _update_steps(delta: float) -> void:
 	last_step = sample
 	footsteps.stream = clip
 	footsteps.pitch_scale = randf_range(0.93, 1.07) * (1.24 if surface == &"stone" else (0.82 if surface == &"grass" else 1.0))
-	step_gain = randf_range(-13.0, -10.0) + (3.0 if running else 0.0)
+	step_gain = randf_range(-13.0, -10.0) + (3.0 if running else 0.0) + player_movement_volume_offset_db + linear_to_db(PLAYER_MOVEMENT_GAIN)
+	if crouched:
+		step_gain -= 8.0
 	footsteps.volume_db = step_gain
 	footsteps.attenuation_filter_cutoff_hz = 2600.0 if surface == &"grass" else 8500.0
 	_update_source(footsteps)
 	footsteps.play(OFFSETS[sample])
 	step_left = 0.30
-	report_noise(point, 19.0 if running else 6.0)
+	report_noise(point, 2.0 if crouched else (19.0 if running else 6.0))
 
 
 func _update_monster_steps(delta: float) -> void:

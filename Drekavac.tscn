@@ -190,12 +190,9 @@ billboard_keep_scale = true
 [sub_resource type="QuadMesh" id="QuadMesh_CampSmoke"]
 material = SubResource("StandardMaterial3D_CampSmoke")
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_nqryn"]
-load_path = "res://.godot/imported/painted_wooden_sofa_1k_painted_wooden_sofa_diff.jpg-7982614e15e0e075d0d313f563765575.s3tc.ctex"
-
 [sub_resource type="ORMMaterial3D" id="ORMMaterial3D_sgcbw"]
 albedo_color = Color(0.29411766, 0.20784314, 0.15686275, 1)
-albedo_texture = SubResource("CompressedTexture2D_nqryn")
+albedo_texture = ExtResource("9_qqle4")
 normal_enabled = true
 normal_texture = ExtResource("BenchNormal")
 ao_enabled = true
@@ -324,21 +321,15 @@ normal_texture = ExtResource("BenchNormal")
 ao_enabled = true
 ao_light_affect = 0.07
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_xasd6"]
-load_path = "res://.godot/imported/painted_wooden_sofa_1k_painted_wooden_sofa_diff.jpg-7982614e15e0e075d0d313f563765575.s3tc.ctex"
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ah38d"]
 albedo_color = Color(0.29411766, 0.20784314, 0.15686275, 1)
-albedo_texture = SubResource("CompressedTexture2D_xasd6")
+albedo_texture = ExtResource("9_qqle4")
 normal_enabled = true
 normal_texture = ExtResource("BenchNormal")
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_r3wdg"]
-load_path = "res://.godot/imported/painted_wooden_sofa_1k_painted_wooden_sofa_diff.jpg-7982614e15e0e075d0d313f563765575.s3tc.ctex"
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_avmge"]
 albedo_color = Color(0.29411766, 0.20784314, 0.15686275, 1)
-albedo_texture = SubResource("CompressedTexture2D_r3wdg")
+albedo_texture = ExtResource("9_qqle4")
 albedo_texture_force_srgb = true
 normal_enabled = true
 normal_texture = ExtResource("BenchNormal")

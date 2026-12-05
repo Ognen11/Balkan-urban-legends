@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Items/drekavac_world_map.png" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_texture = ExtResource("2")
+roughness = 0.92
+emission_enabled = true
+emission = Color(0.31, 0.28, 0.17, 1)
+emission_energy_multiplier = 0.18
+
+[sub_resource type="PlaneMesh" id="PaperTop"]
+material = SubResource("Paper")
+size = Vector2(0.39, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="ParchmentEdge"]
+albedo_color = Color(0.65, 0.5, 0.31, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="Parchment"]
+material = SubResource("ParchmentEdge")
+size = Vector3(0.414, 0.006, 0.384)
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.44, 0.1, 0.41)
+
+[sub_resource type="Shader" id="WhiteOutline"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+
+void fragment() {
+	vec2 edge = min(UV, vec2(1.0) - UV);
+	float distance_to_edge = min(edge.x, edge.y);
+	ALBEDO = vec3(1.0);
+	ALPHA = (1.0 - smoothstep(0.021, 0.027, distance_to_edge))
+		* smoothstep(0.0, 0.005, distance_to_edge);
+}"
+
+[sub_resource type="ShaderMaterial" id="FocusMaterial"]
+shader = SubResource("WhiteOutline")
+
+[sub_resource type="PlaneMesh" id="FocusPlane"]
+material = SubResource("FocusMaterial")
+size = Vector2(0.433, 0.403)
+
+[node name="WorldMap" type="Area3D" groups=["pickup"]]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+item_id = &"drekavac_world_map"
+display_name = "World Map"
+pickup_message = "World map collected. Press M to open it."
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("Parchment")
+
+[node name="Survey" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0035, 0)
+mesh = SubResource("PaperTop")
+cast_shadow = 0
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.044, 0)
+shape = SubResource("Reach")
+
+[node name="FocusHighlight" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.0044, 0)
+mesh = SubResource("FocusPlane")
+cast_shadow = 0

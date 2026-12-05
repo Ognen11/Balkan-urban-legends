@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Items/pickup.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Models/Player/Emotes/cigarette_pack.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.085, 0.113, 0.075)
+
+[node name="ShelfCigarettes" type="Area3D" groups=["pickup"] node_paths=PackedStringArray("outline_model")]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+pickup_message = "Cigarettes collected. Smoke one to recover sanity."
+outline_model = NodePath("Model")
+outline_width = 0.002
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.044, -0.008)
+shape = SubResource("Reach")

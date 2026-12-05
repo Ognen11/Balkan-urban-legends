@@ -49,9 +49,9 @@ veins = np.exp(-(np.sin(math.tau*vein_phase)/.075)**2)*np.clip(noise+.42,0,1)
 wrinkle_phase = y*125+.38*np.sin(x*math.tau*8)+.19*np.sin((x+y)*math.tau*13)
 wrinkles = np.clip((np.sin(math.tau*wrinkle_phase)-.52)*1.65,0,1)**2
 freckles = np.clip((-pores-1.35)*.4,0,.65)
-height = noise*.055 - wrinkles*.025 - freckles*.052 + pores*.019
+height = noise*.065 - wrinkles*.041 - freckles*.059 + pores*.024
 rgba = np.ones((size,size,4))
-palette = np.array([.31,.325,.295])
+palette = np.array([.43,.423,.401])
 mottling = (0.94+noise*.105-freckles*.20-wrinkles*.048)[:,:,None]
 rgba[:,:,:3] = np.clip(palette[None,None,:]*mottling-veins[:,:,None]*np.array([.036,.018,.009]),0,1)
 skin_image = make_texture('drekavac_skin_color',rgba)
@@ -82,7 +82,7 @@ def material(name, color, roughness=.7, textured=False, emission=0):
         m.node_tree.links.new(tint.outputs[0],p.inputs['Base Color'])
         n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = normal_image
         normal_node = m.node_tree.nodes.new('ShaderNodeNormalMap')
-        normal_node.inputs['Strength'].default_value=.50
+        normal_node.inputs['Strength'].default_value=.68
         m.node_tree.links.new(n.outputs['Color'],normal_node.inputs['Color'])
         m.node_tree.links.new(normal_node.outputs['Normal'],p.inputs['Normal'])
         n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=rough_image
@@ -90,21 +90,25 @@ def material(name, color, roughness=.7, textured=False, emission=0):
     return m
 
 skin = material('Ashen mottled skin',(0.80,0.84,0.85),textured=True)
-bone = material('Weathered dorsal keratin',(.105,.108,.085),.81)
+bone = material('Weathered dorsal keratin',(.083,.080,.075),.45)
 ridge = material('Skin stretched over tendons',(.11,.124,.107),.89)
 dark = material('Recessed orbital cavities',(0.017,0.014,0.012),.9)
 mouth = material('Unlit throat',(0.009,0.002,0.004),.9)
 gum = material('Dark dried gums',(.058,.021,.018),.66)
 tongue_mat = material('Desaturated tongue',(.124,.043,.040),.62)
-claw = material('Blackened horn',(.047,.043,.031),.53)
+claw = material('Blackened horn',(.034,.031,.027),.32)
 teeth = material('Dirty pointed teeth',(.38,.33,.211),.71)
-eye = material('Pale clouded eyes',(.29,.31,.20),.32,emission=.035)
+eye = material('Wet deep-set eyes',(.065,.055,.044),.18)
 pupil = material('Pinpoint pupils',(0.008,0.009,0.006),.3)
 cloth = material('Tattered burial cloth',(.24,.215,.15),.95,textured=True)
-wing_skin = material('Weathered wing membrane',(.33,.36,.32),.84,textured=True)
-wing_sinew = material('Wing cartilage',(.10,.12,.10),.83)
+wing_skin = material('Weathered wing membrane',(.47,.40,.38),.67,textured=True)
+wing_surface = wing_skin.node_tree.nodes.get('Principled BSDF')
+wing_surface.inputs['Alpha'].default_value = .88
+wing_skin.surface_render_method = 'DITHERED'
+wing_sinew = material('Dark wing keratin',(.077,.069,.063),.37)
 wing_vein = material('Fine membrane vessels',(.083,.065,.055),.88)
 ear_inner = material('Ear cartilage',(.092,.058,.045),.84)
+hair = material('Ash-grey spinal mane',(.099,.085,.076),.84)
 lip = material('Creased lip tissue',(.053,.045,.038),.88)
 weighted_parts = []
 
@@ -265,13 +269,13 @@ for side,s in [('L',1),('R',-1)]:
             a=-1.15+2.41*j/18
             ps.append((s*rx*math.cos(a),-.025+ry*math.sin(a),z-.046*math.cos(a)))
         tube('Costal relief %s %02d'%(side,rib),ps,[.007+.008*math.sin(math.pi*j/18) for j in range(19)],skin,organic=True,sides=10)
-    # Five articulated-looking, long clawed fingers per hand.
+    # Four long fingers, with the shortest acting as an opposing digit.
     tube('Palm web '+side,[wr+Vector((0,-.035,-.015)),wr+Vector((0,-.10,-.10)),wr+Vector((0,-.17,-.20))],
          [(.05,.045),(.078,.045),(.078,.027)],skin,'Hand.'+side,sides=20)
     sphere('Wrist connection '+side,wr,(.055,.055,.065),skin,'Hand.'+side,segments=16)
-    for digit in range(5):
-        offset=(digit-2)*.035
-        length=[.155,.275,.307,.27,.19][digit]
+    for digit in range(4):
+        offset=(digit-1.5)*.046
+        length=[.175,.278,.315,.255][digit]
         start=wr+Vector((s*offset,-.165,-.17))
         tube('Metacarpal '+side,[wr+Vector((s*offset*.5,-.04,-.025)),start],
              [.019,.019],skin,'Hand.'+side,sides=10)
@@ -286,11 +290,14 @@ for side,s in [('L',1),('R',-1)]:
              tip+Vector((0,-.084,-.078))],[(.014,.012),(.011,.009),(.006,.005),.001],claw,'Hand.'+side,sides=12)
     sphere('Heel '+side,an+Vector((0,.01,-.04)),(.055,.07,.075),skin,'Foot.'+side)
     ellipsoid_between('Foot '+side,an,(s*.23,-.14,.065),.065,.06,skin,'Foot.'+side)
-    for toe in range(4):
-        p=Vector((s*.23+(toe-1.5)*.037,-.11,.068))
-        l=.12-abs(toe-1.1)*.018
+    for toe in range(3):
+        p=Vector((s*.23+(toe-1)*.042,-.11,.068))
+        l=.12-abs(toe-1)*.018
         tube('Toe',[p,p+Vector((0,-l*.7,-.012)),p+Vector((0,-l,-.02))],[.024,.021,.014],skin,'Foot.'+side,sides=10)
         tube('Foot talon',[p+Vector((0,-l,-.02)),p+Vector((0,-l-.035,-.025)),p+Vector((0,-l-.055,-.058))],[.017,.012,.001],claw,'Foot.'+side,sides=10)
+    heel = an + Vector((0,.032,-.053))
+    tube('Hind claw '+side,[heel,heel+Vector((0,.051,-.018)),
+         heel+Vector((0,.085,-.054))],[.026,.015,.0015],claw,'Foot.'+side,sides=10)
 
 # A single smoothed skin shell connects torso, shoulders and leg/arm masses.
 bpy.ops.object.select_all(action='DESELECT')
@@ -322,6 +329,15 @@ for side,s in [('L',1),('R',-1)]:
     p=Vector((s*.25,.085,1.91))
     tube('Shoulder spur',[p,p+Vector((s*.05,.063,.045)),p+Vector((s*.082,.09,.10))],[.028,.016,.001],bone,'Chest',sides=12)
 
+for i in range(38):
+    strand = i/37
+    x = .046*math.sin(i*2.399)
+    root = Vector((x, -.28+.48*strand, 2.51-.62*strand))
+    length = .085+.115*math.sin(i*1.38)**2
+    bind = 'Head' if strand<.35 else ('Neck' if strand<.66 else 'Chest')
+    tube('Spinal mane wisp %02d'%i,[root,root+Vector((x*.34,length*.46,.069)),
+         root+Vector((x*.62,length,.045))],[.007,.004,.0006],hair,bind,sides=6)
+
 # Dorsal wings are swept back in the walk, then flare with the rise.
 # The membrane sags between curved spars and has real holes in its trailing panels.
 for side,sign in [('L',1),('R',-1)]:
@@ -331,12 +347,12 @@ for side,sign in [('L',1),('R',-1)]:
     leading=smooth_path([root,(sign*.37,.16,1.95),wrist],7)
     tube('Wing shoulder '+side,leading,[.067-(i/(len(leading)-1))*.031 for i in range(len(leading))],skin,bind,sides=18)
     tips=[
-        (sign*.97,.50,2.95),
-        (sign*1.20,.77,2.59),
-        (sign*1.27,.98,2.20),
-        (sign*1.14,1.16,1.90),
-        (sign*.58,1.13,1.48),
-        (sign*.165,.24,1.17),
+        (sign*.77,.56,2.93),
+        (sign*.89,.70,2.66),
+        (sign*1.00,.86,2.34),
+        (sign*.71,1.07,2.57),
+        (sign*.76,1.27,2.23),
+        (sign*.48,1.30,1.75),
     ]
     curves=[]
     for index, tip in enumerate(tips):
@@ -348,13 +364,16 @@ for side,sign in [('L',1),('R',-1)]:
             radii=[.0015+(.034-index*.0025)*(1-i/(len(curve)-1))**.85 for i in range(len(curve))]
             tube('Wing spar %s %d'%(side,index),curve,radii,wing_sinew,bind,sides=12)
     for panel,(curve_a,curve_b) in enumerate(zip(curves,curves[1:])):
+        if panel == 2:
+            continue
         across=20; reach=24
         vertices=[]; faces=[]; tex=[]
         for row in range(reach+1):
             for col in range(across+1):
                 u=col/across
                 v=row/reach
-                scallop=(.235+panel*.027)*math.sin(math.pi*u)**.7
+                fray=.026*math.sin(math.tau*(u*8+panel))**2
+                scallop=(.235+panel*.027)*math.sin(math.pi*u)**.7+fray
                 t=max(.01,v*(1-scallop))
                 index=min(reach-1,int(t*reach))
                 step=t*reach-index
@@ -381,16 +400,18 @@ for side,sign in [('L',1),('R',-1)]:
         web=bpy.data.objects.new('Wing membrane %s %d'%(side,panel),mesh)
         scene.collection.objects.link(web)
         finish(web,web.name,wing_skin,bind)
-        for strain in (0.29,.72):
+        for strain in (.19,.34,.62,.78):
             line=[]
             for row in range(3,20):
                 col=int(across*(strain+.075*math.sin(row*.1+panel)))
                 line.append(vertices[row*(across+1)+col]+Vector((0,-.0014,0)))
             tube('Subtle membrane vessel',line,[.0009+.0017*(1-i/len(line)) for i in range(len(line))],wing_vein,bind,sides=6)
 
-tail_points=smooth_path([(0,.105,1.13),(0,.38,1.00),(.035,.68,.80),(.17,1.00,.73),
-                         (.37,1.25,.82),(.55,1.39,1.01),(.64,1.38,1.19),(.63,1.27,1.32)],7)
-tail=tube('Tapered flexible tail',tail_points,[.003+.070*(1-i/(len(tail_points)-1))**1.15 for i in range(len(tail_points))],skin,sides=18)
+tail_points=smooth_path([(0,.105,1.13),(0,.38,1.00),(-.04,.68,.80),(.10,1.00,.73),
+                         (.37,1.25,.82),(.64,1.39,1.13),(.57,1.44,1.36),(.41,1.40,1.44)],13)
+tail=tube('Ridged flexible tail',tail_points,[
+    .002+.069*(1-i/(len(tail_points)-1))**1.15*(1+.082*math.cos(i*1.62))
+    for i in range(len(tail_points))],skin,sides=18)
 weighted_parts.append((tail,('TailBase','TailMid','TailTip')))
 
 # Taut neck, prominent throat cords.
@@ -416,7 +437,7 @@ for s in [-1,1]:
     cut.rotation_euler.y=s*-.25
     subtract(skull,cut)
     sphere('Orbital shadow',(s*.103,-.539,2.392),(.060,.038,.046),dark,'Head')
-    sphere('Clouded eye',(s*.103,-.578,2.391),(.020,.021,.017),eye,'Head',segments=24)
+    sphere('Wet eye',(s*.103,-.578,2.391),(.024,.023,.019),eye,'Head',segments=28)
     sphere('Eye pupil',(s*.103,-.599,2.391),(.006,.003,.008),pupil,'Head',segments=16)
     tube('Angry supraorbital ridge',smooth_path([(s*.021,-.621,2.415),(s*.082,-.647,2.432),
          (s*.142,-.622,2.464),(s*.199,-.563,2.462)],4),
@@ -456,12 +477,23 @@ for s in [-1,1]:
          ridge,'Head',sides=10)
     tube('Ear inner fold',smooth_path([(s*.193,-.447,2.426),(s*.24,-.439,2.489),(s*.262,-.435,2.546),
          (s*.364,-.392,2.626)],4),[.011*(1-i/14)+.002 for i in range(13)],ridge,'Head',sides=9)
+    for start,end in [(0,2),(1,3),(2,3),(3,4),(4,5)]:
+        first = Vector(outline[start])
+        last = Vector(outline[end])
+        origin = middle.lerp(first,.18)+Vector((0,-.008,0))
+        tip = middle.lerp(last,.83)+Vector((0,-.006,0))
+        tube('Ear capillary',[origin,origin.lerp(tip,.52),tip],
+             [.003,.002,.0005],wing_vein,'Head',sides=6)
 
     ellipsoid_between('Muzzle bridge',(s*.056,-.596,2.332),(s*.087,-.656,2.221),
                       .056,.037,skin,'Head')
     tube('Nasolabial fold',smooth_path([(s*.098,-.618,2.318),(s*.137,-.635,2.283),
          (s*.149,-.621,2.235),(s*.166,-.580,2.209)],4),
          [.010+.007*math.sin(i/12*math.pi) for i in range(13)],skin,'Head',sides=12)
+
+tube('Triangular forehead crest',[(0,-.612,2.403),(0,-.591,2.516),
+     (0,-.508,2.616),(0,-.381,2.721)],[(.016,.013),(.069,.033),(.057,.030),(.001,.001)],
+     bone,'Head',sides=7)
 
 outer_lip=[]
 for i in range(25):

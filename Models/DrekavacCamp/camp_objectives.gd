@@ -1,0 +1,69 @@
+extends Node3D
+
+const MAP_ITEM := &"drekavac_world_map"
+const CROSS_ITEM := &"drekavac_cross"
+
+@onready var _player: CharacterBody3D = $"../CharacterBody3D"
+@onready var _tracker := _player.get_node("HealthHUD/ObjectiveTracker")
+@onready var _scream: AudioStreamPlayer3D = $CampScream
+@onready var _entrance: Area3D = $CampBoundary
+@onready var _map: Area3D = $EastHouseRuin/painted_wooden_cabinet_1k/WorldMap
+@onready var _cross: Area3D = $"RuinedChurch/Altar stone/AltarCross"
+
+var _objectives_started := false
+var _camp_entered := false
+var _map_found := false
+var _cross_found := false
+
+
+func _ready() -> void:
+	_scream.finished.connect(_start_objectives)
+	_entrance.body_entered.connect(_on_camp_entered)
+	AdventureInventory.item_added.connect(_on_item_added)
+	_map_found = _was_found(MAP_ITEM, _map)
+	_cross_found = _was_found(CROSS_ITEM, _cross)
+	await get_tree().create_timer(1.0, false).timeout
+	_scream.play()
+	await get_tree().create_timer(5.0, false).timeout
+	_start_objectives()
+
+
+func _was_found(item: StringName, pickup: Area3D) -> bool:
+	return AdventureInventory.find(item) >= 0 or AdventureInventory.collected.has(AdventureInventory.source_key(pickup))
+
+
+func _start_objectives() -> void:
+	if _objectives_started:
+		return
+	_objectives_started = true
+	_update_objective()
+
+
+func _on_camp_entered(body: Node3D) -> void:
+	if body != _player or _camp_entered:
+		return
+	_camp_entered = true
+	_update_objective()
+
+
+func _on_item_added(item: StringName) -> void:
+	match item:
+		MAP_ITEM:
+			_map_found = true
+		CROSS_ITEM:
+			_cross_found = true
+		_:
+			return
+	_update_objective()
+
+
+func _update_objective() -> void:
+	if not _objectives_started:
+		return
+	if not _camp_entered:
+		_tracker.present("Investigate the camp")
+	elif not _map_found:
+		_tracker.present_checklist("Find the map")
+	else:
+		var cross_line := "[s]Find the cross[/s]" if _cross_found else "Find the cross"
+		_tracker.present_checklist("[s]Find the map[/s]\n" + cross_line)
