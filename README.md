@@ -103,6 +103,22 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Improve Drekavac lighting and player presentation</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/f4b81c88cf8ef22de206938d7fc1983b7c45e0bd)
+
+<pre>Modified  Drekavac.tscn
+Modified  DrekavacTerrainData/terrain_assets.tres
+Modified  Models/DrekavacCamp/candle_flame.tscn
+Modified  Models/Flashlight/flashlight.gd
+Modified  Models/Player/caretaker.tscn
+Modified  Models/Player/player_appearance.gd
+Added  Textures/ground/drekavac_ground037_normal_roughness.res
+Modified  UI/game_settings.gd
+Modified  character_body_3d.gd
+Modified  player.tscn</pre>
+</details>
+
 <details><summary>Build and dress the Drekavac forest campsite</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/c64f4ed5719a0a401492b58c22e9ee528c5dacfd)
@@ -1550,16 +1566,3 @@ Added  UI/toggle_on.svg
 Added  UI/toggle_on.svg.import
 Modified  project.godot</pre>
 </details>
-
-<details><summary>Use WorldEnvironment for Baba Roga fog</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/ef95f3e3dbceaa9f27bf596412077311c9ded38a)
-
-<pre>Modified  baba_roga.tscn</pre>
-</details>
-# Recent game changes
-
-## December 2026
-- Drekavac lighting: balanced the WorldEnvironment exposure and fog for the night forest, added the ground texture normal map, restored normal maps on the campsite benches and fire pit, and made candle and lantern light cast farther. The player flashlight now has stronger low and high beams.
-- Shared player: corrected the crouch pose and clearance, kept the flashlight in the shared player model, and adjusted the cross grip for either hand.
-- Ultra graphics: optimized forest distance detail and lighting effects while keeping full texture resolution.
