@@ -52,6 +52,8 @@ var _progress_position := Vector3.INF
 var _blocked_time := 0.0
 var _detour_left := 0.0
 var _detour_direction := Vector3.ZERO
+var _voice_goal := Vector3.INF
+var _voice_left := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -115,6 +117,9 @@ func _horizontal_motion(delta: float) -> Vector3:
 
 
 func _update_steering(elapsed: float) -> void:
+	_voice_left = maxf(0.0, _voice_left - elapsed)
+	if Party.in_game() and not chasing:
+		_find_party_target()
 	var offset := _flat_offset(player.global_position)
 	var distance := offset.length()
 	var player_in_water: bool = river.is_in_water(player.global_position + Vector3.UP * 0.22)
@@ -146,6 +151,8 @@ func _update_steering(elapsed: float) -> void:
 
 	if not chasing and (not goal.is_finite() or _flat_offset(goal).length() < 1.4 or steering.is_zero_approx()):
 		goal = _find_roam_goal()
+	if not chasing and _voice_left > 0.0 and _flat_offset(_voice_goal).length_squared() > 2.25:
+		goal = _voice_goal
 	var waypoint := _bridge_waypoint(goal)
 	var desired := _flat_offset(waypoint) if waypoint.is_finite() else Vector3.ZERO
 	var stopping_distance := 1.8 if chasing and waypoint == goal else 1.0
@@ -424,6 +431,30 @@ func _can_see_player() -> bool:
 	var eye := global_position + Vector3.UP * 0.95
 	var target := player.global_position + Vector3.UP * 1.15
 	return _sight_line.is_clear(self, player, eye, target)
+
+
+func hear_voice(origin: Vector3, radius: float) -> void:
+	if not spawned or chasing or global_position.distance_squared_to(origin) > radius * radius:
+		return
+	if river.is_in_water(origin + Vector3.UP * 0.22):
+		return
+	_voice_goal = origin
+	_voice_left = 4.0
+
+
+func _find_party_target() -> void:
+	var nearest := sight_distance * sight_distance
+	for candidate: CharacterBody3D in get_tree().get_nodes_in_group(&"player"):
+		var offset := _flat_offset(candidate.global_position)
+		if candidate.health <= 0 or candidate.is_hiding() or offset.length_squared() >= nearest:
+			continue
+		if river.is_in_water(candidate.global_position + Vector3.UP * 0.22):
+			continue
+		if offset.length_squared() > 49.0 and (-global_basis.z).dot(offset.normalized()) <= 0.27:
+			continue
+		if _sight_line.is_clear(self, candidate, global_position + Vector3.UP * 0.95, candidate.global_position + Vector3.UP * 1.15):
+			nearest = offset.length_squared()
+			player = candidate
 
 
 func _ray(from: Vector3, to: Vector3, exclusions: Array[RID]) -> Dictionary:

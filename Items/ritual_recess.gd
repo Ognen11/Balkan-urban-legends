@@ -8,6 +8,10 @@ extends Area3D
 var filled := false
 
 
+func _ready() -> void:
+	add_to_group(&"party_quest")
+
+
 func interaction_prompt(key_label: String) -> String:
 	if filled:
 		return "%s in place" % item_label
@@ -43,3 +47,17 @@ func interact(player: CharacterBody3D) -> void:
 	engraving.modulate = Color(0.53, 0.84, 1.0)
 	player._refresh_inventory()
 	player.show_interaction_message("%s placed." % item_label)
+
+
+func party_state() -> Array:
+	return [filled]
+
+
+func apply_party_state(state: Array) -> void:
+	if state[0] and not filled:
+		var slot := AdventureInventory.find(item_id)
+		if slot >= 0:
+			AdventureInventory.consume(slot)
+		filled = true
+		offering.show()
+		engraving.modulate = Color(0.53, 0.84, 1.0)

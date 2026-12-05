@@ -7,6 +7,7 @@ const MAX_PHOTO_SIDE := 2048
 const CHAPTERS := {
 	"res://baba_roga.tscn": "baba_roga",
 	"res://Drekavac.tscn": "drekavac",
+	"res://Karakundzula.tscn": "karakundzula",
 	"res://SerbianDancingLady.tscn": "serbian_dancing_lady",
 }
 const SLOT_COUNT := 15
@@ -22,6 +23,75 @@ func load_chapter(chapter: String) -> Dictionary:
 func save_chapter(chapter: String, snapshot: Dictionary) -> Error:
 	if not CHAPTERS.has(chapter):
 		return ERR_INVALID_PARAMETER
+	return _write(_path(chapter, 0), _path(chapter, 1), snapshot)
+
+
+func list_campaigns() -> Array[Dictionary]:
+	var campaigns: Array[Dictionary] = []
+	var ids := {}
+	var campaign_dir := DirAccess.open(directory.path_join("campaigns"))
+	if campaign_dir:
+		for filename in campaign_dir.get_files():
+			var id := filename.get_slice("_", 0)
+			if _is_campaign_id(id):
+				ids[id] = true
+	for id: String in ids:
+		var save := _load_campaign(id, false)
+		if not save.is_empty():
+			campaigns.append(save)
+	for chapter: String in CHAPTERS:
+		var legacy := _newest(chapter, false)
+		if not legacy.is_empty():
+			campaigns.append({
+				"id": "legacy/" + CHAPTERS[chapter], "chapter": chapter, "mode": "Earlier checkpoint",
+				"updated": FileAccess.get_modified_time(_path(chapter, legacy["slot"])),
+			})
+	campaigns.sort_custom(func(a: Dictionary, b: Dictionary): return a["updated"] > b["updated"])
+	return campaigns
+
+
+func load_campaign(id: String) -> Dictionary:
+	if id.begins_with("legacy/"):
+		for chapter: String in CHAPTERS:
+			if id == "legacy/" + CHAPTERS[chapter]:
+				var state := load_chapter(chapter)
+				return {} if state.is_empty() else {"chapter": chapter, "state": state}
+		return {}
+	return _load_campaign(id, true)
+
+
+func save_campaign(id: String, mode: String, chapter: String, snapshot: Dictionary) -> Error:
+	if not _is_campaign_id(id) or mode not in ["Solo", "Co-op"] or not CHAPTERS.has(chapter):
+		return ERR_INVALID_PARAMETER
+	var result := DirAccess.make_dir_recursive_absolute(directory.path_join("campaigns"))
+	if result != OK:
+		return result
+	var metadata := {"chapter": chapter, "mode": mode, "updated": int(Time.get_unix_time_from_system())}
+	return _write(_campaign_path(id, 0), _campaign_path(id, 1), snapshot, metadata)
+
+
+func _load_campaign(id: String, load_state: bool) -> Dictionary:
+	if not _is_campaign_id(id):
+		return {}
+	var payload := _latest(_campaign_path(id, 0), _campaign_path(id, 1), load_state, true)
+	if payload.is_empty():
+		return {}
+	var save: Dictionary = payload["campaign"]
+	save["id"] = id
+	if load_state:
+		save["state"] = payload["state"]
+	return save
+
+
+func _is_campaign_id(id: String) -> bool:
+	return id.length() == 32 and id.is_valid_hex_number(false)
+
+
+func _campaign_path(id: String, slot: int) -> String:
+	return directory.path_join("campaigns").path_join("%s_%d.save" % [id, slot])
+
+
+func _write(first_path: String, second_path: String, snapshot: Dictionary, metadata: Dictionary = {}) -> Error:
 	var state := snapshot.duplicate(true)
 	if state.get("slots") is not Array:
 		return ERR_INVALID_DATA
@@ -36,13 +106,15 @@ func save_chapter(chapter: String, snapshot: Dictionary) -> Error:
 			entry["photo_png"] = image.save_png_to_buffer()
 	if not _valid_state(state):
 		return ERR_INVALID_DATA
-	var previous := _newest(chapter)
+	var previous := _latest(first_path, second_path, false, not metadata.is_empty())
 	var slot := 1 - int(previous.get("slot", 1))
 	var payload := {"version": VERSION, "sequence": int(previous.get("sequence", 0)) + 1, "state": state}
+	if not metadata.is_empty():
+		payload["campaign"] = metadata
 	var bytes := var_to_bytes(payload)
 	if bytes.size() + 32 > MAX_BYTES:
 		return ERR_OUT_OF_MEMORY
-	var file := FileAccess.open(_path(chapter, slot), FileAccess.WRITE)
+	var file := FileAccess.open(first_path if slot == 0 else second_path, FileAccess.WRITE)
 	if not file:
 		return FileAccess.get_open_error()
 	var written := file.store_buffer(_digest(bytes)) and file.store_buffer(bytes)
@@ -52,11 +124,15 @@ func save_chapter(chapter: String, snapshot: Dictionary) -> Error:
 	return result if written else ERR_FILE_CANT_WRITE
 
 
-func _newest(chapter: String) -> Dictionary:
+func _newest(chapter: String, load_state := true) -> Dictionary:
 	if not CHAPTERS.has(chapter):
 		return {}
-	var first := _read(_path(chapter, 0))
-	var second := _read(_path(chapter, 1))
+	return _latest(_path(chapter, 0), _path(chapter, 1), load_state, false)
+
+
+func _latest(first_path: String, second_path: String, load_state: bool, campaign: bool) -> Dictionary:
+	var first := _read(first_path, load_state, campaign)
+	var second := _read(second_path, load_state, campaign)
 	if not second.is_empty() and int(second["sequence"]) >= int(first.get("sequence", 0)):
 		second["slot"] = 1
 		return second
@@ -65,7 +141,7 @@ func _newest(chapter: String) -> Dictionary:
 	return first
 
 
-func _read(path: String) -> Dictionary:
+func _read(path: String, load_state: bool, campaign: bool) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if not file:
 		return {}
@@ -84,6 +160,13 @@ func _read(path: String) -> Dictionary:
 	var state: Variant = payload.get("state")
 	if state is not Dictionary or not _valid_state(state):
 		return {}
+	if campaign:
+		var meta: Variant = payload.get("campaign")
+		if meta is not Dictionary or not CHAPTERS.has(meta.get("chapter")) or meta.get("mode") not in ["Solo", "Co-op"] or meta.get("updated") is not int:
+			return {}
+	if not load_state:
+		payload.erase("state")
+		return payload
 	for entry: Dictionary in state["slots"]:
 		if entry.has("photo_png"):
 			var image := Image.new()

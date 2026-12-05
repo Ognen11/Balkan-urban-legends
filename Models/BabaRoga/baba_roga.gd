@@ -159,6 +159,7 @@ var since_seen := INF
 var state_left := 0.0
 var pending_noise := Vector3.INF
 var pending_noise_radius := 0.0
+var pending_voice := false
 var room_search_points: Array[Vector3] = []
 var search_index := 0
 var search_move_goal := Vector3.ZERO
@@ -259,10 +260,22 @@ func hear_noise(origin: Vector3, radius: float) -> void:
 	radius = minf(radius, hearing_range)
 	if global_position.distance_squared_to(origin) > radius * radius:
 		return
-	if pending_noise.is_finite() and pending_noise_radius > radius:
+	if pending_noise.is_finite() and (pending_voice or pending_noise_radius > radius):
 		return
 	pending_noise = origin
 	pending_noise_radius = radius
+	set_physics_process(true)
+
+
+func hear_voice(origin: Vector3, radius: float) -> void:
+	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.EAT, State.FLEE, State.ATTACK, State.CHASE, State.COOLDOWN, State.CHECK_CAULDRON, State.STIR]:
+		return
+	radius = minf(radius, hearing_range)
+	if global_position.distance_squared_to(origin) > radius * radius:
+		return
+	pending_noise = origin
+	pending_noise_radius = radius
+	pending_voice = true
 	set_physics_process(true)
 
 
@@ -368,6 +381,7 @@ func _physics_process(delta: float) -> void:
 			_enter_state(State.INVESTIGATE, 35.0)
 			target = null
 			pending_noise = Vector3.INF
+			pending_voice = false
 			leaving_cauldron = false
 		house_entry_clue = Vector3.INF
 
@@ -434,8 +448,10 @@ func _start_patrol() -> void:
 
 func _check_noise() -> void:
 	var origin := pending_noise
+	var voice := pending_voice
 	pending_noise = Vector3.INF
-	if state in [State.CHASE, State.ATTACK, State.COOLDOWN, State.SNEAK, State.CHECK_CAULDRON]:
+	pending_voice = false
+	if state in [State.CHASE, State.ATTACK, State.COOLDOWN, State.CHECK_CAULDRON] or (state == State.SNEAK and not voice):
 		return
 	var query := PhysicsRayQueryParameters3D.create(_head_position(), origin + Vector3.UP * 0.18, 1, [get_rid(), observer.get_rid()] if is_instance_valid(observer) else [get_rid()])
 	var blocked := not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
@@ -443,7 +459,7 @@ func _check_noise() -> void:
 	if global_position.distance_squared_to(origin) > reach * reach:
 		return
 	leaving_cauldron = false
-	if _can_sneak_toward_player():
+	if not voice and _can_sneak_toward_player():
 		_start_sneak()
 		return
 	last_known_position = origin
@@ -636,22 +652,37 @@ func _stop_stirring() -> void:
 
 
 func _find_nearby_player() -> Player:
-	if not _can_sneak_toward_player() or (observer.is_hiding() and not observer.is_peeking()):
+	if not Party.in_game():
+		return _visible_player(observer)
+	if state in [State.CHASE, State.ATTACK]:
+		return _visible_player(target)
+	var nearest: Player
+	var best := INF
+	for candidate: Player in get_tree().get_nodes_in_group(&"player"):
+		var distance := global_position.distance_squared_to(candidate.global_position)
+		if distance < best and _visible_player(candidate):
+			nearest = candidate
+			best = distance
+	return nearest
+
+
+func _visible_player(player: Player) -> Player:
+	if not is_instance_valid(player) or player.health <= 0 or _at_spawn_summit(player) or (player.is_hiding() and not player.is_peeking()):
 		return null
 	var eye := _head_position() + Vector3.UP * 0.1
-	var view_position := observer.camera.global_position
+	var view_position := player.camera.global_position
 	var offset := view_position - eye
 	var distance := offset.length_squared()
-	var tracking := target == observer and state in [State.CHASE, State.ATTACK]
+	var tracking := target == player and state in [State.CHASE, State.ATTACK]
 	var range_limit := sight_range + CHASE_SIGHT_BONUS if tracking else sight_range
-	if observer.is_peeking():
+	if player.is_peeking():
 		range_limit = minf(range_limit, peek_detection_range)
 	if distance > range_limit * range_limit or absf(offset.y) > 4.5:
 		return null
 	var forward := global_basis.z
 	if not tracking and distance > 3.24 and forward.dot(offset.normalized()) < cos(deg_to_rad(vision_cone_degrees * 0.5)):
 		return null
-	return observer if _sight_line.is_clear(self, observer, eye, view_position, 1) else null
+	return player if _sight_line.is_clear(self, player, eye, view_position, 1) else null
 
 
 func _at_spawn_summit(player: Player) -> bool:

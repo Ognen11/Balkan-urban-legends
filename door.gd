@@ -16,6 +16,7 @@ const LATCH := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 @onready var movement_sound := get_node_or_null("MovementSound") as AudioStreamPlayer3D
 
 var is_open := false
+var party_open_angle := 0.0
 var _tween: Tween
 var _closed_y: float
 var _passing_witch: Node3D
@@ -64,7 +65,7 @@ func interact(player: CharacterBody3D) -> void:
 	var away_angle := absf(open_angle_deg)
 	if player_side * contact.x < 0.0:
 		away_angle = -away_angle
-	var reach_time: float = player.emotes.reach_for_door(pivot, contact, open_time)
+	var reach_time: float = 0.0 if player.online_replica else player.emotes.reach_for_door(pivot, contact, open_time)
 	if reach_time <= 0.0:
 		_set_open(not is_open, true, false, away_angle)
 		return
@@ -108,6 +109,7 @@ func _physics_process(_delta: float) -> void:
 
 func _set_open(value: bool, report_to_enemy: bool, slam := false, player_angle := 0.0) -> void:
 	is_open = value
+	party_open_angle = player_angle
 	if report_to_enemy:
 		get_tree().call_group("world_audio", "report_noise", global_position + Vector3.UP, 15.0)
 	if movement_sound:

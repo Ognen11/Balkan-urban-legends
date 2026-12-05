@@ -11,13 +11,18 @@ config_version=5
 [application]
 
 config/name="Balkan Urban Legends"
-run/main_scene="uid://c4pc4a1epqxie"
+run/main_scene="res://UI/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 AdventureInventory="*res://Items/adventure_inventory.gd"
+Party="*res://Multiplayer/party.gd"
+
+[audio]
+
+driver/enable_input=true
 
 [display]
 

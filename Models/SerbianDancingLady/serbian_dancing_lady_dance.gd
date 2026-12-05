@@ -60,6 +60,8 @@ var _last_seen_feet: Vector3
 var _lost_sight_left := 0.0
 var _follow_center := Vector2.INF
 var _follow_target := Vector3.INF
+var _voice_goal := Vector3.INF
+var _voice_left := 0.0
 var _follow_leg_left := 0.0
 var _catch_center_distance := CHASE_CATCH_DISTANCE
 var _grab_origin: Vector3
@@ -193,7 +195,9 @@ func _has_clear_street_view(feet: Vector3) -> bool:
 
 
 func can_be_photographed(camera: Camera3D, frame: Rect2, photo_range: float, excluded: Array[RID]) -> bool:
-	if _state != State.DANCING or animation_player.current_animation != DANCE:
+	if animation_player.current_animation != DANCE:
+		return false
+	if (not Party.in_game() or Party.is_leader()) and _state != State.DANCING:
 		return false
 	var origin := camera.get_camera_transform().origin
 	var viewport := camera.get_viewport().get_visible_rect()
@@ -249,6 +253,7 @@ func _route_toward(target: Vector3, delta: float) -> Vector3:
 
 
 func _follow_street(delta: float) -> void:
+	_voice_left = maxf(0.0, _voice_left - delta)
 	var destination := Vector3.INF
 	var speed := walk_speed
 	if is_instance_valid(_player) and _player.health > 0:
@@ -264,10 +269,22 @@ func _follow_street(delta: float) -> void:
 			_waypoint = (_waypoint + 1) % patrol_waypoints.size()
 			destination = _city.to_global(patrol_waypoints[_waypoint])
 			_route_refresh_left = 0.0
+	if _voice_left > 0.0 and global_position.distance_squared_to(_voice_goal) > 2.25:
+		destination = _voice_goal
 	var offset := _route_toward(destination, delta)
 	animation_player.speed_scale = lerpf(1.45, 2.25, smoothstep(walk_speed, walk_speed + 3.0, speed))
 	_face(offset, 1.0 - exp(-9.0 * delta))
 	_drive_street(offset, speed, delta)
+
+
+func hear_voice(origin: Vector3, radius: float) -> void:
+	if _state != State.PATROL or global_position.distance_squared_to(origin) > radius * radius:
+		return
+	var center := Vector2(origin.x, origin.z)
+	var from := Vector2(global_position.x, global_position.z)
+	_voice_goal = _city.nearby_street_point(center, (from - center).normalized(), global_position.y)
+	_voice_left = 4.0 if _voice_goal.is_finite() else 0.0
+	_route_refresh_left = 0.0
 
 
 func _horizontal_player_offset() -> Vector3:

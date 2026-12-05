@@ -8,6 +8,7 @@ var opening := false
 
 
 func _ready() -> void:
+	add_to_group(&"party_quest")
 	lid.reparent(hinge, true)
 	if lighter.collected:
 		opened = true
@@ -38,3 +39,15 @@ func interact(player: CharacterBody3D) -> void:
 	opening = false
 	opened = true
 	lighter.set_available(true)
+
+
+func party_state() -> Array:
+	return [opened, lighter.collected]
+
+
+func apply_party_state(state: Array) -> void:
+	if state[0] and not opened:
+		create_tween().tween_property(hinge, "rotation:z", -1.65, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	opened = state[0]
+	lighter.set_available(opened)
+	lighter._set_collected(state[1])

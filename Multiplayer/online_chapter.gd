@@ -1,0 +1,326 @@
+extends Node
+
+const PlayerScene := preload("res://player.tscn")
+const Voice := preload("res://Multiplayer/proximity_voice.gd")
+const Probe := preload("res://Items/interaction_probe.gd")
+
+var scene: Node3D
+var local: CharacterBody3D
+var monster: Node3D
+var replicas: Dictionary = {}
+var seen_at: Dictionary = {}
+var voice: Node
+var status: Label
+var _timer := 0.0
+var _world_pose := Transform3D.IDENTITY
+var _has_world_pose := false
+var _received_pause := false
+var _door_states: Dictionary = {}
+var _quest_states: Dictionary = {}
+var _hold_after: Dictionary = {}
+var _gear_claims := {&"headlamp": {}, &"sledgehammer": {}}
+
+
+func _ready() -> void:
+	scene = get_parent()
+	if Party.chapter == 2:
+		return
+	var player_path := "CharacterBody3D2" if Party.chapter == 3 else "CharacterBody3D"
+	local = scene.get_node_or_null(player_path) as CharacterBody3D
+	monster = get_tree().get_first_node_in_group(&"baba_roga") as Node3D if Party.chapter == 0 else scene.get_node_or_null("DrekavacCreature" if Party.chapter == 1 else "CharacterBody3D") as Node3D
+	if not local:
+		return
+	local.camera.make_current()
+	local.caretaker.action_played.connect(func(action: StringName): Party.send_game("observe", str(action)))
+	var party_index := Party.members.find(Party.player_id())
+	var offset := local.global_transform.basis.x * 0.85 * float(party_index)
+	var spawn: Vector3 = local.global_position + offset
+	local.global_position = spawn
+	local.reset_physics_interpolation()
+	if not Party.is_leader() and monster:
+		monster.set_physics_process(false)
+		var timer := monster.get_node_or_null("ActivityTimer") as Timer
+		if timer:
+			timer.stop()
+	voice = Voice.new()
+	add_child(voice)
+	Party.game_packet.connect(_receive)
+	Party.lobby_changed.connect(_remove_departed)
+	if Party.is_leader():
+		AdventureInventory.item_added.connect(_share_quest_item)
+		if scene.is_in_group(&"city_level"):
+			for gramophone: Node3D in get_tree().get_nodes_in_group(&"gramophone"):
+				var path := str(scene.get_path_to(gramophone))
+				gramophone.instrument_broken.connect(func(): Party.send_game("shared", ["gramophone", path]))
+	if not InputMap.has_action(&"push_to_talk"):
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_V
+		InputMap.add_action(&"push_to_talk")
+		InputMap.action_add_event(&"push_to_talk", key)
+	var layer := CanvasLayer.new()
+	layer.layer = 12
+	add_child(layer)
+	status = Label.new()
+	status.position = Vector2(30, 24)
+	status.add_theme_color_override("font_color", Color("#e6d9c2"))
+	status.add_theme_color_override("font_shadow_color", Color.BLACK)
+	status.add_theme_constant_override("shadow_offset_x", 1)
+	status.add_theme_constant_override("shadow_offset_y", 2)
+	status.add_theme_font_size_override("font_size", 19)
+	layer.add_child(status)
+
+
+func _physics_process(delta: float) -> void:
+	if not local:
+		return
+	var transmitting: bool = local.health > 0 and Input.is_action_pressed(&"push_to_talk") and get_window().has_focus()
+	voice.sample(transmitting)
+	if not Party.is_leader() and is_instance_valid(local.captor) and not local.scripted_capture:
+		local.update_struggle(delta)
+	status.text = "Microphone live · monsters can hear you" if transmitting else "Hold V to talk"
+	if local.health == 0:
+		status.text = "Spectating · rejoin in the next chapter"
+		for member: int in replicas:
+			var player: CharacterBody3D = replicas[member]
+			if player.health > 0 and player.visible:
+				player.camera.make_current()
+				break
+		if Party.is_leader() and not _received_pause and _everyone_dead():
+			_received_pause = true
+			Party.retry_chapter()
+	if _has_world_pose and is_instance_valid(monster):
+		monster.global_transform = monster.global_transform.interpolate_with(_world_pose, 1.0 - exp(-14.0 * delta))
+	_timer -= delta
+	if _timer > 0.0:
+		return
+	_timer = 0.05
+	var avatar: Node3D = local.caretaker
+	Party.send_game("pose", [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
+		avatar.observed_crouch, avatar.hammer_equipped, avatar.headlamp_mode,
+		local.head.rotation.x, local.health > 0, local.flashlight.mode, local.is_hiding(), local.is_peeking()], 1)
+	if Party.is_leader():
+		if is_instance_valid(monster):
+			Party.send_game("world", [monster.global_transform, monster.visible, _monster_animation()], 1)
+		for recipient: int in replicas:
+			var replica: CharacterBody3D = replicas[recipient]
+			if is_instance_valid(replica.captor):
+				Party.send_game("drag", [recipient, [replica.global_transform, replica.head.rotation.x]], 1)
+		_sync_doors()
+		_sync_quest_props()
+
+
+func _everyone_dead() -> bool:
+	for member: int in Party.members:
+		if member != Party.player_id() and (not replicas.has(member) or replicas[member].health > 0):
+			return false
+	return true
+
+
+func _monster_animation() -> String:
+	var animation := monster.get("animation_player") as AnimationPlayer
+	return animation.current_animation if animation else ""
+
+
+func _receive(command: String, sender: int, payload: Variant) -> void:
+	match command:
+		"pose":
+			_update_replica(sender, payload)
+		"observe":
+			if replicas.has(sender):
+				replicas[sender].caretaker.broadcast_action(StringName(payload))
+		"noise":
+			if Party.is_leader():
+				_alert_monster(payload)
+		"voice":
+			if replicas.has(sender) and not Party.muted_members.has(sender):
+				voice.receive(replicas[sender], payload)
+		"world":
+			if is_instance_valid(monster):
+				_world_pose = payload[0]
+				if not _has_world_pose:
+					monster.global_transform = _world_pose
+					monster.reset_physics_interpolation()
+				_has_world_pose = true
+				monster.visible = payload[1]
+				var animation := monster.get("animation_player") as AnimationPlayer
+				var clip: String = payload[2]
+				if animation and not clip.is_empty() and animation.current_animation != clip and animation.has_animation(clip):
+					animation.play(clip, 0.15)
+		"interact", "hold":
+			if Party.is_leader() and replicas.has(sender) and Time.get_ticks_msec() - int(seen_at[sender]) < 1000:
+				_remote_interaction(sender, payload, command == "hold")
+		"shared":
+			_apply_shared(payload)
+		"struggle":
+			if Party.is_leader() and replicas.has(sender) and is_instance_valid(replicas[sender].captor):
+				replicas[sender]._apply_struggle_direction(payload)
+		"drag":
+			if is_instance_valid(local.captor):
+				local.global_transform = payload[0]
+				local.head.rotation.x = payload[1]
+		"battle":
+			match payload[0]:
+				"grab":
+					if is_instance_valid(monster):
+						local.begin_capture(monster)
+				"release":
+					local.global_transform = payload[1]
+					local.end_capture()
+				"death":
+					local.end_capture()
+					local.take_damage(local.health)
+
+
+func _update_replica(sender: int, pose: Array) -> void:
+	if not Party.members.has(sender):
+		return
+	seen_at[sender] = Time.get_ticks_msec()
+	var player := replicas.get(sender) as CharacterBody3D
+	if not is_instance_valid(player):
+		player = PlayerScene.instantiate()
+		player.name = "Player_%d" % sender
+		player.online_replica = true
+		player.party_member_id = sender
+		player.uses_headlamp = local.uses_headlamp
+		player.transform = pose[0]
+		scene.add_child(player)
+		replicas[sender] = player
+		player.reset_physics_interpolation()
+		if Party.is_leader():
+			_door_states.clear()
+			_quest_states.clear()
+			for entry in AdventureInventory.slots:
+				if entry.has("id"):
+					_share_quest_item(entry["id"])
+	if not is_instance_valid(player.captor):
+		player.global_transform = pose[0]
+		player.head.rotation.x = clampf(pose[6], -1.49, 1.49)
+		player.health = player.MAX_HEALTH if pose[7] else 0
+		player.replica_hidden = pose[9]
+		player.replica_peeking = pose[9] and pose[10]
+		player.caretaker.visible = pose[7] and not pose[9]
+	player.caretaker.update_locomotion(clampf(pose[1], 0.0, 12.0), pose[2], pose[3])
+	player.caretaker.hammer_equipped = pose[4]
+	if player.uses_headlamp:
+		player.caretaker.headlamp_mode = pose[5]
+		player.caretaker.headlamp_pitch = player.head.rotation.x
+	else:
+		player.flashlight._set_mode(pose[8])
+		player.caretaker.aim_flashlight(0.0 if pose[8] == 0 else 1.0, player.head.rotation.x)
+
+
+func _remove_departed() -> void:
+	for member: int in replicas.keys():
+		if not Party.members.has(member):
+			var player: CharacterBody3D = replicas[member]
+			if player.camera.current and is_instance_valid(local):
+				local.camera.make_current()
+			voice.forget(player)
+			player.queue_free()
+			replicas.erase(member)
+			seen_at.erase(member)
+
+
+func _alert_monster(origin: Vector3) -> void:
+	if is_instance_valid(monster):
+		monster.hear_voice(origin, 15.0)
+
+
+func _remote_interaction(sender: int, path: String, holding: bool) -> void:
+	var node := scene.get_node_or_null(NodePath(path))
+	var player: CharacterBody3D = replicas[sender]
+	if player.health <= 0 or not node:
+		return
+	if node.is_in_group(&"gramophone"):
+		if not holding and _gear_claims[&"sledgehammer"].has(sender) and player.caretaker.hammer_equipped:
+			var impact: Dictionary = player._sledgehammer_impact()
+			if impact.get("collider") == node:
+				node.strike_instrument(impact.shape)
+		return
+	var probe := Probe.new()
+	probe.exclude(player.get_rid())
+	if probe.target(player.camera, 2.75) != node:
+		return
+	if holding:
+		var now := Time.get_ticks_msec()
+		if node.is_in_group(&"party_quest") and node.has_method("hold_interact") and now >= int(_hold_after.get(sender, 0)):
+			_hold_after[sender] = now + 92
+			node.hold_interact(0.115)
+		return
+	if node.is_in_group(&"interactable_door"):
+		node.interact(player)
+	elif node.is_in_group(&"pickup"):
+		claim_pickup(node, player, sender)
+	elif node.is_in_group(&"party_exit") or node.is_in_group(&"party_quest"):
+		node.interact(player)
+
+
+func claim_pickup(pickup: Node3D, player: CharacterBody3D, recipient: int) -> void:
+	if pickup.collected or not pickup.available:
+		return
+	var item: StringName = pickup.item_id
+	var shared: bool = AdventureInventory.is_party_item(item)
+	var city_gear := scene.is_in_group(&"city_level") and _gear_claims.has(item)
+	if city_gear and _gear_claims[item].has(recipient):
+		return
+	if shared or recipient == Party.player_id():
+		if not pickup.collect(player):
+			return
+	else:
+		pickup._set_collected(true)
+	if city_gear:
+		_gear_claims[item][recipient] = true
+	Party.send_game("shared", ["pickup", str(scene.get_path_to(pickup)), recipient, shared])
+
+
+func _sync_doors() -> void:
+	for door: Node3D in get_tree().get_nodes_in_group(&"interactable_door"):
+		var path := str(scene.get_path_to(door))
+		var state := [door.is_open, door.locked, door.party_open_angle]
+		if _door_states.get(path) != state:
+			_door_states[path] = state
+			Party.send_game("shared", ["door", path, state])
+
+
+func _sync_quest_props() -> void:
+	for prop: Node3D in get_tree().get_nodes_in_group(&"party_quest"):
+		var path := str(scene.get_path_to(prop))
+		var state: Array = prop.party_state()
+		if _quest_states.get(path) != state:
+			_quest_states[path] = state
+			Party.send_game("shared", ["prop", path, state])
+
+
+func _share_quest_item(item: StringName) -> void:
+	if item == AdventureInventory.PHOTO_QUEST or not AdventureInventory.is_party_item(item):
+		return
+	var slot: int = AdventureInventory.find(item)
+	if slot >= 0:
+		var entry: Dictionary = AdventureInventory.slots[slot]
+		Party.send_game("shared", ["quest_item", item, entry["name"], entry["key"]])
+		local._refresh_inventory.call_deferred()
+
+
+func _apply_shared(data: Array) -> void:
+	if data[0] == "quest_item":
+		local.add_inventory_item(data[1], data[2], null, data[3])
+		return
+	var node := scene.get_node_or_null(NodePath(data[1]))
+	if not node:
+		return
+	match data[0]:
+		"door":
+			var state: Array = data[2]
+			node.locked = state[1]
+			if node.is_open != state[0]:
+				node._set_open(state[0], false, false, state[2])
+		"pickup":
+			if not data[3] and data[2] == Party.player_id():
+				if local.add_inventory_item(node.item_id, node.display_name, node) and not node.pickup_message.is_empty():
+					local.show_interaction_message(node.pickup_message)
+			node._set_collected(true)
+		"gramophone":
+			node.break_apart()
+		"prop":
+			node.apply_party_state(data[2])
+			local._refresh_inventory()

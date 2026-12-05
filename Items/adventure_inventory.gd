@@ -37,6 +37,10 @@ var _checkpoint_chapter := ""
 var _started_campaign := false
 ## Session-only. Checkpoint retries deliberately do not rewind captures.
 var catch_count := 0
+var _party_active := false
+var _solo_catch_count := 0
+var _campaign_id := ""
+var _campaign_mode := ""
 
 
 func _init() -> void:
@@ -52,6 +56,8 @@ func _on_chapter_added(node: Node) -> void:
 	if node.get_parent() != get_tree().root or not CheckpointStore.CHAPTERS.has(node.scene_file_path):
 		return
 	_checkpoint_chapter = node.scene_file_path
+	if _party_active or has_campaign():
+		return
 	if not _started_campaign:
 		_started_campaign = true
 		var saved := _checkpoint_store.load_chapter(_checkpoint_chapter)
@@ -211,7 +217,11 @@ func save_checkpoint(chapter: String = "") -> void:
 	}
 	if chapter.is_empty() or chapter != _checkpoint_chapter:
 		return
-	var error := _checkpoint_store.save_chapter(chapter, checkpoint)
+	var error := OK
+	if has_campaign():
+		error = write_campaign_checkpoint()
+	elif not _party_active:
+		error = _checkpoint_store.save_chapter(chapter, checkpoint)
 	if error != OK:
 		push_warning("Could not write checkpoint for %s (%s)." % [chapter, error_string(error)])
 
@@ -234,3 +244,105 @@ func restore_checkpoint() -> void:
 	baba_roga_blinded = checkpoint["blinded"]
 	baba_roga_defeated = checkpoint["defeated"]
 	baba_roga_drop_position = checkpoint["drop_position"]
+
+
+func is_party_item(item: StringName) -> bool:
+	return item in [&"house_key", &"field_scroll", &"baba_roga_eye"] or SCROLL_QUESTS.has(item) or CITY_QUESTS.has(item)
+
+
+func list_campaigns() -> Array[Dictionary]:
+	return _checkpoint_store.list_campaigns()
+
+
+func read_campaign(id: String) -> Dictionary:
+	return _checkpoint_store.load_campaign(id)
+
+
+func open_solo_campaign(id: String, first_chapter: String) -> Error:
+	var save := read_campaign(id) if not id.is_empty() else {"chapter": first_chapter, "state": _empty_checkpoint()}
+	if save.is_empty():
+		return ERR_FILE_CORRUPT
+	var new_id := id if save.get("mode") == "Solo" else _new_campaign_id()
+	var chapter: String = save["chapter"]
+	if new_id != id:
+		var error := _checkpoint_store.save_campaign(new_id, "Solo", chapter, save["state"])
+		if error != OK:
+			return error
+	var result := get_tree().change_scene_to_file(chapter)
+	if result == OK:
+		_campaign_id = new_id
+		_campaign_mode = "Solo"
+		checkpoint = save["state"]
+		catch_count = 0
+		_started_campaign = true
+		restore_checkpoint()
+	return result
+
+
+func has_campaign() -> bool:
+	return not _campaign_id.is_empty()
+
+
+func write_campaign_checkpoint() -> Error:
+	return _checkpoint_store.save_campaign(_campaign_id, _campaign_mode, _checkpoint_chapter, checkpoint)
+
+
+func close_campaign() -> void:
+	_campaign_id = ""
+	_campaign_mode = ""
+
+
+func begin_party(snapshot: Dictionary, leader: bool, campaign_id := "") -> void:
+	_party_active = true
+	_solo_catch_count = catch_count
+	catch_count = 0
+	close_campaign()
+	if leader:
+		_campaign_id = _new_campaign_id() if campaign_id.is_empty() else campaign_id
+		_campaign_mode = "Co-op"
+	checkpoint = snapshot.duplicate(true) if not snapshot.is_empty() else _empty_checkpoint()
+	if not checkpoint["has_flashlight"]:
+		checkpoint["has_flashlight"] = true
+		checkpoint["charge"] = 100.0
+	restore_checkpoint()
+
+
+func shared_checkpoint(snapshot: Dictionary) -> Dictionary:
+	if snapshot.is_empty():
+		return {}
+	var shared := _empty_checkpoint()
+	for field in ["collected", "quests", "unlocked_doors", "blinded", "defeated", "drop_position"]:
+		shared[field] = snapshot[field]
+	for index in SLOT_COUNT:
+		var entry: Dictionary = snapshot["slots"][index]
+		var item: StringName = entry.get("id", &"")
+		if is_party_item(item) and item != PHOTO_QUEST:
+			shared["slots"][index] = {"id": item, "name": entry["name"], "key": entry["key"], "count": entry["count"]}
+	return shared
+
+
+func is_shared_checkpoint(snapshot: Dictionary) -> bool:
+	return snapshot.is_empty() or _checkpoint_store._valid_state(snapshot)
+
+
+func end_party(solo_checkpoint: Dictionary) -> void:
+	_party_active = false
+	close_campaign()
+	catch_count = _solo_catch_count
+	checkpoint = solo_checkpoint
+	restore_checkpoint()
+
+
+func _empty_checkpoint() -> Dictionary:
+	var empty_slots: Array[Dictionary] = []
+	for index in SLOT_COUNT:
+		empty_slots.append({})
+	return {
+		"slots": empty_slots, "collected": {}, "quests": {}, "unlocked_doors": {}, "equipped": -1,
+		"has_flashlight": false, "has_headlamp": false, "charge": 100.0, "blinded": false,
+		"defeated": false, "drop_position": Vector3.ZERO,
+	}
+
+
+func _new_campaign_id() -> String:
+	return Crypto.new().generate_random_bytes(16).hex_encode()

@@ -17,7 +17,7 @@ size = Vector3(0.98, 0.36, 0.115)
 [sub_resource type="BoxShape3D" id="BoardShape"]
 size = Vector3(1.0, 0.46, 0.15)
 
-[node name="CityTrailExit" type="StaticBody3D" groups=["interactable"]]
+[node name="CityTrailExit" type="StaticBody3D" groups=["interactable", "party_exit"]]
 script = ExtResource("Exit")
 
 [node name="Post" type="MeshInstance3D" parent="."]
@@ -30,7 +30,7 @@ mesh = SubResource("Board")
 
 [node name="TrailLabel" type="Label3D" parent="."]
 position = Vector3(0, 1.33, 0.083)
-text = "CITY TRAIL"
+text = "FOREST TRAIL"
 font_size = 35
 outline_size = 3
 pixel_size = 0.0034

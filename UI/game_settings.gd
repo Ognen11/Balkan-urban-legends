@@ -49,6 +49,7 @@ var previous_values := {}
 var listening_action := ""
 var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var menu_open := false
+var _party_mute_row: HBoxContainer
 var player: CharacterBody3D
 var forest: Node3D
 var terrain_tree_assets: Dictionary[Terrain3DMeshAsset, PackedFloat32Array] = {}
@@ -105,9 +106,13 @@ func _select_category(index: int) -> void:
 
 
 func _ready() -> void:
+	player = get_parent()
+	if player.online_replica:
+		set_process(false)
+		set_process_input(false)
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 100
-	player = get_parent()
 	_initialize.call_deferred()
 
 
@@ -150,7 +155,7 @@ func _initialize() -> void:
 		"fog":env.fog_enabled if env else false, "volumetric_fog":env.volumetric_fog_enabled if env else false,
 		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
-		"ambience_volume":100, "monster_volume":100,
+		"ambience_volume":100, "monster_volume":100, "player_voice_volume":100,
 		"brightness":100, "show_fps":false, "crosshair":true, "hud":true}
 	defaults.merge(QUALITY_PRESETS[2],true)
 	defaults.quality_preset = 2
@@ -249,7 +254,7 @@ func _setup_actions() -> void:
 
 
 func _setup_audio() -> void:
-	for bus in ["Music","SFX","Ambience","Voice/Monster"]:
+	for bus in ["Music","SFX","Ambience","Voice/Monster","Player Voice"]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count-1,bus)
@@ -281,7 +286,7 @@ func _input(event: InputEvent) -> void:
 			_refresh_widgets()
 			get_viewport().set_input_as_handled()
 			return
-		if event.keycode == KEY_ESCAPE and player.health > 0 and confirm and not confirm.visible:
+		if event.keycode == KEY_ESCAPE and (player.health > 0 or Party.in_game()) and confirm and not confirm.visible:
 			if player.inventory_menu.is_open():
 				return
 			if menu_open:
@@ -311,7 +316,8 @@ func open_pause() -> void:
 	player.cancel_peek()
 	previous_mouse_mode = Input.mouse_mode
 	menu_open = true
-	get_tree().paused = true
+	if not Party.in_game():
+		get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	backdrop.show()
 	_show_pause()
@@ -321,7 +327,8 @@ func resume() -> void:
 	listening_action = ""
 	menu_open = false
 	backdrop.hide()
-	get_tree().paused = false
+	if not Party.in_game():
+		get_tree().paused = false
 	Input.mouse_mode = previous_mouse_mode
 
 
@@ -329,6 +336,24 @@ func _show_pause() -> void:
 	listening_action = ""
 	settings_panel.hide()
 	pause_panel.show()
+	if _party_mute_row:
+		for chip in _party_mute_row.get_children():
+			_party_mute_row.remove_child(chip)
+			chip.queue_free()
+		for index in Party.members.size():
+			var member: int = Party.members[index]
+			if member == Party.player_id():
+				continue
+			var mute := CheckButton.new()
+			mute.text = "Mute P%d" % (index + 1)
+			mute.button_pressed = Party.muted_members.has(member)
+			mute.toggled.connect(func(pressed: bool):
+				if pressed:
+					Party.muted_members[member] = true
+				else:
+					Party.muted_members.erase(member)
+			)
+			_party_mute_row.add_child(mute)
 	(backdrop.material as ShaderMaterial).set_shader_parameter("darkness",0.65)
 	pause_panel.get_node("Buttons/Resume").grab_focus()
 
@@ -398,7 +423,7 @@ func _build_menu() -> void:
 	var pause_gap := Control.new()
 	pause_gap.custom_minimum_size.y = 24
 	buttons.add_child(pause_gap)
-	var paused := _caption("●  P A U S E D")
+	var paused := _caption("●  O N L I N E" if Party.in_game() else "●  P A U S E D")
 	paused.add_theme_color_override("font_color",RED)
 	buttons.add_child(paused)
 	buttons.add_child(_heading("Hold still.",110))
@@ -407,6 +432,13 @@ func _build_menu() -> void:
 	buttons.add_child(title_gap)
 	_pause_button(buttons,"Resume",resume).name = "Resume"
 	_pause_button(buttons,"Settings",open_settings)
+	if AdventureInventory.has_campaign():
+		_pause_button(buttons,"Save Checkpoint & Exit",_save_campaign_and_exit)
+	elif Party.in_game():
+		_pause_button(buttons,"Leave Party",Party.leave_game)
+	if Party.in_game():
+		_party_mute_row = HBoxContainer.new()
+		buttons.add_child(_party_mute_row)
 	_pause_button(buttons,"Quit to desktop",func(): get_tree().quit())
 	var pause_space := Control.new()
 	pause_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -486,6 +518,7 @@ func _build_menu() -> void:
 	_slider(audio,"SFX volume (%)","effects_volume",0,100,1)
 	_slider(audio,"Ambience volume (%)","ambience_volume",0,100,1)
 	_slider(audio,"Monster / voice volume (%)","monster_volume",0,100,1)
+	_slider(audio,"Player voice volume (%)","player_voice_volume",0,100,1)
 	var accessibility := _tab("Accessibility")
 	_slider(accessibility,"Brightness (%)","brightness",60,150,5)
 	_toggle(accessibility,"Crosshair","crosshair")
@@ -556,6 +589,19 @@ func _tab(title: String) -> VBoxContainer:
 	gap.custom_minimum_size.y = 20
 	box.add_child(gap)
 	return box
+
+
+func _save_campaign_and_exit() -> void:
+	var result := Party.save_and_return()
+	if result == OK:
+		return
+	var error := AcceptDialog.new()
+	error.title = "Could not save the campaign"
+	error.dialog_text = error_string(result)
+	error.confirmed.connect(error.queue_free)
+	error.canceled.connect(error.queue_free)
+	add_child(error)
+	error.popup_centered()
 
 
 func _pause_button(parent: Node, text: String, callback: Callable) -> Button:
@@ -756,7 +802,8 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		DisplayServer.window_set_mode([DisplayServer.WINDOW_MODE_WINDOWED,DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN][mode])
 		if mode != 1:
 			DisplayServer.window_set_size(RESOLUTIONS[clampi(int(settings.resolution),0,3)])
-	_apply_vegetation(settings)
+	if DisplayServer.get_name() != "headless":
+		_apply_vegetation(settings)
 	if depth_attributes:
 		depth_attributes.dof_blur_far_enabled = settings.depth_of_field
 	if river_material:
@@ -804,7 +851,7 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	fps_label.visible = settings.show_fps
 	var volume_buses := {"master_volume":"Master", "music_volume":"Music", "effects_volume":"SFX",
-		"ambience_volume":"Ambience", "monster_volume":"Voice/Monster"}
+		"ambience_volume":"Ambience", "monster_volume":"Voice/Monster", "player_voice_volume":"Player Voice"}
 	for key: String in volume_buses:
 		var bus: String = volume_buses[key]
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus),linear_to_db(clampf(float(settings[key])/100,0.0001,1)))

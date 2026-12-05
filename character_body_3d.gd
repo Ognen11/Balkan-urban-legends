@@ -159,6 +159,12 @@ var _descent_camera_offset := 0.0
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
+var online_replica := false
+var replica_hidden := false
+var replica_peeking := false
+var party_member_id := 0
+var personal_catch_count := 0
+var _next_party_hold := 0
 var watching_witch := false
 var _has_witch := false
 var mental_health_damage_time := 0.0
@@ -181,6 +187,21 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if online_replica:
+		emotes.set_process_unhandled_key_input(false)
+		flashlight.set_process(false)
+		flashlight.set_process_unhandled_key_input(false)
+		for child in get_children():
+			if child is CanvasLayer:
+				child.hide()
+		camera.clear_current(false)
+		set_process(false)
+		set_physics_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		collision_layer = 0
+		collision_mask = 0
+		return
 	_interaction_probe.exclude(get_rid())
 	health_changed.connect(_update_health_display)
 	retry_button.pressed.connect(_retry_level)
@@ -212,6 +233,9 @@ func take_damage(amount: int) -> void:
 		if amount > 0 and not capture_committed:
 			damage_sound.play()
 		if health == 0:
+			if online_replica:
+				Party.send_game("battle", [party_member_id, ["death"]])
+				return
 			_end_sighting_focus()
 			set_camcorder_active(false)
 			_release_hiding_spot()
@@ -223,8 +247,13 @@ func take_damage(amount: int) -> void:
 			breath_hud.hide()
 			death_screen.show()
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			get_tree().paused = true
-			retry_button.grab_focus()
+			if Party.in_game():
+				death_screen.hide()
+				if not online_replica:
+					get_node("HealthHUD").hide()
+			else:
+				get_tree().paused = true
+				retry_button.grab_focus()
 
 
 func _update_health_display(current_health: int) -> void:
@@ -358,7 +387,11 @@ func _physics_process(delta: float) -> void:
 		_update_pickup_target()
 	if Input.is_action_pressed("interact") and is_gameplay_input_available():
 		if is_instance_valid(aimed_interaction) and aimed_interaction.has_method("hold_interact"):
-			aimed_interaction.hold_interact(delta)
+			if not Party.in_game() or Party.is_leader():
+				aimed_interaction.hold_interact(delta)
+			elif Time.get_ticks_msec() >= _next_party_hold:
+				_next_party_hold = Time.get_ticks_msec() + 115
+				Party.send_game("hold", str(get_tree().current_scene.get_path_to(aimed_interaction)))
 	sanity_check_left -= delta
 	if _has_witch and sanity_check_left <= 0.0:
 		sanity_check_left = 0.10
@@ -555,10 +588,13 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 	capture_pressure = 0.0
 	if scripted_capture:
 		return true
-	var count := AdventureInventory.catch_count + 1
+	var count := personal_catch_count + 1 if Party.in_game() else AdventureInventory.catch_count + 1
 	if OS.is_debug_build() and debug_catch_count_override > 0:
 		count = debug_catch_count_override
-	AdventureInventory.catch_count = count
+	if Party.in_game():
+		personal_catch_count = count
+	else:
+		AdventureInventory.catch_count = count
 	struggle_limit = maxf(1.0, _capture_tier(struggle_limits, count, 11.0))
 	if by.is_in_group("baba_roga"):
 		struggle_limit *= 0.7
@@ -573,11 +609,14 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 	last_struggle_direction = 0
 	struggle_prompt.text = "Alternate A / D or ← / →"
 	struggle_meter.value = 0.0
-	struggle_hud.show()
-	capture_scream.process_mode = Node.PROCESS_MODE_INHERIT
-	capture_scream.volume_db = -8.0
-	capture_scream.play()
-	get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, by.global_position + Vector3.UP * 1.4, &"Voice/Monster", -13.0, 9.0, 0.77)
+	if online_replica:
+		Party.send_game("battle", [party_member_id, ["grab"]])
+	else:
+		struggle_hud.show()
+		capture_scream.process_mode = Node.PROCESS_MODE_INHERIT
+		capture_scream.volume_db = -8.0
+		capture_scream.play()
+		get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, by.global_position + Vector3.UP * 1.4, &"Voice/Monster", -13.0, 9.0, 0.77)
 	return true
 
 
@@ -614,6 +653,14 @@ func _handle_struggle(event: InputEvent) -> void:
 		direction = -1
 	elif event.is_action_pressed(&"move_right") or arrow == KEY_RIGHT:
 		direction = 1
+	if direction != 0 and Party.in_game() and not Party.is_leader():
+		Party.send_game("struggle", direction)
+	_apply_struggle_direction(direction)
+
+
+func _apply_struggle_direction(direction: int) -> void:
+	if struggle_progress >= 1.0 or struggle_expired:
+		return
 	if direction == 0 or direction == last_struggle_direction:
 		return
 	last_struggle_direction = direction
@@ -644,6 +691,8 @@ func escape_capture(from: Node3D) -> void:
 
 
 func end_capture() -> void:
+	if online_replica:
+		Party.send_game("battle", [party_member_id, ["release", global_transform]])
 	captor = null
 	scripted_capture = false
 	capture_scream.stop()
@@ -828,15 +877,15 @@ func is_gameplay_input_available() -> bool:
 
 
 func is_hiding() -> bool:
-	return is_instance_valid(hiding_spot)
+	return replica_hidden if online_replica else is_instance_valid(hiding_spot)
 
 
 func is_peeking() -> bool:
-	return is_hiding() and peek_exposed and _wants_to_peek()
+	return replica_peeking if online_replica else is_hiding() and peek_exposed and _wants_to_peek()
 
 
 func get_sneak_approach() -> Vector3:
-	if is_hiding():
+	if is_instance_valid(hiding_spot):
 		return hiding_spot.exit_point.global_position
 	return global_position - Vector3.UP
 
@@ -950,7 +999,7 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 
 
 func _release_hiding_spot() -> void:
-	if is_hiding():
+	if is_instance_valid(hiding_spot):
 		set_camcorder_active(false)
 		cancel_peek()
 		hiding_spot.release(self)
@@ -1138,6 +1187,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact"):
 		_update_pickup_target()
+		var online_target: Node = aimed_pickup if is_instance_valid(aimed_pickup) else aimed_interaction if is_instance_valid(aimed_interaction) else aimed_door
+		if is_instance_valid(online_target) and Party.route_interaction(online_target, self):
+			pickup_prompt.hide()
+			get_viewport().set_input_as_handled()
+			return
 		if is_instance_valid(aimed_pickup):
 			aimed_pickup.collect(self)
 		elif is_instance_valid(aimed_interaction):
@@ -1169,11 +1223,16 @@ func _swing_sledgehammer() -> void:
 func _strike_with_sledgehammer() -> void:
 	if not hammer_pivot.visible:
 		return
+	var impact := _sledgehammer_impact()
+	if not impact.is_empty() and impact.collider.is_in_group(&"gramophone"):
+		if not Party.route_interaction(impact.collider, self):
+			impact.collider.strike_instrument(impact.shape)
+
+
+func _sledgehammer_impact() -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(camera.global_position,
 		camera.global_position - camera.global_basis.z * 2.45, 1, [get_rid()])
-	var impact := get_world_3d().direct_space_state.intersect_ray(ray)
-	if not impact.is_empty() and impact.collider.is_in_group("gramophone"):
-		impact.collider.strike_instrument(impact.shape)
+	return get_world_3d().direct_space_state.intersect_ray(ray)
 
 
 func _is_looking_at_baba_roga() -> bool:

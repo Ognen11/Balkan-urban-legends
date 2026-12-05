@@ -12,6 +12,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var checkpoint_directory := "user://gameplay_smoke_%d" % OS.get_process_id()
+	root.get_node("AdventureInventory")._checkpoint_store.directory = checkpoint_directory
+	DirAccess.make_dir_recursive_absolute(checkpoint_directory)
 	change_scene_to_file("res://SerbianDancingLady.tscn")
 	await scene_changed
 	await _ticks(8)
@@ -67,6 +70,18 @@ func _run() -> void:
 	await _stairs(house, [Vector3(13.0, 0.75, -0.53), Vector3(7.82, 4.75, -0.53)], 4.0, "Baba Roga main stairs")
 	await _stairs(house, [Vector3(6.75, -2.4, -2.52), Vector3(12.7, 0.75, -2.52)], 4.0, "Baba Roga cellar stairs")
 	await _network()
+	var portal := current_scene.get_node("MountainEyeSocket")
+	var survivor := current_scene.get_node("CharacterBody3D")
+	portal.interact(survivor)
+	_check(not portal.opening, "Baba Roga's exit requires the offerings")
+	for recess: Node in portal.recesses:
+		recess.filled = true
+	portal.interact(survivor)
+	await _ticks(60)
+	_check(current_scene and current_scene.scene_file_path == "res://SerbianDancingLady.tscn", "the ritual opens the city directly in solo play")
+	for filename in DirAccess.get_files_at(checkpoint_directory):
+		DirAccess.remove_absolute(checkpoint_directory.path_join(filename))
+	DirAccess.remove_absolute(checkpoint_directory)
 	print("Gameplay smoke test: %d failures" % _failures)
 	quit(0 if _failures == 0 else 1)
 

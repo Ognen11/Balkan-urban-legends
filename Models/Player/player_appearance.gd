@@ -1,5 +1,7 @@
 extends Node3D
 
+signal action_played(action: StringName)
+
 const PLAYER_HIDDEN_LAYER := 2
 const WORLD_LAYER := 1
 const Stride := preload("res://Models/Player/sprint_stride.gd")
@@ -161,6 +163,7 @@ static func configure_headlamp_beam(beam: SpotLight3D, mode: int) -> void:
 
 func broadcast_action(action: StringName) -> void:
 	_play_action(action)
+	action_played.emit(action)
 	if multiplayer.has_multiplayer_peer() and not multiplayer.get_peers().is_empty() and is_multiplayer_authority():
 		_play_action.rpc(action)
 

@@ -57,6 +57,9 @@ var signature_left := 1.4
 
 
 func _ready() -> void:
+	if player.online_replica:
+		set_physics_process(false)
+		return
 	add_to_group("world_audio")
 	_setup.call_deferred()
 

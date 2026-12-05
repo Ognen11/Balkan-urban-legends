@@ -18,7 +18,7 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not player.is_gameplay_input_available():
+	if not InputMap.has_action(&"flashlight_toggle") or not player.is_gameplay_input_available():
 		return
 	if event.is_action_pressed("flashlight_toggle") and not event.is_echo():
 		cycle_mode()

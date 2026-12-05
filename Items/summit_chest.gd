@@ -9,9 +9,10 @@ var opened := false
 
 
 func _ready() -> void:
+	add_to_group(&"party_quest")
 	key = AdventureInventory.source_key(self)
 	_refresh_contents()
-	if not scroll.visible or not flashlight.visible:
+	if not scroll.visible or (not Party.in_game() and not flashlight.visible):
 		opened = true
 		lid.rotation.x = 1.70
 
@@ -43,4 +44,16 @@ func interact(player: CharacterBody3D) -> void:
 
 func _refresh_contents() -> void:
 	scroll.visible = not AdventureInventory.collected.has(key + "/scroll")
-	flashlight.visible = not AdventureInventory.collected.has(key + "/flashlight")
+	flashlight.visible = not Party.in_game() and not AdventureInventory.collected.has(key + "/flashlight")
+
+
+func party_state() -> Array:
+	return [opened, scroll.visible, flashlight.visible]
+
+
+func apply_party_state(state: Array) -> void:
+	if state[0] and not opened:
+		create_tween().set_trans(Tween.TRANS_SINE).tween_property(lid, "rotation:x", 1.70, 0.48)
+	opened = state[0]
+	scroll.visible = state[1]
+	flashlight.visible = state[2]

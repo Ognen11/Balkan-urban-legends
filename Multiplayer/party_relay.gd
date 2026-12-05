@@ -1,0 +1,206 @@
+extends Node
+
+const PORT := 24842
+const LIMIT := 4
+const MAX_PACKET := 1600
+const MAX_START_PACKET := 48 * 1024
+const VOICE_BYTES := 640
+const VOICE_RANGE := 15.0
+const MENU := "res://UI/main_menu.tscn"
+enum Chapter { BABA_ROGA, DREKAVAC, KARAKUNDZULA, SERBIAN_DANCING_LADY }
+const CHAPTERS := [
+	"res://baba_roga.tscn", "res://Drekavac.tscn",
+	"res://Karakundzula.tscn", "res://SerbianDancingLady.tscn",
+]
+const EXITS := {
+	Chapter.BABA_ROGA: Chapter.SERBIAN_DANCING_LADY,
+	Chapter.DREKAVAC: Chapter.KARAKUNDZULA,
+	Chapter.KARAKUNDZULA: Chapter.SERBIAN_DANCING_LADY,
+}
+
+var peer := ENetMultiplayerPeer.new()
+var rooms: Dictionary = {}
+var membership: Dictionary = {}
+var request_at: Dictionary = {}
+var random := Crypto.new()
+
+
+func listen(address: String, port: int) -> Error:
+	peer.set_bind_ip(address)
+	var result := peer.create_server(port, 64)
+	if result == OK:
+		peer.peer_connected.connect(_configure_realtime_peer)
+		peer.peer_disconnected.connect(_depart)
+	return result
+
+
+func _configure_realtime_peer(id: int) -> void:
+	# Chapter loading can delay acknowledgements. Restore the send rate quickly once peers respond again.
+	peer.get_peer(id).throttle_configure(2000, 8, 1)
+
+
+func _process(_delta: float) -> void:
+	peer.poll()
+	for _packet in mini(peer.get_available_packet_count(), 512):
+		var sender := peer.get_packet_peer()
+		var bytes := peer.get_packet()
+		if bytes.size() > MAX_START_PACKET:
+			continue
+		var data: Variant = bytes_to_var(bytes)
+		if data is Array and not data.is_empty() and data[0] is String:
+			if bytes.size() <= MAX_PACKET or data[0] == "start":
+				_receive(sender, data)
+
+
+func _receive(sender: int, data: Array) -> void:
+	var command: String = data[0]
+	var code: String = membership.get(sender, "")
+	var now := Time.get_ticks_msec()
+	if command in ["create", "join"]:
+		if not code.is_empty() or now < int(request_at.get(sender, 0)):
+			return
+		request_at[sender] = now + 700
+		if command == "create":
+			var number := random.generate_random_bytes(4).decode_u32(0) % 1000000
+			code = "%06d" % number
+			while rooms.has(code):
+				number = (number + 1) % 1000000
+				code = "%06d" % number
+			rooms[code] = {"members": [], "chapter": -1, "epoch": 0, "positions": {}, "voice_at": {}}
+		elif data.size() != 2 or not data[1] is String or not rooms.has(data[1]):
+			send(peer, sender, ["error", "Room code not found."])
+			return
+		else:
+			code = data[1]
+		var room: Dictionary = rooms[code]
+		if room.chapter >= 0:
+			send(peer, sender, ["error", "That game has already started."])
+			return
+		if room.members.size() >= LIMIT:
+			send(peer, sender, ["error", "That party already has four players."])
+			return
+		room.members.append(sender)
+		membership[sender] = code
+		_broadcast(room, ["party", code, room.members])
+		return
+	if code.is_empty():
+		return
+	if command == "leave":
+		_depart(sender)
+		send(peer, sender, ["closed", "You left the party."])
+		return
+	var room: Dictionary = rooms[code]
+	var leader: int = room.members[0]
+	if sender == leader and command in ["start", "advance", "retry"]:
+		var chapter: int = room.chapter
+		if command == "start" and chapter == -1:
+			if data.size() == 1:
+				_load(room, 0)
+			elif data.size() == 3 and data[1] is int and data[1] in range(CHAPTERS.size()) and data[2] is Dictionary:
+				_load(room, data[1], data[2])
+		elif command == "advance" and EXITS.has(chapter):
+			_load(room, EXITS[chapter])
+		elif command == "retry" and chapter >= 0:
+			_load(room, chapter)
+		return
+	if room.chapter < 0 or data.size() < 3 or data[1] != room.epoch:
+		return
+	var payload: Variant = data[2]
+	match command:
+		"pose":
+			if not payload is Array or payload.size() != 11 or not payload[0] is Transform3D:
+				return
+			var pose: Transform3D = payload[0]
+			if not pose.is_finite() or pose.origin.length_squared() > 100000000.0 or not payload[1] is float:
+				return
+			if not payload[2] is bool or not payload[3] is bool or not payload[4] is bool or not payload[5] is int or not payload[6] is float or not payload[7] is bool:
+				return
+			if not is_finite(payload[1]) or not is_finite(payload[6]) or payload[5] not in range(-1, 3):
+				return
+			if not payload[8] is int or payload[8] not in [0, 1, 2] or not payload[9] is bool or not payload[10] is bool:
+				return
+			room.positions[sender] = pose.origin if payload[7] else Vector3.INF
+			_broadcast(room, ["pose", room.epoch, sender, payload], sender, 1)
+		"voice":
+			if payload is PackedByteArray and payload.size() == VOICE_BYTES:
+				_voice(room, sender, payload, now)
+		"interact", "hold", "observe", "struggle":
+			if command in ["interact", "hold"] and payload is String and payload.length() <= 256:
+				send(peer, leader, [command, room.epoch, sender, payload])
+			elif command == "observe" and payload is String and payload in ["like", "middle", "hammer"]:
+				_broadcast(room, [command, room.epoch, sender, payload], sender)
+			elif command == "struggle" and payload is int and payload in [-1, 1]:
+				send(peer, leader, [command, room.epoch, sender, payload])
+		"world", "shared":
+			if sender == leader and payload is Array:
+				_broadcast(room, [command, room.epoch, sender, payload], sender, 1 if command == "world" else 0)
+		"battle", "drag":
+			if sender == leader and payload is Array and payload.size() == 2 and room.members.has(payload[0]):
+				send(peer, payload[0], [command, room.epoch, sender, payload[1]], 1 if command == "drag" else 0)
+
+
+func _voice(room: Dictionary, sender: int, voice: PackedByteArray, now: int) -> void:
+	var position: Vector3 = room.positions.get(sender, Vector3.INF)
+	if not position.is_finite() or now < int(room.voice_at.get(sender, 0)):
+		return
+	room.voice_at[sender] = maxi(now - 80, int(room.voice_at.get(sender, now))) + 17
+	if now >= int(room.get("noise_%d" % sender, 0)):
+		var energy := 0.0
+		for offset in range(0, voice.size(), 8):
+			energy += absf(voice.decode_s16(offset))
+		if energy / (voice.size() / 8.0) >= 330.0:
+			room["noise_%d" % sender] = now + 400
+			send(peer, room.members[0], ["noise", room.epoch, sender, position])
+	for recipient: int in room.members:
+		var listener: Vector3 = room.positions.get(recipient, Vector3.INF)
+		if recipient != sender and listener.is_finite() and position.distance_squared_to(listener) <= VOICE_RANGE * VOICE_RANGE:
+			send(peer, recipient, ["voice", room.epoch, sender, voice], 2)
+
+
+func _load(room: Dictionary, chapter: int, shared: Dictionary = {}) -> void:
+	room.chapter = chapter
+	room.epoch += 1
+	room.positions.clear()
+	room.voice_at.clear()
+	var packet := ["load", chapter, room.epoch]
+	if not shared.is_empty():
+		packet.append(shared)
+	_broadcast(room, packet)
+
+
+func _depart(sender: int) -> void:
+	request_at.erase(sender)
+	var code: String = membership.get(sender, "")
+	if code.is_empty():
+		return
+	membership.erase(sender)
+	var room: Dictionary = rooms[code]
+	var leader_left: bool = room.members[0] == sender
+	room.members.erase(sender)
+	room.positions.erase(sender)
+	room.voice_at.erase(sender)
+	room.erase("noise_%d" % sender)
+	if leader_left:
+		for recipient: int in room.members:
+			membership.erase(recipient)
+			send(peer, recipient, ["closed", "The party leader left the game."])
+		rooms.erase(code)
+	else:
+		_broadcast(room, ["party", code, room.members])
+
+
+func _broadcast(room: Dictionary, data: Array, exclude := 0, channel := 0) -> void:
+	for recipient: int in room.members:
+		if recipient != exclude:
+			send(peer, recipient, data, channel)
+
+
+static func send(target: ENetMultiplayerPeer, recipient: int, data: Array, channel := 0) -> void:
+	var bytes := var_to_bytes(data)
+	var limit := MAX_START_PACKET if data[0] in ["start", "load"] else MAX_PACKET
+	if bytes.size() > limit:
+		return
+	target.set_target_peer(recipient)
+	target.transfer_channel = channel
+	target.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if channel == 0 else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
+	target.put_packet(bytes)

@@ -2,17 +2,63 @@
 
 A Godot 4.7 horror game. Open `baba_roga.tscn`, `Drekavac.tscn`, or `SerbianDancingLady.tscn` and press **F6** to play that chapter. All three use `player.tscn`. Hold **Ctrl** to crouch. **F1** gives a thumbs-up and **F2** gives the middle-finger gesture.
 
-## Multiplayer integration
+## Playing co-op
 
-Use `Models/Player/player_avatar.tscn` for observers. The local controller already embeds it as `Caretaker`. Give the controller and its remote replicas the same parent path and set matching multiplayer authority IDs before they enter the scene tree. The avatar synchronizes its presentation transform, gait, crouch, and hammer visibility. Reliable RPCs play both gestures and the hammer swing.
+Open the Windows build from `build/windows/Balkan Urban Legends.exe`. Keep its `.pck` and Terrain3D `.dll` in the same folder. In the editor, press **F5** for the same menu.
 
-The game still uses local scene transitions, inventory, chapter objectives, and monster AI. An online session needs a shared scene and spawn lifecycle, server-owned progression and enemy state, and server validation of actions that affect the world.
+Choose **Play Solo** to start a new local campaign or load a save. The game saves at each chapter entrance. **Save Checkpoint & Exit** in the pause menu returns to the main menu after saving that checkpoint.
 
-Run the gameplay and local ENet checks from the project directory with `godot --headless --fixed-fps 60 --script res://tests/gameplay_smoke.gd`.
+Choose **Create Game** and share the six-digit code. Other players choose **Join Game** and enter it. The party holds up to four players. Before choosing **Start Game**, the leader can select **New Game** or one of the local saves listed by chapter. Starting a party from a solo or earlier checkpoint creates a separate co-op save on the leader's PC. Selecting an existing co-op save continues that co-op campaign.
+
+Hold **V** to talk. Voices fade with distance, and speaking can draw a nearby monster. The pause menu has per-player mute controls and Settings has a separate Player Voice slider.
+
+The campaign runs **Baba Roga → Serbian Dancing Lady**. Use Drekavac’s forest trail to test entering Karakundzula from the editor or an existing Drekavac save. Its empty level scene displays a temporary Continue button for testing the handoff to the city.
+
+### Testing room codes
+
+With the default configuration, run two copies on the same PC. The first copy that chooses Create Game opens a loopback relay on UDP port 24842.
+
+For friends on different networks, install Tailscale on each PC and share the host PC with your friends. Once they accept, run this from the project folder in PowerShell 7.
+
+```powershell
+pwsh -File .\scripts\Start-FriendsPlaytest.ps1
+```
+
+For a same-Wi-Fi playtest, use the same script with `-Address` followed by your host PC's Wi-Fi IPv4 address. The script starts the relay on that address, launches the game, and prints the path to `Friends-Playtest.zip`. Send the ZIP to the other players, have them extract it and launch the executable, then give them the room code. Keep the hosting terminal open through the playtest.
+
+If Windows Firewall blocks the connection, allow incoming UDP 24842 on the host for the selected network interface. The ZIP includes the game, its connection settings, and the public certificate. It is ready to share privately with the testers.
+
+### Hosting room codes on a cloud server
+
+The Linux relay package contains only the headless room and voice service. Build it from PowerShell 7 with `pwsh -File .\scripts\Build-CloudRelay.ps1`.
+
+On an x86-64 Ubuntu server with a public IPv4 address, allow UDP 24842, extract `build/cloud-relay/balkan-cloud-relay.tar.gz`, and run `sudo bash Install-CloudRelay.sh PUBLIC_IPV4`. The installer starts the relay as a systemd service and writes the public trust certificate to `relay-ca.pem` beside the installer.
+
+Copy that public certificate to the Windows build machine and run `pwsh -File .\scripts\Package-HostedPlaytest.ps1 -Address PUBLIC_IPV4 -Certificate .\relay-ca.pem`. Share the resulting `build/hosted-playtest/Friends-Playtest.zip` with the players. The game reads the relay address and public certificate from files included in that ZIP.
+
+### Running a relay manually
+
+For players on different machines, point each copy at the same reachable relay. Use the current build on the relay and on each player's PC. Run the Windows build on the relay machine with a certificate valid for the relay hostname and the matching private key.
+
+```powershell
+& '.\Balkan Urban Legends.exe' --headless -- --relay --bind=0.0.0.0 --cert=relay-fullchain.pem --key=relay-key.pem
+```
+
+Allow UDP 24842 on the relay machine. Put a `party_relay.cfg` beside each player’s executable, or in the project root for editor builds.
+
+```ini
+[relay]
+address="play.example.com"
+port=24842
+```
+
+When the relay uses a private certificate authority, set `ca="relay-ca.pem"` and place the CA certificate beside the configuration file. The game checks the relay hostname against the certificate.
+
+Run the save flow and smoke checks with `godot --headless --script res://tests/campaign_saves.gd`, `godot --headless --script res://tests/party_smoke.gd`, and `godot --headless --fixed-fps 60 --script res://tests/gameplay_smoke.gd`.
 
 ## Baba Roga level
 
-Open the summit chest for the flashlight and scroll. Hold **E** at the well to raise the key, then use it to unlock the house. Collect the salt in the basement, the lighter from the campsite crate, and the birthday card from the cake in the upstairs bedroom. Photograph Baba Roga while she stirs her pot. Equip the scroll and look down to read the checklist. After all four objectives are complete, the scroll shows the map. Follow its red X to the glowing hollow on the western mountain. Aim at each labeled recess and press **E** to place the lighter, salt, birthday card, and photo. Then press **E** at the center to enter Drekavac.
+Open the summit chest for the flashlight and scroll. Hold **E** at the well to raise the key, then use it to unlock the house. Collect the salt in the basement, the lighter from the campsite crate, and the birthday card from the cake in the upstairs bedroom. Photograph Baba Roga while she stirs her pot. Equip the scroll and look down to read the checklist. After all four objectives are complete, the scroll shows the map. Follow its red X to the glowing hollow on the western mountain. Aim at each labeled recess and press **E** to place the lighter, salt, birthday card, and photo. Then press **E** at the center to enter the city and start Serbian Dancing Lady.
 
 Baba Roga patrols the rock trail, searches around the campsite, and visits the ritual site. She senses when you enter the house and can open the house door while it is locked to you. Every minute she heads for the basement to stir the pot, where she focuses on cooking. Photograph her and the pot while she's stirring to unlock the use of Blinding Despair. You can shoot from anywhere with a clear view or hide in the basement crate, hold **RMB** to peek, and press **C** to use the camcorder. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry. The flashlight's high beam can also help you survive.
 

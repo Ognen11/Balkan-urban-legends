@@ -1,0 +1,345 @@
+extends Node
+
+signal lobby_changed
+signal message_changed(message: String)
+signal game_packet(command: String, sender: int, payload: Variant)
+
+const Relay := preload("res://Multiplayer/party_relay.gd")
+
+var code := ""
+var members: Array = []
+var chapter := -1
+var chapter_player_count := 0
+var epoch := 0
+var busy := false
+var starting := false
+var last_message := ""
+var muted_members: Dictionary = {}
+var endpoint := "127.0.0.1"
+var port := Relay.PORT
+var root_ca := ""
+var relay_only := false
+var _peer: ENetMultiplayerPeer
+var _local_relay: Node
+var _request: Array
+var _deadline := 0
+var _solo_checkpoint: Dictionary
+var _start_checkpoint: Dictionary
+var _start_chapter := -1
+var _start_save_id := ""
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var config := ConfigFile.new()
+	var directory := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://")
+	if config.load(directory.path_join("party_relay.cfg")) == OK:
+		endpoint = str(config.get_value("relay", "address", endpoint))
+		port = int(config.get_value("relay", "port", port))
+		root_ca = str(config.get_value("relay", "ca", ""))
+		if not root_ca.is_empty():
+			root_ca = directory.path_join(root_ca) if root_ca.is_relative_path() else root_ca
+	var bind_address := "127.0.0.1"
+	var certificate := ""
+	var private_key := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument == "--relay":
+			relay_only = true
+		elif argument.begins_with("--relay-address="):
+			endpoint = argument.get_slice("=", 1)
+		elif argument.begins_with("--relay-port="):
+			port = argument.get_slice("=", 1).to_int()
+		elif argument.begins_with("--bind="):
+			bind_address = argument.get_slice("=", 1)
+		elif argument.begins_with("--cert="):
+			certificate = argument.get_slice("=", 1)
+		elif argument.begins_with("--key="):
+			private_key = argument.get_slice("=", 1)
+	if relay_only:
+		_run_relay.call_deferred(bind_address, certificate, private_key)
+	get_tree().scene_changed.connect(_on_scene_changed)
+
+
+func _run_relay(bind_address: String, certificate: String, private_key: String) -> void:
+	var cert := X509Certificate.new()
+	var key := CryptoKey.new()
+	var options: TLSOptions
+	if bind_address not in ["127.0.0.1", "::1"] or not certificate.is_empty() or not private_key.is_empty():
+		if cert.load(certificate) != OK or key.load(private_key) != OK:
+			push_error("A public party relay requires a valid TLS certificate and private key.")
+			get_tree().quit(1)
+			return
+		options = TLSOptions.server(key, cert)
+	var result := _listen(bind_address, options)
+	if result != OK:
+		push_error("Could not start party relay on UDP %d (%s)." % [port, error_string(result)])
+		get_tree().quit(1)
+		return
+	print("Party relay listening on %s:%d" % [bind_address, _local_relay.peer.host.get_local_port()])
+
+
+func _listen(address: String, options: TLSOptions = null) -> Error:
+	var relay := Relay.new()
+	var result := relay.listen(address, port)
+	if result == OK and options:
+		result = relay.peer.host.dtls_server_setup(options)
+	if result == OK:
+		_local_relay = relay
+		add_child(relay)
+	else:
+		relay.free()
+	return result
+
+
+func player_id() -> int:
+	return _peer.get_unique_id() if _peer and not code.is_empty() else 0
+
+
+func is_leader() -> bool:
+	return not members.is_empty() and members[0] == player_id()
+
+
+func in_game() -> bool:
+	return chapter >= 0
+
+
+func create_game() -> void:
+	if endpoint in ["127.0.0.1", "::1"] and root_ca.is_empty() and not _local_relay:
+		_listen(endpoint)
+	begin_request(["create"])
+
+
+func join_game(room_code: String) -> void:
+	room_code = room_code.strip_edges()
+	if room_code.length() != 6:
+		_report("Enter the six-digit room code.")
+		return
+	for digit in room_code:
+		if digit not in "0123456789":
+			_report("Use digits 0–9 for the room code.")
+			return
+	begin_request(["join", room_code])
+
+
+func begin_request(request: Array) -> void:
+	if busy or not code.is_empty():
+		return
+	_request = request
+	_deadline = Time.get_ticks_msec() + 5500
+	busy = true
+	_report("Connecting to party relay…")
+	_peer = ENetMultiplayerPeer.new()
+	var result := _peer.create_client(endpoint, port, 3)
+	if result == OK and (endpoint not in ["127.0.0.1", "::1"] or not root_ca.is_empty()):
+		var trust: X509Certificate
+		if not root_ca.is_empty():
+			trust = X509Certificate.new()
+			result = trust.load(root_ca)
+		if result == OK:
+			result = _peer.host.dtls_client_setup(endpoint, TLSOptions.client(trust))
+	if result != OK:
+		_return_to_menu("Could not connect to the party relay.")
+
+
+func leave_game() -> void:
+	if _peer and not code.is_empty():
+		_send(["leave"])
+		_peer.host.flush()
+	_return_to_menu("")
+
+
+func start_game(save_id := "") -> void:
+	if not is_leader() or in_game() or starting:
+		return
+	var save := AdventureInventory.read_campaign(save_id) if not save_id.is_empty() else {"chapter": Relay.CHAPTERS[0], "state": {}}
+	if save.is_empty():
+		_report("Could not read that local save.")
+		return
+	var next := Relay.CHAPTERS.find(save["chapter"])
+	var shared := AdventureInventory.shared_checkpoint(save["state"])
+	var packet := ["start", next, shared]
+	if next < 0 or var_to_bytes(["load", next, 1, shared]).size() > Relay.MAX_START_PACKET:
+		_report("This checkpoint could not be shared with the party.")
+		return
+	_start_checkpoint = save["state"]
+	_start_chapter = next
+	_start_save_id = save_id if save.get("mode") == "Co-op" else ""
+	starting = true
+	_deadline = Time.get_ticks_msec() + 5500
+	_report("Starting campaign…")
+	_send(packet)
+
+
+func save_and_return() -> Error:
+	var result := AdventureInventory.write_campaign_checkpoint()
+	if result != OK:
+		return result
+	if in_game():
+		leave_game()
+	else:
+		result = get_tree().change_scene_to_file(Relay.MENU)
+		if result == OK:
+			AdventureInventory.close_campaign()
+			get_tree().paused = false
+	return result
+
+
+func next_chapter() -> void:
+	if is_leader() and in_game():
+		_send(["advance"])
+
+
+func retry_chapter() -> void:
+	if is_leader() and in_game():
+		_send(["retry"])
+
+
+func send_game(command: String, payload: Variant, channel := 0) -> void:
+	if in_game():
+		_send([command, epoch, payload], channel)
+
+
+func _send(data: Array, channel := 0) -> void:
+	if _peer and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		Relay.send(_peer, 1, data, channel)
+
+
+func _process(_delta: float) -> void:
+	if not _peer:
+		return
+	_peer.poll()
+	var status := _peer.get_connection_status()
+	if status == MultiplayerPeer.CONNECTION_DISCONNECTED or ((busy or starting) and Time.get_ticks_msec() > _deadline):
+		_return_to_menu("Party relay unavailable. Check the connection and try again.")
+		return
+	if status != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	if not _request.is_empty():
+		_send(_request)
+		_request.clear()
+	for _packet in mini(_peer.get_available_packet_count(), 512):
+		var sender := _peer.get_packet_peer()
+		var bytes := _peer.get_packet()
+		if sender != 1 or bytes.size() > Relay.MAX_START_PACKET:
+			continue
+		var data: Variant = bytes_to_var(bytes)
+		if data is Array and not data.is_empty() and (bytes.size() <= Relay.MAX_PACKET or data[0] == "load"):
+			_receive(data)
+		if not _peer:
+			break
+
+
+func _receive(data: Array) -> void:
+	match data[0]:
+		"party":
+			code = data[1]
+			members = data[2]
+			busy = false
+			_report("")
+		"error", "closed":
+			_return_to_menu(data[1])
+		"load":
+			var next: int = data[1]
+			if not next in range(Relay.CHAPTERS.size()):
+				return
+			if chapter == -1:
+				var shared: Variant = data[3] if data.size() == 4 else {}
+				if shared is not Dictionary or not AdventureInventory.is_shared_checkpoint(shared):
+					_return_to_menu("Could not read the party's checkpoint.")
+					return
+				if is_leader() and (_start_chapter != next or (not _start_checkpoint.is_empty() and shared.is_empty())):
+					_return_to_menu("The relay could not load the save. Update the relay to this version.")
+					return
+				AdventureInventory.save_checkpoint()
+				_solo_checkpoint = AdventureInventory.checkpoint
+				AdventureInventory.begin_party(_start_checkpoint if is_leader() else shared, is_leader(), _start_save_id)
+				_start_checkpoint = {}
+				_start_chapter = -1
+				_start_save_id = ""
+				starting = false
+			elif chapter == next:
+				AdventureInventory.restore_checkpoint()
+			chapter = next
+			chapter_player_count = members.size()
+			epoch = data[2]
+			get_tree().paused = false
+			if get_tree().change_scene_to_file(Relay.CHAPTERS[chapter]) != OK:
+				_return_to_menu("Could not load the chapter.")
+		_:
+			if data.size() == 4 and in_game() and data[1] == epoch:
+				game_packet.emit(data[0], data[2], data[3])
+
+
+func _on_scene_changed() -> void:
+	if in_game():
+		var scene := get_tree().current_scene
+		if scene and scene.scene_file_path == Relay.CHAPTERS[chapter]:
+			var online: Node = load("res://Multiplayer/online_chapter.gd").new()
+			online.name = "OnlineChapter"
+			scene.add_child(online)
+
+
+func route_interaction(target: Node, player: CharacterBody3D) -> bool:
+	if not in_game():
+		return false
+	var scene := get_tree().current_scene
+	if target.is_in_group(&"pickup"):
+		var item: StringName = target.item_id
+		var city_gear := scene.is_in_group(&"city_level") and item in [&"headlamp", &"sledgehammer"]
+		if city_gear and player.has_inventory_item(item):
+			player.show_interaction_message("You already have this gear.")
+		elif city_gear and item == &"sledgehammer" and not AdventureInventory.has_space():
+			player.show_interaction_message("Inventory full.")
+		elif is_leader():
+			scene.get_node("OnlineChapter").claim_pickup(target, player, player_id())
+		else:
+			send_game("interact", str(scene.get_path_to(target)))
+		return true
+	if not is_leader() and (target.is_in_group(&"interactable_door") or target.is_in_group(&"party_exit") or target.is_in_group(&"party_quest") or target.is_in_group(&"gramophone")):
+		send_game("interact", str(scene.get_path_to(target)))
+		return true
+	return false
+
+
+func exit_when_ready(exit: Node3D, requester: CharacterBody3D) -> void:
+	if not is_leader():
+		return
+	var online := get_tree().current_scene.get_node("OnlineChapter")
+	for member: int in members:
+		var player: CharacterBody3D = online.local if member == player_id() else online.replicas.get(member)
+		if not is_instance_valid(player) or (player.health > 0 and player.global_position.distance_squared_to(exit.global_position) > 25.0):
+			requester.show_interaction_message("Gather the party at the exit.")
+			if requester != online.local:
+				online.local.show_interaction_message("Gather the party at the exit.")
+			return
+	next_chapter()
+
+
+func _return_to_menu(message: String) -> void:
+	var was_playing := in_game()
+	if _peer:
+		_peer.close()
+	_peer = null
+	_request.clear()
+	busy = false
+	starting = false
+	_start_chapter = -1
+	_start_save_id = ""
+	_start_checkpoint = {}
+	members = []
+	muted_members.clear()
+	code = ""
+	chapter = -1
+	chapter_player_count = 0
+	epoch = 0
+	if was_playing:
+		AdventureInventory.end_party(_solo_checkpoint)
+		get_tree().paused = false
+		get_tree().change_scene_to_file(Relay.MENU)
+	_report(message)
+
+
+func _report(message: String) -> void:
+	last_message = message
+	message_changed.emit(message)
+	lobby_changed.emit()

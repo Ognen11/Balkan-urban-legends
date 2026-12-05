@@ -87,6 +87,9 @@ func _ready() -> void:
 		lady.reset_physics_interpolation()
 
 	_prepare_building_lighting()
+	if Party.in_game():
+		_add_party_pickups($Restaurant/SledgehammerPickup, Vector3(0, 0, -0.7))
+		_add_party_pickups($Restaurant/EmptyInterior/DiningRoom/HeadlampPickup, Vector3(0.46, 0, 0))
 	var scare_gramophone := _scare_building.get_node(^"EmptyInterior/Level_02/Apartment_04/GramophoneTable")
 	scare_gramophone.instrument_broken.connect(_arm_hall_scare)
 	for gramophone in get_tree().get_nodes_in_group("gramophone"):
@@ -97,6 +100,14 @@ func _ready() -> void:
 	if _gramophone_total > 0:
 		AdventureInventory.item_added.connect(_on_objective_item_added)
 		_update_objective()
+
+
+func _add_party_pickups(original: Area3D, spacing: Vector3) -> void:
+	for index in range(1, Party.chapter_player_count):
+		var pickup := original.duplicate() as Area3D
+		pickup.name = "%s%d" % [original.name, index + 1]
+		pickup.position = original.position + spacing * index
+		original.get_parent().add_child(pickup)
 
 
 func _on_objective_item_added(item_id: StringName) -> void:

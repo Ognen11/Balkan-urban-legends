@@ -1,7 +1,5 @@
 extends Area3D
 
-const DREKAVAC := "res://Drekavac.tscn"
-
 @onready var ritual_light: OmniLight3D = $BlueLight
 @onready var whispers: AudioStreamPlayer3D = $RitualWhispers
 @onready var recesses := $Offerings.get_children()
@@ -9,6 +7,7 @@ var opening := false
 
 
 func _ready() -> void:
+	add_to_group(&"party_exit")
 	var clip := whispers.stream.duplicate() as AudioStreamMP3
 	clip.loop = true
 	whispers.stream = clip
@@ -20,7 +19,7 @@ func interaction_prompt(key_label: String) -> String:
 		return "The hollow is opening…"
 	var placed := _placed_count()
 	if placed == recesses.size():
-		return "%s  Enter Drekavac" % key_label
+		return "%s  Enter the city" % key_label
 	return "Place the offerings (%d / %d)" % [placed, recesses.size()]
 
 
@@ -37,12 +36,17 @@ func interact(player: CharacterBody3D) -> void:
 	if _placed_count() != recesses.size():
 		player.show_interaction_message(interaction_prompt(""))
 		return
+	if Party.in_game():
+		Party.exit_when_ready(self, player)
+		return
 	opening = true
 	var normal_energy := ritual_light.light_energy
 	var ritual := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	ritual.tween_property(ritual_light, "light_energy", 3.0, 0.65)
 	await ritual.finished
-	if is_instance_valid(player) and player.health > 0 and get_tree().change_scene_to_file(DREKAVAC) == OK:
+	var relay := Party.Relay
+	var destination: String = relay.CHAPTERS[relay.EXITS[relay.Chapter.BABA_ROGA]]
+	if is_instance_valid(player) and player.health > 0 and get_tree().change_scene_to_file(destination) == OK:
 		return
 	opening = false
 	ritual_light.light_energy = normal_energy
