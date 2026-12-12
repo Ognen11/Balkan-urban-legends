@@ -136,6 +136,13 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Update Drekavac.tscn to the author's latest level scene</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/02f39988b94c251864b344f890f24ae38809a3f8)
+
+<pre>Modified  Drekavac.tscn</pre>
+</details>
+
 <details><summary>Add grass and rock scatter scripts with palace exclusion zones</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/127843ee9086ef6fb9893bc80033f66baa9a99d3)
@@ -2076,89 +2083,4 @@ Modified  player.tscn
 Modified  waterShader.gdshader
 Added  world_environment.gd
 Added  world_environment.gd.uid</pre>
-</details>
-
-<details><summary>Expand Baba Roga quests, hiding, and forest performance</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/77eafc378b0d080bbff930a9b73b880f5a9ea53e)
-
-<pre>Modified  Items/adventure_inventory.gd
-Modified  Items/adventure_menu.gd
-Modified  Items/baba_roga_eye.tscn
-Added  Items/baba_roga_portrait_placeholder.svg
-Added  Items/baba_roga_portrait_placeholder.svg.import
-Added  Items/basement_cake_table.tscn
-Added  Items/cake_note_icon.svg
-Added  Items/cake_note_icon.svg.import
-Added  Items/campsite_crate.gd
-Added  Items/campsite_crate.gd.uid
-Added  Items/hiding_spot.gd
-Added  Items/hiding_spot.gd.uid
-Added  Items/house_key.tscn
-Added  Items/house_key_icon.svg
-Added  Items/house_key_icon.svg.import
-Added  Items/lighter_icon.svg
-Added  Items/lighter_icon.svg.import
-Modified  Items/mountain_eye_socket.gd
-Modified  Items/mountain_eye_socket.tscn
-Modified  Items/pickup.gd
-Added  Items/salt_jar.tscn
-Added  Items/salt_jar_icon.svg
-Added  Items/salt_jar_icon.svg.import
-Added  Items/scroll_terrain_map.gd
-Added  Items/scroll_terrain_map.gd.uid
-Added  Items/well_key_winch.gd
-Added  Items/well_key_winch.gd.uid
-Modified  Models/BabaRoga/BabaRoga.tscn
-Modified  Models/BabaRoga/baba_roga.gd
-Added  Models/BabaRoga/baba_roga_tree.scn
-Modified  Models/BabaRoga/potion_shelf.tscn
-Modified  Models/BabaRoga/woods_navigation.res
-Added  Models/Campsite/FoldingWoodenStool.glb
-Added  Models/Campsite/FoldingWoodenStool.glb.import
-Added  Models/Campsite/StoneFirePit.glb
-Added  Models/Campsite/StoneFirePit.glb.import
-Added  Models/Campsite/WoodenCrate.glb
-Added  Models/Campsite/WoodenCrate.glb.import
-Added  Models/Campsite/WoodenPicnicTable.glb
-Added  Models/Campsite/WoodenPicnicTable.glb.import
-Added  Models/Campsite/campsite.tscn
-Modified  Models/Flashlight/flashlight.gd
-Added  Models/Hiding/Trashcan.glb
-Added  Models/Hiding/Trashcan.glb.import
-Added  Models/Hiding/clothing_cabinet.tscn
-Added  Models/Hiding/trashcan_hiding_spot.tscn
-Added  SFX/BabaRogaSFX/camcorder_shutter.wav
-Added  SFX/BabaRogaSFX/camcorder_shutter.wav.import
-Added  SFX/BabaRogaSFX/creepyswhispers.mp3
-Added  SFX/BabaRogaSFX/creepyswhispers.mp3.import
-Added  SFX/BabaRogaSFX/demonicscream.mp3
-Added  SFX/BabaRogaSFX/demonicscream.mp3.import
-Modified  TerrainData/terrain3d-01-01.res
-Modified  TerrainData/terrain3d-01_00.res
-Modified  TerrainData/terrain3d_00-01.res
-Modified  TerrainData/terrain3d_00_00.res
-Added  UI/Fonts/Newsreader-OFL.txt
-Added  UI/Fonts/Newsreader.ttf
-Added  UI/Fonts/Newsreader.ttf.import
-Added  UI/Fonts/Nosifer-OFL.txt
-Added  UI/Fonts/Nosifer-Regular.ttf
-Added  UI/Fonts/Nosifer-Regular.ttf.import
-Added  UI/Fonts/UnifrakturMaguntia-Book.ttf
-Added  UI/Fonts/UnifrakturMaguntia-Book.ttf.import
-Added  UI/Fonts/UnifrakturMaguntia-OFL.txt
-Added  UI/camcorder.gd
-Added  UI/camcorder.gd.uid
-Added  UI/camcorder.gdshader
-Added  UI/camcorder.gdshader.uid
-Added  UI/camcorder.tscn
-Modified  UI/game_settings.gd
-Added  UI/mental_health_blur.gdshader
-Added  UI/mental_health_blur.gdshader.uid
-Added  UI/vital_meters.gd
-Added  UI/vital_meters.gd.uid
-Modified  baba_roga.tscn
-Modified  character_body_3d.gd
-Modified  door.gd
-Modified  player.tscn</pre>
 </details>
