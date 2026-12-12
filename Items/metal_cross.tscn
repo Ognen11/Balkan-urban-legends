@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/patriotic_jewelry_cross_plain.glb" id="1"]
-[ext_resource type="Shader" path="res://Items/cross_center_wood.gdshader" id="2"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/patriotic_jewelry_cross_plain_0.jpg" id="3"]
+[ext_resource type="PackedScene" uid="uid://bb2yducoavw36" path="res://Models/DrekavacCamp/patriotic_jewelry_cross_plain.glb" id="1"]
+[ext_resource type="Shader" uid="uid://cscjl3npgee1u" path="res://Items/cross_center_wood.gdshader" id="2"]
+[ext_resource type="Texture2D" uid="uid://byq1g80j1jitc" path="res://Models/DrekavacCamp/patriotic_jewelry_cross_plain_0.jpg" id="3"]
 
 [sub_resource type="ShaderMaterial" id="CenterWood"]
 shader = ExtResource("2")

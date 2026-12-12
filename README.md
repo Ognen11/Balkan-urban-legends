@@ -134,6 +134,11 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 - This replaces the earlier `Drekavac.tscn` in the repo. In particular, the old scene's `CityTrailExit` node (`Items/city_trail_exit.tscn`) is no longer part of the level; the file itself is still in the repo, so it can be added back in the editor if it is still wanted.
 - The Baba Roga and Serbian Dancing Lady levels were not changed.
 
+### Drekavac level files synced — 2026-12-12
+
+- Updated the files from the game author's latest local project that had changed: the forest data (`fir_forest.scn`, with the trees around the palace removed), the Drekavac terrain data (`terrain3d_00-01.res`, `terrain3d_00_00.res`, `terrain_assets.tres`), `SFX/world_audio.gd` (village and palace room sound), `player.tscn`, `Items/metal_cross.tscn`, the candle scenes, and the church and house ruin scenes with their materials and import settings.
+- Files that were not edited were left as they were. The Baba Roga and Serbian Dancing Lady levels were not changed.
+
 <!-- game-changes -->
 
 <details><summary>Update Drekavac.tscn to the author's latest level scene</summary>

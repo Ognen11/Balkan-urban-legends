@@ -83,7 +83,7 @@ script = ExtResource("WorldAudio")
 
 [node name="Whistle" type="AudioStreamPlayer" parent="." unique_id=408058616]
 stream = ExtResource("WhistleSound")
-volume_db = -23.9
+volume_db = -16.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=680936163]
 shape = SubResource("BodyShape")

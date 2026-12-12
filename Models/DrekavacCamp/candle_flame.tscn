@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Models/DrekavacCamp/candle_flame.gd" id="1"]
-[ext_resource type="Shader" path="res://Models/DrekavacCamp/candle_flame.gdshader" id="2"]
+[ext_resource type="Script" uid="uid://t0tse467wowg" path="res://Models/DrekavacCamp/candle_flame.gd" id="1"]
+[ext_resource type="Shader" uid="uid://ddoffcgrared4" path="res://Models/DrekavacCamp/candle_flame.gdshader" id="2"]
 
 [sub_resource type="ShaderMaterial" id="FlameMaterial"]
 shader = ExtResource("2")

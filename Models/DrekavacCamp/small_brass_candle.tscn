@@ -1,12 +1,32 @@
 [gd_scene format=4]
 
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/brass_candleholders_1k_Image.png" id="1_cnvtd"]
+[ext_resource type="Texture2D" uid="uid://cc1pa5w7mt1lb" path="res://Models/DrekavacCamp/brass_candleholders_1k_Image.png" id="1_cnvtd"]
 [ext_resource type="PackedScene" path="res://Models/DrekavacCamp/candle_flame.tscn" id="2_6bf8t"]
-[ext_resource type="Script" path="res://Models/DrekavacCamp/candle_flame.gd" id="3_voxq2"]
+[ext_resource type="Script" uid="uid://t0tse467wowg" path="res://Models/DrekavacCamp/candle_flame.gd" id="3_voxq2"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gsccv"]
-resource_name = "brass_candleholders_01"
-cull_mode = 2
+[sub_resource type="Shader" id="Shader_CandleFinish"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+
+// Heights are measured in the source mesh, before the holder is placed in the level.
+uniform vec4 brass : source_color = vec4(0.61, 0.45, 0.245, 1.0);
+uniform vec4 wax : source_color = vec4(0.87, 0.79, 0.65, 1.0);
+varying float above_cup;
+
+void vertex() {
+	above_cup = VERTEX.y - 0.2004;
+}
+
+void fragment() {
+	float candle = smoothstep(0.0, 0.0008, above_cup);
+	ALBEDO = mix(brass.rgb, wax.rgb, candle);
+	METALLIC = mix(0.78, 0.0, candle);
+	ROUGHNESS = mix(0.39, 0.64, candle);
+}"
+
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_gsccv"]
+resource_name = "Brass cup and warm wax"
+shader = SubResource("Shader_CandleFinish")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_56qk3"]
 resource_name = "brass_candleholders_flame"

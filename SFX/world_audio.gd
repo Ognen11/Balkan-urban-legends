@@ -6,7 +6,7 @@ const BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
-const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23,
+const ROOM_WET := {"Outdoors": 0.0, "VillageInterior": 0.10, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23,
 	"PalaceHall": 0.2, "PalaceVault": 0.3}
 const ROOM_TONE_FREQUENCIES := {&"parlor": 59.0, &"hall": 47.0, &"cellar": 34.0, &"bedroom": 68.0}
 const OFFSETS := [0.07, 0.48, 0.91, 1.35]
@@ -29,11 +29,12 @@ const PLAYER_MOVEMENT_GAIN := 0.8
 @onready var player := get_parent() as CharacterBody3D
 var listener: Camera3D
 var house: Node3D
+var village_rooms: Dictionary[MeshInstance3D, AABB] = {}
+## Box zones (CollisionShape3D with a BoxShape3D in group "acoustic_zone") with meta "room" and "surface".
+var acoustic_zones: Array[CollisionShape3D] = []
 var witch: CharacterBody3D
 var terrain_data: Object
 var emitters: Dictionary = {}
-## Box zones (CollisionShape3D with a BoxShape3D in group "acoustic_zone") with meta "room" and "surface".
-var acoustic_zones: Array[CollisionShape3D] = []
 var footsteps: AudioStreamPlayer3D
 var monster_steps: AudioStreamPlayer3D
 var breathing: AudioStreamPlayer3D
@@ -46,6 +47,7 @@ var monster_step_left := 0.0
 var monster_step_sample := -1
 var acoustics_left := 0.0
 var ambience_left := 8.0
+var last_distant_cue := -1
 var breath_left := 0.0
 var last_position := Vector3.INF
 var bed: AudioStreamPlayer3D
@@ -68,18 +70,29 @@ func _setup() -> void:
 	var scene := get_tree().current_scene
 	listener = player.camera
 	house = scene.get_node_or_null("BabaRogasHouse") as Node3D
+	for path in ["Campside/EastHouseRuin/WeatheredPlankFloor", "Campside/WestHouseRuin/WeatheredPlankFloor",
+			"Campside/RuinedChurch/WeatheredPlankFloor/WeatheredPlankFloor"]:
+		var floor_mesh := scene.get_node_or_null(path) as MeshInstance3D
+		if floor_mesh:
+			var bounds := floor_mesh.get_aabb()
+			bounds.position.y -= 0.3
+			bounds.size.y = 4.6 if "Church" in path else 3.6
+			village_rooms[floor_mesh] = bounds
+	for zone in get_tree().get_nodes_in_group("acoustic_zone"):
+		if zone is CollisionShape3D and zone.shape is BoxShape3D:
+			acoustic_zones.append(zone)
 	witch = get_tree().get_first_node_in_group("baba_roga") as CharacterBody3D
 	var terrain := scene.get_node_or_null("Terrain3D")
 	if terrain:
 		terrain_data = terrain.get("data")
 	for category in CATEGORIES:
 		_bus(category, &"Master")
+	_ensure_master_limiter()
 	for source: AudioStreamPlayer3D in scene.find_children("*", "AudioStreamPlayer3D", true, false):
+		if not village_rooms.is_empty() and source.bus == &"Master":
+			source.bus = &"SFX"
 		if source.bus in CATEGORIES:
 			register_source(source)
-	for zone in get_tree().get_nodes_in_group("acoustic_zone"):
-		if zone is CollisionShape3D and zone.shape is BoxShape3D:
-			acoustic_zones.append(zone)
 	footsteps = _emitter(self, &"SFX", 1.4, 14.0)
 	if is_instance_valid(witch):
 		monster_steps = _emitter(witch, &"Voice/Monster", 2.2, 20.0)
@@ -127,7 +140,7 @@ func _physics_process(delta: float) -> void:
 			elif source.playing:
 				_update_source(source)
 	breath_left = maxf(0.0, breath_left - delta)
-	if player.is_on_floor() and player.velocity.slide(Vector3.UP).length() > player.walk_speed * 1.2 and breath_left == 0.0:
+	if player.is_on_floor() and player.velocity.slide(Vector3.UP).length() > player.walk_speed * 1.2 and breath_left == 0.0 and not breathing.playing:
 		breath_left = 5.0
 		breathing.volume_db = -17.0 + player_movement_volume_offset_db + linear_to_db(PLAYER_MOVEMENT_GAIN)
 		breathing.play()
@@ -143,7 +156,8 @@ func _physics_process(delta: float) -> void:
 		if witch.target == player and witch.chase_sound.playing:
 			tension = -18.0
 	music.volume_db = move_toward(music.volume_db, -72.0 if bite_muted else tension, delta * 10.0)
-	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted else room_tone_volume - 43.0 * hush, delta * 25.0)
+	var wind_reduction := 9.0 if current_room == "VillageInterior" else (6.0 if current_room == "PalaceHall" else (14.0 if current_room == "PalaceVault" else 0.0))
+	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted else room_tone_volume - wind_reduction - 43.0 * hush, delta * 25.0)
 
 
 func _update_room_tone() -> void:
@@ -151,16 +165,21 @@ func _update_room_tone() -> void:
 	hush = 0.0
 	if is_instance_valid(witch) and witch.is_in_group("baba_roga") and not AdventureInventory.baba_roga_blinded:
 		hush = 1.0 - smoothstep(hush_radius * 0.38, hush_radius, witch.global_position.distance_to(listener.global_position))
+	if room in ["Outdoors", "VillageInterior"]:
+		bed.global_position = listener.global_position + Vector3(5, 2, -5)
 	if room == current_room:
-		if room == "Outdoors":
-			bed.global_position = listener.global_position + Vector3(5, 2, -5)
 		return
 	current_room = room
+	if not village_rooms.is_empty():
+		player.get_node("Whistle").bus = _acoustic_bus(&"SFX", room, false, false)
 	var origins := {"SmallRoom": Vector3(12, 2.6, 4), "Hallway": Vector3(13.5, 2.3, 0),
 		"Bedroom": Vector3(10, 6.4, 4.1), "Cellar": Vector3(9, -1.3, -1.4)}
 	if origins.has(room):
 		bed.global_position = house.to_global(origins[room])
-	bed.stream = tones.get(room, tones["Outdoors"])
+	var next_tone: AudioStream = tones.get(room, tones["Outdoors"])
+	if bed.stream == next_tone:
+		return
+	bed.stream = next_tone
 	bed.volume_db = -55.0
 	bed.play()
 
@@ -249,6 +268,16 @@ func _bus(label: StringName, destination: StringName) -> int:
 	return index
 
 
+func _ensure_master_limiter() -> void:
+	var master := AudioServer.get_bus_index(&"Master")
+	for i in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, i) is AudioEffectHardLimiter:
+			return
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = -3.0
+	AudioServer.add_bus_effect(master, limiter)
+
+
 func _acoustic_zone(point: Vector3) -> CollisionShape3D:
 	for zone in acoustic_zones:
 		if not is_instance_valid(zone):
@@ -264,6 +293,9 @@ func _room(point: Vector3) -> String:
 	var zone := _acoustic_zone(point)
 	if zone:
 		return zone.get_meta(&"room", "PalaceHall")
+	for floor_mesh in village_rooms:
+		if village_rooms[floor_mesh].has_point(floor_mesh.to_local(point)):
+			return "VillageInterior"
 	if house:
 		var local := house.to_local(point)
 		if local.x > 4.0 and local.x < 16.0 and local.z > -4.0 and local.z < 8.0:
@@ -290,12 +322,13 @@ func _update_source(source: AudioStreamPlayer3D) -> void:
 		var ray := PhysicsRayQueryParameters3D.create(start, end, 1, exclude)
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		blocked = not hit.is_empty() and end.distance_squared_to(hit.position) > 0.09
-	var room := _room(start)
+	source.bus = _acoustic_bus(category, _room(start), blocked, source.get_meta(&"long_range_voice", false))
+
+
+func _acoustic_bus(category: StringName, room: String, blocked: bool, long_range: bool) -> StringName:
 	var wet: float = ROOM_WET[room]
 	if not blocked and wet == 0.0:
-		source.bus = category
-		return
-	var long_range: bool = source.get_meta(&"long_range_voice", false)
+		return category
 	var obstruction := ""
 	if blocked:
 		obstruction = " Distant Occluded" if long_range else " Occluded"
@@ -313,7 +346,7 @@ func _update_source(source: AudioStreamPlayer3D) -> void:
 			reverb.damping = 0.66
 			reverb.wet = wet
 			AudioServer.add_bus_effect(index, reverb)
-	source.bus = label
+	return label
 
 
 func _update_steps(delta: float) -> void:
@@ -380,11 +413,17 @@ func _surface(point: Vector3) -> StringName:
 	match _room(point + Vector3.UP * 0.25):
 		"Cellar":
 			return &"stone"
-		"Hallway", "SmallRoom", "Bedroom":
+		"Hallway", "SmallRoom", "Bedroom", "VillageInterior":
 			return &"wood"
 	if terrain_data and terrain_data.has_method("get_texture_id"):
 		var texture: Vector3 = terrain_data.call("get_texture_id", point)
 		if texture.is_finite():
+			if not village_rooms.is_empty():
+				var layer := int(texture.y if texture.z >= 0.5 else texture.x)
+				match layer:
+					0, 3: return &"grass"
+					1, 2, 5: return &"stone"
+					_: return &"dirt"
 			if int(texture.x) == 1:
 				return &"grass"
 			if int(texture.x) == 2:
@@ -400,13 +439,21 @@ func _play_ambience() -> void:
 		return
 	var angle := randf() * TAU
 	var direction := Vector3(cos(angle), 0, sin(angle))
-	play_at(distant_sounds.pick_random(), player.global_position + direction * randf_range(15.0, 27.0), &"Ambience", -26.0, 46.0)
+	if last_distant_cue < 0:
+		last_distant_cue = randi_range(0, distant_sounds.size() - 1)
+	else:
+		last_distant_cue = (last_distant_cue + randi_range(1, distant_sounds.size() - 1)) % distant_sounds.size()
+	play_at(distant_sounds[last_distant_cue], player.global_position + direction * randf_range(15.0, 27.0), &"Ambience", -26.0, 46.0)
 
 
 func _tone(kind: StringName) -> AudioStreamWAV:
 	# Small synthesized beds keep the ambience independent of external downloads.
 	var rate := 8000
 	var length := int(rate * 0.32) if kind == &"heartbeat" else rate * 3
+	var wind_overlap := 0
+	if kind == &"wind":
+		length = rate * 6
+		wind_overlap = int(rate * 0.10)
 	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack"]:
 		length = int(rate * 0.72)
 	var samples := PackedByteArray()
@@ -414,13 +461,13 @@ func _tone(kind: StringName) -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 313
 	var wind := 0.0
-	for i in length:
+	for i in length + wind_overlap:
 		var t := float(i) / rate
 		var wave := 0.0
 		match kind:
 			&"wind":
 				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.07)
-				wave = wind * (0.5 - 0.5 * cos(t * TAU / 3.0))
+				wave = wind * 0.62
 			&"drone":
 				wave = 0.25 * sin(TAU * 41.0 * t) + 0.18 * sin(TAU * 57.0 * t)
 			&"parlor", &"hall", &"cellar", &"bedroom":
@@ -454,7 +501,14 @@ func _tone(kind: StringName) -> AudioStreamWAV:
 				var starts := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(2.12, 3.0, t))
 				var throat := sin(TAU * line + 0.27 * sin(t * TAU * 4.7))
 				wave = (throat * 0.23 + pow(absf(throat), 5.0) * rng.randf_range(-0.26, 0.26)) * starts
-		samples.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 32767))
+		var sample := int(clampf(wave, -1.0, 1.0) * 32767)
+		if i < length:
+			samples.encode_s16(i * 2, sample)
+		else:
+			# Fold the continuation into the start so wind crosses the loop without a dip.
+			var j := i - length
+			var blend := smoothstep(0.0, float(wind_overlap - 1), float(j))
+			samples.encode_s16(j * 2, roundi(lerpf(sample, samples.decode_s16(j * 2), blend)))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate
