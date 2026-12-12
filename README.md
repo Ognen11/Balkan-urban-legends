@@ -141,6 +141,29 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 
 <!-- game-changes -->
 
+<details><summary>Sync the author's edited Drekavac level files</summary>
+
+[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/f7c3379989378344d9d6fbf277210b0c3e4e0494)
+
+<pre>Modified  DrekavacTerrainData/fir_forest.scn
+Modified  DrekavacTerrainData/terrain3d_00-01.res
+Modified  DrekavacTerrainData/terrain3d_00_00.res
+Modified  DrekavacTerrainData/terrain_assets.tres
+Modified  Items/metal_cross.tscn
+Modified  Models/DrekavacCamp/Ruins/WeatheredPlanks/plank_floor.tres
+Modified  Models/DrekavacCamp/Ruins/church_rear_wall.tscn
+Modified  Models/DrekavacCamp/Ruins/east_house_ruin.tscn
+Modified  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_diff_1k.png.import
+Modified  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_nor_gl_1k.png.import
+Modified  Models/DrekavacCamp/Ruins/modular_fort_01_plaster_rough_1k.png.import
+Modified  Models/DrekavacCamp/Ruins/restored_church.tscn
+Modified  Models/DrekavacCamp/Ruins/west_house_ruin.tscn
+Modified  Models/DrekavacCamp/candle_flame.tscn
+Modified  Models/DrekavacCamp/small_brass_candle.tscn
+Modified  SFX/world_audio.gd
+Modified  player.tscn</pre>
+</details>
+
 <details><summary>Update Drekavac.tscn to the author's latest level scene</summary>
 
 [View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/02f39988b94c251864b344f890f24ae38809a3f8)
@@ -2062,30 +2085,4 @@ Modified  baba_roga.tscn
 Modified  character_body_3d.gd
 Modified  door.gd
 Modified  player.tscn</pre>
-</details>
-
-<details><summary>Add Drekavac pursuit and underwater gameplay</summary>
-
-[View commit](https://github.com/Ognen11/Balkan-urban-legends/commit/6842b53df0db4e59d2ebe6b415776e0275290203)
-
-<pre>Modified  Drekavac.tscn
-Modified  DrekavacTerrainData/fir_forest_detail.gd
-Added  DrekavacTerrainData/night_sky.gdshader
-Added  DrekavacTerrainData/night_sky.gdshader.uid
-Modified  DrekavacTerrainData/river_underwater.gd
-Modified  Items/adventure_menu.gd
-Added  Models/Drekavac/drekavac_ai.gd
-Added  Models/Drekavac/drekavac_ai.gd.uid
-Added  Models/Drekavac/drekavac_bridge_route.gd
-Added  Models/Drekavac/drekavac_bridge_route.gd.uid
-Added  Models/Drekavac/drekavac_foot_placement.gd
-Added  Models/Drekavac/drekavac_foot_placement.gd.uid
-Modified  Models/Drekavac/drekavac_model.gd
-Modified  Models/Flashlight/flashlight.gd
-Modified  UI/vital_meters.gd
-Modified  character_body_3d.gd
-Modified  player.tscn
-Modified  waterShader.gdshader
-Added  world_environment.gd
-Added  world_environment.gd.uid</pre>
 </details>
