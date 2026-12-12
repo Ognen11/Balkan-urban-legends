@@ -128,6 +128,12 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 - **Settings → Controls** can now rebind Crouch, World Map, Whistle, and Hold Breath. **Graphics → Small detail distance** sets how far props, plants, rubble, and stains stay visible. **Accessibility → Camera shake** turns off the puzzle and horror-event tremors.
 - Added `Models/DrekavacCamp/drekavacoldbigruin/scripts/tools/test_palace.gd` (puzzle, vault, pickup, persistence, and collision checks) and `test_hands.gd` (held items, map, and settings captures). Run them in a windowed Godot with `--script`.
 
+### Drekavac level scene update — 2026-12-12
+
+- `Drekavac.tscn` was replaced with the latest version of the Drekavac level from the game's author. It includes the palace ruins and all of the author's other Drekavac level edits (sky and lighting values, camp and ruin placement, and scene settings).
+- This replaces the earlier `Drekavac.tscn` in the repo. In particular, the old scene's `CityTrailExit` node (`Items/city_trail_exit.tscn`) is no longer part of the level; the file itself is still in the repo, so it can be added back in the editor if it is still wanted.
+- The Baba Roga and Serbian Dancing Lady levels were not changed.
+
 <!-- game-changes -->
 
 <details><summary>Add grass and rock scatter scripts with palace exclusion zones</summary>
