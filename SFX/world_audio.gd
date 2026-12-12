@@ -6,7 +6,8 @@ const BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
-const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23}
+const ROOM_WET := {"Outdoors": 0.0, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23,
+	"PalaceHall": 0.2, "PalaceVault": 0.3}
 const ROOM_TONE_FREQUENCIES := {&"parlor": 59.0, &"hall": 47.0, &"cellar": 34.0, &"bedroom": 68.0}
 const OFFSETS := [0.07, 0.48, 0.91, 1.35]
 const PLAYER_MOVEMENT_GAIN := 0.8
@@ -31,6 +32,8 @@ var house: Node3D
 var witch: CharacterBody3D
 var terrain_data: Object
 var emitters: Dictionary = {}
+## Box zones (CollisionShape3D with a BoxShape3D in group "acoustic_zone") with meta "room" and "surface".
+var acoustic_zones: Array[CollisionShape3D] = []
 var footsteps: AudioStreamPlayer3D
 var monster_steps: AudioStreamPlayer3D
 var breathing: AudioStreamPlayer3D
@@ -74,6 +77,9 @@ func _setup() -> void:
 	for source: AudioStreamPlayer3D in scene.find_children("*", "AudioStreamPlayer3D", true, false):
 		if source.bus in CATEGORIES:
 			register_source(source)
+	for zone in get_tree().get_nodes_in_group("acoustic_zone"):
+		if zone is CollisionShape3D and zone.shape is BoxShape3D:
+			acoustic_zones.append(zone)
 	footsteps = _emitter(self, &"SFX", 1.4, 14.0)
 	if is_instance_valid(witch):
 		monster_steps = _emitter(witch, &"Voice/Monster", 2.2, 20.0)
@@ -243,7 +249,21 @@ func _bus(label: StringName, destination: StringName) -> int:
 	return index
 
 
+func _acoustic_zone(point: Vector3) -> CollisionShape3D:
+	for zone in acoustic_zones:
+		if not is_instance_valid(zone):
+			continue
+		var local := zone.to_local(point)
+		var half: Vector3 = zone.shape.size * 0.5
+		if absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z:
+			return zone
+	return null
+
+
 func _room(point: Vector3) -> String:
+	var zone := _acoustic_zone(point)
+	if zone:
+		return zone.get_meta(&"room", "PalaceHall")
 	if house:
 		var local := house.to_local(point)
 		if local.x > 4.0 and local.x < 16.0 and local.z > -4.0 and local.z < 8.0:
@@ -354,6 +374,9 @@ func _update_monster_steps(delta: float) -> void:
 
 
 func _surface(point: Vector3) -> StringName:
+	var zone := _acoustic_zone(point + Vector3.UP * 0.25)
+	if zone:
+		return zone.get_meta(&"surface", &"stone")
 	match _room(point + Vector3.UP * 0.25):
 		"Cellar":
 			return &"stone"

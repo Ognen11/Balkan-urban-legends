@@ -29,6 +29,8 @@ var flashlight_charge := 100.0
 var baba_roga_blinded := false
 var baba_roga_defeated := false
 var baba_roga_drop_position := Vector3.ZERO
+## Persistent world state for level puzzles (e.g. the Drekavac palace ruins). Saved with checkpoints.
+var world_flags: Dictionary = {}
 var checkpoint: Dictionary
 ## Session-only. Checkpoint retries deliberately do not rewind captures.
 var catch_count := 0
@@ -168,6 +170,7 @@ func save_checkpoint() -> void:
 		"blinded": baba_roga_blinded,
 		"defeated": baba_roga_defeated,
 		"drop_position": baba_roga_drop_position,
+		"world_flags": world_flags.duplicate(true),
 	}
 
 
@@ -186,3 +189,4 @@ func restore_checkpoint() -> void:
 	baba_roga_blinded = checkpoint["blinded"]
 	baba_roga_defeated = checkpoint["defeated"]
 	baba_roga_drop_position = checkpoint["drop_position"]
+	world_flags = checkpoint.get("world_flags", {}).duplicate(true)

@@ -8,20 +8,22 @@ const PRESET_NAMES := ["Low","Medium","High","Ultra"]
 const QUALITY_PRESETS := [
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
 		"tree_detail":18, "tree_distance":250, "shadows":true, "shadow_resolution":0,
-		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":0},
+		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":0, "detail_distance":0},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
 		"tree_detail":22, "tree_distance":350, "shadows":true, "shadow_resolution":1,
-		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":1},
+		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":1, "detail_distance":1},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":28, "tree_distance":450, "shadows":true, "shadow_resolution":1,
-		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false, "particles":2},
+		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false, "particles":2, "detail_distance":1},
 	{"msaa":2, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":48, "tree_distance":600, "shadows":true, "shadow_resolution":2,
-		"sdfgi":true, "ssao":true, "ssr":true, "fog":true, "volumetric_fog":true, "particles":2},
+		"sdfgi":true, "ssao":true, "ssr":true, "fog":true, "volumetric_fog":true, "particles":2, "detail_distance":2},
 ]
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
-	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "interact":KEY_E, "flashlight_toggle":KEY_F, "camera_mode":KEY_C}
+	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "crouch":KEY_CTRL, "interact":KEY_E, "flashlight_toggle":KEY_F,
+	"camera_mode":KEY_C, "world_map":KEY_M, "whistle":KEY_H, "hold_breath":KEY_G}
+const DETAIL_DISTANCE_SCALES := [0.65, 1.0, 1.6]
 
 var defaults := {}
 var values := {}
@@ -138,7 +140,8 @@ func _initialize() -> void:
 		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
 		"ambience_volume":100, "monster_volume":100,
-		"brightness":100, "show_fps":false, "crosshair":true, "hud":true}
+		"brightness":100, "show_fps":false, "crosshair":true, "hud":true, "camera_shake":true,
+		"detail_distance":1}
 	defaults.merge(QUALITY_PRESETS[2],true)
 	defaults.quality_preset = 2
 	if int(defaults.resolution) < 0:
@@ -431,6 +434,7 @@ func _build_menu() -> void:
 	_toggle(graphics,"Distance fog","fog")
 	_toggle(graphics,"Volumetric fog","volumetric_fog")
 	_choice(graphics,"Particle detail","particles",["Low","Medium","High"])
+	_choice(graphics,"Small detail distance","detail_distance",["Short","Normal","Far"])
 	var controls := _tab("Controls")
 	_slider(controls,"Vertical field of view (degrees)","fov",55,110,1)
 	_slider(controls,"Mouse sensitivity","sensitivity",0.2,6,0.1)
@@ -452,6 +456,7 @@ func _build_menu() -> void:
 	_slider(accessibility,"Brightness (%)","brightness",60,150,5)
 	_toggle(accessibility,"Crosshair","crosshair")
 	_toggle(accessibility,"Health and inventory HUD","hud")
+	_toggle(accessibility,"Camera shake","camera_shake")
 	_select_category(0)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -576,6 +581,8 @@ func _choice(parent: Node, label: String, key: String, options: Array) -> void:
 		option.tooltip_text = "Adjusts mipmap sharpness. Lower detail uses coarser texture mipmaps."
 	if key == "world_detail":
 		option.tooltip_text = "Controls how quickly meshes switch to simpler geometry over distance."
+	if key == "detail_distance":
+		option.tooltip_text = "How far away props, rubble, plants and stains stay visible (for example in the palace ruins)."
 	option.custom_minimum_size.x = 240
 	option.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for text in options:
@@ -758,6 +765,9 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	player.camera.fov = clampf(float(settings.fov),55,110)
 	player.mouse_sensitivity = clampf(float(settings.sensitivity)/1000,0.0002,0.006)
 	player.invert_mouse_y = settings.invert_y
+	player.set_meta(&"camera_shake", bool(settings.camera_shake))
+	get_tree().call_group(&"detail_distance_listener", &"set_detail_scale",
+		DETAIL_DISTANCE_SCALES[clampi(int(settings.detail_distance), 0, 2)])
 	player.get_node("HealthHUD").visible = settings.hud
 	player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	fps_label.visible = settings.show_fps

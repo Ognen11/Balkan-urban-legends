@@ -19,10 +19,7 @@ const SIGHTING_FOCUS_DURATION := 2.0
 const CAPTOR_BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
 const METAL_CROSS := preload("res://Items/metal_cross.tscn")
 const METAL_CROSS_PICKUP := preload("res://Items/metal_cross_pickup.tscn")
-const CROSS_ARM := preload("res://Models/Player/Emotes/first_person_arm.gd")
 const DREKAVAC_CROSS := &"drekavac_cross"
-const CROSS_RIGHT_POSITION := Vector3(0.30, -0.19, -0.59)
-const CROSS_RIGHT_ROTATION := Vector3(-7, -12, -8)
 const DREKAVAC_KNOCKDOWN_TIME := 1.45
 const CROUCH_HEIGHT := 1.30
 const CROUCH_VIEW_DROP := 0.36
@@ -141,8 +138,8 @@ var capture_committed := false
 var scripted_capture := false
 var dragging_captor: Node3D
 var held_cross: Node3D
-var cross_left_grip: Node3D
-var cross_right_grip: Node3D
+var cross_in_left_hand := false
+var cross_aim_pitch := 0.0
 var dropped_cross: Area3D
 var _drekavac_knockdown_left := 0.0
 var _knockdown_start_pitch := 0.0
@@ -298,6 +295,7 @@ func _setup_input() -> void:
 	_add_key("sprint", KEY_SHIFT)
 	_add_key("camera_mode", KEY_C)
 	_add_key("hold_breath", KEY_G)
+	_add_key("world_map", KEY_M)
 
 
 func _add_key(action: String, key: Key) -> void:
@@ -948,59 +946,31 @@ func _update_equipped_model() -> void:
 func _create_held_cross() -> void:
 	held_cross = METAL_CROSS.instantiate()
 	held_cross.name = "HeldCross"
-	camera.add_child(held_cross)
-	held_cross.position = CROSS_RIGHT_POSITION
-	held_cross.rotation_degrees = CROSS_RIGHT_ROTATION
+	# Held in the Caretaker's own skinned hand (see player_appearance.hold_cross), like the flashlight.
+	caretaker.cross_mount.add_child(held_cross)
 	for part: MeshInstance3D in held_cross.find_children("*", "MeshInstance3D", true, false):
-		part.layers = CROSS_ARM.VIEWMODEL_LAYER
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var elbow := held_cross.transform.affine_inverse() * Vector3(0.48, -0.59, -0.15)
-	cross_right_grip = _create_cross_grip(false, elbow)
-	cross_left_grip = _create_cross_grip(true, elbow)
-	var fill := OmniLight3D.new()
-	fill.position = Vector3(0.0, 0.08, 0.26)
-	fill.light_color = Color(0.9, 0.83, 0.70)
-	fill.light_energy = 0.45
-	fill.light_cull_mask = CROSS_ARM.VIEWMODEL_LAYER
-	fill.omni_range = 0.95
-	held_cross.add_child(fill)
 	_update_cross_hand()
-
-
-func _create_cross_grip(left_hand: bool, right_elbow: Vector3) -> Node3D:
-	var mirror := CROSS_ARM.MIRROR if left_hand else Vector3.ONE
-	var reflection := Basis.from_scale(mirror)
-	var arm := Node3D.new()
-	arm.name = "LeftGrip" if left_hand else "RightGrip"
-	held_cross.add_child(arm)
-	var wrist := Node3D.new()
-	wrist.name = "Wrist"
-	arm.add_child(wrist)
-	var finger_direction := Vector3(-0.42, 0.0, -0.9075).normalized()
-	var right_wrist := Basis(Vector3.UP, finger_direction, Vector3.UP.cross(finger_direction))
-	wrist.basis = reflection * right_wrist * reflection
-	# Palm beside the stem, thumb on its front and the four fingertips around its back edge.
-	wrist.position = Vector3(0.06754, -0.09369, 0.07107) * mirror
-	var hand := CROSS_ARM.add_anatomy(wrist, not left_hand)
-	CROSS_ARM.bend_fingers(hand, [
-		Vector3(0.390, 0.840, 0.305), Vector3(0.686, 1.154, 0.939),
-		Vector3(0.914, 1.122, 1.172), Vector3(0.593, 1.184, 0.879),
-		Vector3(0.938, 0.418, 0.390),
-	], -1.186)
-	var sleeve := CROSS_ARM.add_sleeve(arm)
-	CROSS_ARM.aim_sleeve(sleeve, wrist.position, right_elbow * mirror, wrist.basis.x)
-	return arm
 
 
 func _update_cross_hand() -> void:
 	if not held_cross:
 		return
 	# The flashlight stays visible until the right arm finishes lowering.
-	var use_left := flashlight_model.is_visible_in_tree()
-	held_cross.position = CROSS_RIGHT_POSITION * CROSS_ARM.MIRROR if use_left else CROSS_RIGHT_POSITION
-	held_cross.rotation_degrees = CROSS_RIGHT_ROTATION * Vector3(1, -1, -1) if use_left else CROSS_RIGHT_ROTATION
-	cross_left_grip.visible = use_left
-	cross_right_grip.visible = not use_left
+	cross_in_left_hand = flashlight_model.is_visible_in_tree()
+	_pose_cross_hand(0.0)
+
+
+func _pose_cross_hand(delta: float) -> void:
+	if not held_cross:
+		return
+	var pitch: float = get_node("Head").rotation.x
+	cross_aim_pitch = pitch if delta <= 0.0 else lerp_angle(cross_aim_pitch, pitch, 1.0 - exp(-delta * 17.0))
+	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, cross_in_left_hand)
+
+
+func _process(delta: float) -> void:
+	_pose_cross_hand(delta)
 
 
 func has_raised_drekavac_cross() -> bool:
@@ -1298,7 +1268,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_M and inventory_menu.can_open_world_map():
+		if event.is_action_pressed(&"world_map") and inventory_menu.can_open_world_map():
 			if inventory_menu.is_open() and inventory_menu.world_map_panel.visible:
 				inventory_menu.close()
 			elif inventory_menu.is_open() or is_gameplay_input_available():
@@ -1444,4 +1414,6 @@ func use_inventory_slot(slot: int) -> void:
 			show_interaction_message("Use this at Baba Roga's front door.")
 		&"baba_roga_eye":
 			show_interaction_message("A trophy from defeating Baba Roga.")
+		&"drekavac_blood":
+			show_interaction_message("Blood of a Dead Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh.")
 	_refresh_inventory()

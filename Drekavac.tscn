@@ -58,6 +58,7 @@
 [ext_resource type="Script" uid="uid://bvhxfx2gnkmp" path="res://Models/DrekavacCamp/camp_objectives.gd" id="50_camp_objectives"]
 [ext_resource type="AudioStream" uid="uid://okkb5ts8riu8" path="res://Models/DrekavacCamp/Sounds/girlCamp-scream-horror-sfx-490908.mp3" id="51_camp_scream"]
 [ext_resource type="PackedScene" path="res://Items/city_trail_exit.tscn" id="CityTrailExit"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/scenes/PalaceRuins.tscn" id="PalaceRuins_oldbigruin"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_night_sky"]
 shader = ExtResource("11_night_sky")
@@ -1728,6 +1729,9 @@ max_distance = 50.0
 
 [node name="CityTrailExit" parent="." unique_id=540695469 instance=ExtResource("CityTrailExit")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 112.678, 1.28, 3.65)
+
+[node name="PalaceRuins" parent="." unique_id=1739204611 instance=ExtResource("PalaceRuins_oldbigruin")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 410, 7.342, -375)
 
 [editable path="Campside/stone_fire_pit_1k"]
 [editable path="Campside/stone_fire_pit_1k/dry_branches_medium_01_1k2"]

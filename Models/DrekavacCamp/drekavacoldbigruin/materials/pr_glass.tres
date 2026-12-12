@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/dusty_glass.gdshader" id="sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/dust_noise.png" id="d"]
+
+[resource]
+resource_name = "pr_glass"
+render_priority = 1
+shader = ExtResource("sh")
+shader_parameter/glass_tint = Color(0.78, 0.82, 0.78, 0.12)
+shader_parameter/roughness = 0.08
+shader_parameter/dust_noise = ExtResource("d")
+shader_parameter/dust_amount = 0.32
+shader_parameter/dust_color = Color(0.52, 0.49, 0.44, 1)

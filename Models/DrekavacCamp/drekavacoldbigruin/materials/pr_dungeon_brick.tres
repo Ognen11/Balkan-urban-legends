@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/ruin_surface.gdshader" id="sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/castle_brick_01/castle_brick_01_diff_1k.jpg" id="alb"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/castle_brick_01/castle_brick_01_nor_gl_1k.jpg" id="nor"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/castle_brick_01/castle_brick_01_arm_1k.jpg" id="rgh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_Color.jpg" id="ma"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_NormalGL.jpg" id="mn"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/ruin_breakup_noise.png" id="nz"]
+
+[resource]
+resource_name = "pr_dungeon_brick"
+shader = ExtResource("sh")
+shader_parameter/albedo_tint = Color(0.72, 0.7, 0.66, 1)
+shader_parameter/albedo_texture = ExtResource("alb")
+shader_parameter/normal_texture = ExtResource("nor")
+shader_parameter/roughness_texture = ExtResource("rgh")
+shader_parameter/roughness_channel = Vector4(0, 1, 0, 0)
+shader_parameter/roughness = 1.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/moss_albedo = ExtResource("ma")
+shader_parameter/moss_normal = ExtResource("mn")
+shader_parameter/moss_tint = Color(0.62, 0.68, 0.5, 1)
+shader_parameter/moss_meters = 1.8
+shader_parameter/moss_strength = 0.7
+shader_parameter/moss_from_world_up = 0.25
+shader_parameter/breakup_noise = ExtResource("nz")
+shader_parameter/damp_darkening = 0.5
+shader_parameter/occlusion_strength = 0.85

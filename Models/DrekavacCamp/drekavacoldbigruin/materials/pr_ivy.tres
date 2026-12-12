@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/ivy_leaves_albedo.png" id="a"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/LeafSet017/LeafSet017_1K-PNG_NormalGL.png" id="n"]
+
+[resource]
+resource_name = "pr_ivy"
+transparency = 2
+alpha_scissor_threshold = 0.42
+alpha_antialiasing_mode = 1
+cull_mode = 2
+albedo_color = Color(0.72, 0.78, 0.66, 1)
+albedo_texture = ExtResource("a")
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("n")
+roughness = 0.82
+backlight_enabled = true
+backlight = Color(0.12, 0.16, 0.06, 1)
+texture_filter = 5

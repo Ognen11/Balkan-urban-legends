@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/carved_symbol.gdshader" id="sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_diff_1k.png" id="a"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_nor_gl_1k.png" id="n"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_rough_1k.png" id="r"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/sym_hand_normal.png" id="sn"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/sym_hand_ao.png" id="so"]
+
+[resource]
+resource_name = "pr_sym_hand"
+shader = ExtResource("sh")
+shader_parameter/stone_albedo = ExtResource("a")
+shader_parameter/stone_normal = ExtResource("n")
+shader_parameter/stone_roughness = ExtResource("r")
+shader_parameter/stone_region = Vector4(0.504, 0.379, 0.117, 0.117)
+shader_parameter/symbol_normal = ExtResource("sn")
+shader_parameter/symbol_occlusion = ExtResource("so")
+shader_parameter/albedo_tint = Color(0.92, 0.9, 0.86, 1)
+shader_parameter/symbol_depth = 1.6
+shader_parameter/dust = 0.0

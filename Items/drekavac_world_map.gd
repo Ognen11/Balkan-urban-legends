@@ -9,6 +9,11 @@ const RED := Color("#882e24")
 const LANDMARKS := {
 	"Campside/stone_fire_pit_1k": "Old village",
 	"DeadTreeTrunkExample": "Log crossing",
+	"PalaceRuins": "Abandoned palace",
+}
+const LABEL_OFFSETS := {
+	"Old village": Vector2(14, -19),
+	"Abandoned palace": Vector2(16, -34),
 }
 
 var player: Node3D
@@ -40,7 +45,7 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, scale_start - Vector2(0, 9), "250 m", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15, INK)
 	for label: String in landmarks:
 		var pin := _plot(landmarks[label])
-		var label_offset := Vector2(14, -19) if label == "Old village" else Vector2(-126, 12)
+		var label_offset: Vector2 = LABEL_OFFSETS.get(label, Vector2(-126, 12))
 		draw_circle(pin, 5.0, INK, true, -1.0, true)
 		_label_pin(label, pin, label_offset)
 	if is_instance_valid(player):

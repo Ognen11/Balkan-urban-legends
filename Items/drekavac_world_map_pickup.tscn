@@ -51,7 +51,7 @@ monitoring = false
 script = ExtResource("1")
 item_id = &"drekavac_world_map"
 display_name = "World Map"
-pickup_message = "World map collected. Press M to open it."
+pickup_message = "World map collected. Press M (or your map key from Settings) to open it."
 
 [node name="Paper" type="MeshInstance3D" parent="."]
 mesh = SubResource("Parchment")

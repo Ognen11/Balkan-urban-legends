@@ -1,0 +1,42 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacoldbigruin/scripts/palace_blood_pickup.gd" id="1_palace_blood_pickup"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/meshes/chem_bottle_content_e.res" id="2_chem_bottle_content_e"]
+[ext_resource type="ShaderMaterial" path="res://Models/DrekavacCamp/drekavacoldbigruin/materials/pr_drekavac_blood.tres" id="3_pr_drekavac_blood"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/meshes/chem_bottle_clear_d.res" id="4_chem_bottle_clear_d"]
+[ext_resource type="ShaderMaterial" path="res://Models/DrekavacCamp/drekavacoldbigruin/materials/pr_glass_vial.tres" id="5_pr_glass_vial"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/meshes/chem_bottle_clear_d_cork.res" id="6_chem_bottle_clear_d_cork"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.14, 0.2, 0.14)
+
+[node name="BloodVial" type="Area3D" node_paths=PackedStringArray("outline_model") groups=["pickup"]]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_palace_blood_pickup")
+item_id = &"drekavac_blood"
+display_name = "Blood of a Dead Drekavac"
+pickup_message = "You take the sealed vial. The glass is strangely warm."
+outline_model = NodePath("Model")
+outline_width = 0.004
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="Liquid" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.95, 0, 0, 0, 1.75, 0, 0, 0, 0.95, 0, 0.001, 0)
+mesh = ExtResource("2_chem_bottle_content_e")
+surface_material_override/0 = ExtResource("3_pr_drekavac_blood")
+
+[node name="Glass" type="MeshInstance3D" parent="Model"]
+mesh = ExtResource("4_chem_bottle_clear_d")
+surface_material_override/0 = ExtResource("5_pr_glass_vial")
+
+[node name="Cork" type="MeshInstance3D" parent="Model"]
+mesh = ExtResource("6_chem_bottle_clear_d_cork")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+shape = SubResource("BoxShape3D_1")
+

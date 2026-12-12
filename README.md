@@ -31,6 +31,7 @@ The forest campsite has a restored stone church and two ruined houses. The build
 - Drekavac roams near the village, investigates whistles, crosses the log bridge, and breaks off a chase when the player gets away. The cross can repel him while equipped. An enraged charge can knock it out of the player's hand for recovery.
 - Press **Left Ctrl** to crouch and **H** to whistle. The whistle plays at a consistent level for the player while Drekavac can hear it from farther away than he can see.
 - Updated the forest floor and vegetation, added matching normal maps, and improved candle, lantern, and flashlight lighting. Ultra keeps full resolution textures with lighter fog and shadow processing.
+- An abandoned palace stands in the forest north-east of the campsite, reached by an overgrown path. Solve the guardian puzzle inside to reach the hidden vault and the **Blood of a Dead Drekavac**. See [Drekavac palace ruins](#drekavac-palace-ruins--2026-12-12) below.
 
 ## Working on different levels
 
@@ -53,6 +54,10 @@ GitHub Actions refreshes the list below after pushes to main. Each entry links t
 | Space | Jump |
 | Mouse | Look |
 | E | Interact with the aimed item or door, or enter or leave a hiding spot |
+| Left Ctrl | Crouch |
+| H | Whistle |
+| G | Hold your breath underwater |
+| M | Open or close the world map once you have it |
 | C | Toggle the camcorder |
 | Left mouse button in camcorder mode | Photograph the subject in the frame |
 | Right mouse button | Leave camcorder mode, or hold to peek from a hiding spot |
@@ -65,6 +70,8 @@ GitHub Actions refreshes the list below after pushes to main. Each entry links t
 | F1 | Thumbs-up gesture, restores 0.1 sanity on completion |
 | F2 | Middle-finger gesture, removes 0.1 sanity on completion |
 | Escape | Open the pause menu or close the inventory |
+
+Every key in this table except Tab, 1–5, F1–F2, and Escape can be rebound in **Settings → Controls**.
 
 The flashlight has a dedicated top-right slot. Using a cigarette slot starts the smoking animation and consumes one cigarette immediately. Using a battery slot consumes the battery and fully recharges the flashlight when its charge is below 100%.
 
@@ -107,6 +114,19 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 - Added a 100-point oxygen meter under Health and Sanity that appears while submerged. Hold **G** to slow oxygen loss. The breath timer counts down from 14 seconds and warns when to release. Holding through the timer causes drowning, and running out of oxygen makes the health bar drain.
 - Added the Drekavac creature to the level with random dry-ground spawns near the player's starting point. It roams on all fours, sometimes sprints or jumps between firs, and stands on two legs to scream before it gives chase. It gives up when the player escapes into the river, gets far enough away, or stays out of sight.
 - The creature can cross the fallen log while roaming or chasing, with foot placement that follows the terrain and the log. The player starts the level with an unlimited-battery flashlight. Press **F** to cycle its modes.
+
+## Drekavac palace ruins — 2026-12-12
+
+- Added a large abandoned medieval palace to the Drekavac forest, north-east of the campsite (`PalaceRuins` in `Drekavac.tscn`, at 410, 7.34, −375). An overgrown path leads from the forest to the only usable entrance, a damaged gatehouse with a half-raised portcullis. The rest of the outer wall, its broken towers, and the rubble-filled east breach cannot be crossed.
+- Explore the ruined courtyard, the throne hall, the residential east wing (study and bedroom), the guard room, the chapel, and the alchemist's laboratory. Notes and the journal on the study desk tell the story.
+- Press three stone guardians in the order the journal gives: the Eye behind the collapsed statue in the throne hall, the Hand in the guard room, and the Heart at the chapel altar. A wrong order grinds every stone back out with a low groan and a tremor. The right order slides the laboratory's stone bookshelf aside and opens the stairs to the hidden vault.
+- The vault has a storage room of spoiled bottles, cells, and a specimen chamber. The final note and the broken-circle mark lead to the hidden compartment that holds the **Blood of a Dead Drekavac**. Taking it starts a short horror event, and the objective then asks you to leave through the main gate. The puzzle, vault, and vial state are saved with checkpoints.
+- Everything for the palace is in `Models/DrekavacCamp/drekavacoldbigruin/`: scenes, models, baked meshes, 1K textures, materials, shaders, scripts, audio, particles, animations, the quest item, and `licenses/CREDITS.md` (all downloaded assets are CC0 from Poly Haven and ambientCG). Its own `README.md` describes the scene layout and how to rebuild it.
+- Trees that overlap the palace footprint or its path are not removed in this commit (the forest data file was left untouched so no one else's changes are overwritten). Run `scripts/tools/clear_palace_firs.gd` from the palace folder in the Godot editor to remove them.
+- The world map shows the palace, its clearing, and the path, with an "Abandoned palace" label.
+- The metal cross is now held in the Caretaker's own textured hand, the same as the flashlight: the left hand while the flashlight is raised, the right hand otherwise.
+- **Settings → Controls** can now rebind Crouch, World Map, Whistle, and Hold Breath. **Graphics → Small detail distance** sets how far props, plants, rubble, and stains stay visible. **Accessibility → Camera shake** turns off the puzzle and horror-event tremors.
+- Added `Models/DrekavacCamp/drekavacoldbigruin/scripts/tools/test_palace.gd` (puzzle, vault, pickup, persistence, and collision checks) and `test_hands.gd` (held items, map, and settings captures). Run them in a windowed Godot with `--script`.
 
 <!-- game-changes -->
 
