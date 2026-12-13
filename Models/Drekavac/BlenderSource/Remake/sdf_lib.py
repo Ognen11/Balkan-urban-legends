@@ -192,3 +192,79 @@ def evaluate_grid(origin, spacing, shape, prims, band=0.06):
             cur = smax(cur, di, pr.k)
         d[sl] = np.clip(cur, -band, band)
     return d
+
+
+def custom(fn, lo, hi, op='add', k=0.0, tag=None):
+    """Any distance function over a known bounding box."""
+    return Prim(op, k, lo, hi, fn, tag)
+
+
+def ear_shell(root, tip, up_hint, n_sign, upper, lower, cup, thick, tip_thick, op='add', k=0.0, tag=None,
+              cup_power=1.4, cup_centre=0.0):
+    """Leaf-shaped cupped ear whose upper and lower outlines follow measured 3D polylines.
+
+    u runs root->tip, v points toward the upper edge, n = n_sign * (u x v) is the open
+    (concave) side.  upper / lower are (M,3) points along each edge, root to tip.
+    """
+    root, tip = _v(root), _v(tip)
+    L = float(np.linalg.norm(tip - root))
+    u = (tip - root) / L
+    v = _v(up_hint) - u * np.dot(u, up_hint)
+    v /= np.linalg.norm(v)
+    n = n_sign * np.cross(u, v)
+
+    def prof(pts):
+        pts = _v(pts) - root
+        x = pts @ u / L
+        t = pts @ v
+        o = np.argsort(x)
+        return np.concatenate([[-0.2], x[o], [1.0]]), np.concatenate([[t[o][0]], t[o], [0.0]])
+
+    ux, ut = prof(upper)
+    lx, lt = prof(lower)
+
+    def surf_w(x, rel):
+        c = cup * np.clip(1.0 - x, 0, 1) ** cup_power
+        return -c * (1.0 - np.clip((rel - cup_centre) / (1 + abs(cup_centre)), -1, 1) ** 2)
+
+    def fn(p):
+        q = p - root
+        s = q @ u
+        t = q @ v
+        w = q @ n
+        x = s / L
+        tu = np.interp(x, ux, ut)
+        tl = np.interp(x, lx, lt)
+        c = 0.5 * (tu + tl)
+        hw = np.maximum(0.5 * (tu - tl), 1e-4)
+        rel = np.clip((t - c) / hw, -1.0, 1.0)
+        th = (thick - tip_thick) * np.clip(1.0 - x, 0, 1) + tip_thick
+        d2 = np.maximum(np.abs(t - c) - hw, np.maximum(-s, s - L))
+        d3 = (np.abs(w - surf_w(np.clip(x, 0, 1), rel)) - th) * 0.75
+        outside = np.sqrt(np.maximum(d2, 0) ** 2 + np.maximum(d3, 0) ** 2)
+        return outside + np.minimum(np.maximum(d2, d3), 0.0)
+
+    def surface_point(x, rel, lift=0.0):
+        """World point on the ear surface at length fraction x and width position rel (-1..1)."""
+        tu = np.interp(x, ux, ut)
+        tl = np.interp(x, lx, lt)
+        c, hw = 0.5 * (tu + tl), 0.5 * (tu - tl)
+        return root + u * (x * L) + v * (c + rel * hw) + n * (float(surf_w(np.array(x), np.array(rel))) + lift)
+
+    allp = np.concatenate([_v(upper), _v(lower), [root, tip]])
+    r = cup + thick + 0.01
+    pr = Prim(op, k, allp.min(0) - r, allp.max(0) + r, fn, tag)
+    pr.surface_point = surface_point
+    pr.frame = (u, v, n, L)
+    return pr
+
+
+def wave_noise(p, freq, seed=0, octaves=6):
+    """Cheap smooth 3D noise in [-1, 1] from random plane waves."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(len(p))
+    for _ in range(octaves):
+        d = rng.normal(size=3)
+        d /= np.linalg.norm(d)
+        out += np.sin(p @ d * freq * (0.7 + 0.6 * rng.random()) + rng.random() * 6.283)
+    return out / np.sqrt(octaves)

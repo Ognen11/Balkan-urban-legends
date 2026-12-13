@@ -11,7 +11,9 @@ import openvdb as vdb
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sdf_lib as S
-import drekavac_shape as D
+import importlib
+D = importlib.import_module(os.environ.get('DREK_SHAPE', 'drekavac_shape'))
+DISP = getattr(D, 'displace', None)
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 VOX = float(argv[0]) / 1000.0 if argv else 0.0025
@@ -57,7 +59,10 @@ for z0 in range(0, fshape[2], SLAB):
     bi = np.nonzero(band)
     if len(bi[0]):
         pts = np.stack([lo[0] + bi[0] * VOX, lo[1] + bi[1] * VOX, lo[2] + (bi[2] + z0) * VOX], 1)
-        vals = np.clip(S.evaluate(pts, prims, band=BLEND_CLAMP), -BG, BG)
+        vals = S.evaluate(pts, prims, band=BLEND_CLAMP)
+        if DISP is not None:
+            vals = vals - DISP(pts)
+        vals = np.clip(vals, -BG, BG)
         slab[bi] = vals.astype(np.float32)
         exact += len(vals)
     grid.copyFromArray(slab, ijk=(0, 0, z0), tolerance=0.0)
@@ -109,6 +114,8 @@ N = np.empty(nv * 3, np.float32); me.vertex_normals.foreach_get('vector', N); N 
 ao = np.zeros(nv)
 for dd, wgt in ((0.006, 0.5), (0.015, 0.3), (0.035, 0.2)):
     q = S.evaluate(V + N * dd, prims, band=0.1)
+    if DISP is not None:
+        q = q - DISP(V + N * dd)
     ao += wgt * np.clip((dd - q) / dd, 0, 1)
 ao = np.clip(1.0 - ao * 1.15, 0, 1)
 log('ao done')
@@ -143,11 +150,12 @@ for s in (-1, 1):
     side = 'L' if s > 0 else 'R'
     root = np.array(extras['landmarks']['ear_root_' + side]); tip = np.array(extras['landmarks']['ear_tip_' + side])
     u = (tip - root) / np.linalg.norm(tip - root)
-    n = np.array([s * 0.75, -0.95, 0.2]); n = n - u * n.dot(u); n /= np.linalg.norm(n)
+    n = np.array(extras['landmarks'].get('ear_normal_' + side, [s * 0.75, -0.95, 0.2]))
+    n = n - u * n.dot(u); n /= np.linalg.norm(n)
     m = (V[:, 0] * s) > 0.08
     facing[m] = np.maximum(facing[m], np.clip(N[m] @ n, 0, 1))
 ear_mix = (ear_in * facing ** 0.7)[:, None]
-base = base * (1 - ear_mix) + srgb([172, 140, 124]) * ear_mix
+base = base * (1 - ear_mix) + srgb([176, 152, 138]) * ear_mix
 # Mouth interior, gums and the dark sockets.
 mouth_d = tag_dist({'mouth'})
 mouth = np.clip(1 - (mouth_d + 0.004) / 0.012, 0, 1)[:, None]
@@ -158,6 +166,11 @@ base = base * (1 - sock * 0.6) + srgb([66, 58, 56]) * sock * 0.6
 nose_d = tag_dist({'nose'})
 nose = np.clip(1 - (nose_d + 0.002) / 0.008, 0, 1)[:, None]
 base = base * (1 - nose) + srgb([45, 34, 32]) * nose
+for tags, rgb, width, amt in (({'gum'}, [128, 104, 96], 0.004, 0.35), ({'canal'}, [40, 30, 28], 0.008, 1.0)):
+    if any(p.tag in tags for p in prims):
+        td = tag_dist(tags)
+        m = (np.clip(1 - (td + 0.001) / width, 0, 1) * amt)[:, None]
+        base = base * (1 - m) + srgb(rgb) * m
 col = base * (0.35 + 0.65 * ao[:, None])
 
 attr = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
@@ -169,7 +182,7 @@ log('colours done')
 # ---------------------------------------------------------------- claws / teeth / eyes
 
 
-def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides=10, flat=0.75):
+def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides=10, flat=0.75, taper=0.85):
     """Curved, tapering horn (claw or tooth) as a closed mesh."""
     bm = bmesh.new()
     base, d0 = np.array(base), np.array(direction) / np.linalg.norm(direction)
@@ -179,7 +192,7 @@ def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides
     step = length / rings
     for i in range(rings + 1):
         t = i / rings
-        r = radius * (1 - t) ** 0.85 + 0.0004
+        r = radius * (1 - t) ** taper + 0.0004
         side = np.cross(d, ax); side /= np.linalg.norm(side)
         ring = []
         for j in range(sides):
@@ -221,9 +234,9 @@ def join_meshes(name, meshes):
     return objs[0]
 
 
-claw_meshes = [horn('claw%d' % i, c['base'], c['dir'], c['bend_axis'], c['length'], c['radius'], c['bend'])
+claw_meshes = [] if not extras['claws'] else [horn('claw%d' % i, c['base'], c['dir'], c['bend_axis'], c['length'], c['radius'], c['bend'])
                for i, c in enumerate(extras['claws'])]
-claws = join_meshes('Drekavac_Claws', claw_meshes)
+claws = join_meshes('Drekavac_Claws', claw_meshes) if claw_meshes else None
 
 teeth_meshes = []
 for i, t in enumerate(extras['teeth']):
@@ -232,7 +245,8 @@ for i, t in enumerate(extras['teeth']):
     d[1] += t['tilt'] * 0.3
     base = np.array(t['base']) - d / np.linalg.norm(d) * 0.004
     teeth_meshes.append(horn('tooth%d' % i, base, d, [1, 0, 0], t['length'] + 0.004, t['radius'],
-                             t['curve'] * (1 if d[2] < 0 else -1), rings=6, sides=8, flat=0.7))
+                             t['curve'] * (1 if d[2] < 0 else -1), rings=8, sides=10, flat=0.75,
+                             taper=t.get('taper', 0.85)))
 teeth = join_meshes('Drekavac_Teeth', teeth_meshes)
 
 eye_objs = []
@@ -259,12 +273,12 @@ def make_mat(name, rgb, rough, spec=0.5):
     return m
 
 
-claws.data.materials.append(make_mat('Claw Horn', [92, 80, 66], 0.38))
-teeth.data.materials.append(make_mat('Ivory Teeth', [208, 194, 162], 0.45))
-eyes.data.materials.append(make_mat('Clouded Eye', [92, 92, 88], 0.08))
+if claws: claws.data.materials.append(make_mat('Claw Horn', [92, 80, 66], 0.38))
+teeth.data.materials.append(make_mat('Ivory Teeth', [214, 196, 160], 0.4))
+eyes.data.materials.append(make_mat('Clouded Eye', [178, 175, 168], 0.22))
 
 import json
 obj['extras'] = json.dumps(extras)
-out = os.path.join(HERE, 'drekavac_highpoly.blend')
+out = os.environ.get('DREK_OUT') or os.path.join(HERE, 'drekavac_highpoly.blend')
 bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
 log('saved', out, 'verts', nv)

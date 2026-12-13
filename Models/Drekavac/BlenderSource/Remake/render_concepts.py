@@ -97,14 +97,14 @@ p.inputs['Subsurface Weight'].default_value = 0.08
 p.inputs['Subsurface Radius'].default_value = (0.02, 0.012, 0.01)
 p.inputs['Subsurface Scale'].default_value = 0.05
 # Bump: fine wrinkles + pores.
-wr = N.new('ShaderNodeTexWave'); wr.wave_type = 'BANDS'; wr.inputs['Scale'].default_value = 55.0
-wr.inputs['Distortion'].default_value = 9.0; wr.inputs['Detail'].default_value = 4.0
+wr = N.new('ShaderNodeTexWave'); wr.wave_type = 'BANDS'; wr.inputs['Scale'].default_value = 90.0
+wr.inputs['Distortion'].default_value = 22.0; wr.inputs['Detail'].default_value = 4.0
 L.new(tc.outputs['Object'], wr.inputs['Vector'])
 pores = N.new('ShaderNodeTexNoise'); pores.inputs['Scale'].default_value = 420.0; pores.inputs['Detail'].default_value = 3.0
 L.new(tc.outputs['Object'], pores.inputs['Vector'])
 addb = N.new('ShaderNodeMath'); addb.operation = 'ADD'
 L.new(wr.outputs['Fac'], addb.inputs[0]); L.new(pores.outputs['Fac'], addb.inputs[1])
-bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.45; bump.inputs['Distance'].default_value = 0.003
+bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.25; bump.inputs['Distance'].default_value = 0.003
 L.new(addb.outputs[0], bump.inputs['Height'])
 L.new(bump.outputs['Normal'], p.inputs['Normal'])
 sculpt.data.materials.clear()
