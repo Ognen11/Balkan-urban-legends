@@ -63,50 +63,10 @@ wl.new(bg_lit.outputs[0], mix.inputs[1])
 wl.new(bg_cam.outputs[0], mix.inputs[2])
 wl.new(mix.outputs[0], outw.inputs[0])
 
-# Skin shader: baked-in colour zones and AO + procedural mottling and wrinkles.
-skin = bpy.data.materials.new('Concept Skin')
-skin.use_nodes = True
-nt = skin.node_tree
-N, L = nt.nodes, nt.links
-p = N['Principled BSDF']
-attr = N.new('ShaderNodeAttribute'); attr.attribute_name = 'Col'; attr.attribute_type = 'GEOMETRY'
-tc = N.new('ShaderNodeTexCoord')
-mott = N.new('ShaderNodeTexNoise'); mott.inputs['Scale'].default_value = 9.0; mott.inputs['Detail'].default_value = 8.0
-mott.inputs['Roughness'].default_value = 0.62
-L.new(tc.outputs['Object'], mott.inputs['Vector'])
-ramp = N.new('ShaderNodeValToRGB')
-ramp.color_ramp.elements[0].position = 0.52; ramp.color_ramp.elements[0].color = (0, 0, 0, 1)
-ramp.color_ramp.elements[1].position = 0.72; ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
-L.new(mott.outputs['Fac'], ramp.inputs['Fac'])
-rust = N.new('ShaderNodeMix'); rust.data_type = 'RGBA'; rust.blend_type = 'MULTIPLY'
-rust.inputs['B'].default_value = srgb([196, 150, 124])
-L.new(ramp.outputs['Color'], rust.inputs['Factor'])
-L.new(attr.outputs['Color'], rust.inputs['A'])
-speck = N.new('ShaderNodeTexVoronoi'); speck.inputs['Scale'].default_value = 140.0
-L.new(tc.outputs['Object'], speck.inputs['Vector'])
-sp_ramp = N.new('ShaderNodeValToRGB')
-sp_ramp.color_ramp.elements[0].position = 0.0; sp_ramp.color_ramp.elements[0].color = (0.82, 0.78, 0.76, 1)
-sp_ramp.color_ramp.elements[1].position = 0.12; sp_ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
-L.new(speck.outputs['Distance'], sp_ramp.inputs['Fac'])
-spk = N.new('ShaderNodeMix'); spk.data_type = 'RGBA'; spk.blend_type = 'MULTIPLY'; spk.inputs['Factor'].default_value = 1.0
-L.new(rust.outputs['Result'], spk.inputs['A'])
-L.new(sp_ramp.outputs['Color'], spk.inputs['B'])
-L.new(spk.outputs['Result'], p.inputs['Base Color'])
-p.inputs['Roughness'].default_value = 0.62
-p.inputs['Subsurface Weight'].default_value = 0.08
-p.inputs['Subsurface Radius'].default_value = (0.02, 0.012, 0.01)
-p.inputs['Subsurface Scale'].default_value = 0.05
-# Bump: fine wrinkles + pores.
-wr = N.new('ShaderNodeTexWave'); wr.wave_type = 'BANDS'; wr.inputs['Scale'].default_value = 90.0
-wr.inputs['Distortion'].default_value = 22.0; wr.inputs['Detail'].default_value = 4.0
-L.new(tc.outputs['Object'], wr.inputs['Vector'])
-pores = N.new('ShaderNodeTexNoise'); pores.inputs['Scale'].default_value = 420.0; pores.inputs['Detail'].default_value = 3.0
-L.new(tc.outputs['Object'], pores.inputs['Vector'])
-addb = N.new('ShaderNodeMath'); addb.operation = 'ADD'
-L.new(wr.outputs['Fac'], addb.inputs[0]); L.new(pores.outputs['Fac'], addb.inputs[1])
-bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.25; bump.inputs['Distance'].default_value = 0.003
-L.new(addb.outputs[0], bump.inputs['Height'])
-L.new(bump.outputs['Normal'], p.inputs['Normal'])
+# Skin shader: see skin_material.py.
+sys.path.insert(0, HERE)
+import skin_material
+skin = skin_material.make_skin()
 sculpt.data.materials.clear()
 sculpt.data.materials.append(skin)
 
