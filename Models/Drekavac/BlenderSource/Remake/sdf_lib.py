@@ -44,7 +44,10 @@ class Prim:
 
     def __init__(self, op, k, lo, hi, fn, tag=None):
         self.op, self.k, self.fn, self.tag = op, k, fn, tag
-        pad = k + 0.004
+        # The box must reach past where the shape can still change the clamped field
+        # (blend radius k plus the 0.018 clamp band); a tighter box cuts the surface flat
+        # where a soft blend pushes it outside the box.
+        pad = k + 0.02
         self.lo = _v(lo) - pad
         self.hi = _v(hi) + pad
 

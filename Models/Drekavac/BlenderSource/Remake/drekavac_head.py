@@ -37,6 +37,7 @@ def ear_edges(s):
 
 EAR_ROOT = (0.097, 0.065, 0.025)
 EAR_TIP = (0.253, 0.362, 0.176)
+TOOTH_LEN = 0.017  # plate 01: the fangs are all about this long
 
 
 def build():
@@ -184,11 +185,8 @@ def build():
         P += chain(up, [0.0062] * len(up), k=0.005, joint_k=0.003, tag='lid')
         lo = ring(0.0185, 195, 345, -0.012)
         P += chain(lo, [0.0052] * len(lo), k=0.005, joint_k=0.003, tag='lid')
-        for r, yy, rr in ((0.024, -0.02, 0.003), (0.0295, -0.028, 0.0028), (0.035, -0.034, 0.0025)):
-            w = ring(r, 200, 340, yy)
-            P += chain(w, [rr] * len(w), k=0.004, joint_k=0.002, tag='head')
-        w = ring(0.025, 25, 150, -0.022)
-        P += chain(w, [0.0032] * len(w), k=0.004, joint_k=0.002, tag='head')
+        # Puffy bag under the eye; its wrinkle rings are cut by displace().
+        P.append(ellipsoid(c + np.array([s * 0.002, -0.012, -0.027]), [0.026, 0.011, 0.01], k=0.012, tag='head'))
 
     # ---------------------------------------------------------------- ears
     for s in (-1, 1):
@@ -235,68 +233,149 @@ def build():
         i = min(np.searchsorted(cum, d, side='right') - 1, len(seg) - 1)
         return pts[i] + (pts[i + 1] - pts[i]) * ((d - cum[i]) / seg[i])
 
-    upper_len = [0.021, 0.015, 0.024, 0.013, 0.012, 0.011, 0.009, 0.008]
-    lower_len = [0.010, 0.016, 0.012, 0.011, 0.010, 0.009, 0.008]
-    for row, (ridge, lens, dirz) in enumerate(((up_ridge, upper_len, -1.0), (lo_ridge, lower_len, 1.0))):
-        n = len(lens)
+    # Every tooth is the same length: a full row of even, sharp fangs top and bottom.
+    for row, (ridge, n, dirz) in enumerate(((up_ridge, 8, -1.0), (lo_ridge, 7, 1.0))):
         for s in (-1, 1):
-            for i, L in enumerate(lens):
+            for i in range(n):
                 t = (i + 0.5) / n
                 p = along(ridge, t)
                 base = H(s * p[0], p[1], p[2] + dirz * 0.007)
-                big = L > 0.014
                 ex['teeth'].append({'base': base.tolist(), 'dir': [0.0, -0.12 if row == 0 else -0.05, dirz],
-                                    'length': float(L * (0.9 + 0.2 * rng.random())),
-                                    'radius': float(0.0068 if big else 0.0054 - 0.0002 * i),
-                                    'tilt': float(rng.normal(0, 0.1)), 'curve': 0.3 if big else 0.12, 'taper': 0.6})
+                                    'length': TOOTH_LEN, 'radius': 0.006,
+                                    'tilt': float(rng.normal(0, 0.06)), 'curve': 0.22, 'taper': 0.6})
     return P, ex
 
 
+def _box(v, a, b, soft):
+    return np.clip((v - a) / soft, 0, 1) * np.clip((b - v) / soft, 0, 1)
+
+
+def _crease(phase, period, width=0.13, fold=0.35):
+    """Skin-fold profile: a narrow deep crease every `period`, a soft rounded fold between."""
+    t = phase / period
+    f = t - np.round(t)
+    return fold * (0.5 - 0.5 * np.cos(2 * np.pi * t)) - np.exp(-(f / width) ** 2)
+
+
+def _veins(q, freq, seed, width=0.07):
+    """1 along the zero lines of a smooth noise: a branching network of thin raised lines."""
+    n = wave_noise(q, freq, seed=seed, octaves=5)
+    return np.exp(-(n / width) ** 2)
+
+
+def _seg_dist(px, pz, a, b):
+    """Distance in the x/z plane from points to the segment a-b."""
+    ab = np.array([b[0] - a[0], b[1] - a[1]])
+    t = np.clip(((px - a[0]) * ab[0] + (pz - a[1]) * ab[1]) / ab.dot(ab), 0, 1)
+    return np.hypot(px - a[0] - t * ab[0], pz - a[1] - t * ab[1])
+
+
 def displace(p):
-    """Outward skin relief in metres for world points p (N,3)."""
-    q = p - E0
+    """Outward skin relief in metres for world points p (N,3): the wrinkles, cords and creases
+    of plates 01 / 02. Few, broken, wandering folds rather than an even pattern: forehead
+    lines, frown furrows, bags and crow's feet round the eyes, cheek cords, nasolabial and
+    cheekbone grooves, lip and chin crinkles, neck cords, temple and ear veins. Pores and
+    fine crackle come from the skin material's bump, not from the mesh."""
+    out = np.zeros(len(p))
+    qa = p - E0
+    sel = np.nonzero((np.abs(qa[:, 0]) < 0.34) & (qa[:, 1] > -0.16) & (qa[:, 1] < 0.42)
+                     & (qa[:, 2] > -0.3) & (qa[:, 2] < 0.25))[0]
+    if not len(sel):
+        return out
+    q = qa[sel]
     x, y, z = q[:, 0], q[:, 1], q[:, 2]
     ax = np.abs(x)
-    out = np.zeros(len(p))
-    warp = wave_noise(q, 60.0, seed=3) * 0.0015
+    d = np.zeros(len(q))
+    # Two scales of wander so no line runs straight or parallel for long.
+    w1 = wave_noise(q, 90.0, seed=3)
+    w2 = wave_noise(q, 230.0, seed=4)
+    vary = np.clip(0.55 + 0.45 * wave_noise(q, 45.0, seed=11), 0.15, 1.0)
 
-    def ridges(phase, period, sharp=3):
-        return (0.5 + 0.5 * np.cos(2 * np.pi * phase / period)) ** sharp
+    def broken(seed, cut=-0.5, freq=140.0):
+        """Fades lines in and out along their length."""
+        return np.clip((wave_noise(q, freq, seed=seed) - cut) / 0.5, 0, 1)
 
-    def box(v, a, b, soft):
-        return np.clip((v - a) / soft, 0, 1) * np.clip((b - v) / soft, 0, 1)
+    def lines(phase, period, seed, wander=0.9, **kw):
+        ph = phase + period * (wander * w1 + 0.35 * w2)
+        return _crease(ph, period, **kw) * broken(seed)
 
-    # Forehead: horizontal lines bending down over the brows.
-    m = box(z, 0.035, 0.13, 0.02) * np.clip((0.03 - y) / 0.03, 0, 1) * np.clip((0.08 - ax) / 0.03, 0, 1)
-    out += 0.0006 * m * ridges(z + 0.25 * x * x / 0.05 + warp, 0.0062)
-    # Frown furrows between the brows.
-    m = box(z, 0.0, 0.06, 0.012) * np.clip((0.025 - ax) / 0.01, 0, 1) * np.clip((-0.06 - y) / 0.01, 0, 1)
-    out += 0.0009 * m * ridges(x + warp * 0.5, 0.008)
-    # Rings around each eye.
+    front = np.clip((0.02 - y) / 0.03, 0, 1)
+
+    # Forehead: about nine broken lines arching over the brows.
+    m = _box(z, 0.032, 0.13, 0.016) * front * np.clip((0.08 - ax) / 0.025, 0, 1)
+    d += 0.0019 * m * vary * lines(z + 0.22 * x * x / 0.05, 0.0078, 21, width=0.16, fold=0.45)
+    # Frown: two furrows between the brows, a few lines across the nose bridge.
+    m = _box(z, 0.0, 0.048, 0.01) * np.clip((-0.055 - y) / 0.012, 0, 1)
+    d -= 0.0022 * m * np.exp(-((ax - 0.0062 - 0.0015 * w2) / 0.0022) ** 2)
+    d -= 0.0014 * m * np.exp(-((ax - 0.015 - 0.002 * w1) / 0.002) ** 2)
+    m = _box(z, -0.036, -0.004, 0.007) * np.clip((0.022 - ax) / 0.007, 0, 1) * np.clip((-0.07 - y) / 0.01, 0, 1)
+    d += 0.0015 * m * lines(z + 0.3 * ax, 0.0065, 22, wander=0.5)
     for s in (-1, 1):
-        rx = (x - s * 0.054) / 1.25
-        r = np.sqrt(rx * rx + (z + 0.002) ** 2)
-        m = box(r, 0.02, 0.05, 0.008) * np.clip((-0.02 - y) / 0.02, 0, 1)
-        out += 0.0007 * m * ridges(r + warp * 0.4, 0.0042)
-    # Vertical cords over the cheeks, jaw sides and around the mouth.
+        # Folds round each eye: deep bags below, a lighter lid crease above.
+        rx = (x - s * 0.054) / 1.2
+        rz = z + 0.002
+        r = np.sqrt(rx * rx + rz * rz)
+        m = _box(r, 0.026, 0.062, 0.007) * np.clip((0.0 - y) / 0.02, 0, 1) * np.where(rz < 0, 1.0, 0.6)
+        d += 0.0021 * m * vary * lines(r, 0.0066, 23 + s, wander=0.7, width=0.15, fold=0.55)
+        # Crow's feet fanning out of the outer corner.
+        vx = s * x - 0.084
+        vz = z - 0.004
+        rr = np.hypot(vx, vz)
+        ang = np.arctan2(vz, np.maximum(vx, 1e-4))
+        m = _box(rr, 0.006, 0.04, 0.008) * np.clip((vx + 0.004) / 0.008, 0, 1) * np.clip((0.06 - y) / 0.03, 0, 1)
+        d += 0.0009 * m * lines(ang * 0.03, 0.008, 25 + s, wander=1.0)
+        # Nasolabial groove from the nose wing down past the mouth corner.
+        dist = _seg_dist(s * x, z, (0.03, -0.045), (0.054, -0.118))
+        d -= 0.0024 * np.exp(-(dist / 0.0038) ** 2) * np.clip((-0.02 - y) / 0.02, 0, 1)
+        # Groove under the cheekbone.
+        dist = _seg_dist(s * x, z, (0.05, -0.052), (0.098, -0.042))
+        d -= 0.0016 * np.exp(-(dist / 0.005) ** 2) * np.clip((0.04 - y) / 0.03, 0, 1)
+    # Cheek cords: about eight long stringy folds a side, cheekbone down to the jaw.
     th = np.arctan2(x, -(y - 0.06))
-    m = box(z, -0.21, -0.035, 0.02) * np.clip((ax - 0.02) / 0.02, 0, 1) * np.clip((0.1 - y) / 0.03, 0, 1)
-    out += 0.0004 * m * ridges(th * 0.1 + warp * 2.5, 0.008, 2)
-    # Chin crinkles.
-    m = box(z, -0.21, -0.165, 0.01) * np.clip((0.035 - ax) / 0.01, 0, 1) * np.clip((-0.04 - y) / 0.01, 0, 1)
-    out += 0.0007 * m * ridges(z + 0.3 * np.abs(x) + warp, 0.005)
-    # Neck: long vertical folds.
+    m = _box(z, -0.2, -0.04, 0.02) * np.clip((ax - 0.026) / 0.012, 0, 1) * np.clip((0.08 - y) / 0.03, 0, 1)
+    d += 0.0018 * m * vary * lines(th * 0.1 + 0.08 * z, 0.012, 27, wander=0.8, width=0.2, fold=0.7)
+    # Lips: fine vertical crinkles along the lip lines only.
+    lips = (_box(z, -0.096, -0.07, 0.006) + _box(z, -0.172, -0.14, 0.006)) * np.clip((0.042 - ax) / 0.01, 0, 1)
+    d += 0.001 * lips * np.clip((-0.04 - y) / 0.015, 0, 1) * lines(x, 0.005, 28, wander=0.4, width=0.2)
+    # Chin: a few crumpled folds.
+    m = _box(z, -0.222, -0.165, 0.01) * np.clip((0.04 - ax) / 0.012, 0, 1) * np.clip((-0.03 - y) / 0.012, 0, 1)
+    d += 0.0016 * m * lines(z + 0.35 * ax, 0.0075, 29, wander=0.8)
+    # Neck: long cords along it and a few folds across the top where it bends.
     if BUST:
         thn = np.arctan2(x, -(y - 0.11))
         m = np.clip((-0.11 - z) / 0.04, 0, 1)
+        d += 0.0015 * m * vary * lines(thn * 0.07, 0.016, 30, width=0.18, fold=0.6)
     else:
-        thn = np.arctan2(x, z + 0.11)
-        m = np.clip((y - 0.1) / 0.04, 0, 1)
-    out += 0.0005 * m * ridges(thn * 0.08 + warp * 2.5 + 0.004 * wave_noise(q, 20.0, seed=5), 0.009, 2)
-    # Temple / skull sides: faint wrinkles.
-    m = box(z, -0.03, 0.09, 0.02) * np.clip((ax - 0.075) / 0.015, 0, 1) * box(y, -0.05, 0.07, 0.02)
-    out += 0.0006 * m * ridges(z + 0.3 * y + warp, 0.006)
+        t = np.clip((y - 0.09) / 0.25, 0, 1)
+        zc = -0.07 - 0.035 * t
+        thn = np.arctan2(x, -(z - zc))
+        on_neck = np.clip((0.115 - np.hypot(x, z - zc)) / 0.03, 0, 1)
+        m = _box(y, -0.03, 0.33, 0.05) * np.clip((-0.03 - z) / 0.04, 0, 1) * on_neck
+        d += 0.0015 * m * vary * lines(thn * 0.07, 0.016, 30, width=0.18, fold=0.6)
+        m = _box(y, 0.1, 0.3, 0.04) * np.clip((z - zc - 0.02) / 0.02, 0, 1) * np.clip((0.05 - ax) / 0.025, 0, 1)
+        d += 0.001 * m * lines(y + 0.2 * ax, 0.02, 31)
+    # Temples: a few lines, and raised veins over the temples and skull sides.
+    m = _box(z, -0.02, 0.08, 0.02) * np.clip((ax - 0.072) / 0.015, 0, 1) * _box(y, -0.05, 0.06, 0.02)
+    d += 0.0008 * m * lines(z + 0.3 * y, 0.008, 32)
+    m = np.clip((z + 0.01) / 0.03, 0, 1) * np.clip((ax - 0.045) / 0.03, 0, 1) * np.clip((0.2 - y) / 0.05, 0, 1)
+    d += 0.0008 * m * _veins(q, 26.0, seed=21) * broken(33, cut=-0.3, freq=60.0)
+    # Veins through the ear blades.
+    m = np.clip((ax - 0.11) / 0.02, 0, 1) * np.clip((y - 0.04) / 0.03, 0, 1)
+    d += 0.0005 * m * _veins(q, 40.0, seed=31, width=0.06)
+    out[sel] = d
     return out
+
+
+def refine_level(V):
+    """How many times build_highpoly.py splits the mesh around each vertex: the head once,
+    the face twice, so the wrinkles get enough polygons."""
+    q = np.asarray(V) - E0
+    lev = np.zeros(len(q), np.int8)
+    r = np.linalg.norm(q, axis=1)
+    lev[(r < 0.43) & (q[:, 2] > -0.27) & (q[:, 1] < 0.4)] = 1
+    face = (q[:, 1] < 0.03) & (q[:, 2] > -0.24) & (q[:, 2] < 0.165) & (np.abs(q[:, 0]) < 0.118)
+    lev[face] = 2
+    return lev
 
 
 def bounds():

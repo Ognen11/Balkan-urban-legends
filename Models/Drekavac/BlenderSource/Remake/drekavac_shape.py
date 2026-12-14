@@ -11,11 +11,19 @@ build() returns (prims, extras):
   extras - landmarks plus where claws, teeth and eyes go (separate meshes)
 """
 import math
+import os
 import numpy as np
-from sdf_lib import (round_cone, sphere, ellipsoid, chain, blade, frame_from, norm, _v)
+from sdf_lib import (round_cone, sphere, ellipsoid, chain, frame_from, norm, _v, wave_noise)
+
+os.environ['DREK_BUST'] = '0'  # the head module builds its neck for the full body
+import drekavac_head as DH  # noqa: E402
 
 # Eye-midpoint: the head is laid out relative to this point (see 02 profile).
-E0 = np.array([0.0, -0.595, 2.335])
+E0 = DH.E0
+# Ribcage: deep keel leaning forward (04), narrow from the front (03).
+RC_C = np.array([0.0, -0.03, 2.0])
+RC_R = np.array([0.15, 0.23, 0.19])
+TILT = frame_from([1, 0, 0], [0, math.cos(0.22), -math.sin(0.22)])
 
 
 def H(x, y, z):
@@ -29,61 +37,55 @@ def rot_about(v, axis, ang):
             + axis * np.dot(axis, v) * (1 - math.cos(ang)))
 
 
+def hook(base, d, h, r0, bend=0.75, n=4, tag='spine'):
+    """Thorn that curves backward as it rises: a tapering chain bent toward +y."""
+    d = norm(d)
+    axis = norm(np.cross(d, [0, 1, 0]))
+    pts, rads = [base - d * 0.014], [r0]
+    p = base.copy()
+    for i in range(n):
+        d = rot_about(d, axis, bend / n)
+        p = p + d * (h / n)
+        pts.append(p.copy())
+        rads.append(r0 * (1 - (i + 1) / n) ** 1.15 + 0.0012)
+    return chain(pts, rads, k=0.018, tag=tag, joint_k=0.004)
+
+
 def build():
     P = []
     ex = {'claws': [], 'teeth': [], 'eyes': [], 'landmarks': {}}
     lm = ex['landmarks']
 
     # ------------------------------------------------------------------ torso
-    pelvis_c = _v([0, 0.07, 1.665])
-    P.append(ellipsoid(pelvis_c, [0.118, 0.085, 0.085], k=0.0, tag='body'))
-    # Waist: very narrow between costal arch and pelvis (sunken belly).
-    P += chain([[0, 0.08, 1.68], [0, 0.06, 1.77], [0, 0.02, 1.86]], [0.085, 0.075, 0.09], k=0.05, tag='body')
-    P.append(ellipsoid([0, 0.02, 1.575], [0.06, 0.05, 0.05], k=0.04, tag='body'))
-    # Deep keel ribcage, leaning forward.
-    rc_c, rc_r = _v([0, -0.03, 2.0]), _v([0.132, 0.235, 0.195])
-    tilt = frame_from([1, 0, 0], [0, math.cos(0.22), -math.sin(0.22)])
-    P.append(ellipsoid(rc_c, rc_r * 0.975, rot=tilt, k=0.06, tag='body'))
-    # Upper back hump / trapezius mass that carries the neck forward.
-    P.append(ellipsoid([0, 0.0, 2.19], [0.115, 0.15, 0.085], k=0.06, tag='body'))
+    # Only smooth masses here. The ribs, the abdominal segments, the iliac V lines and the
+    # veins are cut into the skin by displace(), so they read as skin stretched over bone
+    # (plates 03 / 04) instead of tubes stuck on top.
+    P.append(ellipsoid(RC_C, RC_R * 0.975, rot=TILT, k=0.06, tag='body'))
+    # Upper back / trapezius mass that carries the neck forward.
+    P.append(ellipsoid([0, 0.0, 2.19], [0.11, 0.145, 0.082], k=0.06, tag='body'))
+    # Very narrow waist between the costal arch and the pelvis.
+    P += chain([[0, 0.085, 1.69], [0, 0.062, 1.77], [0, 0.025, 1.86]], [0.08, 0.068, 0.085], k=0.05, tag='body')
+    # Pelvis set back under the spine (04), the groin filling low between the thighs (03).
+    pelvis_c = _v([0, 0.085, 1.665])
+    P.append(ellipsoid(pelvis_c, [0.115, 0.09, 0.082], k=0.04, tag='body'))
+    P.append(ellipsoid([0, -0.005, 1.6], [0.06, 0.052, 0.062], k=0.04, tag='body'))
+    # Lower back muscles: keep the back line running on from the ribcage to the rump (04).
+    P.append(ellipsoid([0, 0.125, 1.78], [0.075, 0.05, 0.11], k=0.05, tag='body'))
     for s in (-1, 1):
-        P.append(round_cone([0, -0.12, 2.25], [s * 0.17, -0.18, 2.16], 0.04, 0.034, k=0.07, tag="body"))
-        # Shoulder blades.
-        P.append(ellipsoid([s * 0.095, 0.115, 2.11], [0.058, 0.022, 0.085],
-                           rot=frame_from([1, 0.35 * s, 0], [0, 0, 1]), k=0.03, tag='body'))
-        # Clavicles.
-        P.append(round_cone([s * 0.03, -0.255, 2.1], [s * 0.18, -0.2, 2.15], 0.011, 0.013, k=0.03, tag="body"))
-        # Iliac crests (the V lines on the front plate) and buttocks.
-        P.append(round_cone([s * 0.115, -0.005, 1.73], [s * 0.03, -0.065, 1.585], 0.015, 0.011, k=0.04, tag="body"))
-        P.append(sphere([s * 0.055, 0.145, 1.6], 0.066, k=0.04, tag='body'))
+        P.append(round_cone([0, -0.12, 2.25], [s * 0.17, -0.18, 2.16], 0.04, 0.034, k=0.07, tag='body'))
+        # Clavicles: the hard bars at the base of the neck (03).
+        P.append(round_cone([s * 0.03, -0.255, 2.1], [s * 0.18, -0.2, 2.15], 0.011, 0.013, k=0.03, tag='body'))
+        # Thin pectoral sheet over the top ribs, running into the armpit.
+        P.append(ellipsoid([s * 0.095, -0.2, 2.085], [0.07, 0.016, 0.05],
+                           rot=frame_from([1, 0.3 * s, 0], [0, 0, 1]), k=0.035, tag='body'))
+        # Small flat buttock.
+        P.append(ellipsoid([s * 0.065, 0.145, 1.63], [0.05, 0.035, 0.068], k=0.06, tag='body'))
         # Obliques sliding into the narrow waist.
-        P.append(round_cone([s * 0.09, -0.02, 1.83], [s * 0.07, 0.0, 1.72], 0.035, 0.03, k=0.03, tag='body'))
-    # Sternum keel.
-    P.append(round_cone([0, -0.258, 2.08], [0, -0.252, 1.93], 0.012, 0.01, k=0.03, tag="body"))
-    # Abdominal muscle bands under the ribs.
-    for i, z in enumerate([1.84, 1.79, 1.74]):
-        for s in (-1, 1):
-            P.append(ellipsoid([s * 0.03, -0.065 + 0.01 * i, z], [0.028, 0.02, 0.022], k=0.015, tag='body'))
+        P.append(round_cone([s * 0.09, -0.02, 1.83], [s * 0.075, 0.0, 1.72], 0.032, 0.03, k=0.04, tag='body'))
+    # Sternum: a low flat keel; its edges are grooved by displace().
+    P.append(round_cone([0, -0.252, 2.08], [0, -0.246, 1.94], 0.008, 0.007, k=0.03, tag='body'))
 
-    # Ribs: arcs following the cage surface, dipping toward the front.
-    for i in range(10):
-        zb = 2.16 - i * 0.034
-        drop = 0.07 + 0.004 * i
-        th_max = math.pi * (0.86 if i < 7 else 0.86 - 0.09 * (i - 6))
-        for s in (-1, 1):
-            pts, rad = [], []
-            for th in np.linspace(math.pi * 0.14, th_max, 9):
-                z = zb - drop * (th / math.pi)
-                q = (np.array([0, 0, z]) - rc_c) @ tilt
-                f = max(1e-3, 1 - (q[2] / rc_r[2]) ** 2)
-                ax, ay = rc_r[0] * math.sqrt(f), rc_r[1] * math.sqrt(f)
-                local = np.array([s * ax * math.sin(th), ay * math.cos(th), q[2]])
-                pts.append(rc_c + tilt @ local * 0.985)
-                rad.append(0.0105 if i < 8 else 0.009)
-            rad[0] = rad[-1] = 0.007
-            P += chain(pts, rad, k=0.012, tag='body')
-
-    # Spine column along the back with knobbly vertebrae.
+    # Spine: a soft ridge of vertebrae down the back.
     spine_path = np.array([[0, 0.15, 1.70], [0, 0.14, 1.80], [0, 0.16, 1.92], [0, 0.175, 2.03],
                            [0, 0.155, 2.14], [0, 0.085, 2.235], [0, -0.03, 2.285], [0, -0.16, 2.29],
                            [0, -0.30, 2.29]])
@@ -93,105 +95,30 @@ def build():
     for d in np.arange(0.0, cum[-1], 0.034):
         i = min(np.searchsorted(cum, d, side='right') - 1, len(seg) - 1)
         p = spine_path[i] + seg[i] * ((d - cum[i]) / lens[i])
-        P.append(sphere(p, 0.017, k=0.014, tag='body'))
+        P.append(sphere(p, 0.014, k=0.02, tag='body'))
     lm['spine'] = spine_path.tolist()
 
-    # Dorsal spines: a short central row over the upper spine + lateral pairs.
-    spikes = [([0, -0.22, 2.31], [0, 0.45, 1], 0.055), ([0, -0.15, 2.315], [0, 0.55, 1], 0.08),
-              ([0, -0.08, 2.305], [0, 0.6, 1], 0.105), ([0, 0.0, 2.285], [0, 0.7, 1], 0.115),
-              ([0, 0.065, 2.25], [0, 0.8, 1], 0.095), ([0, 0.12, 2.2], [0, 0.9, 0.9], 0.07),
-              ([0, 0.16, 2.14], [0, 1, 0.7], 0.045)]
+    # Dorsal spines (04): a row of hooked thorns along the neck and upper back, curving
+    # backward, biggest over the shoulders, and shorter lateral pairs beside them (03).
+    spikes = [([0, -0.25, 2.305], [0, 0.25, 1], 0.05), ([0, -0.18, 2.312], [0, 0.3, 1], 0.075),
+              ([0, -0.105, 2.305], [0, 0.35, 1], 0.1), ([0, -0.025, 2.285], [0, 0.45, 1], 0.11),
+              ([0, 0.05, 2.25], [0, 0.55, 1], 0.095), ([0, 0.11, 2.2], [0, 0.7, 1], 0.072),
+              ([0, 0.15, 2.14], [0, 0.85, 1], 0.048)]
     for s in (-1, 1):
-        spikes += [([s * 0.085, -0.07, 2.285], [s * 0.55, 0.35, 1], 0.075),
-                   ([s * 0.115, -0.02, 2.255], [s * 0.7, 0.45, 0.9], 0.06),
-                   ([s * 0.135, 0.035, 2.215], [s * 0.75, 0.55, 0.8], 0.04)]
+        spikes += [([s * 0.085, -0.07, 2.28], [s * 0.55, 0.3, 1], 0.07),
+                   ([s * 0.115, -0.02, 2.25], [s * 0.7, 0.4, 0.9], 0.055),
+                   ([s * 0.135, 0.035, 2.21], [s * 0.75, 0.5, 0.8], 0.038)]
     for base, direction, h in spikes:
-        base = _v(base)
-        tip = base + norm(direction) * h
-        tip = tip + np.array([0, 0.18 * h, 0])  # sweep back
-        P.append(round_cone(base - norm(direction) * 0.012, tip, 0.017 + 0.05 * h, 0.0016, k=0.018, tag='spine'))
+        P += hook(_v(base), _v(direction), h, 0.015 + 0.05 * h)
 
-    # ------------------------------------------------------------------- neck
-    # Thick short column from the base of the skull into the hunched upper back,
-    # plus the throat under the jaw (02 / 04 profiles).
-    P.append(round_cone(H(0, 0.12, -0.045), [0, -0.22, 2.235], 0.066, 0.09, k=0.05, tag='neck'))
-    for s in (-1, 1):
-        # Sternocleidomastoid cords, sunk into the neck surface.
-        P.append(round_cone(H(s * 0.07, 0.13, -0.08), [s * 0.04, -0.27, 2.13], 0.022, 0.02, k=0.04, tag="neck"))
-
-    # ------------------------------------------------------------------- head
-    # High dome cranium, long front to back.
-    P.append(ellipsoid(H(0, 0.1, 0.062), [0.112, 0.172, 0.13], k=0.04, tag='head'))
-    # Brow / face plate tying the dome to the cheekbones.
-    P.append(ellipsoid(H(0, -0.02, -0.005), [0.094, 0.068, 0.075], k=0.035, tag='head'))
-    # Narrow maxilla carrying the upper teeth, set right under the nasal opening.
-    P.append(ellipsoid(H(0, -0.03, -0.068), [0.054, 0.046, 0.04], k=0.03, tag='head'))
-    for s in (-1, 1):
-        # Heavy brow ridge over each socket.
-        P.append(round_cone(H(s * 0.02, -0.075, 0.032), H(s * 0.093, -0.045, 0.028), 0.018, 0.014, k=0.018, tag='head'))
-        # Sharp cheekbone running back to the ear root.
-        P.append(round_cone(H(s * 0.058, -0.058, -0.04), H(s * 0.104, 0.05, -0.034), 0.016, 0.012, k=0.018, tag='head'))
-        # Mandible: ramus from the hinge, angle, body to the chin.
-        P += chain([H(s * 0.086, 0.065, -0.055), H(s * 0.072, 0.045, -0.135), H(s * 0.045, -0.005, -0.175),
-                    H(s * 0.016, -0.04, -0.2)], [0.017, 0.016, 0.014, 0.013], k=0.03, joint_k=0.02, tag='head')
-        # Thin cheek skin behind the mouth corner, between the jaws.
-        P.append(ellipsoid(H(s * 0.06, 0.07, -0.115), [0.016, 0.04, 0.05], k=0.02, tag='head'))
-        # Corrugated cheek ridges fanning back from the mouth corner.
-        for j in range(4):
-            a = H(s * (0.06 + 0.003 * j), 0.03 + 0.006 * j, -0.11 + 0.018 * j)
-            b = H(s * (0.088 + 0.004 * j), 0.075 + 0.008 * j, -0.08 + 0.016 * j)
-            P.append(round_cone(a, b, 0.006, 0.0045, k=0.006, tag='head'))
-        # Wrinkle folds under the eye.
-        for j in range(2):
-            P.append(round_cone(H(s * 0.04, -0.07, -0.032 - 0.011 * j), H(s * 0.088, -0.045, -0.03 - 0.012 * j),
-                                0.004, 0.0035, k=0.005, tag='head'))
-    # Mouth floor / lower jaw plate and the narrow chin.
-    P.append(ellipsoid(H(0, 0.012, -0.17), [0.042, 0.04, 0.02], k=0.025, tag='head'))
-    P.append(ellipsoid(H(0, -0.008, -0.188), [0.024, 0.018, 0.017], k=0.03, tag='head'))
-    # Throat filling the space behind the jaw angle into the neck.
-    P.append(round_cone(H(0, 0.06, -0.135), H(0, 0.2, -0.13), 0.035, 0.06, k=0.04, tag="neck"))
-
-    # Carving: temples, eye sockets, nasal aperture, mouth.
-    for s in (-1, 1):
-        P.append(sphere(H(s * 0.138, 0.035, 0.005), 0.045, op='sub', k=0.03, tag='head'))
-        P.append(ellipsoid(H(s * 0.062, -0.07, 0.0), [0.033, 0.042, 0.03], op='sub', k=0.01, tag='socket'))
-        # Hollow cheeks under the cheekbone.
-        P.append(ellipsoid(H(s * 0.095, 0.025, -0.09), [0.026, 0.05, 0.03], op='sub', k=0.02, tag='head'))
-        # Nasal aperture: two narrow slits making an inverted heart.
-        P.append(ellipsoid(H(s * 0.009, -0.088, -0.058), [0.0095, 0.03, 0.027],
-                           rot=frame_from([1, 0, 0.22 * s], [0, 0, 1]), op='sub', k=0.004, tag='nose'))
-    # Mouth: wedge-shaped gape, wide at the front, closing at the corners.
-    P.append(ellipsoid(H(0, -0.045, -0.128), [0.044, 0.05, 0.022], op='sub', k=0.006, tag='mouth'))
-    P.append(ellipsoid(H(0, 0.01, -0.126), [0.04, 0.055, 0.017], op='sub', k=0.008, tag='mouth'))
-    P.append(ellipsoid(H(0, 0.06, -0.125), [0.03, 0.05, 0.016], op='sub', k=0.01, tag='mouth'))
-
-    # Eyes sit deep inside the sockets.
-    for s in (-1, 1):
-        ex['eyes'].append({'center': H(s * 0.061, -0.04, -0.001).tolist(), 'radius': 0.0175, 'side': s})
-
-    # Ears: big back-swept cupped blades.
-    for s in (-1, 1):
-        root = H(s * 0.09, 0.105, -0.015)
-        tip = _v([s * 0.375, -0.165, 2.55])
-        P.append(blade(root - norm(tip - root) * 0.035, tip, [s * 0.75, -0.9, 0.15], 0.094, 0.0062, 0.024,
-                       k=0.03, tag='ear', tip_thick=0.0032,
-                       folds=((0.16, 0.2, 0.007, 0.16), (0.3, -0.25, 0.005, 0.2), (0.12, -0.45, 0.006, 0.1))))
-        lm['ear_root_' + ('L' if s > 0 else 'R')] = root.tolist()
-        lm['ear_tip_' + ('L' if s > 0 else 'R')] = tip.tolist()
-
-    # Teeth: upper and lower arcs on the gum lines, irregular, canines longer.
-    rng = np.random.default_rng(31)
-    for row, (z_gum, dirz) in enumerate([(-0.1, -1.0), (-0.152, 1.0)]):
-        n = 12 if row == 0 else 11
-        for i in range(n):
-            t = (i / (n - 1)) * 2 - 1
-            x = t * (0.043 if row == 0 else 0.037)
-            y = -0.066 + 0.075 * t * t + (0.006 if row else 0.0)
-            canine = abs(abs(t) - 0.6) < 0.1
-            length = (0.027 if canine else 0.012 + 0.008 * rng.random()) * (1.0 if row == 0 else 0.8)
-            ex['teeth'].append({'base': H(x, y, z_gum).tolist(), 'dir': [0.0, 0.0, dirz],
-                                'length': float(length), 'radius': float(0.0045 if canine else 0.0036),
-                                'tilt': float(rng.normal(0, 0.12)), 'curve': 0.25 if canine else 0.1})
+    # ------------------------------------------------------- head and neck
+    # The head, and the neck running back into the shoulders, come from drekavac_head,
+    # which is matched to the head plates 01 / 02.
+    hp, hx = DH.build()
+    P += hp
+    ex['teeth'] += hx['teeth']
+    ex['eyes'] += hx['eyes']
+    lm.update(hx['landmarks'])
 
     # ------------------------------------------------------------------- arms
     for s in (-1, 1):
@@ -292,22 +219,22 @@ def build():
         P.append(round_cone(Hp, K, 0.07, 0.044, k=0.045, tag='leg'))
         # Deep but narrow thigh: glute/hamstring mass behind (04 profile is far deeper than 03 is wide).
         tdir = norm(K - Hp)
-        P.append(ellipsoid(Hp + (K - Hp) * 0.36 + _v([0, 0.07, 0]), [0.042, 0.088, 0.25],
+        P.append(ellipsoid(Hp + (K - Hp) * 0.36 + _v([0, 0.05, 0]), [0.045, 0.06, 0.22],
                            rot=frame_from([1, 0, 0], np.cross(tdir, [1, 0, 0])) @ np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-                           k=0.04, tag='leg'))
+                           k=0.06, tag='leg'))
         # Front thigh muscle and hamstrings.
-        P.append(round_cone(Hp + (K - Hp) * 0.2 + _v([0, -0.025, 0]), K + _v([0, -0.022, 0.07]), 0.054, 0.03, k=0.035, tag='leg'))
+        P.append(round_cone(Hp + (K - Hp) * 0.2 + _v([0, -0.025, 0]), K + _v([0, -0.022, 0.07]), 0.052, 0.03, k=0.05, tag='leg'))
         for o in (-1, 1):
             P.append(round_cone(Hp + _v([s * 0.02 * o, 0.05, -0.05]), K + _v([s * 0.025 * o, 0.035, 0.0]),
-                                0.028, 0.014, k=0.025, tag='leg'))
+                                0.028, 0.014, k=0.04, tag='leg'))
         # Bony knee: patella + condyles.
         P.append(sphere(K + _v([0, -0.03, 0.012]), 0.034, k=0.02, tag='leg'))
         P.append(sphere(K + _v([s * 0.024, 0.005, 0.0]), 0.033, k=0.02, tag='leg'))
         P.append(sphere(K + _v([-s * 0.024, 0.005, 0.0]), 0.031, k=0.02, tag='leg'))
         # Very long shin; calf, tibia crest, Achilles.
         P.append(round_cone(K, A, 0.038, 0.023, k=0.025, tag='leg'))
-        calf = K + (A - K) * 0.2 + _v([0, 0.05, 0])
-        P.append(ellipsoid(calf, [0.036, 0.055, 0.15], k=0.03, tag='leg'))
+        calf = K + (A - K) * 0.25 + _v([0, 0.045, 0])
+        P.append(ellipsoid(calf, [0.028, 0.036, 0.17], k=0.06, tag='leg'))
         P.append(round_cone(K + _v([0, -0.03, -0.04]), A + _v([0, -0.022, 0.06]), 0.014, 0.01, k=0.015, tag='leg'))
         P.append(round_cone(calf + _v([0, 0.02, -0.08]), A + _v([0, 0.03, -0.02]), 0.013, 0.011, k=0.015, tag='leg'))
         # Ankle knob (hock) and malleoli.
@@ -357,6 +284,76 @@ def build():
     lm['eye_mid'] = E0.tolist()
     lm['pelvis'] = pelvis_c.tolist()
     return P, ex
+
+
+def _box(v, a, b, soft):
+    return np.clip((v - a) / soft, 0, 1) * np.clip((b - v) / soft, 0, 1)
+
+
+def displace(p):
+    """Outward skin relief in metres: the head detail from drekavac_head plus the ribs, abs,
+    navel, iliac V lines, knee and elbow creases and limb veins of plates 03 / 04."""
+    p = np.asarray(p, dtype=np.float64)
+    out = DH.displace(p)
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    ax = np.abs(x)
+
+    # Ribs: bars with deep grooves between them, following the rib lines of the cage.
+    sel = np.nonzero((z > 1.72) & (z < 2.25) & (ax < 0.21) & (y > -0.31) & (y < 0.26))[0]
+    if len(sel):
+        q = (p[sel] - RC_C) @ TILT
+        kk = np.sqrt(((q / RC_R) ** 2).sum(1))
+        near = np.clip(1 - np.abs(kk - 0.975) / 0.14, 0, 1)
+        th = np.arctan2(np.abs(q[:, 0]) / RC_R[0], q[:, 1] / RC_R[1])  # 0 at the spine, pi at the sternum
+        ph = (0.163 - q[:, 2] - 0.0683 * th / np.pi) / 0.0332            # rib number, 0 = top rib
+        th_max = np.pi * (0.85 - 0.09 * np.clip(ph - 6.5, 0, 4))           # low ribs stop short of the front
+        m = near * _box(th, 0.17 * np.pi, th_max, 0.06 * np.pi) * _box(ph, -0.45, 9.6, 0.35)
+        # The drawn rib lines sweep down toward the front much more steeply (04 profile).
+        # A little wander and uneven depth so they read as bone under skin, not a grille.
+        line = (0.163 - q[:, 2] - 0.45 * th / np.pi + 0.004 * wave_noise(p[sel], 25.0, seed=61)) / 0.0332
+        depth = np.clip(0.75 + 0.35 * wave_noise(p[sel], 18.0, seed=62), 0.35, 1.0)
+        out[sel] += 0.005 * m * depth * DH._crease((line + 0.5) * 0.034, 0.034, width=0.24, fold=0.85)
+        # Grooves either side of the sternum.
+        fr = np.clip((th - 0.8 * np.pi) / (0.08 * np.pi), 0, 1) * _box(ph, -0.5, 6.5, 0.5) * near
+        out[sel] -= 0.0022 * fr * np.exp(-((np.abs(q[:, 0]) - 0.014) / 0.0045) ** 2)
+    # Shoulder blades: low plates under the skin of the upper back, ridged along the inner edge.
+    for s in (-1, 1):
+        u = (x - s * 0.095) / 0.055
+        v = (z - 2.1) / 0.075
+        e = u * u + v * v
+        back = np.clip((y - 0.06) / 0.03, 0, 1)
+        out += back * (0.005 * np.clip(1 - e, 0, 1) ** 1.5
+                       + 0.0015 * np.exp(-((s * u + 0.85) / 0.12) ** 2) * np.clip(1 - v * v, 0, 1))
+    # Abdomen: linea alba, three tendon lines across the six-pack, navel.
+    m = _box(z, 1.685, 1.9, 0.02) * np.clip((0.064 - ax) / 0.02, 0, 1) * np.clip((0.035 - y) / 0.02, 0, 1)
+    rel = 0.3 - np.exp(-(x / 0.0055) ** 2)
+    for zi in (1.737, 1.792, 1.848):
+        rel -= 0.8 * np.exp(-((z - zi + 0.15 * ax) / 0.0055) ** 2)
+    out += 0.0034 * m * rel
+    out -= 0.0045 * np.exp(-(x / 0.0065) ** 2 - ((z - 1.745) / 0.0075) ** 2) * (y < 0.04)
+    # Iliac V lines from the hip points down to the groin, with the oblique rolling over them.
+    for s in (-1, 1):
+        dist = DH._seg_dist(s * x, z, (0.13, 1.712), (0.014, 1.572))
+        fr = np.clip((0.04 - y) / 0.03, 0, 1) * (s * x > -0.01)
+        out += fr * (0.0012 * np.exp(-((dist - 0.012) / 0.01) ** 2) - 0.0026 * np.exp(-(dist / 0.0075) ** 2))
+    # Creases across the front of the knees and the back of the elbows.
+    for s in (-1, 1):
+        for c, ax_dir, side in ((_v([s * 0.285, -0.14, 1.1]), _v([0, 0, 1]), -1.0),
+                                (_v([s * 0.5, -0.11, 1.63]), norm(_v([s * 0.155, -0.24, -0.51])), 1.0)):
+            r = p - c
+            m = np.clip(1 - np.linalg.norm(r, axis=1) / 0.065, 0, 1) * (side * r[:, 1] > -0.005)
+            out += 0.001 * m * DH._crease(r @ ax_dir, 0.009)
+    # Veins over the arms and legs.
+    limb = np.maximum(np.clip((1.6 - z) / 0.06, 0, 1), np.clip((ax - 0.24) / 0.03, 0, 1))
+    ls = np.nonzero(limb > 0)[0]
+    if len(ls):
+        out[ls] += 0.0013 * limb[ls] * DH._veins(p[ls], 22.0, seed=41, width=0.055)
+    return out
+
+
+def refine_level(V):
+    """Finer mesh on the head and face (see drekavac_head.refine_level)."""
+    return DH.refine_level(V)
 
 
 def bounds():

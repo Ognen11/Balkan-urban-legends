@@ -113,6 +113,13 @@ def make_skin(name='Drekavac Flesh'):
     c = tint(c, [92, 56, 50], math('MULTIPLY', crease, 0.62))
     fine = math('MAXIMUM', cracks(150.0, 0.07), math('MULTIPLY', cracks(62.0, 0.05), 0.8))
     c = tint(c, [112, 66, 58], math('MULTIPLY', fine, 0.28))
+    # Darken the bottoms of the modelled wrinkles and folds (a few millimetres deep), the way
+    # the plates' creases go almost black.
+    cav = N.new('ShaderNodeAmbientOcclusion')
+    cav.samples = 8
+    cav.only_local = True
+    cav.inputs['Distance'].default_value = 0.005
+    c = tint(c, [62, 40, 38], remap(cav.outputs['AO'], 0.4, 1.0, 0.8, 0.0))
     L.new(c, p.inputs['Base Color'])
 
     # Oily on the high points, drier in patches and creases.
@@ -126,28 +133,14 @@ def make_skin(name='Drekavac Flesh'):
     p.inputs['Subsurface Scale'].default_value = 0.008
 
     # Height: polygonal wrinkle network, pores and soft lumps.
-    h = math('MULTIPLY', cracks(62.0, 0.12), -0.8)
+    h = math('MULTIPLY', cracks(62.0, 0.12), -0.6)
     h = math('ADD', h, math('MULTIPLY', cracks(150.0, 0.16), -0.45))
     h = math('ADD', h, math('MULTIPLY', remap(noise(520.0, 2.0, offset=6.0).outputs['Fac'], 0.3, 0.7), 0.35))
-    h = math('ADD', h, math('MULTIPLY', noise(48.0, 4.0, offset=8.0).outputs['Fac'], 2.2))
-    # Long folds that run down the face, neck and limbs (cells stretched along Z).
-    st = N.new('ShaderNodeVectorMath'); st.operation = 'MULTIPLY'
-    L.new(wco.outputs[0], st.inputs[0]); st.inputs[1].default_value = (1.0, 1.0, 0.16)
-    fv = N.new('ShaderNodeTexVoronoi'); fv.feature = 'DISTANCE_TO_EDGE'; fv.inputs['Scale'].default_value = 75.0
-    L.new(st.outputs[0], fv.inputs['Vector'])
-    sep = N.new('ShaderNodeSeparateXYZ'); L.new(wco.outputs[0], sep.inputs[0])
-    low = remap(sep.outputs['Z'], 2.30, 2.34, 1.0, 0.0)
-    h = math('ADD', h, math('MULTIPLY', math('MULTIPLY', remap(fv.outputs['Distance'], 0.0, 0.2, 1.0, 0.0), low), -0.9))
-    # Forehead lines across the brow.
-    brow = math('MULTIPLY', remap(sep.outputs['Z'], 2.355, 2.375), remap(sep.outputs['Z'], 2.425, 2.455, 1.0, 0.0))
-    brow = math('MULTIPLY', brow, remap(sep.outputs['Y'], -0.62, -0.58, 1.0, 0.0))
-    wob = math('MULTIPLY', noise(30.0, 2.0, offset=15.0).outputs['Fac'], 5.0)
-    bend = math('MULTIPLY', math('ABSOLUTE', sep.outputs['X']), 170.0)
-    wave = math('SINE', math('ADD', math('ADD', math('MULTIPLY', sep.outputs['Z'], 800.0), wob), bend))
-    line = math('MULTIPLY', math('POWER', remap(wave, -1.0, 1.0), 5.0), brow)
-    h = math('ADD', h, math('MULTIPLY', line, -1.1))
+    h = math('ADD', h, math('MULTIPLY', noise(48.0, 4.0, offset=8.0).outputs['Fac'], 0.9))
+    # (The big folds, forehead lines and cords are modelled into the mesh now, so the bump
+    # only carries pores, crackle and soft unevenness.)
     bump = N.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.55
+    bump.inputs['Strength'].default_value = 0.4
     bump.inputs['Distance'].default_value = 0.0022
     L.new(h, bump.inputs['Height'])
     L.new(bump.outputs['Normal'], p.inputs['Normal'])

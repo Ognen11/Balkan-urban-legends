@@ -105,6 +105,60 @@ if vol < 0:
 me.shade_smooth()
 log('volume sign', vol)
 
+# ---------------------------------------------------------------- local refinement
+# The shape module can ask for a finer mesh in places (the face): split the faces there
+# and pull every vertex in the region onto the exact displaced surface (Newton steps).
+REFINE = getattr(D, 'refine_level', None)
+if REFINE is not None and os.environ.get('DREK_REFINE', '1') == '1':
+    def sdf(X):
+        return S.evaluate(X, prims, band=BLEND_CLAMP)
+
+    def grad(X, h=0.0003):
+        g = np.empty_like(X)
+        for a in range(3):
+            e = np.zeros(3)
+            e[a] = h
+            g[:, a] = (sdf(X + e) - sdf(X - e)) / (2 * h)
+        return g
+
+    def project(X, iters=3, max_step=0.003, chunk=60000):
+        """Snap onto the smooth SDF surface, then push out along its normal by the skin relief."""
+        out = X.copy()
+        for c0 in range(0, len(X), chunk):
+            Y = X[c0:c0 + chunk].copy()
+            for _ in range(iters):
+                f = sdf(Y)
+                g = grad(Y)
+                step = (f / ((g * g).sum(1) + 1e-12))[:, None] * g
+                L = np.linalg.norm(step, axis=1)
+                Y -= step * np.minimum(1.0, max_step / np.maximum(L, 1e-12))[:, None]
+            if DISP is not None:
+                n = g / np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
+                Y += n * DISP(Y)[:, None]
+            out[c0:c0 + chunk] = Y
+        return out
+
+    def coords(bm):
+        bm.verts.index_update()
+        bm.verts.ensure_lookup_table()
+        return np.array([v.co[:] for v in bm.verts])
+
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for level in (1, 2):
+        inside = REFINE(coords(bm)) >= level
+        edges = [e for e in bm.edges if inside[e.verts[0].index] and inside[e.verts[1].index]]
+        bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1, use_grid_fill=True)
+        co = coords(bm)
+        idx = np.nonzero(REFINE(co) >= level)[0]
+        newco = project(co[idx])
+        for i, c in zip(idx.tolist(), newco.tolist()):
+            bm.verts[i].co = c
+        log('refine level', level, 'split edges', len(edges), 'verts', len(co), 'projected', len(idx))
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+
 # ---------------------------------------------------------------- colour zones
 nv = len(me.vertices)
 V = np.empty(nv * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(np.float64)
@@ -132,7 +186,7 @@ def tag_dist(tags):
         p_op = p.op
     tmp = []
     for p in sub:
-        q = S.Prim('add', p.k, p.lo + p.k + 0.004, p.hi - p.k - 0.004, p.fn, p.tag)
+        q = S.Prim('add', p.k, p.lo + p.k + 0.02, p.hi - p.k - 0.02, p.fn, p.tag)
         tmp.append(q)
     return S.evaluate(V, tmp, band=0.2)
 
