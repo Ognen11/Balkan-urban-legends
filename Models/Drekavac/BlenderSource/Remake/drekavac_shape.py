@@ -356,6 +356,20 @@ def displace(p):
         out -= 0.004 * np.exp(-(r[:, 0] / 0.025) ** 2 - (r[:, 1] / 0.035) ** 2 - (r[:, 2] / 0.04) ** 2)
         fold = _box(s * x, 0.03, 0.13, 0.02) * np.clip((y - 0.07) / 0.03, 0, 1)
         out -= 0.0012 * fold * np.exp(-((z - 1.545 + 0.25 * (s * x - 0.07)) / 0.012) ** 2)
+    # Iliac crest: a bony ridge curving over the side of the hip with a hollow below it, the
+    # oblique rolling over its top, and veins over the flank (plate 04).
+    for s in (-1, 1):
+        th = np.arctan2(y - 0.06, s * x)           # 0 at the outer side, + toward the back
+        # Arches up over the side of the hip and drops steeply to the front point and the back.
+        crest_z = 1.665 + 0.065 * np.clip(np.cos(np.clip(th - 0.25, -1.6, 1.6)), 0, 1) ** 1.5
+        band = _box(th, -1.0, 1.35, 0.35) * (s * x > 0.03)
+        dz = z - crest_z
+        band = band * np.clip(np.cos(np.clip(th - 0.25, -1.6, 1.6)) * 1.6, 0, 1)   # fades out front and back
+        out += band * (0.0022 * np.exp(-(dz / 0.0065) ** 2) - 0.0018 * np.exp(-((dz + 0.02) / 0.009) ** 2))
+    fl = _box(z, 1.6, 1.95, 0.04) * np.clip((ax - 0.07) / 0.03, 0, 1)
+    fs = np.nonzero(fl > 0)[0]
+    if len(fs):
+        out[fs] += 0.0013 * fl[fs] * DH._veins(p[fs] * _v([1.0, 1.0, 0.5]), 34.0, seed=43, width=0.06)
     # Veins over the arms and legs.
     limb = np.maximum(np.clip((1.6 - z) / 0.06, 0, 1), np.clip((ax - 0.24) / 0.03, 0, 1))
     ls = np.nonzero(limb > 0)[0]
@@ -366,6 +380,18 @@ def displace(p):
 
 
 LIMB_RELIEF = 2.6  # plates 06 / 07: lean but strongly cut muscle and tendon
+
+
+def _seg_dist3(p, a, b):
+    ab = b - a
+    t = np.clip(((p - a) @ ab) / ab.dot(ab), 0, 1)
+    return np.linalg.norm(p - a - np.outer(t, ab), axis=1)
+
+
+def _skin_line(d, width=0.007):
+    """Ridge profile for a line drawn on the skin: the crest points sit on the surface,
+    so d is small right along the line."""
+    return np.exp(-(d / width) ** 2)
 
 
 def _ang(a):
@@ -409,6 +435,22 @@ def _segment_relief(p, a, b, s, reach, feats):
             e = np.clip(np.minimum(u, 1 - u) / 0.25, 0, 1)
             win = e * e * (3 - 2 * e)
         acc += amp * win * vary * np.exp(-(_ang(phi - ph0 + wob) / (1.3 * w)) ** 2)
+    # Stringy muscle fibres and veins running along the limb (plates 04, 06, 07): lines in
+    # (arc round the bone, length) coordinates, so they follow the limb whatever its angle.
+    arc = phi * np.maximum(dist[sel], 0.02)
+    along = tt * L
+    fib_ph = arc + 0.011 * wave_noise(p[sel], 16.0, seed=74) + 0.004 * wave_noise(p[sel], 45.0, seed=75)
+    fib = DH._crease(fib_ph, 0.0105, width=0.18, fold=0.6)
+    # Strands start and stop: patches stretched along the bone, so they read as stringy
+    # tissue in places and not as an even ribbed sleeve.
+    pq = np.stack([arc * 3.0, along * 0.5, dist[sel]], 1)
+    fib *= np.clip((wave_noise(pq, 30.0, seed=76) - 0.05) / 0.4, 0, 1)
+    ends = np.sin(np.pi * np.clip(tt, 0, 1)) ** 0.6
+    acc += 0.0007 * fib * ends
+    # Ropey veins: noise zero-lines in a space stretched along the bone.
+    vq = np.stack([arc * 1.0, along * 0.22, 0.3 * dist[sel]], 1)
+    vn = wave_noise(vq, 60.0, seed=77, octaves=5)
+    acc += 0.0016 * np.exp(-(vn / 0.09) ** 2) * ends * np.clip((wave_noise(p[sel], 9.0, seed=78) + 0.3) / 0.5, 0, 1)
     out[sel] = acc * m[sel]
     return out
 
@@ -453,8 +495,13 @@ def _limb_relief(p):
 
 
 def refine_level(V):
-    """Finer mesh on the head and face (see drekavac_head.refine_level)."""
-    return DH.refine_level(V)
+    """Finer mesh on the head and face (see drekavac_head.refine_level), and once on the
+    limbs and hips so the muscle fibres and veins hold."""
+    V = np.asarray(V)
+    lev = DH.refine_level(V)
+    limbs = (V[:, 2] < 1.78) | (np.abs(V[:, 0]) > 0.2)
+    lev[limbs & (V[:, 2] > 0.3) & (lev < 1)] = 1
+    return lev
 
 
 def bounds():
