@@ -70,8 +70,9 @@ skin = skin_material.make_skin()
 sculpt.data.materials.clear()
 sculpt.data.materials.append(skin)
 
-# Lights: big soft key, fill and a rim so the silhouette reads on grey.
-for name, loc, energy, size in (('Key', (-2.5, -3.5, 4.0), 150, 4.0), ('Fill', (3.0, -2.0, 2.0), 50, 4.0),
+# Lights: key, fill and a rim so the silhouette reads on grey.
+# Like the plates: a fairly hard key high up front-left, so sockets and hollows fall dark.
+for name, loc, energy, size in (('Key', (-2.0, -3.5, 5.5), 230, 1.6), ('Fill', (3.0, -2.0, 2.0), 28, 4.0),
                                 ('Rim', (1.5, 3.5, 3.5), 80, 3.0), ('Top', (0, 0, 6), 40, 5)):
     ld = bpy.data.lights.new(name, 'AREA'); ld.energy = energy; ld.size = size
     lo = bpy.data.objects.new(name, ld); scene.collection.objects.link(lo)

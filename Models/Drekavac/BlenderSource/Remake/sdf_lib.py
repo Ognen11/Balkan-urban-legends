@@ -148,6 +148,16 @@ def blade(root, tip, normal_hint, half_width, half_thick, cup, op='add', k=0.0, 
     return Prim(op, k, lo, hi, fn, tag)
 
 
+def soft_band(d, band):
+    """Exact distance up to the band, then a smooth roll-off to +-1.5 band. A hard clip
+    here leaves a crease wherever a later soft blend meets the clipped field (ring lines
+    round the limbs); this keeps the field smooth."""
+    h = band
+    a = np.abs(d)
+    out = np.where(a <= h, a, h + 0.5 * h * np.tanh((a - h) / (0.5 * h)))
+    return np.sign(d) * out
+
+
 def evaluate(points, prims, band=0.05):
     """Evaluate the combined field at points (N,3)."""
     p = np.asarray(points, dtype=np.float64)
@@ -169,7 +179,7 @@ def evaluate(points, prims, band=0.05):
             d[idx] = smax(d[idx], -di, pr.k)
         else:
             d[idx] = smax(d[idx], di, pr.k)
-        np.clip(d, -band, band, out=d)
+        d[idx] = soft_band(d[idx], band)
     return d
 
 
@@ -193,7 +203,7 @@ def evaluate_grid(origin, spacing, shape, prims, band=0.06):
             cur = smax(cur, -di, pr.k)
         else:
             cur = smax(cur, di, pr.k)
-        d[sl] = np.clip(cur, -band, band)
+        d[sl] = soft_band(cur, band)
     return d
 
 

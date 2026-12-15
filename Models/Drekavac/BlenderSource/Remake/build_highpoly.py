@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import sdf_lib as S
 import importlib
 D = importlib.import_module(os.environ.get('DREK_SHAPE', 'drekavac_shape'))
-DISP = getattr(D, 'displace', None)
+DISP = None if os.environ.get('DREK_NODISP') == '1' else getattr(D, 'displace', None)
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 VOX = float(argv[0]) / 1000.0 if argv else 0.0025
@@ -21,7 +21,7 @@ COARSE = VOX * 4
 BG = VOX * 3.0
 # Running clamp applied after every blend. The shapes were tuned with this soft-blend
 # behaviour (it rounds unions of nearby parts), so it is part of the look, not a speed hack.
-BLEND_CLAMP = 0.018
+BLEND_CLAMP = float(os.environ.get('DREK_CLAMP', '0.03'))
 t0 = time.time()
 
 
@@ -329,7 +329,7 @@ def make_mat(name, rgb, rough, spec=0.5):
 
 if claws: claws.data.materials.append(make_mat('Claw Horn', [92, 80, 66], 0.38))
 teeth.data.materials.append(make_mat('Ivory Teeth', [214, 196, 160], 0.4))
-eyes.data.materials.append(make_mat('Clouded Eye', [178, 175, 168], 0.22))
+eyes.data.materials.append(make_mat('Clouded Eye', [92, 90, 88], 0.12))
 
 import json
 obj['extras'] = json.dumps(extras)

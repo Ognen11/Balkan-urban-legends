@@ -66,8 +66,8 @@ def build():
     # Very narrow waist between the costal arch and the pelvis.
     P += chain([[0, 0.085, 1.69], [0, 0.062, 1.77], [0, 0.025, 1.86]], [0.08, 0.068, 0.085], k=0.05, tag='body')
     # Pelvis set back under the spine (04), the groin filling low between the thighs (03).
-    pelvis_c = _v([0, 0.085, 1.665])
-    P.append(ellipsoid(pelvis_c, [0.115, 0.09, 0.082], k=0.04, tag='body'))
+    pelvis_c = _v([0, 0.075, 1.67])
+    P.append(ellipsoid(pelvis_c, [0.115, 0.078, 0.08], k=0.04, tag='body'))
     P.append(ellipsoid([0, -0.005, 1.6], [0.06, 0.052, 0.062], k=0.04, tag='body'))
     # Lower back muscles: keep the back line running on from the ribcage to the rump (04).
     P.append(ellipsoid([0, 0.125, 1.78], [0.075, 0.05, 0.11], k=0.05, tag='body'))
@@ -78,8 +78,10 @@ def build():
         # Thin pectoral sheet over the top ribs, running into the armpit.
         P.append(ellipsoid([s * 0.095, -0.2, 2.085], [0.07, 0.016, 0.05],
                            rot=frame_from([1, 0.3 * s, 0], [0, 0, 1]), k=0.035, tag='body'))
-        # Small flat buttock.
-        P.append(ellipsoid([s * 0.065, 0.145, 1.63], [0.05, 0.035, 0.068], k=0.06, tag='body'))
+        # Lean, flat buttock: a long sheet running from the pelvis down into the hamstrings
+        # (04), not a round ball. The dimple and the fold under it come from displace().
+        P.append(ellipsoid([s * 0.068, 0.115, 1.62], [0.052, 0.022, 0.09],
+                           rot=frame_from([1, 0, 0], [0, -1, 0.3]), k=0.05, tag='body'))
         # Obliques sliding into the narrow waist.
         P.append(round_cone([s * 0.09, -0.02, 1.83], [s * 0.075, 0.0, 1.72], 0.032, 0.03, k=0.04, tag='body'))
     # Sternum: a low flat keel; its edges are grooved by displace().
@@ -234,7 +236,10 @@ def build():
         # Very long shin; calf, tibia crest, Achilles.
         P.append(round_cone(K, A, 0.038, 0.023, k=0.025, tag='leg'))
         calf = K + (A - K) * 0.25 + _v([0, 0.045, 0])
-        P.append(ellipsoid(calf, [0.028, 0.036, 0.17], k=0.06, tag='leg'))
+        sdir = norm(A - K)
+        # Along the slanted shin, or its top end sticks out behind the knee like a fin.
+        P.append(ellipsoid(calf, [0.028, 0.034, 0.17], rot=frame_from([1, 0, 0], np.cross(sdir, [1, 0, 0])),
+                           k=0.06, tag='leg'))
         P.append(round_cone(K + _v([0, -0.03, -0.04]), A + _v([0, -0.022, 0.06]), 0.014, 0.01, k=0.015, tag='leg'))
         P.append(round_cone(calf + _v([0, 0.02, -0.08]), A + _v([0, 0.03, -0.02]), 0.013, 0.011, k=0.015, tag='leg'))
         # Ankle knob (hock) and malleoli.
@@ -341,13 +346,109 @@ def displace(p):
         for c, ax_dir, side in ((_v([s * 0.285, -0.14, 1.1]), _v([0, 0, 1]), -1.0),
                                 (_v([s * 0.5, -0.11, 1.63]), norm(_v([s * 0.155, -0.24, -0.51])), 1.0)):
             r = p - c
-            m = np.clip(1 - np.linalg.norm(r, axis=1) / 0.065, 0, 1) * (side * r[:, 1] > -0.005)
+            m = np.clip(1 - np.linalg.norm(r, axis=1) / 0.065, 0, 1) ** 2 * np.clip((side * r[:, 1] + 0.005) / 0.01, 0, 1)
             out += 0.001 * m * DH._crease(r @ ax_dir, 0.009)
+    # Muscle heads, grooves and tendons along the limbs (plates 03, 04, 06, 07).
+    out += LIMB_RELIEF * _limb_relief(p)
+    # Buttock: hollow on the side of the hip and a fold where it meets the thigh.
+    for s in (-1, 1):
+        r = p - _v([s * 0.125, 0.075, 1.6])
+        out -= 0.004 * np.exp(-(r[:, 0] / 0.025) ** 2 - (r[:, 1] / 0.035) ** 2 - (r[:, 2] / 0.04) ** 2)
+        fold = _box(s * x, 0.03, 0.13, 0.02) * np.clip((y - 0.07) / 0.03, 0, 1)
+        out -= 0.0012 * fold * np.exp(-((z - 1.545 + 0.25 * (s * x - 0.07)) / 0.012) ** 2)
     # Veins over the arms and legs.
     limb = np.maximum(np.clip((1.6 - z) / 0.06, 0, 1), np.clip((ax - 0.24) / 0.03, 0, 1))
     ls = np.nonzero(limb > 0)[0]
     if len(ls):
-        out[ls] += 0.0013 * limb[ls] * DH._veins(p[ls], 22.0, seed=41, width=0.055)
+        # Stretched along z so they run down the limbs; across, they read as seams.
+        out[ls] += 0.0009 * limb[ls] * DH._veins(p[ls] * _v([1.0, 1.0, 0.3]), 30.0, seed=41, width=0.07)
+    return out
+
+
+LIMB_RELIEF = 2.6  # plates 06 / 07: lean but strongly cut muscle and tendon
+
+
+def _ang(a):
+    return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+def _segment_relief(p, a, b, s, reach, feats):
+    """Relief round the limb segment a->b. feats: (phi, width, t0, t1, amp); phi is measured
+    round the bone, 0 = front, +pi/2 = the outer side, pi = the back; amp < 0 cuts a groove."""
+    a, b = _v(a), _v(b)
+    ax_ = b - a
+    L = np.linalg.norm(ax_)
+    ax_ = ax_ / L
+    fwd = _v([0, -1, 0]) - ax_ * (-ax_[1])
+    fwd = fwd / np.linalg.norm(fwd)
+    lat = np.cross(ax_, fwd)
+    if lat[0] * s < 0:
+        lat = -lat
+    r = p - a
+    t = (r @ ax_) / L
+    rad = r - np.outer(r @ ax_, ax_)
+    dist = np.linalg.norm(rad, axis=1)
+    m = np.clip((reach - dist) / 0.02, 0, 1) * _box(t, -0.05, 1.05, 0.05)
+    sel = np.nonzero(m > 0)[0]
+    out = np.zeros(len(p))
+    if not len(sel):
+        return out
+    phi = np.arctan2(rad[sel] @ lat, rad[sel] @ fwd)
+    tt = t[sel]
+    # Wander and uneven strength so the grooves never run dead straight like seams.
+    wob = 0.16 * wave_noise(p[sel], 14.0, seed=71) + 0.05 * wave_noise(p[sel], 45.0, seed=72)
+    vary = np.clip(0.8 + 0.4 * wave_noise(p[sel], 12.0, seed=73), 0.4, 1.2)
+    acc = np.zeros(len(sel))
+    for ph0, w, t0, t1, amp in feats:
+        u = np.clip((tt - t0) / (t1 - t0), 0, 1)
+        # Smooth (C1) ends, or each end leaves a ring across the limb: bellies swell and
+        # taper, grooves run long and fade out.
+        if amp > 0:
+            win = np.sin(np.pi * u) ** 2
+        else:
+            e = np.clip(np.minimum(u, 1 - u) / 0.25, 0, 1)
+            win = e * e * (3 - 2 * e)
+        acc += amp * win * vary * np.exp(-(_ang(phi - ph0 + wob) / (1.3 * w)) ** 2)
+    out[sel] = acc * m[sel]
+    return out
+
+
+def _limb_relief(p):
+    out = np.zeros(len(p))
+    pi = np.pi
+    for s in (-1, 1):
+        S, E, W = _v([s * 0.215, -0.17, 2.115]), _v([s * 0.5, -0.11, 1.63]), _v([s * 0.655, -0.35, 1.12])
+        Hp, K, A = _v([s * 0.118, 0.03, 1.63]), _v([s * 0.285, -0.14, 1.1]), _v([s * 0.33, 0.13, 0.37])
+        # Upper arm: biceps and triceps split by grooves down both sides, deltoid edge.
+        out += _segment_relief(p, S, E, s, 0.09, [
+            (pi / 2, 0.22, 0.25, 0.9, -0.0032), (-pi / 2, 0.22, 0.2, 0.9, -0.0026),
+            (0.0, 0.45, 0.4, 0.8, 0.0025), (pi, 0.5, 0.3, 0.75, 0.002),
+            (pi * 0.8, 0.18, 0.35, 0.85, -0.0018)])
+        # Forearm: a muscle belly under the elbow, then long tendon cords down to the wrist.
+        out += _segment_relief(p, E, W, s, 0.07, [
+            (0.9, 0.35, 0.05, 0.42, 0.0028), (-0.8, 0.35, 0.05, 0.38, 0.002),
+            (pi / 2 + 0.25, 0.16, 0.1, 0.9, -0.0024), (-pi / 2, 0.16, 0.1, 0.9, -0.0022),
+            (-0.5, 0.1, 0.45, 1.0, 0.0018), (-0.15, 0.09, 0.5, 1.0, 0.0016),
+            (0.25, 0.1, 0.45, 1.0, 0.0017), (pi - 0.3, 0.1, 0.4, 1.0, 0.0015),
+            (pi + 0.3, 0.1, 0.4, 1.0, 0.0015)])
+        # Thigh: separate quadriceps heads, the long diagonal groove, the outer band,
+        # hamstrings split down the back, the teardrop above the inner knee.
+        out += _segment_relief(p, Hp, K, s, 0.12, [
+            (0.55, 0.15, 0.15, 0.9, -0.0034), (-0.6, 0.15, 0.12, 0.88, -0.0034),
+            (pi / 2 + 0.2, 0.16, 0.1, 0.92, -0.0028), (pi, 0.15, 0.2, 0.85, -0.0028),
+            (pi + 0.6, 0.14, 0.15, 0.7, -0.002),
+            (0.0, 0.4, 0.45, 0.85, 0.003), (-0.85, 0.3, 0.75, 0.95, 0.0032),
+            (0.95, 0.3, 0.55, 0.9, 0.0022), (pi - 0.3, 0.35, 0.25, 0.7, 0.0022),
+            (pi + 0.3, 0.35, 0.25, 0.7, 0.0022)])
+        # Shin: sharp tibia crest with grooves beside it, a split calf belly up high and the
+        # Achilles cord low down, with hollows either side.
+        out += _segment_relief(p, K, A, s, 0.1, [
+            (-0.25, 0.08, 0.06, 0.85, 0.0022), (0.15, 0.14, 0.08, 0.85, -0.0026),
+            (-0.65, 0.14, 0.08, 0.7, -0.002),
+            (pi, 0.14, 0.05, 0.4, -0.002), (pi - 0.5, 0.4, 0.04, 0.38, 0.0026),
+            (pi + 0.5, 0.4, 0.04, 0.38, 0.0026),
+            (pi, 0.12, 0.55, 1.0, 0.0028), (pi - 0.55, 0.15, 0.55, 0.98, -0.0024),
+            (pi + 0.55, 0.15, 0.55, 0.98, -0.0024), (pi / 2 + 0.2, 0.15, 0.1, 0.8, -0.0018)])
     return out
 
 
