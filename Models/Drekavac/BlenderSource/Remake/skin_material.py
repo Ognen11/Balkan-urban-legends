@@ -94,12 +94,16 @@ def make_skin(name='Drekavac Flesh'):
             L.new(fac, m.inputs['Factor'])
         return m.outputs['Result']
 
-    # Warm the grey base, then blotch it the way living skin is uneven.
-    c = tint(col, [236, 222, 212], 0.5, 'MULTIPLY')
-    c = tint(c, [158, 160, 168], 0.22)
-    c = tint(c, [158, 102, 96], remap(noise(17.0, offset=1.0).outputs['Fac'], 0.50, 0.70, 0.0, 0.36))
-    c = tint(c, [104, 104, 128], remap(noise(12.0, offset=7.0).outputs['Fac'], 0.50, 0.70, 0.0, 0.45))
-    c = tint(c, [168, 140, 108], remap(noise(23.0, offset=13.0).outputs['Fac'], 0.52, 0.70, 0.0, 0.45))
+    # Plates: cold grey skin with a blue cast, blotched with slate and a little dirty tan.
+    # Drain most of the baked zone colour first, so nothing reads pink.
+    hs = N.new('ShaderNodeHueSaturation')
+    hs.inputs['Saturation'].default_value = 0.3
+    L.new(col, hs.inputs['Color'])
+    c = tint(hs.outputs['Color'], [206, 214, 230], 0.6, 'MULTIPLY')
+    c = tint(c, [150, 158, 172], 0.3)
+    c = tint(c, [132, 122, 126], remap(noise(17.0, offset=1.0).outputs['Fac'], 0.50, 0.70, 0.0, 0.25))
+    c = tint(c, [100, 108, 134], remap(noise(12.0, offset=7.0).outputs['Fac'], 0.50, 0.70, 0.0, 0.55))
+    c = tint(c, [150, 142, 124], remap(noise(23.0, offset=13.0).outputs['Fac'], 0.52, 0.70, 0.0, 0.35))
     c = tint(c, [190, 190, 192], remap(noise(55.0, offset=5.0).outputs['Fac'], 0.52, 0.70, 0.0, 0.40))
     # Brown age spots.
     spots = math('MULTIPLY', remap(noise(150.0, 2.0, offset=2.0).outputs['Fac'], 0.60, 0.68),
@@ -107,19 +111,19 @@ def make_skin(name='Drekavac Flesh'):
     c = tint(c, [104, 66, 48], math('MULTIPLY', spots, 0.9))
     # Fine broken veins, only in patches.
     veins = math('MULTIPLY', cracks(30.0, 0.035), remap(noise(14.0, offset=21.0).outputs['Fac'], 0.45, 0.62))
-    c = tint(c, [96, 52, 82], math('MULTIPLY', veins, 0.6))
+    c = tint(c, [74, 72, 104], math('MULTIPLY', veins, 0.6))
     # Creases and hollows go raw and dark red.
     crease = remap(attr('AO').outputs['Fac'], 0.35, 0.95, 1.0, 0.0)
-    c = tint(c, [92, 56, 50], math('MULTIPLY', crease, 0.62))
+    c = tint(c, [66, 64, 72], math('MULTIPLY', crease, 0.62))
     fine = math('MAXIMUM', cracks(150.0, 0.07), math('MULTIPLY', cracks(62.0, 0.05), 0.8))
-    c = tint(c, [112, 66, 58], math('MULTIPLY', fine, 0.28))
+    c = tint(c, [90, 88, 96], math('MULTIPLY', fine, 0.28))
     # Darken the bottoms of the modelled wrinkles and folds (a few millimetres deep), the way
     # the plates' creases go almost black.
     cav = N.new('ShaderNodeAmbientOcclusion')
     cav.samples = 8
     cav.only_local = True
     cav.inputs['Distance'].default_value = 0.005
-    c = tint(c, [62, 40, 38], remap(cav.outputs['AO'], 0.4, 1.0, 0.8, 0.0))
+    c = tint(c, [46, 46, 54], remap(cav.outputs['AO'], 0.4, 1.0, 0.8, 0.0))
     L.new(c, p.inputs['Base Color'])
 
     # Oily on the high points, drier in patches and creases.
@@ -128,8 +132,8 @@ def make_skin(name='Drekavac Flesh'):
     p.inputs['Coat Weight'].default_value = 0.12
     p.inputs['Coat Roughness'].default_value = 0.22
     p.subsurface_method = 'RANDOM_WALK_SKIN'
-    p.inputs['Subsurface Weight'].default_value = 0.55
-    p.inputs['Subsurface Radius'].default_value = (1.0, 0.45, 0.25)
+    p.inputs['Subsurface Weight'].default_value = 0.3
+    p.inputs['Subsurface Radius'].default_value = (0.7, 0.55, 0.5)  # no red glow: dead, cold skin
     p.inputs['Subsurface Scale'].default_value = 0.008
 
     # Height: polygonal wrinkle network, pores and soft lumps.
@@ -145,7 +149,7 @@ def make_skin(name='Drekavac Flesh'):
     L.new(h, bump.inputs['Height'])
     L.new(bump.outputs['Normal'], p.inputs['Normal'])
     L.new(bump.outputs['Normal'], p.inputs['Coat Normal'])
-    mat.diffuse_color = srgb([150, 112, 102])
+    mat.diffuse_color = srgb([128, 132, 140])
     return mat
 
 

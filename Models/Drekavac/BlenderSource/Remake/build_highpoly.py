@@ -191,7 +191,7 @@ def tag_dist(tags):
     return S.evaluate(V, tmp, band=0.2)
 
 
-base = np.tile(srgb([140, 128, 122]), (nv, 1))
+base = np.tile(srgb([128, 128, 132]), (nv, 1))
 # Cooler blue-slate on the skull, shoulders and back, warmer mauve lower down.
 cool = srgb([128, 130, 138])
 zf = np.clip((V[:, 2] - 1.9) / 0.5, 0, 1)[:, None]
@@ -209,7 +209,7 @@ for s in (-1, 1):
     m = (V[:, 0] * s) > 0.08
     facing[m] = np.maximum(facing[m], np.clip(N[m] @ n, 0, 1))
 ear_mix = (ear_in * facing ** 0.7)[:, None]
-base = base * (1 - ear_mix) + srgb([176, 152, 138]) * ear_mix
+base = base * (1 - ear_mix) + srgb([150, 140, 138]) * ear_mix
 # Mouth interior, gums and the dark sockets.
 mouth_d = tag_dist({'mouth'})
 mouth = np.clip(1 - (mouth_d + 0.004) / 0.012, 0, 1)[:, None]
@@ -236,7 +236,7 @@ log('colours done')
 # ---------------------------------------------------------------- claws / teeth / eyes
 
 
-def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides=10, flat=0.75, taper=0.85):
+def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides=10, flat=0.75, taper=0.85, tip=0.0):
     """Curved, tapering horn (claw or tooth) as a closed mesh."""
     bm = bmesh.new()
     base, d0 = np.array(base), np.array(direction) / np.linalg.norm(direction)
@@ -246,7 +246,8 @@ def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides
     step = length / rings
     for i in range(rings + 1):
         t = i / rings
-        r = radius * (1 - t) ** taper + 0.0004
+        # tip > 0 leaves a blunt, rounded point that wide (fraction of the base radius).
+        r = radius * ((1 - tip) * (1 - t) ** taper + tip * math.sqrt(max(0.0, 1 - t ** 6))) + 0.0004
         side = np.cross(d, ax); side /= np.linalg.norm(side)
         ring = []
         for j in range(sides):
@@ -261,7 +262,7 @@ def horn(name, base, direction, bend_axis, length, radius, bend, rings=12, sides
         for j in range(sides):
             bm.faces.new((rows[i][j], rows[i][(j + 1) % sides], rows[i + 1][(j + 1) % sides], rows[i + 1][j]))
     bm.faces.new(list(reversed(rows[0])))
-    tip = bm.verts.new(pos)
+    tip = bm.verts.new(pos + d * radius * tip * 0.6)
     for j in range(sides):
         bm.faces.new((rows[-1][j], rows[-1][(j + 1) % sides], tip))
     me = bpy.data.meshes.new(name)
@@ -299,8 +300,8 @@ for i, t in enumerate(extras['teeth']):
     d[1] += t['tilt'] * 0.3
     base = np.array(t['base']) - d / np.linalg.norm(d) * 0.004
     teeth_meshes.append(horn('tooth%d' % i, base, d, [1, 0, 0], t['length'] + 0.004, t['radius'],
-                             t['curve'] * (1 if d[2] < 0 else -1), rings=8, sides=10, flat=0.75,
-                             taper=t.get('taper', 0.85)))
+                             t['curve'] * (1 if d[2] < 0 else -1), rings=10, sides=12, flat=0.8,
+                             taper=t.get('taper', 0.85), tip=t.get('tip', 0.0)))
 teeth = join_meshes('Drekavac_Teeth', teeth_meshes)
 
 eye_objs = []

@@ -235,20 +235,20 @@ def build():
         P.append(sphere(K + _v([-s * 0.024, 0.005, 0.0]), 0.031, k=0.02, tag='leg'))
         # Very long shin; calf, tibia crest, Achilles.
         P.append(round_cone(K, A, 0.038, 0.023, k=0.025, tag='leg'))
-        calf = K + (A - K) * 0.25 + _v([0, 0.045, 0])
+        calf = K + (A - K) * 0.25 + _v([0, 0.05, 0])
         sdir = norm(A - K)
         # Along the slanted shin, or its top end sticks out behind the knee like a fin.
-        P.append(ellipsoid(calf, [0.028, 0.034, 0.17], rot=frame_from([1, 0, 0], np.cross(sdir, [1, 0, 0])),
+        P.append(ellipsoid(calf, [0.032, 0.04, 0.175], rot=frame_from([1, 0, 0], np.cross(sdir, [1, 0, 0])),
                            k=0.06, tag='leg'))
         P.append(round_cone(K + _v([0, -0.03, -0.04]), A + _v([0, -0.022, 0.06]), 0.014, 0.01, k=0.015, tag='leg'))
         P.append(round_cone(calf + _v([0, 0.02, -0.08]), A + _v([0, 0.03, -0.02]), 0.013, 0.011, k=0.015, tag='leg'))
         # Ankle knob (hock) and malleoli.
-        P.append(sphere(A + _v([0, 0.012, 0]), 0.034, k=0.02, tag='foot'))
+        P.append(sphere(A + _v([0, 0.012, 0]), 0.044, k=0.02, tag='foot'))
         for o in (-1, 1):
             P.append(sphere(A + _v([o * 0.026, -0.005, -0.012]), 0.019, k=0.012, tag='foot'))
         # Heel bump behind the hock; the heel itself stays lifted off the ground (07 profile).
         heel = A + _v([0, 0.035, -0.06])
-        P.append(round_cone(A + _v([0, 0.02, 0.0]), heel, 0.03, 0.026, k=0.02, tag='foot'))
+        P.append(round_cone(A + _v([0, 0.02, 0.0]), heel, 0.036, 0.032, k=0.02, tag='foot'))
 
         f = norm([s * 0.12, -1.0, 0.0])
         lat = norm(np.cross(f, [0, 0, 1]))  # points to the outer side for both feet
@@ -256,18 +256,27 @@ def build():
             lat = -lat
         B = _v([s * 0.34, -0.09, 0.05])
         # Long sloping metatarsal bundle from the hock down to the ball of the foot.
-        P.append(round_cone(A + _v([0, -0.005, -0.03]), B + f * 0.01 + _v([0, 0, 0.012]), 0.03, 0.022, k=0.025, tag='foot'))
+        fa, fb = A + _v([0, -0.005, -0.03]), B + f * 0.01 + _v([0, 0, 0.016])
+        P.append(round_cone(fa, fb, 0.036, 0.028, k=0.03, tag='foot'))
+        # Deep but narrow foot (plate 04 side view is heavy, plate 03 front is slim): a flat
+        # blade along the metatarsals, tall in profile and thin from the front.
+        fdir = norm(fb - fa)
+        up_perp = norm(np.cross(lat, fdir))
+        if up_perp[2] < 0:
+            up_perp = -up_perp
+        P.append(ellipsoid((fa + fb) * 0.5 + up_perp * 0.012, [0.026, 0.05, np.linalg.norm(fb - fa) * 0.5],
+                           rot=frame_from(lat, up_perp), k=0.03, tag='foot'))
         offsets = [-0.048, -0.019, 0.019, 0.048]       # inner pair | V cleft | outer pair
         fans = [-0.34, -0.11, 0.13, 0.33]
-        lengths = [0.105, 0.14, 0.132, 0.092]
+        lengths = [0.15, 0.2, 0.19, 0.135]   # plate 04: long toes splayed flat on the ground
         for j, (o, fan, L) in enumerate(zip(offsets, fans, lengths)):
             tb = B + lat * o + f * (0.012 if j in (1, 2) else 0.0)
             # Tendon-like metatarsal rays fanning out of the bundle.
-            P.append(round_cone(A + lat * o * 0.25 + _v([0, -0.02, -0.07]), tb, 0.014, 0.018, k=0.014, tag='foot'))
+            P.append(round_cone(A + lat * o * 0.25 + _v([0, -0.02, -0.07]), tb, 0.024, 0.027, k=0.02, tag='foot'))
             d = norm(rot_about(f, [0, 0, 1], fan * (1 if s > 0 else -1)))
             pts = [tb]
-            rads = [0.019]
-            segs = [(0.45, 0.0172, 0.0215), (0.33, 0.015, 0.0185), (0.22, 0.013, 0.0)]
+            rads = [0.023]
+            segs = [(0.45, 0.0205, 0.025), (0.33, 0.018, 0.0215), (0.22, 0.0155, 0.0)]
             for li, (fr, r1, knob) in enumerate(segs):
                 dz = [0.08, -0.1, -0.35][li]
                 dd = norm(d + _v([0, 0, dz]))
@@ -282,7 +291,7 @@ def build():
             bend_axis = norm(np.cross(cd, [0, 0, 1]))
             ex['claws'].append({'base': (pts[-1] - cd * 0.004).tolist(), 'dir': cd.tolist(),
                                 'bend_axis': bend_axis.tolist(), 'length': 0.062 if j in (1, 2) else 0.05,
-                                'radius': 0.012, 'bend': 0.5, 'part': 'foot_' + side})
+                                'radius': 0.014, 'bend': 0.5, 'part': 'foot_' + side})
         lm['ball_' + side] = B.tolist()
         lm['heel_' + side] = heel.tolist()
 
@@ -304,15 +313,19 @@ def displace(p):
     ax = np.abs(x)
 
     # Ribs: bars with deep grooves between them, following the rib lines of the cage.
-    sel = np.nonzero((z > 1.72) & (z < 2.25) & (ax < 0.21) & (y > -0.31) & (y < 0.26))[0]
+    sel = np.nonzero((z > 1.72) & (z < 2.34) & (ax < 0.21) & (y > -0.31) & (y < 0.26))[0]
     if len(sel):
         q = (p[sel] - RC_C) @ TILT
         kk = np.sqrt(((q / RC_R) ** 2).sum(1))
         near = np.clip(1 - np.abs(kk - 0.975) / 0.14, 0, 1)
+        # Plate 04: the ribs run right up the back to the shoulder, so the top two ribs sit
+        # in the thicker skin over the top of the cage; allow a deeper shell up there.
+        top = np.clip((q[:, 2] - 0.1) / 0.06, 0, 1)
+        near = np.maximum(near, top * np.clip(1 - np.abs(kk - 1.08) / 0.3, 0, 1))
         th = np.arctan2(np.abs(q[:, 0]) / RC_R[0], q[:, 1] / RC_R[1])  # 0 at the spine, pi at the sternum
         ph = (0.163 - q[:, 2] - 0.0683 * th / np.pi) / 0.0332            # rib number, 0 = top rib
         th_max = np.pi * (0.85 - 0.09 * np.clip(ph - 6.5, 0, 4))           # low ribs stop short of the front
-        m = near * _box(th, 0.17 * np.pi, th_max, 0.06 * np.pi) * _box(ph, -0.45, 9.6, 0.35)
+        m = near * _box(th, 0.17 * np.pi, th_max, 0.06 * np.pi) * _box(ph, -2.45, 9.6, 0.35)
         # The drawn rib lines sweep down toward the front much more steeply (04 profile).
         # A little wander and uneven depth so they read as bone under skin, not a grille.
         line = (0.163 - q[:, 2] - 0.45 * th / np.pi + 0.004 * wave_noise(p[sel], 25.0, seed=61)) / 0.0332
@@ -398,7 +411,7 @@ def _ang(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
 
 
-def _segment_relief(p, a, b, s, reach, feats):
+def _segment_relief(p, a, b, s, reach, feats, veins=1.0):
     """Relief round the limb segment a->b. feats: (phi, width, t0, t1, amp); phi is measured
     round the bone, 0 = front, +pi/2 = the outer side, pi = the back; amp < 0 cuts a groove."""
     a, b = _v(a), _v(b)
@@ -450,7 +463,7 @@ def _segment_relief(p, a, b, s, reach, feats):
     # Ropey veins: noise zero-lines in a space stretched along the bone.
     vq = np.stack([arc * 1.0, along * 0.22, 0.3 * dist[sel]], 1)
     vn = wave_noise(vq, 60.0, seed=77, octaves=5)
-    acc += 0.0016 * np.exp(-(vn / 0.09) ** 2) * ends * np.clip((wave_noise(p[sel], 9.0, seed=78) + 0.3) / 0.5, 0, 1)
+    acc += 0.0016 * veins * np.exp(-(vn / (0.09 * min(veins, 1.4))) ** 2) * ends * np.clip((wave_noise(p[sel], 9.0, seed=78) + 0.3) / 0.5, 0, 1)
     out[sel] = acc * m[sel]
     return out
 
@@ -465,14 +478,20 @@ def _limb_relief(p):
         out += _segment_relief(p, S, E, s, 0.09, [
             (pi / 2, 0.22, 0.25, 0.9, -0.0032), (-pi / 2, 0.22, 0.2, 0.9, -0.0026),
             (0.0, 0.45, 0.4, 0.8, 0.0025), (pi, 0.5, 0.3, 0.75, 0.002),
-            (pi * 0.8, 0.18, 0.35, 0.85, -0.0018)])
+            (pi * 0.8, 0.18, 0.35, 0.85, -0.0018),
+            # big surface veins snaking down the outer and inner arm (plates 04, 06)
+            (pi / 2 - 0.35, 0.06, 0.15, 1.0, 0.0022), (-pi / 2 + 0.4, 0.055, 0.25, 1.0, 0.0018)],
+            veins=1.8)
         # Forearm: a muscle belly under the elbow, then long tendon cords down to the wrist.
         out += _segment_relief(p, E, W, s, 0.07, [
             (0.9, 0.35, 0.05, 0.42, 0.0028), (-0.8, 0.35, 0.05, 0.38, 0.002),
             (pi / 2 + 0.25, 0.16, 0.1, 0.9, -0.0024), (-pi / 2, 0.16, 0.1, 0.9, -0.0022),
             (-0.5, 0.1, 0.45, 1.0, 0.0018), (-0.15, 0.09, 0.5, 1.0, 0.0016),
             (0.25, 0.1, 0.45, 1.0, 0.0017), (pi - 0.3, 0.1, 0.4, 1.0, 0.0015),
-            (pi + 0.3, 0.1, 0.4, 1.0, 0.0015)])
+            (pi + 0.3, 0.1, 0.4, 1.0, 0.0015),
+            (pi / 2 - 0.2, 0.06, 0.0, 0.95, 0.002), (0.45, 0.05, 0.0, 0.8, 0.0018),
+            (-pi / 2 + 0.6, 0.055, 0.05, 0.9, 0.0017)],
+            veins=1.8)
         # Thigh: separate quadriceps heads, the long diagonal groove, the outer band,
         # hamstrings split down the back, the teardrop above the inner knee.
         out += _segment_relief(p, Hp, K, s, 0.12, [

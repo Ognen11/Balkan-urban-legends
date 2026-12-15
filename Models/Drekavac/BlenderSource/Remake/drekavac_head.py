@@ -32,11 +32,23 @@ def ear_edges(s):
     upper = [(0.100, 0.080, 0.098), (0.140, 0.180, 0.126), (0.178, 0.262, 0.145), (0.215, 0.315, 0.163)]
     lower = [(0.095, 0.050, -0.045), (0.110, 0.125, -0.032), (0.123, 0.185, -0.004), (0.165, 0.248, 0.045),
              (0.211, 0.311, 0.105)]
-    return Hs(upper, s), Hs(lower, s)
+    return Hs(_ear_stretch(upper), s), Hs(_ear_stretch(lower), s)
+
+
+# Plate 04: the ears are much longer in profile than plate 01 alone suggests, sweeping far
+# back and up. Stretch them along the head (y, z) away from the root; the width (x) seen
+# from the front stays as plate 01 has it.
+EAR_STRETCH = 1.45    # backward (y)
+EAR_STRETCH_Z = 1.1   # upward: plate 01 front view keeps the tips near the top of the skull
+
+
+def _ear_stretch(pts, root=(0.097, 0.065, 0.025)):
+    return [(x, root[1] + (y - root[1]) * EAR_STRETCH, root[2] + (z - root[2]) * EAR_STRETCH_Z)
+            for x, y, z in pts]
 
 
 EAR_ROOT = (0.097, 0.065, 0.025)
-EAR_TIP = (0.253, 0.362, 0.176)
+EAR_TIP = (0.253, 0.065 + 0.297 * 1.45, 0.025 + 0.151 * 1.1)
 TOOTH_LEN = 0.017  # plate 01: the fangs are all about this long
 FOLD_DEPTH = 1.5  # plate 01 folds are deep; scales the whole face relief
 
@@ -63,16 +75,16 @@ def build():
     P.append(ellipsoid(H(0, -0.08, 0.018), [0.02, 0.014, 0.024], k=0.015, tag='head'))  # glabella
     for s in (-1, 1):
         # Heavy brow ridge sloping down toward the nose (angry look).
-        P += chain(Hs([(0.012, -0.085, -0.003), (0.045, -0.082, 0.016), (0.078, -0.066, 0.034),
-                       (0.094, -0.035, 0.026)], s), [0.012, 0.0145, 0.0125, 0.01], k=0.009, joint_k=0.007,
+        P += chain(Hs([(0.012, -0.085, -0.003), (0.045, -0.082, 0.016), (0.071, -0.068, 0.03),
+                       (0.082, -0.046, 0.02)], s), [0.012, 0.0145, 0.011, 0.0075], k=0.009, joint_k=0.007,
                    tag='head')
         # Lateral orbit rim down to the cheekbone.
-        P.append(round_cone(H(s * 0.09, -0.04, 0.02), H(s * 0.09, -0.04, -0.025), 0.0075, 0.009, k=0.014,
+        P.append(round_cone(H(s * 0.083, -0.043, 0.015), H(s * 0.086, -0.04, -0.025), 0.006, 0.0075, k=0.014,
                             tag='head'))
         # Orbit floor -> cheekbone -> zygomatic arch back to the ear.
-        P += chain(Hs([(0.03, -0.08, -0.03), (0.062, -0.072, -0.04), (0.084, -0.052, -0.055),
-                       (0.092, -0.01, -0.05), (0.09, 0.04, -0.035)], s),
-                   [0.008, 0.0115, 0.0105, 0.008, 0.006], k=0.012, joint_k=0.009, tag='head')
+        P += chain(Hs([(0.03, -0.08, -0.03), (0.062, -0.072, -0.04), (0.077, -0.054, -0.053),
+                       (0.081, -0.012, -0.048), (0.079, 0.04, -0.035)], s),
+                   [0.008, 0.011, 0.009, 0.0065, 0.005], k=0.012, joint_k=0.009, tag='head')
         # Nasal bone side bars around the aperture.
         P.append(round_cone(H(s * 0.016, -0.104, -0.03), H(s * 0.02, -0.1, -0.066), 0.0048, 0.0055, k=0.007,
                             tag='head'))
@@ -97,18 +109,22 @@ def build():
     for s in (-1, 1):
         P += chain(Hs(lo_ridge, s), [0.0085] * 5, k=0.01, joint_k=0.006, tag='gum')
         # Rolled lower lip below the lower teeth.
-        P += chain(Hs([(0.0, -0.078, -0.162), (0.016, -0.074, -0.16), (0.026, -0.058, -0.151),
-                       (0.036, -0.04, -0.138)], s), [0.005, 0.0048, 0.0045, 0.004], k=0.005, joint_k=0.004,
+        P += chain(Hs([(0.0, -0.074, -0.16), (0.014, -0.07, -0.158), (0.023, -0.056, -0.149),
+                       (0.03, -0.04, -0.137)], s), [0.0042, 0.004, 0.0038, 0.0034], k=0.005, joint_k=0.004,
                    tag='head')
         # Mandible from the chin back and up to the hinge under the ear.
-        P += chain(Hs([(0.01, -0.054, -0.184), (0.03, -0.045, -0.177), (0.044, -0.017, -0.16),
-                       (0.054, 0.02, -0.136), (0.062, 0.048, -0.1), (0.07, 0.06, -0.058)], s),
-                   [0.012, 0.011, 0.0095, 0.009, 0.0085, 0.008], k=0.012, joint_k=0.008, tag='head')
+        # Plate 01: the jaw narrows to a small chin in a long V; no flare below the mouth.
+        P += chain(Hs([(0.008, -0.048, -0.184), (0.024, -0.04, -0.175), (0.036, -0.015, -0.158),
+                       (0.048, 0.02, -0.134), (0.06, 0.048, -0.1), (0.068, 0.06, -0.058)], s),
+                   [0.0105, 0.0095, 0.0085, 0.0082, 0.008, 0.0078], k=0.008, joint_k=0.008, tag='head')
         # Skin stretched between the jaws behind the mouth corner.
         P.append(ellipsoid(H(s * 0.036, 0.015, -0.1), [0.008, 0.038, 0.04], k=0.012, tag='head'))
         # Masseter bulge behind the jaw (big lump in the side view).
         P.append(ellipsoid(H(s * 0.058, 0.062, -0.08), [0.01, 0.018, 0.036], k=0.014, tag='head'))
-    P.append(ellipsoid(H(0, -0.052, -0.186), [0.017, 0.013, 0.015], k=0.012, tag='head'))  # chin
+    P.append(ellipsoid(H(0, -0.046, -0.186), [0.014, 0.011, 0.014], k=0.012, tag='head'))  # chin
+    # Solid front of the lower jaw from the gum line down to the chin: without it the thin
+    # lip and narrow mandible leave a hole right through the front of the jaw.
+    P.append(ellipsoid(H(0, -0.054, -0.17), [0.024, 0.013, 0.024], k=0.012, tag='head'))
     P.append(ellipsoid(H(0, -0.03, -0.152), [0.024, 0.04, 0.012], k=0.012, tag='head'))     # mouth floor
 
     # ---------------------------------------------------------------- neck
@@ -122,6 +138,12 @@ def build():
         # On the body the neck runs back and down into the hunched shoulders.
         P.append(round_cone(H(0, 0.09, -0.07), H(0, 0.34, -0.105), 0.05, 0.075, k=0.04, tag='neck'))
         P.append(round_cone(H(0, 0.035, -0.14), H(0, 0.3, -0.175), 0.02, 0.04, k=0.035, tag='neck'))
+        # Sharp jawline (04): hollow the skin just under and inside the mandible so the bone
+        # stands as a hard edge over the neck instead of melting into it.
+        for s in (-1, 1):
+            # Only behind the mouth floor: further forward they cut straight through the chin.
+            for (hx, hy, hz), rr in (((0.046, 0.04, -0.142), 0.011), ((0.054, 0.07, -0.108), 0.011)):
+                P.append(ellipsoid(H(s * hx, hy, hz), [rr * 0.9, rr * 1.6, rr], op='sub', k=0.01, tag='neck'))
         for s in (-1, 1):
             P += chain(Hs([(0.066, 0.085, -0.05), (0.05, 0.18, -0.12), (0.035, 0.34, -0.17)], s),
                        [0.012, 0.011, 0.013], k=0.015, joint_k=0.008, tag='neck')
@@ -142,10 +164,10 @@ def build():
     P.append(sphere(H(0, -0.088, -0.052), 0.011, op='sub', k=0.006, tag='nose'))
     for s in (-1, 1):
         # Side wall of the orbit so the socket does not open sideways.
-        P.append(ellipsoid(H(s * 0.085, -0.003, -0.002), [0.009, 0.016, 0.026], k=0.01, tag='head'))
+        P.append(ellipsoid(H(s * 0.08, -0.003, -0.002), [0.009, 0.016, 0.026], k=0.01, tag='head'))
         # Fill the side of the head behind the orbit rim, so the rim reads as bone under
         # skin and not as a tube with a gutter behind it.
-        P.append(ellipsoid(H(s * 0.08, 0.01, 0.0), [0.022, 0.045, 0.05], k=0.02, tag='head'))
+        P.append(ellipsoid(H(s * 0.074, 0.01, 0.0), [0.021, 0.045, 0.05], k=0.02, tag='head'))
 
     # Open mouth: wedge between the upper and lower teeth rows, open at the front.
     def mouth_fn(p):
@@ -182,7 +204,9 @@ def build():
         P += chain(up, [0.0036] * len(up), k=0.004, joint_k=0.003, tag='lid')
         # (no lower lid tube: the plate shows a sunken, wrinkled under-eye, cut by displace())
         # Puffy bag under the eye; its wrinkle rings are cut by displace().
-        P.append(ellipsoid(c + np.array([s * 0.002, -0.006, -0.026]), [0.018, 0.006, 0.006], k=0.008, tag='head'))
+        # Plate 01: two heavy, sagging bags stacked under each eye.
+        P.append(ellipsoid(c + np.array([s * 0.004, -0.009, -0.026]), [0.021, 0.009, 0.008], k=0.009, tag='head'))
+        P.append(ellipsoid(c + np.array([s * 0.009, -0.004, -0.041]), [0.019, 0.007, 0.006], k=0.009, tag='head'))
 
     # ---------------------------------------------------------------- ears
     for s in (-1, 1):
@@ -193,10 +217,10 @@ def build():
         P.append(e)
         sp = e.surface_point
         # Rolled rim (helix) along the upper edge, thinner along the lower edge.
-        xs = np.linspace(0.1, 0.97, 13)
+        xs = np.linspace(0.1, 0.97, 22)   # dense, or the longer rim shows beads
         P += chain([sp(x, 0.94, 0.002) for x in xs], [0.0065 * (1 - x) + 0.0016 for x in xs], k=0.004,
                    joint_k=0.002, tag='ear')
-        xs = np.linspace(0.18, 0.95, 9)
+        xs = np.linspace(0.18, 0.95, 16)
         P += chain([sp(x, -0.95, 0.0015) for x in xs], [0.003 * (1 - x) + 0.0012 for x in xs], k=0.003,
                    joint_k=0.002, tag='ear')
         # Inner cartilage ridges (antihelix and its branches).
@@ -209,7 +233,11 @@ def build():
                        (0.094, 0.066, -0.038), (0.09, 0.088, -0.046)], s),
                    [0.0055, 0.006, 0.006, 0.0055, 0.005], k=0.01, joint_k=0.006, tag='head')
         # Ear canal opening.
-        P.append(ellipsoid(H(s * 0.1, 0.072, 0.015), [0.016, 0.016, 0.026], op='sub', k=0.006, tag='canal'))
+        P.append(ellipsoid(H(s * 0.1, 0.072, 0.015), [0.018, 0.016, 0.026], op='sub', k=0.006, tag='canal'))
+        # The canal itself: a narrowing tunnel running in and slightly forward, so the
+        # opening reads as a deep black hole (plates 02, 04).
+        P.append(round_cone(H(s * 0.098, 0.074, 0.013), H(s * 0.06, 0.066, 0.01), 0.011, 0.005,
+                            op='sub', k=0.004, tag='canal'))
         lm['ear_root_' + ('L' if s > 0 else 'R')] = root.tolist()
         lm['ear_tip_' + ('L' if s > 0 else 'R')] = tip.tolist()
         lm['ear_normal_' + ('L' if s > 0 else 'R')] = e.frame[2].tolist()
@@ -229,7 +257,7 @@ def build():
         i = min(np.searchsorted(cum, d, side='right') - 1, len(seg) - 1)
         return pts[i] + (pts[i + 1] - pts[i]) * ((d - cum[i]) / seg[i])
 
-    # Every tooth is the same length: a full row of even, sharp fangs top and bottom.
+    # Every tooth is the same length: a full row of even, blunt-tipped fangs top and bottom.
     for row, (ridge, n, dirz) in enumerate(((up_ridge, 8, -1.0), (lo_ridge, 7, 1.0))):
         for s in (-1, 1):
             for i in range(n):
@@ -237,8 +265,9 @@ def build():
                 p = along(ridge, t)
                 base = H(s * p[0], p[1], p[2] + dirz * 0.007)
                 ex['teeth'].append({'base': base.tolist(), 'dir': [0.0, -0.12 if row == 0 else -0.05, dirz],
-                                    'length': TOOTH_LEN, 'radius': 0.006,
-                                    'tilt': float(rng.normal(0, 0.06)), 'curve': 0.22, 'taper': 0.6})
+                                    'length': TOOTH_LEN, 'radius': 0.0068,
+                                    'tilt': float(rng.normal(0, 0.06)), 'curve': 0.18, 'taper': 0.9,
+                                    'tip': 0.3})  # blunt, worn points (plate 01), not needles
     return P, ex
 
 
@@ -274,8 +303,8 @@ def displace(p):
     fine crackle come from the skin material's bump, not from the mesh."""
     out = np.zeros(len(p))
     qa = p - E0
-    sel = np.nonzero((np.abs(qa[:, 0]) < 0.34) & (qa[:, 1] > -0.16) & (qa[:, 1] < 0.42)
-                     & (qa[:, 2] > -0.3) & (qa[:, 2] < 0.25))[0]
+    sel = np.nonzero((np.abs(qa[:, 0]) < 0.34) & (qa[:, 1] > -0.16) & (qa[:, 1] < 0.56)
+                     & (qa[:, 2] > -0.3) & (qa[:, 2] < 0.32))[0]
     if not len(sel):
         return out
     q = qa[sel]
@@ -312,7 +341,11 @@ def displace(p):
         rz = z + 0.002
         r = np.sqrt(rx * rx + rz * rz)
         m = _box(r, 0.026, 0.062, 0.007) * np.clip((0.0 - y) / 0.02, 0, 1) * np.where(rz < 0, 1.0, 0.6)
-        d += 0.0013 * m * vary * lines(r, 0.0058, 23 + s, wander=0.7, width=0.15, fold=0.4)
+        d += np.where(rz < 0, 0.0019, 0.0013) * m * vary * lines(r, 0.0058, 23 + s, wander=0.7, width=0.15, fold=0.4)
+        # Deep crease under each bag (tear trough), so the bags read in the front light.
+        bt = _box(rx * 1.2 / 0.03, -1.1, 1.3, 0.3) * (rz < 0) * np.clip((0.0 - y) / 0.02, 0, 1)
+        d -= 0.0028 * bt * np.exp(-((r - 0.036) / 0.0035) ** 2)
+        d -= 0.0022 * bt * np.exp(-((r - 0.05) / 0.0035) ** 2)
         # Crow's feet fanning out of the outer corner.
         vx = s * x - 0.084
         vz = z - 0.004
@@ -354,6 +387,19 @@ def displace(p):
         d += 0.0015 * m * vary * lines(thn * 0.07, 0.016, 30, width=0.18, fold=0.6)
         m = _box(y, 0.1, 0.3, 0.04) * np.clip((z - zc - 0.02) / 0.02, 0, 1) * np.clip((0.05 - ax) / 0.025, 0, 1)
         d += 0.001 * m * lines(y + 0.2 * ax, 0.02, 31)
+        # Ropey veins over the neck (04): noise zero-lines stretched along the neck, and the
+        # jugular, a thick vein running down and forward across each side.
+        mv = _box(y, 0.0, 0.36, 0.05) * on_neck * np.clip((z - zc + 0.075) / 0.03, 0, 1)
+        vq = np.stack([thn * 0.07, y * 0.3, (z - zc) * 0.5], 1)
+        d += 0.0016 * mv * _veins(vq, 55.0, seed=35, width=0.1) * broken(36, cut=-0.4, freq=30.0)
+        rr = np.hypot(x, z - zc)
+        for s_ in (-1, 1):
+            # path: high at the back of the side near the skull, sloping to the throat lower down
+            th_j = 1.35 - 0.75 * np.clip((y - 0.05) / 0.28, 0, 1)
+            arcd = (s_ * thn - th_j) * np.maximum(rr, 0.03)
+            wob = 0.003 * np.sin(y * 70.0 + s_) + 0.0015 * np.sin(y * 170.0)
+            vj = np.exp(-((arcd + wob) / 0.0042) ** 2) * _box(y, 0.04, 0.3, 0.04) * (s_ * x > 0)
+            d += 0.003 * mv * vj
     # Temples: a few lines, and raised veins over the temples and skull sides.
     m = _box(z, -0.02, 0.08, 0.02) * np.clip((ax - 0.072) / 0.015, 0, 1) * _box(y, -0.05, 0.06, 0.02)
     d += 0.0008 * m * lines(z + 0.3 * y, 0.008, 32)
@@ -380,5 +426,5 @@ def refine_level(V):
 
 def bounds():
     lo = H(-0.28, -0.14, -0.33)
-    hi = H(0.28, 0.40, 0.21)
+    hi = H(0.28, 0.54, 0.28)
     return lo, hi
