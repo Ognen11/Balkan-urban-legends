@@ -5,6 +5,8 @@ extends Node3D
 @export var skin_scattering := 0.20
 @export var milk_eye_emission := 0.17
 @export var scattering_distance := 9.0
+## Brightness of the strand hair (its shade comes from the mesh vertex colours).
+@export var hair_tint := 1.0
 
 var skin: StandardMaterial3D
 
@@ -35,6 +37,14 @@ func configure(model: Node3D) -> void:
 					skin.rim = 0.32
 					skin.rim_tint = 0.24
 					mesh.set_surface_override_material(index, skin)
+				"BabaRoga_Hair":
+					# the strand shade is stored in the vertex colours of the hair mesh
+					var hair := base.duplicate() as StandardMaterial3D
+					hair.vertex_color_use_as_albedo = true
+					hair.albedo_color = Color(hair_tint, hair_tint, hair_tint)
+					hair.roughness = 0.62
+					hair.cull_mode = BaseMaterial3D.CULL_DISABLED
+					mesh.set_surface_override_material(index, hair)
 				"CloudedEye", "Mouth Interior", "CreasesAndLips", "DriedLinen", "PeatWool":
 					var material := base.duplicate() as StandardMaterial3D
 					match part:

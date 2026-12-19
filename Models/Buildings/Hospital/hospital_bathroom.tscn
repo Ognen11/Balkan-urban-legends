@@ -54,7 +54,7 @@ size = Vector3(0.62, 0.012, 0.32)
 
 [sub_resource type="BoxMesh" id="Cabinet"]
 material = SubResource("Steel")
-size = Vector3(0.91, 0.67, 0.42)
+size = Vector3(0.91, 0.79, 0.42)
 
 [sub_resource type="CylinderMesh" id="Tap"]
 material = SubResource("Steel")
@@ -101,7 +101,7 @@ size = Vector3(0.48, 0.47, 0.63)
 [node name="BathroomFixtures" type="Node3D"]
 
 [node name="CeilingFixture" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.73, 1.25)
+position = Vector3(0, 2.785, 1.25)
 mesh = SubResource("LightHousing")
 
 [node name="Diffuser" type="MeshInstance3D" parent="CeilingFixture"]
@@ -119,7 +119,7 @@ shadow_enabled = true
 [node name="Washbasin" type="StaticBody3D" parent="."]
 
 [node name="Cabinet" type="MeshInstance3D" parent="Washbasin"]
-position = Vector3(0, 0.45, 0.23)
+position = Vector3(0, 0.395, 0.23)
 mesh = SubResource("Cabinet")
 
 [node name="Counter" type="MeshInstance3D" parent="Washbasin"]

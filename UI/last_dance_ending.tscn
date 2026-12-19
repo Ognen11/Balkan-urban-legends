@@ -41,10 +41,60 @@ theme_override_font_sizes/font_size = 23
 text = "Photo uploaded. Level complete."
 horizontal_alignment = 1
 
-[node name="Exit" type="Button" parent="Veil/Center/Content"]
-custom_minimum_size = Vector2(160, 44)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Exit game"
+[node name="Credits" type="Control" parent="Veil"]
+visible = false
+clip_contents = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -110.0
+mouse_filter = 2
 
-[connection signal="pressed" from="Veil/Center/Content/Exit" to="." method="_quit"]
+[node name="Scroll" type="VBoxContainer" parent="Veil/Credits"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_right = 480.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Actions" type="HBoxContainer" parent="Veil"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -92.0
+offset_right = 360.0
+offset_bottom = -40.0
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="ReturnToMenu" type="Button" parent="Veil/Actions"]
+custom_minimum_size = Vector2(230, 48)
+layout_mode = 2
+text = "Return to menu"
+
+[node name="Quit" type="Button" parent="Veil/Actions"]
+custom_minimum_size = Vector2(230, 48)
+layout_mode = 2
+text = "Quit to desktop"
+
+[node name="Hint" type="Label" parent="Veil"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -34.0
+offset_right = 360.0
+offset_bottom = -10.0
+theme_override_colors/font_color = Color(0.55, 0.5, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Veil/Actions/ReturnToMenu" to="." method="_return_to_menu"]
+[connection signal="pressed" from="Veil/Actions/Quit" to="." method="_quit"]

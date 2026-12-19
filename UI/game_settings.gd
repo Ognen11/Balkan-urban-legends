@@ -47,6 +47,9 @@ var confirm: ConfirmationDialog
 var confirmation_seconds := 0.0
 var previous_values := {}
 var listening_action := ""
+var listening_pad_action := ""
+var pause_hint: Label
+var settings_hint: Label
 var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var menu_open := false
 var _party_mute_row: HBoxContainer
@@ -156,13 +159,16 @@ func _initialize() -> void:
 		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
 		"ambience_volume":100, "monster_volume":100, "player_voice_volume":100,
-		"brightness":100, "show_fps":false, "crosshair":true, "hud":true}
+		"brightness":100, "show_fps":false, "crosshair":true, "hud":true,
+		"look_speed":150.0, "invert_look_y":false, "vibration":true, "subtitles":true, "subtitle_size":1}
 	defaults.merge(QUALITY_PRESETS[2],true)
 	defaults.quality_preset = 2
 	if int(defaults.resolution) < 0:
 		defaults.resolution = 2
 	for action in ACTIONS:
 		defaults["key_"+action] = ACTIONS[action]
+	for action in Controller.PAD_DEFAULTS:
+		defaults["pad_"+action] = Controller.PAD_DEFAULTS[action]
 	values = defaults.duplicate()
 	var config := ConfigFile.new()
 	var loaded_config := config.load(CONFIG_PATH) == OK
@@ -264,6 +270,17 @@ func _setup_audio() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not listening_pad_action.is_empty():
+		_listen_for_pad_button(event)
+		return
+	if settings_panel and settings_panel.visible and event is InputEventJoypadButton and event.pressed:
+		if event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+			var step := -1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1
+			var index := wrapi(tabs.current_tab + step, 0, category_buttons.size())
+			_select_category(index)
+			category_buttons[index].grab_focus()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not listening_action.is_empty():
 			if event.keycode != KEY_ESCAPE:
@@ -299,6 +316,38 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _listen_for_pad_button(event: InputEvent) -> void:
+	var cancel: bool = (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
+	if cancel:
+		listening_pad_action = ""
+		status.text = ""
+		_refresh_widgets()
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventJoypadButton or not event.pressed:
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		return
+	var button: int = event.button_index
+	get_viewport().set_input_as_handled()
+	if button in Controller.RESERVED_BUTTONS:
+		status.text = "Menu, View and the D-pad ← ↓ → are reserved for the pause menu, inventory, hotbar and gestures."
+		listening_pad_action = ""
+		_refresh_widgets()
+		return
+	var conflict := ""
+	for action in Controller.PAD_DEFAULTS:
+		if action != listening_pad_action and int(draft["pad_"+action]) == button:
+			conflict = action
+	if conflict.is_empty():
+		draft["pad_"+listening_pad_action] = button
+		status.text = ""
+	else:
+		status.text = "That button is already assigned to " + conflict.replace("_"," ") + "."
+	listening_pad_action = ""
+	_refresh_widgets()
+
+
 func _process(delta: float) -> void:
 	if fps_label:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
@@ -325,6 +374,7 @@ func open_pause() -> void:
 
 func resume() -> void:
 	listening_action = ""
+	listening_pad_action = ""
 	menu_open = false
 	backdrop.hide()
 	if not Party.in_game():
@@ -334,6 +384,8 @@ func resume() -> void:
 
 func _show_pause() -> void:
 	listening_action = ""
+	listening_pad_action = ""
+	pause_hint.text = Controller.pick("↑ ↓  Navigate     ENTER  Select     ESC  Resume", "D-pad  Navigate     A  Select     B  Resume")
 	settings_panel.hide()
 	pause_panel.show()
 	if _party_mute_row:
@@ -364,7 +416,9 @@ func open_settings() -> void:
 	_refresh_widgets()
 	pause_panel.hide()
 	settings_panel.show()
+	settings_hint.text = Controller.pick("↑ ↓  Navigate   ← →  Adjust   ESC  Back", "D-pad  Navigate   ← →  Adjust   LB RB  Category   B  Back")
 	(backdrop.material as ShaderMaterial).set_shader_parameter("darkness",0.96)
+	category_buttons[tabs.current_tab].grab_focus()
 
 
 func _build_menu() -> void:
@@ -443,7 +497,8 @@ func _build_menu() -> void:
 	var pause_space := Control.new()
 	pause_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	buttons.add_child(pause_space)
-	buttons.add_child(_caption("↑ ↓  Navigate     ENTER  Select     ESC  Resume"))
+	pause_hint = _caption("↑ ↓  Navigate     ENTER  Select     ESC  Resume")
+	buttons.add_child(pause_hint)
 	settings_panel = PanelContainer.new()
 	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	settings_panel.anchor_left = 0.075
@@ -512,6 +567,22 @@ func _build_menu() -> void:
 	for action in ACTIONS:
 		var button := _button(_row(controls,action.replace("_"," ").capitalize()),"",_listen.bind(action))
 		widgets["key_"+action] = button
+	var pad_gap := Control.new()
+	pad_gap.custom_minimum_size.y = 26
+	controls.add_child(pad_gap)
+	controls.add_child(_heading("Controller",32))
+	controls.add_child(_caption("Left stick moves, right stick looks. RT uses, throws and photographs. LT peeks and lowers the camcorder."))
+	_slider(controls,"Look speed (degrees per second)","look_speed",60,360,5)
+	_toggle(controls,"Invert look Y","invert_look_y")
+	_toggle(controls,"Vibration","vibration")
+	var pad_help := Label.new()
+	pad_help.text = "Select a binding, then press a controller button. Menu pauses, View opens the inventory, D-pad ← → picks a hotbar slot and D-pad ↓ gestures (hold for the second gesture)."
+	pad_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.add_child(pad_help)
+	for action in Controller.PAD_DEFAULTS:
+		var title: String = {"use_item":"Use hotbar item", "push_to_talk":"Push to talk (co-op)"}.get(action, action.replace("_"," ").capitalize())
+		var button := _button(_row(controls,title),"",_listen_pad.bind(action))
+		widgets["pad_"+action] = button
 	var audio := _tab("Audio")
 	_slider(audio,"Master volume (%)","master_volume",0,100,1)
 	_slider(audio,"Music volume (%)","music_volume",0,100,1)
@@ -523,6 +594,8 @@ func _build_menu() -> void:
 	_slider(accessibility,"Brightness (%)","brightness",60,150,5)
 	_toggle(accessibility,"Crosshair","crosshair")
 	_toggle(accessibility,"Health and inventory HUD","hud")
+	_toggle(accessibility,"Subtitles","subtitles")
+	_choice(accessibility,"Subtitle size","subtitle_size",["Small","Medium","Large"])
 	_select_category(0)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -531,9 +604,9 @@ func _build_menu() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation",14)
 	content.add_child(footer)
-	var help := _caption("↑ ↓  Navigate   ← →  Adjust   ESC  Back",16)
-	help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(help)
+	settings_hint = _caption("↑ ↓  Navigate   ← →  Adjust   ESC  Back",16)
+	settings_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(settings_hint)
 	var apply := _button(footer,"Apply and save",apply_draft)
 	apply.add_theme_stylebox_override("normal",_surface(Color("542722"),RED,14))
 	_button(footer,"Reset to defaults",func():
@@ -564,6 +637,7 @@ func _tab(title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = title
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	tabs.add_child(scroll)
 
 	var margins := MarginContainer.new()
@@ -724,13 +798,23 @@ func _refresh_widgets() -> void:
 		elif widget is CheckButton:
 			widget.set_pressed_no_signal(bool(draft[key]))
 			widget.text = "On" if bool(draft[key]) else "Off"
+		elif widget is Button and key.begins_with("pad_"):
+			widget.text = Controller.button_name(int(draft[key]))
 		elif widget is Button:
 			widget.text = OS.get_keycode_string(int(draft[key]))
 
 
 func _listen(action: String) -> void:
+	listening_pad_action = ""
 	listening_action = action
 	status.text = "Press a key for " + action.replace("_"," ") + ". Escape cancels."
+
+
+func _listen_pad(action: String) -> void:
+	listening_action = ""
+	listening_pad_action = action
+	widgets["pad_"+action].text = "…"
+	status.text = "Press a controller button for " + action.replace("_"," ") + ". Menu or Escape cancels."
 
 
 func _preset(quality: String) -> void:
@@ -745,6 +829,7 @@ func _preset(quality: String) -> void:
 
 func apply_draft() -> void:
 	listening_action = ""
+	listening_pad_action = ""
 	previous_values = values.duplicate()
 	var display_changed: bool = draft.window_mode != values.window_mode or draft.resolution != values.resolution
 	values = draft.duplicate()
@@ -861,6 +946,17 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		var key_event := InputEventKey.new()
 		key_event.physical_keycode = int(settings["key_"+action])
 		InputMap.action_add_event(action,key_event)
+	var pad_bindings := {}
+	for action in Controller.PAD_DEFAULTS:
+		pad_bindings[action] = int(settings["pad_"+action])
+	Controller.apply_pad_bindings(pad_bindings)
+	Controller.look_speed = clampf(float(settings.look_speed),60,360)
+	Controller.invert_look_y = settings.invert_look_y
+	Controller.vibration = settings.vibration
+	Subtitles.enabled = settings.subtitles
+	Subtitles.size_index = int(settings.subtitle_size)
+	if not settings.subtitles:
+		Subtitles.clear()
 	player.inventory_menu.refresh_control_hints()
 
 

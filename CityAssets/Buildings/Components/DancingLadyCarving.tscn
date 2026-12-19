@@ -15,7 +15,19 @@ emission_texture = ExtResource("1_carving")
 material = SubResource("CarvedStone")
 size = Vector2(0.6, 0.42)
 
+[sub_resource type="StandardMaterial3D" id="BackingWood"]
+albedo_color = Color(0.16, 0.1, 0.07, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BackingBoard"]
+material = SubResource("BackingWood")
+size = Vector3(0.7, 0.77, 0.52)
+
 [node name="DancingLadyCarving" type="Node3D"]
+
+[node name="Backing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.165, -0.055)
+mesh = SubResource("BackingBoard")
 
 [node name="Outside" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0, 0.21)

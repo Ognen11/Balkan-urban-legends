@@ -2,9 +2,9 @@ extends SkeletonModifier3D
 
 var creature: CharacterBody3D
 
-# Claw contact offsets from the wrist and ankle in the imported rig's rest space.
-const HAND_CONTACT := Vector3(0.0, -0.55, 0.26)
-const FOOT_CONTACT := Vector3(0.0, -0.125, 0.36)
+# Foot contact offset from the ankle in the imported rig's rest space.
+# The Drekavac walks upright, so only the feet are planted.
+const FOOT_CONTACT := Vector3(0.0, -0.34, 0.22)
 
 
 func _process_modification_with_delta(_delta: float) -> void:
@@ -17,8 +17,6 @@ func _process_modification_with_delta(_delta: float) -> void:
 		phase = animation.current_animation_position / animation.current_animation_length * TAU
 	for side in ["L", "R"]:
 		var stride := sin(phase) * (1.0 if side == "L" else -1.0)
-		if not creature.is_screaming:
-			_plant(skeleton, "UpperArm." + side, "Forearm." + side, "Hand." + side, HAND_CONTACT, maxf(0.0, stride) * 0.115)
 		_plant(skeleton, "Thigh." + side, "Shin." + side, "Foot." + side, FOOT_CONTACT, maxf(0.0, -stride) * 0.115)
 
 

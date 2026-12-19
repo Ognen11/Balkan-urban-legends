@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/dead_tree_trunk_lods_lod0.res" id="1_l2621"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/dead_tree_trunk_lods_lod1.res" id="2_4wdbo"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/dead_tree_trunk_lods_lod2.res" id="3_ooet8"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/dead_tree_trunk_lods_lod3.res" id="4_5uym5"]
+
+[node name="dead_tree_trunk_lods" type="Node3D" unique_id=1824738211]
+
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=935328695]
+mesh = ExtResource("1_l2621")
+
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=2146862337]
+mesh = ExtResource("2_4wdbo")
+
+[node name="LOD2" type="MeshInstance3D" parent="." unique_id=607006837]
+mesh = ExtResource("3_ooet8")
+
+[node name="LOD3" type="MeshInstance3D" parent="." unique_id=388725409]
+mesh = ExtResource("4_5uym5")

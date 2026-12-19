@@ -5,6 +5,7 @@ signal item_added(item_id: StringName)
 
 const CheckpointStore := preload("res://Items/checkpoint_store.gd")
 const SLOT_COUNT := 15
+const PROFILE_PATH := "user://profile.cfg"
 const HOTBAR_COUNT := 5
 const FLASHLIGHT_BAR_COUNT := 4
 const PHOTO_QUEST := &"baba_roga_photo"
@@ -285,6 +286,28 @@ func has_campaign() -> bool:
 
 func write_campaign_checkpoint() -> Error:
 	return _checkpoint_store.save_campaign(_campaign_id, _campaign_mode, _checkpoint_chapter, checkpoint)
+
+
+## Records that the campaign's ending was reached: in this campaign's save and in the player profile.
+func mark_campaign_finished() -> Error:
+	var profile := ConfigFile.new()
+	profile.load(PROFILE_PATH)
+	profile.set_value("campaign", "finished", true)
+	profile.set_value("campaign", "times_finished", int(profile.get_value("campaign", "times_finished", 0)) + 1)
+	profile.set_value("campaign", "last_finished", int(Time.get_unix_time_from_system()))
+	var result := profile.save(PROFILE_PATH)
+	if has_campaign() and not checkpoint.is_empty():
+		var saved := _checkpoint_store.save_campaign(_campaign_id, _campaign_mode, _checkpoint_chapter, checkpoint, true)
+		if saved != OK:
+			result = saved
+	if result != OK:
+		push_warning("Could not record the finished campaign (%s)." % error_string(result))
+	return result
+
+
+func campaign_finished() -> bool:
+	var profile := ConfigFile.new()
+	return profile.load(PROFILE_PATH) == OK and bool(profile.get_value("campaign", "finished", false))
 
 
 func close_campaign() -> void:

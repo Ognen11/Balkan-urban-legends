@@ -4,6 +4,8 @@ const GATE_CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const Bucket := preload("res://Models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf")
 const Barrel := preload("res://Models/polyhaven/wine_barrel_01/wine_barrel_01_1k.gltf")
 const Branches := preload("res://Models/polyhaven/dry_branches_medium_01/dry_branches_medium_01_1k.gltf")
+const Slimmer := preload("res://Models/mesh_slimmer.gd")
+const SCATTER_TRIANGLES := 5000
 
 @export_group("Atmosphere")
 @export var close_parallax_distance := 11.0
@@ -151,7 +153,9 @@ func _batch_scatter(collection: Node3D) -> void:
 		var transforms: Array = batches[key]
 		var data := MultiMesh.new()
 		data.transform_format = MultiMesh.TRANSFORM_3D
-		data.mesh = key[0]
+		# A multimesh draws every copy at the detail of its nearest one, so dense scans
+		# (the 98k-triangle boulder) are simplified to a game budget first.
+		data.mesh = Slimmer.slim(key[0], SCATTER_TRIANGLES) if Slimmer.triangles(key[0]) > SCATTER_TRIANGLES * 2 else key[0]
 		data.instance_count = transforms.size()
 		for index in transforms.size():
 			data.set_instance_transform(index, transforms[index])

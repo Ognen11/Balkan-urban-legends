@@ -4491,11 +4491,11 @@ material_override = SubResource("WardWall")
 metadata/enterable = true
 
 [node name="BathroomFixtures" parent="EmptyInterior/Level_01/Room_03" instance=ExtResource("Bathroom")]
-position = Vector3(1.94, 0.055, -3.05)
+position = Vector3(1.64, 0.055, -3.05)
 rotation = Vector3(0, 1.5707963, 0)
 
 [node name="BathroomSign" type="Node3D" parent="EmptyInterior/Level_01/Room_03"]
-position = Vector3(4.2, 2.48, -6.229)
+position = Vector3(4.2, 2.48, -5.873)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Plaque" type="MeshInstance3D" parent="EmptyInterior/Level_01/Room_03/BathroomSign"]

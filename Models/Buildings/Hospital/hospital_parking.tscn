@@ -126,8 +126,8 @@ material_override = SubResource("WhitePaint")
 mesh = SubResource("Box")
 
 [node name="InformationPost" type="MeshInstance3D" parent="."]
-position = Vector3(-3.24, 0.86, 8.29)
-scale = Vector3(0.11, 1.72, 0.11)
+position = Vector3(-3.24, 0.785, 8.29)
+scale = Vector3(0.11, 1.87, 0.11)
 material_override = SubResource("Pole")
 mesh = SubResource("Box")
 

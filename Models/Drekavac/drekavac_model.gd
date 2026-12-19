@@ -7,7 +7,7 @@ signal scream_started
 signal scream_finished
 
 @export_group("Editor preview")
-@export_enum("Crawl idle", "Four-legged walk", "Standing scream") var editor_pose := 0:
+@export_enum("Hunched idle", "Stalking walk", "Scream") var editor_pose := 0:
 	set(value):
 		editor_pose = value
 		editor_animation_time = 1.6 if value == 2 else 0.0
@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	if preview_camera:
 		_update_preview_camera()
 	if preview_status:
-		preview_status.text = "STANDING SCREAM" if is_screaming else ("FOUR-LEGGED WALK" if is_walking else "CROUCHING IDLE")
+		preview_status.text = "SCREAM" if is_screaming else ("STALKING WALK" if is_walking else "HUNCHED IDLE")
 
 
 func _physics_process(delta: float) -> void:
@@ -139,9 +139,9 @@ func _horizontal_motion(_delta: float) -> Vector3:
 func _update_collision(standing: float) -> void:
 	var collider := $BodyCollision as CollisionShape3D
 	var capsule := collider.shape as CapsuleShape3D
-	capsule.height = lerpf(1.4,2.65,standing)
+	capsule.height = lerpf(2.3,2.5,standing)
 	collider.position.y = capsule.height/2.0
-	$ScreamSound.position.y = lerpf(1.4,2.4,standing)
+	$ScreamSound.position.y = lerpf(2.2,2.35,standing)
 
 
 func scream() -> void:

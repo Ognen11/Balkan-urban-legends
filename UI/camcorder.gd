@@ -29,10 +29,8 @@ func set_active(enabled: bool) -> void:
 	if enabled:
 		normal_fov = camera.fov
 		camera.fov = normal_fov * 0.88
-		var bindings := InputMap.action_get_events("camera_mode")
-		var key := bindings[0] as InputEventKey if not bindings.is_empty() else null
-		var key_label := OS.get_keycode_string(key.physical_keycode) if key else "C"
-		controls.text = "LMB  Photograph    %s / RMB  Exit" % key_label
+		var key_label := Controller.binding_label(&"camera_mode", "C")
+		controls.text = Controller.pick("LMB  Photograph    %s / RMB  Exit" % key_label, "RT  Photograph    %s / LT  Exit" % key_label)
 	else:
 		camera.fov = normal_fov
 		if flash_tween:

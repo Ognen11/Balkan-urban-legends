@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c4pc4a1epqxie"]
+[gd_scene format=4 uid="uid://c4pc4a1epqxie"]
 
 [ext_resource type="PackedScene" uid="uid://daoerni08e7re" path="res://SerbianDancingLady3DModel.tscn" id="1_dancing_lady_character"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="2_o6ney"]
@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" path="res://Models/Buildings/LiquorStore/liquor_store.tscn" id="14_5bit3"]
 [ext_resource type="PackedScene" path="res://CityAssets/DowntownCity/Buildings/motel.tscn" id="15_81bwj"]
 [ext_resource type="PackedScene" path="res://Models/Buildings/Restaurant/restaurant.tscn" id="16_it323"]
+[ext_resource type="Texture2D" uid="uid://dghv55bvot17t" path="res://CityAssets/DowntownCity/Textures/T_RedBrick_BaseColor.png" id="22_4mr53"]
+[ext_resource type="Texture2D" uid="uid://b1123uasjowhc" path="res://CityAssets/DowntownCity/Textures/T_RedBrick_ORM.png" id="23_6a2oe"]
+[ext_resource type="Texture2D" uid="uid://cg2jpilil1023" path="res://CityAssets/DowntownCity/Textures/T_RedBrick_Normal.png" id="24_a8obs"]
 [ext_resource type="PackedScene" uid="uid://di3lh37rjule" path="res://Models/Buildings/ApartmentProps/modern_wooden_cabinet.glb" id="Cabinet"]
 [ext_resource type="PackedScene" uid="uid://brdbfpucrssbs" path="res://Models/Buildings/ApartmentProps/mid_century_lounge_chair.glb" id="Chair"]
 [ext_resource type="PackedScene" uid="uid://d1ib4vm4e0ryy" path="res://Models/Buildings/ApartmentProps/chess_set.glb" id="Chess"]
@@ -36,6 +39,12 @@
 [ext_resource type="PackedScene" path="res://CityAssets/Props/truck.tscn" id="Truck"]
 [ext_resource type="PackedScene" uid="uid://64g8rjmjufjt" path="res://Models/Buildings/ApartmentProps/television_01.glb" id="TV"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/electrical_warning_box.tscn" id="WarningBox"]
+[ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/ChurchLot.tscn" id="Town_ChurchLot"]
+[ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/DanceSquareLot.tscn" id="Town_DanceSquareLot"]
+[ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/MarketLot.tscn" id="Town_MarketLot"]
+[ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/BusStationLot.tscn" id="Town_BusStationLot"]
+[ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/RoadMarkings.tscn" id="Town_RoadMarkings"]
+[ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/StreetDetail.tscn" id="Town_StreetDetail"]
 
 [sub_resource type="Gradient" id="Gradient_ahpwy"]
 offsets = PackedFloat32Array(0.2, 1)
@@ -91,6 +100,55 @@ size = Vector3(2.42, 0.67, 0.5)
 
 [sub_resource type="BoxShape3D" id="ApartmentChairShape"]
 size = Vector3(0.83, 0.67, 0.94)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1kcky"]
+resource_name = "MI_InteriorWall"
+cull_mode = 2
+albedo_texture = ExtResource("22_4mr53")
+metallic = 1.0
+metallic_texture = ExtResource("23_6a2oe")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("23_6a2oe")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("24_a8obs")
+anisotropy_enabled = true
+ao_enabled = true
+heightmap_enabled = true
+backlight_enabled = true
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_8s6lk"]
+_surfaces = [{
+"aabb": AABB(-1, 0, -0.20000009, 2, 3.0000005, 1e-05),
+"format": 34896613377,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAACAAEABAABAAUA"),
+"name": "MI_InteriorWall",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAAAAAAAAD//1RVAAAAAAAAVFUAAAAA//8AAAAAAAAAAP//AAAAAP///v8AAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_dfhtb"]
+resource_name = "Brick_InteriorWall_3_Cube_832"
+_surfaces = [{
+"aabb": AABB(-1, 0, -0.20000009, 2, 3.0000005, 1e-05),
+"attribute_data": PackedByteArray("//////7//3//f/9//////wAAAAD/f/9/////////AAD/f/9//////wAA/3//f/9/////////AAD/f/9//////wAA////f/9//////wAAAAD/f/9//////////v//f/9/"),
+"format": 34896613439,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUA"),
+"material": SubResource("StandardMaterial3D_1kcky"),
+"name": "MI_InteriorWall",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAAAAAAA/////1RVAAD//wAAVFUAAP////8AAAAA//8AAP//AAD/////VFUAAP/////+/wAA//8AAFRVAAD///9//v//f/7//3/+//9//v//f////3////9/////f/7/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_8s6lk")
 
 [sub_resource type="StandardMaterial3D" id="HospitalSignBacking"]
 albedo_color = Color(0.073, 0.084, 0.093, 1)
@@ -225,7 +283,7 @@ radial_segments = 10
 script = ExtResource("City")
 
 [node name="CharacterBody3D" parent="." unique_id=256216931 instance=ExtResource("1_dancing_lady_character")]
-transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -62.5, 0.08, 56.986736)
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -62.5, 0.08, 34.74389)
 patrol_waypoints = PackedVector3Array(-62.5, 0, 34, -62.5, 0, 0, -62.5, 0, -64.5, 0, 0, -64.5, 43.25, 0, -64.5, 43.25, 0, 0, 0, 0, 0, 0, 0, 34, -62.5, 0, 34, -62.5, 0, 65)
 
 [node name="CharacterBody3D2" parent="." unique_id=1147698803 instance=ExtResource("2_o6ney")]
@@ -233,7 +291,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.817833, 0.98440164, 99.62
 uses_headlamp = true
 
 [node name="ElectricalWarningBox" parent="." unique_id=1012522370 instance=ExtResource("WarningBox")]
-transform = Transform3D(0.95233357, 0, -0.30505863, 0, 1, 0, 0.30505863, 0, 0.95233357, -60.92, 0, 96.82)
+transform = Transform3D(0.95233357, 0, -0.30505863, 0, 1, 0, 0.30505863, 0, 0.95233357, -57.467293, 0, 89.69481)
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=714384211]
 data_directory = "res://SerbianDancingLadyTerrainData"
@@ -665,6 +723,9 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 1.46
 [node name="Reception" parent="Hospital/Hallway/Landing_01" parent_id_path=PackedInt32Array(447844459, 979066295) index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.258, 0.056, -3.48)
 
+[node name="WestRearPartition" parent="Hospital/Hallway/Landing_09" parent_id_path=PackedInt32Array(447844459, 1447870524) index="3" unique_id=480701422]
+mesh = SubResource("ArrayMesh_dfhtb")
+
 [node name="WardBed" parent="Hospital/EmptyInterior/Level_01/Room_01" parent_id_path=PackedInt32Array(447844459, 1260686041) index="4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.33, 0.055, -3.25)
 
@@ -678,10 +739,10 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 0.055, -2.14)
 
 [node name="BathroomFixtures" parent="Hospital/EmptyInterior/Level_01/Room_03" parent_id_path=PackedInt32Array(447844459, 169337212) index="0"]
-transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 1.94, 0.055, -3.05)
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 1.64, 0.055, -3.05)
 
 [node name="BathroomSign" parent="Hospital/EmptyInterior/Level_01/Room_03" parent_id_path=PackedInt32Array(447844459, 169337212) index="1"]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.2, 2.48, -6.229)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.2, 2.48, -5.873)
 
 [node name="RaisedName" parent="Hospital/EmptyInterior/Level_01/Room_03/BathroomSign" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.026)
@@ -969,7 +1030,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 25.5, -10.66)
 transform = Transform3D(0.8910065, -0.14780484, 0.42925644, 0, 0.94551855, 0.32556814, -0.4539905, -0.29008335, 0.8424632, 0, 0, 0)
 
 [node name="RoofSign" type="Node3D" parent="Hospital" unique_id=1838192641]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.98, 0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.98, 0.215)
 
 [node name="Backing" type="MeshInstance3D" parent="Hospital/RoofSign" unique_id=248992794]
 mesh = SubResource("HospitalSignPanel")
@@ -1038,7 +1099,7 @@ transform = Transform3D(0.084, 0, 0, 0, 0.014, 0, 0, 0, 5.28, 5.2, 0.007, 5.27)
 transform = Transform3D(9.9, 0, 0, 0, 0.014, 0, 0, 0, 0.085, -6.85, 0.007, 7.91)
 
 [node name="InformationPost" parent="Hospital/Forecourt/Parking" index="15"]
-transform = Transform3D(0.11, 0, 0, 0, 1.72, 0, 0, 0, 0.11, -3.24, 0.86, 8.29)
+transform = Transform3D(0.11, 0, 0, 0, 1.87, 0, 0, 0, 0.11, -3.24, 0.785, 8.29)
 
 [node name="InformationPanel" parent="Hospital/Forecourt/Parking" index="16"]
 transform = Transform3D(2.62, 0, 0, 0, 0.74, 0, 0, 0, 0.075, -3.24, 1.85, 8.29)
@@ -1184,14 +1245,6 @@ shape = SubResource("CanopyRoofShape")
 [node name="FrontFascia" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=668465042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.36, 6.74)
 mesh = SubResource("CanopyFasciaMesh")
-
-[node name="EntranceSign" type="Label3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=1080289246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.36, 6.85)
-pixel_size = 0.0043
-modulate = Color(0.88, 0.91, 0.91, 1)
-text = "ENTRANCE"
-font_size = 60
-outline_size = 0
 
 [node name="WestFrontPost" type="MeshInstance3D" parent="Hospital/Forecourt/CoveredEntrance" unique_id=159141201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 1.69, 6.2)
@@ -1453,3 +1506,15 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -74.
 [editable path="Hospital/Forecourt/Parking"]
 [editable path="Hospital/Forecourt/Parking/Ambulance01"]
 [editable path="Hospital/Forecourt/Parking/Ambulance02"]
+
+[node name="ChurchLot" parent="." instance=ExtResource("Town_ChurchLot")]
+
+[node name="DanceSquareLot" parent="." instance=ExtResource("Town_DanceSquareLot")]
+
+[node name="MarketLot" parent="." instance=ExtResource("Town_MarketLot")]
+
+[node name="BusStationLot" parent="." instance=ExtResource("Town_BusStationLot")]
+
+[node name="RoadMarkings" parent="." instance=ExtResource("Town_RoadMarkings")]
+
+[node name="StreetDetail" parent="." instance=ExtResource("Town_StreetDetail")]

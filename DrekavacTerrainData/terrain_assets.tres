@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="14_rock_face"]
 [ext_resource type="Texture2D" uid="uid://dfrh8u5qdpjfe" path="res://Textures/leaf_scattered_gravel_diff_1k.jpg" id="17_leaf_gravel"]
 [ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="18_riverbed_dirt"]
-[ext_resource type="Texture2D" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+[ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_typt5"]
 transparency = 4

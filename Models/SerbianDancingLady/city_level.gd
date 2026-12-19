@@ -1,8 +1,10 @@
 extends Node3D
 
 const CityGreenery = preload("res://Models/SerbianDancingLady/city_greenery.gd")
+const TownAtmosphere = preload("res://Models/SerbianDancingLady/town_atmosphere.gd")
 const LastDanceEnding = preload("res://UI/last_dance_ending.tscn")
 const Apparition = preload("res://Models/SerbianDancingLady/lady_apparition.gd")
+const ChapterOpening = preload("res://Models/SerbianDancingLady/chapter_opening.gd")
 const BUILDING_BARRIER := 1 << 17
 const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
@@ -24,6 +26,7 @@ var level_finished := false
 
 
 func _ready() -> void:
+	_close_cabinet_doors()
 	var night: Environment = $WorldEnvironment.environment
 	night.adjustment_saturation = 0.92
 	night.adjustment_contrast = 1.03
@@ -78,6 +81,37 @@ func _ready() -> void:
 	add_child(greenery)
 	greenery.populate(self)
 
+	# Landmark lots are baked scenes placed in the level; keep the Lady out of their buildings.
+	for lot: Node3D in get_tree().get_nodes_in_group(&"town_landmark"):
+		if not is_ancestor_of(lot) or not lot.has_meta(&"footprint"):
+			continue
+		var rect: Rect2 = lot.get_meta(&"footprint")
+		var footprint := AABB(lot.to_global(Vector3(rect.position.x, 0.0, rect.position.y)), Vector3.ZERO)
+		footprint = footprint.expand(lot.to_global(Vector3(rect.end.x, 6.0, rect.end.y)))
+		var volume := BoxShape3D.new()
+		volume.size = footprint.size
+		var block := CollisionShape3D.new()
+		block.shape = volume
+		block.position = to_local(footprint.get_center())
+		barriers.add_child(block)
+		_block_street(footprint.grow(0.42))
+	# Street props baked into StreetDetail (bins, poles, dumped furniture): keep them off the Lady's route grid.
+	for body: StaticBody3D in get_tree().get_nodes_in_group(&"street_obstacle"):
+		if not is_ancestor_of(body):
+			continue
+		for shape: CollisionShape3D in body.get_children():
+			var size := Vector3.ONE * 0.6
+			if shape.shape is BoxShape3D:
+				size = (shape.shape as BoxShape3D).size
+			elif shape.shape is CylinderShape3D:
+				var cylinder := shape.shape as CylinderShape3D
+				size = Vector3(cylinder.radius * 2.0, cylinder.height, cylinder.radius * 2.0)
+			_block_street((shape.global_transform * AABB(-size * 0.5, size)).grow(0.3))
+	var atmosphere := TownAtmosphere.new()
+	atmosphere.name = "TownAtmosphere"
+	add_child(atmosphere)
+	atmosphere.populate(self, _player)
+
 	var lady: CharacterBody3D = $CharacterBody3D
 	var player_center := Vector2(_player.global_position.x, _player.global_position.z)
 	var spawn_direction := Vector2(lady.global_position.x, lady.global_position.z) - player_center
@@ -100,6 +134,23 @@ func _ready() -> void:
 	if _gramophone_total > 0:
 		AdventureInventory.item_added.connect(_on_objective_item_added)
 		_update_objective()
+	var opening := ChapterOpening.new()
+	opening.name = "ChapterOpening"
+	add_child(opening)
+	opening.setup(self, _player)
+
+
+func _close_cabinet_doors() -> void:
+	# The cabinet model ships with both doors swung 16 degrees open, so they cut through each other.
+	for door: Node3D in find_children("modern_wooden_cabinet_door_*", "Node3D", true, false):
+		door.basis = Basis.IDENTITY
+
+
+func building_bounds() -> Array[AABB]:
+	var bounds: Array[AABB] = []
+	for building in _buildings:
+		bounds.append(_buildings[building].grow(0.12))
+	return bounds
 
 
 func _add_party_pickups(original: Area3D, spacing: Vector3) -> void:
@@ -125,7 +176,7 @@ func _on_gramophone_broken() -> void:
 
 func _show_gramophone_progress() -> void:
 	var progress := float(_gramophones_broken) / _gramophone_total
-	_player.set_objective_text("Gramophones Broken: %d/%d" % [_gramophones_broken, _gramophone_total], progress, "Hint: Red silhouette")
+	_player.set_objective_text("Gramophones Broken: %d/%d" % [_gramophones_broken, _gramophone_total], progress, "Hint: Follow her song. Every gramophone plays it.")
 
 
 func _update_objective() -> void:

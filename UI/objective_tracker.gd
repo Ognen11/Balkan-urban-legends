@@ -3,15 +3,30 @@ extends Control
 const PROGRESS_FLASH := Color("efc58c")
 const COMPLETE_FLASH := Color("b4d2a2")
 
+const MARKER_GLOW := Color(0.95, 0.74, 0.48)
+
 @onready var _card: PanelContainer = $Card
-@onready var _caption: Label = $Card/Content/Caption
-@onready var _meter: ProgressBar = $Card/Content/Progress
-@onready var _hint: Label = $Card/Content/Hint
+@onready var _glass: ColorRect = $Card/Glass
+@onready var _marker: Panel = $Card/Margin/Content/Eyebrow/Marker
+@onready var _caption: Label = $Card/Margin/Content/Caption
+@onready var _meter: ProgressBar = $Card/Margin/Content/Progress
+@onready var _hint: Label = $Card/Margin/Content/Hint
 
 var _target_text := ""
 var _target_progress := -1.0
 var _target_hint := ""
 var _motion: Tween
+
+
+func _ready() -> void:
+	# The glass shader rounds its own corners, so it needs the card's pixel size.
+	_glass.resized.connect(func(): _glass.material.set_shader_parameter("rect_size", _glass.size))
+	var dot := StyleBoxFlat.new()
+	dot.bg_color = MARKER_GLOW
+	dot.set_corner_radius_all(3)
+	dot.shadow_color = Color(MARKER_GLOW, 0.55)
+	dot.shadow_size = 5
+	_marker.add_theme_stylebox_override(&"panel", dot)
 
 
 func present(text: String, progress: float = -1.0, hint: String = "") -> void:

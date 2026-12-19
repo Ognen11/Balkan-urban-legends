@@ -92,13 +92,13 @@ material_override = SubResource("Laminate")
 mesh = SubResource("Box")
 
 [node name="SignBack" type="MeshInstance3D" parent="."]
-position = Vector3(0.269, 1.94, 0)
+position = Vector3(0.322, 1.94, 0)
 scale = Vector3(0.039, 0.37, 1.76)
 material_override = SubResource("Plaque")
 mesh = SubResource("Box")
 
 
 [node name="ReceptionLetters" type="MeshInstance3D" parent="."]
-position = Vector3(0.24, 1.94, 0)
+position = Vector3(0.293, 1.94, 0)
 rotation_degrees = Vector3(0, -90, 0)
 mesh = SubResource("ReceptionText")
