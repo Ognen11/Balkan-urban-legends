@@ -156,12 +156,13 @@ func start_game(save_id := "") -> void:
 		_report("Could not read that local save.")
 		return
 	var next := Relay.CHAPTERS.find(save["chapter"])
-	var shared := AdventureInventory.shared_checkpoint(save["state"])
+	var state := AdventureInventory.chapter_start(save["state"])
+	var shared := AdventureInventory.shared_checkpoint(state)
 	var packet := ["start", next, shared]
 	if next < 0 or var_to_bytes(["load", next, 1, shared]).size() > Relay.MAX_START_PACKET:
 		_report("This checkpoint could not be shared with the party.")
 		return
-	_start_checkpoint = save["state"]
+	_start_checkpoint = state
 	_start_chapter = next
 	_start_save_id = save_id if save.get("mode") == "Co-op" else ""
 	starting = true

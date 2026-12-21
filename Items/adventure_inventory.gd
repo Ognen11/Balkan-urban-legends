@@ -205,7 +205,65 @@ func source_key(node: Node) -> String:
 
 
 func save_checkpoint(chapter: String = "") -> void:
-	checkpoint = {
+	# A mid-chapter checkpoint also remembers how its chapter began, because co-op always starts there.
+	var mid_chapter := _is_mid_chapter()
+	var opening: Variant = checkpoint.get("chapter_start") if mid_chapter else null
+	if not chapter.is_empty() and not mid_chapter:
+		# A new chapter has begun: the last one's checkpoint notes are no longer needed.
+		for flag: Variant in world_flags.keys():
+			if str(flag).begins_with("checkpoint/"):
+				world_flags.erase(flag)
+	checkpoint = _snapshot()
+	if opening is Dictionary:
+		checkpoint["chapter_start"] = opening
+	if chapter.is_empty() or chapter != _checkpoint_chapter:
+		return
+	var error := OK
+	if has_campaign():
+		error = write_campaign_checkpoint()
+	elif not _party_active and not mid_chapter:
+		error = _checkpoint_store.save_chapter(chapter, checkpoint)
+	if error != OK:
+		push_warning("Could not write checkpoint for %s (%s)." % [chapter, error_string(error)])
+
+
+func _is_mid_chapter() -> bool:
+	return not _checkpoint_chapter.is_empty() and world_flags.has("checkpoint/%s/anchor" % CheckpointStore.CHAPTERS.get(_checkpoint_chapter, ""))
+
+
+## A checkpoint in the middle of a chapter. A campaign writes it to disk. A level opened on its own,
+## such as from the editor, keeps it in memory so that the next launch still begins at the start.
+func save_progress(minimum_charge: float) -> void:
+	if _party_active:
+		return
+	var opening: Dictionary = checkpoint.get("chapter_start", {})
+	if opening.is_empty() and not checkpoint.is_empty():
+		opening = checkpoint.duplicate(true)
+		for index in SLOT_COUNT:
+			# Photos are only kept in the checkpoint itself.
+			if opening["slots"][index].has("photo"):
+				opening["slots"][index] = {}
+				if opening["equipped"] == index:
+					opening["equipped"] = -1
+			elif not opening["slots"][index].is_empty():
+				opening["slots"][index]["source"] = null
+	checkpoint = _snapshot()
+	checkpoint["charge"] = maxf(flashlight_charge, minimum_charge)
+	if not opening.is_empty():
+		checkpoint["chapter_start"] = opening
+	if has_campaign():
+		var error := write_campaign_checkpoint()
+		if error != OK:
+			push_warning("Could not write the mid-chapter checkpoint (%s)." % error_string(error))
+
+
+## The state a chapter began with, for play that cannot continue from the middle of one.
+func chapter_start(snapshot: Dictionary) -> Dictionary:
+	return snapshot.get("chapter_start", snapshot)
+
+
+func _snapshot() -> Dictionary:
+	return {
 		"slots": slots.duplicate(true),
 		"collected": collected.duplicate(),
 		"quests": completed_quests.duplicate(),
@@ -219,15 +277,6 @@ func save_checkpoint(chapter: String = "") -> void:
 		"drop_position": baba_roga_drop_position,
 		"world_flags": world_flags.duplicate(true),
 	}
-	if chapter.is_empty() or chapter != _checkpoint_chapter:
-		return
-	var error := OK
-	if has_campaign():
-		error = write_campaign_checkpoint()
-	elif not _party_active:
-		error = _checkpoint_store.save_chapter(chapter, checkpoint)
-	if error != OK:
-		push_warning("Could not write checkpoint for %s (%s)." % [chapter, error_string(error)])
 
 
 func restore_checkpoint() -> void:
