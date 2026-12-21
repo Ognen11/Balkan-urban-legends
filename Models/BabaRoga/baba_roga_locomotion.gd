@@ -8,8 +8,8 @@ const CLIP_SPEED := {&"Walk": 1.5, &"Run": 3.6, &"DragWalk": 1.3}
 const RUN_ABOVE := 3.2
 const WALK_BELOW := 2.8
 const JOINT_NAMES := ["Thigh_L", "Shin_L", "Foot_L", "Thigh_R", "Shin_R", "Foot_R", "Spine"]
-## Laid over the pose while she walks. The game poses these bones itself when she grabs,
-## stirs or bites, so they stay out of the animation tree.
+## Laid over the pose while she walks. The game poses these bones itself when she grabs
+## or stirs, so they stay out of the animation tree.
 const FREE_ARM := ["Neck", "Clavicle_L", "UpperArm_L", "Forearm_L", "Hand_L"]
 const STAFF_ARM := ["UpperArm_R", "Forearm_R", "Hand_R"]
 
@@ -43,7 +43,6 @@ func _ready() -> void:
 	clips.add_animation(&"Search", _clip(2.1, 0.0, 0.058, -0.08))
 	clips.add_animation(&"Attack", _clip(0.74, 0.0, 0.085, -0.16))
 	clips.add_animation(&"Door", _clip(0.85, 0.18, 0.055, -0.04))
-	clips.add_animation(&"Bite", _bite_clip())
 	var player := AnimationPlayer.new()
 	player.name = "LocomotionClips"
 	player.add_animation_library(&"", clips)
@@ -57,7 +56,7 @@ func _ready() -> void:
 			if start == end:
 				continue
 			var transition := AnimationNodeStateMachineTransition.new()
-			transition.xfade_time = 0.045 if end == &"Bite" else 0.19
+			transition.xfade_time = 0.19
 			machine.add_transition(start, end, transition)
 	graph = AnimationTree.new()
 	graph.name = "AnimationTree"
@@ -104,20 +103,6 @@ func _clip_node(clip: StringName) -> AnimationNodeAnimation:
 	return node
 
 
-func _bite_clip() -> Animation:
-	var duration := maxf(0.22, float(actor.bite_duration))
-	var clip := _clip(duration, 0.0, 0.0)
-	clip.loop_mode = Animation.LOOP_NONE
-	var track := 6
-	for key in range(clip.track_get_key_count(track) - 1, -1, -1):
-		clip.track_remove_key(track, key)
-	var rest := rig.get_bone_pose_rotation(joints[6])
-	var impact: float = actor.bite_impact_fraction
-	for frame: Vector2 in [Vector2(0, 0), Vector2(0.18, -0.18), Vector2(impact, 0.33), Vector2(0.95, 0.20)]:
-		clip.rotation_track_insert_key(track, frame.x * duration, rest * Quaternion(Vector3.RIGHT, frame.y))
-	return clip
-
-
 func _clip(duration: float, stride: float, torso_motion: float, torso_angle: float = 0.0, stumble: float = 0.0) -> Animation:
 	var clip := Animation.new()
 	clip.length = duration
@@ -161,8 +146,8 @@ func _process(delta: float) -> void:
 	graph.advance(delta * (gait_rate if walking else 1.0))
 	if walking:
 		gait_phase = playback.get_current_play_position()
-	# Her hands belong to the game while she grabs, drags or bites.
-	var hands_busy: bool = actor.state in [actor.State.ATTACK, actor.State.DRAG, actor.State.EAT,
+	# Her hands belong to the game while she grabs, drags or stirs.
+	var hands_busy: bool = actor.state in [actor.State.ATTACK, actor.State.DRAG, actor.State.POT,
 			actor.State.STIR, actor.State.BLINDED, actor.State.DEFEATED]
 	free_arm_weight = move_toward(free_arm_weight, 1.0 if walking else 0.0, delta * 5.0)
 	staff_arm_weight = move_toward(staff_arm_weight, 1.0 if walking and not hands_busy else 0.0, delta * 5.0)
@@ -180,9 +165,7 @@ func _physics_process(delta: float) -> void:
 	running = pace > (WALK_BELOW if running else RUN_ABOVE)
 	var stepping := speed > 0.16
 	var animation: StringName = &"Idle"
-	if state == actor.State.EAT:
-		animation = &"Bite"
-	elif state in [actor.State.STIR, actor.State.DEFEATED, actor.State.BLINDED]:
+	if state in [actor.State.STIR, actor.State.POT, actor.State.DEFEATED, actor.State.BLINDED]:
 		animation = &"Idle"
 	elif actor.door_pose_left > 0.0 and speed <= 0.3:
 		animation = &"Door"

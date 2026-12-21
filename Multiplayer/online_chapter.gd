@@ -110,7 +110,8 @@ func _physics_process(delta: float) -> void:
 	var avatar: Node3D = local.caretaker
 	Party.send_game("pose", [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
 		avatar.observed_crouch, avatar.hammer_equipped, avatar.headlamp_mode,
-		local.head.rotation.x, local.health > 0, local.flashlight.mode, local.is_hiding(), local.is_peeking()], 1)
+		local.head.rotation.x, local.health > 0, local.flashlight.mode,
+		local.is_hiding() or is_instance_valid(local.pot_cutscene), local.is_peeking()], 1)
 	if Party.is_leader():
 		if is_instance_valid(monster):
 			Party.send_game("world", [monster.global_transform, monster.visible, _monster_animation()], 1)
@@ -183,6 +184,9 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 				"grab":
 					if is_instance_valid(monster):
 						local.begin_capture(monster)
+				"pot":
+					if is_instance_valid(monster) and is_instance_valid(local.captor):
+						monster.play_pot_cutscene(local)
 				"release":
 					local.global_transform = payload[1]
 					local.end_capture()

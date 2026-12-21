@@ -45,6 +45,7 @@ var peek_held := false
 var peek_amount := 0.0
 var peek_exposed := false
 var captor: Node3D
+var pot_cutscene: Node3D
 var struggle_progress := 0.0
 var struggle_time := 0.0
 var struggle_drain_delay := 0.0
@@ -906,7 +907,17 @@ func escape_capture(from: Node3D) -> void:
 	get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, camera.global_position, &"SFX", -9.0, 6.0, 1.23)
 
 
+## Baba Roga's cutscene has the screen from here until it is stopped or the level reloads.
+func begin_pot_cutscene(cutscene: Node3D) -> void:
+	pot_cutscene = cutscene
+	struggle_hud.hide()
+	capture_scream.stop()
+
+
 func end_capture() -> void:
+	if is_instance_valid(pot_cutscene):
+		pot_cutscene.stop()
+	pot_cutscene = null
 	if online_replica:
 		Party.send_game("battle", [party_member_id, ["release", global_transform]])
 	if is_instance_valid(dragging_captor):
@@ -987,7 +998,7 @@ func _update_roof_fall(delta: float) -> void:
 		finish_capture("The Serbian Dancing Lady threw you from the hospital.")
 
 
-func finish_capture(message := "Baba Roga ate you.") -> void:
+func finish_capture(message: String) -> void:
 	if capture_committed or health <= 0:
 		return
 	capture_committed = true
@@ -1023,7 +1034,7 @@ func _refresh_mental_health_blur() -> void:
 
 
 func _update_mental_health_damage(delta: float) -> void:
-	if mental_health > 0.0 or health <= 0:
+	if mental_health > 0.0 or health <= 0 or is_instance_valid(pot_cutscene):
 		return
 	mental_health_damage_time += delta
 	if mental_health_damage_time >= 1.0:
