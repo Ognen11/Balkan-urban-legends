@@ -378,6 +378,7 @@ if STAGE in ('all', 'rig'):
     if STAGE == 'rig':
         bpy.ops.wm.open_mainfile(filepath=GAME_BLEND)
         sc = bpy.context.scene
+        sc.render.fps = FPS   # the saved file has its own rate, which would stretch the clips
         # Re-running the rig stage: drop the previous rig, skinning and clips first.
         for o in list(bpy.data.objects):
             if o.type == 'MESH':
