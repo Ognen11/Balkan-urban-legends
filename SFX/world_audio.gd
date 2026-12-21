@@ -214,7 +214,7 @@ func _update_monster_voice(delta: float) -> void:
 	signature_left = maxf(0.0, signature_left - delta)
 	if signature_left > 0.0 or listener.global_position.distance_squared_to(witch.global_position) > signature_distance * signature_distance:
 		return
-	if witch.state in [witch.State.BLINDED, witch.State.EAT, witch.State.DRAG, witch.State.ATTACK, witch.State.STIR]:
+	if witch.state in [witch.State.BLINDED, witch.State.POT, witch.State.DRAG, witch.State.ATTACK, witch.State.STIR]:
 		return
 	signature_left = randf_range(signature_delay_min, signature_delay_max)
 	play_effect_at(&"humming", witch.global_position + Vector3.UP * 1.52, &"Voice/Monster", signature_volume, signature_distance)
@@ -452,7 +452,7 @@ func _update_staff_taps(delta: float) -> void:
 	staff_tap_left -= delta
 	if staff_tap_left > 0.0 or not witch.is_on_floor() or not witch.is_in_group("baba_roga") or bite_muted:
 		return
-	if witch.state in [witch.State.SNEAK, witch.State.CHASE, witch.State.ATTACK, witch.State.DRAG, witch.State.EAT, witch.State.FLEE]:
+	if witch.state in [witch.State.SNEAK, witch.State.CHASE, witch.State.ATTACK, witch.State.DRAG, witch.State.POT, witch.State.FLEE]:
 		return
 	var speed := witch.velocity.slide(Vector3.UP).length()
 	if speed < 0.55 or listener.global_position.distance_squared_to(witch.global_position) > STAFF_REACH * STAFF_REACH:

@@ -46,6 +46,9 @@ func _run() -> void:
 	_check(not player.is_crouching, "Clear ceiling permits standing")
 	_check((player.camera.cull_mask & player.caretaker.skeleton.get_node("Body").layers) == 0, "First-person body layer")
 	await _hammer_hit(player)
+	_check(lady._skeleton.find_bone(&"Hand.L") >= 0 and lady._skeleton.find_bone(&"Hand.R") >= 0,
+		"Roof throw can ride the Lady's hands")
+	_check(absf(lady.animation_player.get_animation(&"RoofThrow").length - 4.2) < 0.05, "Cinematic RoofThrow clip")
 	lady._begin_roof_capture()
 	lady.set_physics_process(true)
 	await _ticks(24)

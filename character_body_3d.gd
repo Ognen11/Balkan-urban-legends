@@ -45,6 +45,7 @@ var peek_held := false
 var peek_amount := 0.0
 var peek_exposed := false
 var captor: Node3D
+var pot_cutscene: Node3D
 var struggle_progress := 0.0
 var struggle_time := 0.0
 var struggle_drain_delay := 0.0
@@ -907,7 +908,17 @@ func escape_capture(from: Node3D) -> void:
 	get_tree().call_group("world_audio", "play_at", CAPTOR_BREATH, camera.global_position, &"SFX", -9.0, 6.0, 1.23)
 
 
+## Baba Roga's cutscene has the screen from here until it is stopped or the level reloads.
+func begin_pot_cutscene(cutscene: Node3D) -> void:
+	pot_cutscene = cutscene
+	struggle_hud.hide()
+	capture_scream.stop()
+
+
 func end_capture() -> void:
+	if is_instance_valid(pot_cutscene):
+		pot_cutscene.stop()
+	pot_cutscene = null
 	if online_replica:
 		Party.send_game("battle", [party_member_id, ["release", global_transform]])
 	if is_instance_valid(dragging_captor):
@@ -958,14 +969,14 @@ func cut_to_bite_impact(play_player_scream := true) -> void:
 	capture_scream.play()
 
 
-func aim_roof_camera(focus: Vector3, zoom: float) -> void:
+func aim_roof_camera(focus: Vector3, zoom: float, roll := 0.0, fov_offset := 0.0) -> void:
 	var aim := camera.global_position.direction_to(focus)
 	if not aim.is_zero_approx():
 		if aim.slide(Vector3.UP).length_squared() > 0.000001:
 			rotation.y = atan2(-aim.x, -aim.z)
 		head.rotation = Vector3(asin(clampf(aim.y, -1.0, 1.0)), 0.0, 0.0)
-	camera.rotation.z = 0.0
-	camera.fov = maxf(25.0, captured_fov - zoom * 9.0)
+	camera.rotation.z = roll
+	camera.fov = clampf(captured_fov - zoom * 9.0 + fov_offset, 25.0, 110.0)
 	capture_light.light_energy = lerpf(0.65, 1.25, zoom)
 
 
@@ -973,7 +984,7 @@ func launch_roof_fall(direction: Vector3, focus: Callable) -> void:
 	_roof_fall = true
 	_roof_fall_time = 0.0
 	_roof_focus = focus
-	velocity = direction * 5.7 + Vector3.UP * 3.6
+	velocity = direction * 6.2 + Vector3.UP * 3.4
 
 
 func _update_roof_fall(delta: float) -> void:
@@ -981,14 +992,21 @@ func _update_roof_fall(delta: float) -> void:
 	velocity.y -= gravity * delta
 	move_and_slide()
 	if _roof_focus.is_valid():
-		aim_roof_camera(_roof_focus.call(), 1.0 - smoothstep(0.0, 0.45, _roof_fall_time))
+		# Keep her in frame as she leans over the ledge: the shove's roll and FOV punch settle,
+		# then the fall starts to tumble and the view stretches wide.
+		var t := _roof_fall_time
+		var kick := 1.0 - smoothstep(0.0, 0.55, t)
+		var tumble := sin(t * 2.6) * 0.38 * smoothstep(0.3, 1.4, t)
+		var shake := sin(t * 47.0) * 0.025 * kick
+		aim_roof_camera(_roof_focus.call(), 1.0 - smoothstep(0.0, 0.45, t), 0.13 * kick + tumble + shake,
+			15.0 * kick + 18.0 * smoothstep(0.5, 2.2, t))
 	if (is_on_floor() and _roof_fall_time > 0.35) or _roof_fall_time > 7.0:
 		_roof_fall = false
 		_roof_focus = Callable()
 		finish_capture("The Serbian Dancing Lady threw you from the hospital.")
 
 
-func finish_capture(message := "Baba Roga ate you.") -> void:
+func finish_capture(message: String) -> void:
 	if capture_committed or health <= 0:
 		return
 	capture_committed = true
@@ -1024,7 +1042,7 @@ func _refresh_mental_health_blur() -> void:
 
 
 func _update_mental_health_damage(delta: float) -> void:
-	if mental_health > 0.0 or health <= 0:
+	if mental_health > 0.0 or health <= 0 or is_instance_valid(pot_cutscene):
 		return
 	mental_health_damage_time += delta
 	if mental_health_damage_time >= 1.0:

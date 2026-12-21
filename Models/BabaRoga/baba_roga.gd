@@ -5,6 +5,7 @@ const Flashlight := preload("res://Models/Flashlight/flashlight.gd")
 const EyeDrop := preload("res://Items/baba_roga_eye.tscn")
 const EyeModel := preload("res://Items/baba_roga_eye_model.tscn")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
+const PotCutscene := preload("res://Models/BabaRoga/pot_cutscene.gd")
 const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
 const StepUp := preload("res://Models/step_up.gd")
 const SNEAK_CUE := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
@@ -29,13 +30,14 @@ const FLEE_DURATION := 3.6
 const EYE_FLIGHT_TIME := 0.95
 const CAULDRON_INTERVAL := 60.0
 const STIR_DURATION := 12.0
+const STIR_TURN := 1.0 / 0.65
 const LADLE_GRIP_DISTANCE := 0.88
 const BEDROOM_STAIR := [
 	Vector3(12.74, 0.75, 1.08), Vector3(12.74, 0.75, -0.55),
 	Vector3(7.82, 4.75, -0.55), Vector3(7.82, 4.75, 0.94),
 ]
 const STIR_PALM_OFFSET := Vector3(0.0, 0.067, 0.0)
-enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, EAT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR, SNEAK }
+enum State { PATROL, INVESTIGATE, HUNT, CHASE, SEARCH, ATTACK, FLEE, COOLDOWN, DRAG, POT, BLINDED, DEFEATED, CHECK_CAULDRON, STIR, SNEAK }
 var state := State.PATROL
 var scream_timer := Timer.new()
 var flee_time := 0.0
@@ -50,7 +52,6 @@ var flee_direction := Vector3.FORWARD
 # The model's default pose already adds 25 degrees of forward chest pitch.
 ## Extra forward bend added to the chest on top of the model's rest pose (the 2026-12 model is already hunched in its rest pose).
 @export_range(0.0, 60.0, 0.5, "radians_as_degrees") var crouch_angle := deg_to_rad(37.0)
-const BITE_OPEN_ANGLE := 0.82
 const STEP_HEIGHT := 0.45
 var _steps := StepUp.new()
 
@@ -87,13 +88,6 @@ var potion_stagger_left := 0.0
 @export var escape_recoil_time := 0.26
 var escape_recoil_left := 0.0
 
-@export_group("Bite")
-## Ratio through the sequence at which the attack hits and the screen cuts to black.
-@export_range(0.25, 0.85) var bite_impact_fraction := 0.55
-@export var bite_duration := 0.63
-@export var bite_pitch := 0.76
-var bite_has_hit := false
-
 @export_group("Creature Presence")
 @export var hunt_speed := 2.6
 @export var idle_head_tilt := 0.17
@@ -119,7 +113,7 @@ var presence_clock := 0.0
 var target: Player
 var retarget_time := 0.0
 var grab_time := 0.0
-var eat_time := 0.0
+var pot_time_left := 0.0
 var drag_route: Array[Marker3D] = []
 var drag_waypoint := -1
 var drag_trail := PackedVector3Array()
@@ -269,7 +263,7 @@ func _update_activity() -> void:
 
 
 func hear_noise(origin: Vector3, radius: float) -> void:
-	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.EAT, State.FLEE, State.ATTACK, State.COOLDOWN, State.CHECK_CAULDRON, State.STIR]:
+	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.POT, State.FLEE, State.ATTACK, State.COOLDOWN, State.CHECK_CAULDRON, State.STIR]:
 		return
 	radius = minf(radius, hearing_range)
 	if global_position.distance_squared_to(origin) > radius * radius:
@@ -282,7 +276,7 @@ func hear_noise(origin: Vector3, radius: float) -> void:
 
 
 func hear_voice(origin: Vector3, radius: float) -> void:
-	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.EAT, State.FLEE, State.ATTACK, State.CHASE, State.COOLDOWN, State.CHECK_CAULDRON, State.STIR]:
+	if state in [State.BLINDED, State.DEFEATED, State.DRAG, State.POT, State.FLEE, State.ATTACK, State.CHASE, State.COOLDOWN, State.CHECK_CAULDRON, State.STIR]:
 		return
 	radius = minf(radius, hearing_range)
 	if global_position.distance_squared_to(origin) > radius * radius:
@@ -311,9 +305,9 @@ func notice_house_entry(origin: Vector3) -> void:
 
 
 func apply_blinding_despair(dose: float = 1.0) -> bool:
-	if AdventureInventory.baba_roga_blinded or state in [State.DEFEATED, State.CHECK_CAULDRON, State.STIR] or (state == State.EAT and bite_has_hit):
+	if AdventureInventory.baba_roga_blinded or state in [State.DEFEATED, State.CHECK_CAULDRON, State.STIR, State.POT]:
 		return false
-	if state == State.DRAG or state == State.EAT:
+	if state == State.DRAG:
 		_release_player()
 	leaving_cauldron = false
 	var first_hit := state != State.BLINDED
@@ -374,7 +368,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			flashlight_exposure = move_toward(flashlight_exposure, 0.0, delta * 2.0)
 		return
-	if state == State.DRAG or state == State.EAT:
+	if state == State.DRAG or state == State.POT:
 		_update_capture(delta)
 		return
 	grab_cooldown = maxf(0.0, grab_cooldown - delta)
@@ -647,7 +641,7 @@ func _stir_cauldron(delta: float) -> void:
 	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, crouch_angle + 0.12) * chest_rest, blend)
 	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, 0.32) * head_rest, blend)
 
-	var angle := stir_time * TAU * 0.65
+	var angle := stir_time * TAU / STIR_TURN
 	var tip := cauldron.stir_point(angle)
 	var forward := global_basis.z.normalized()
 	var side := global_basis.x.normalized()
@@ -1163,8 +1157,8 @@ func _update_capture(delta: float) -> void:
 	if not is_instance_valid(target) or target.health == 0:
 		_release_player()
 		return
-	if state == State.EAT:
-		_eat_player(delta)
+	if state == State.POT:
+		_finish_in_pot(delta)
 		return
 	if target.update_struggle(delta):
 		var stun: float = target.capture_escape_stun
@@ -1175,10 +1169,7 @@ func _update_capture(delta: float) -> void:
 		grab_cooldown = maxf(grab_cooldown, stun)
 		return
 	if target.struggle_expired:
-		state = State.EAT
-		eat_time = 0.0
-		bite_has_hit = false
-		get_tree().call_group("world_audio", "play_effect_at", &"rasp", _head_position(), &"Voice/Monster", -10.0, 12.0)
+		_throw_in_pot()
 		return
 	var arm_pose := grab_arm_rest * Quaternion(Vector3.RIGHT, deg_to_rad(-68.0))
 	skeleton.set_bone_pose_rotation(grab_arm, skeleton.get_bone_pose_rotation(grab_arm).slerp(arm_pose, minf(delta * 9.0, 1.0)))
@@ -1236,27 +1227,41 @@ func _update_drag_trail() -> void:
 		remaining -= segment
 
 
-func _eat_player(delta: float) -> void:
-	eat_time += delta
-	var phase := clampf(eat_time / maxf(0.22, bite_duration), 0.0, 1.0)
-	var lunge := smoothstep(0.18, bite_impact_fraction, phase)
-	_move_body(Vector3.ZERO, delta)
-	_face_toward(target.global_position, delta)
-	var anticipation := smoothstep(0.0, 0.16, phase) * (1.0 - lunge)
-	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, crouch_angle - anticipation * 0.19 + lunge * bite_pitch) * chest_rest, 0.74)
-	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, lunge * 0.48 - anticipation * 0.22) * Quaternion(Vector3.BACK, -0.18 * anticipation) * head_rest, 0.85)
-	var open := smoothstep(0.04, 0.29, phase) * (1.0 - smoothstep(bite_impact_fraction - 0.06, bite_impact_fraction, phase))
-	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest * Quaternion(Vector3.RIGHT, BITE_OPEN_ANGLE * open))
-	var mouth := skeleton.to_global(skeleton.get_bone_global_pose(jaw_bone).origin)
-	if not bite_has_hit:
-		target.follow_bite_capture(dragged_feet, mouth, lunge, delta)
-		if phase >= bite_impact_fraction:
-			bite_has_hit = true
-			get_tree().call_group("world_audio", "play_effect_at", &"crunch", mouth, &"Voice/Monster", -5.0, 12.0)
-			get_tree().call_group("world_audio", "play_effect_at", &"crack", mouth, &"SFX", -6.0, 10.0)
-			target.cut_to_bite_impact()
-	if phase >= 1.0:
-		target.finish_capture()
+## The player is lost. Whoever was caught watches it from the hidden cameras; for everyone else she
+## is down at her cauldron until it is over.
+func _throw_in_pot() -> void:
+	state = State.POT
+	pot_time_left = PotCutscene.LENGTH
+	stir_time = 0.0
+	skeleton.set_bone_pose_rotation(grab_arm, grab_arm_rest)
+	velocity = Vector3.ZERO
+	global_position = cauldron_spot.global_position
+	reset_physics_interpolation()
+	if target.online_replica:
+		# Leave room for the message to arrive, so her friend sees the whole scene.
+		pot_time_left += 0.6
+		target.hide()
+		Party.send_game("battle", [target.party_member_id, ["pot"]])
+	else:
+		play_pot_cutscene(target)
+		target.pot_cutscene.skipped.connect(func(): pot_time_left = 0.0)
+
+
+func play_pot_cutscene(player: Player) -> void:
+	var cutscene := PotCutscene.new()
+	get_tree().current_scene.add_child(cutscene)
+	player.begin_pot_cutscene(cutscene)
+	cutscene.play(player, cauldron, self)
+
+
+func _finish_in_pot(delta: float) -> void:
+	pot_time_left -= delta
+	# Keep her on the same turn of the ladle instead of walking off when a normal stir would end.
+	if stir_time > 2.0:
+		stir_time -= STIR_TURN
+	_stir_cauldron(delta)
+	if pot_time_left <= 0.0:
+		target.finish_capture("Baba Roga threw you in her pot.")
 
 
 func _head_position() -> Vector3:
@@ -1273,6 +1278,9 @@ func _release_player() -> void:
 	if is_instance_valid(target):
 		remove_collision_exception_with(target)
 		target.end_capture()
+		target.show()
+	if state == State.POT:
+		_stop_stirring()
 	drag_trail.clear()
 	drag_route.clear()
 	skeleton.set_bone_pose_rotation(grab_arm, grab_arm_rest)
@@ -1390,7 +1398,7 @@ func _bedroom_stair_target(goal: Vector3) -> Vector3:
 
 
 func _movement_speed() -> float:
-	if state == State.DRAG or state == State.EAT:
+	if state == State.DRAG or state == State.POT:
 		return DRAG_SPEED
 	var speed := _current_chase_speed() if state == State.CHASE else patrol_speed
 	if state == State.ATTACK:
