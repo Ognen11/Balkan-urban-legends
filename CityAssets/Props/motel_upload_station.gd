@@ -64,6 +64,7 @@ func _upload(player: CharacterBody3D) -> void:
 		_status.text = "READY TO UPLOAD"
 		return
 	_step = Step.COMPLETE
+	Party.share_progress("last_dance")
 	_city.finish_last_dance()
 
 

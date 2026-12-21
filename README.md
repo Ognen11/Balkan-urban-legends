@@ -87,6 +87,14 @@ The forest campsite has a restored stone church and two ruined houses. The build
 - Updated the forest floor and vegetation, added matching normal maps, and improved candle, lantern, and flashlight lighting. Ultra keeps full resolution textures with lighter fog and shadow processing.
 - An abandoned palace stands in the forest north-east of the campsite, reached by an overgrown path. Solve the guardian puzzle inside to reach the hidden vault and the **Blood of a Dead Drekavac**. See [Drekavac palace ruins](#drekavac-palace-ruins--2026-12-12) below.
 
+## Flip phone
+
+Objectives live on the phone instead of in a corner of the screen. **Tasks** shows the current task and everything finished. In co-op, what one player finds or solves moves the tasks on for everyone.
+
+**Calls** connects two players at any distance, with the voice at full volume. A call needs at least 50 sanity and costs the caller 30, and the chapter's monster sets off for the spot the caller dialed from. Hold push to talk to speak. Folding the phone hangs up.
+
+Calls and shared tasks pass through the party relay, so a hosted relay must run the same version as the players. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`, and the sounds by `make_sounds.py` beside it.
+
 ## Working on different levels
 
 Clone the repository once and use that same folder for future updates. Before starting work, save your scenes and run `git pull --ff-only origin main` on your local `main`. Git applies the differences since your last update, including added or deleted assets. Godot imports changed assets when it opens the project.
@@ -112,6 +120,7 @@ GitHub Actions refreshes the list below after pushes to main. Each entry links t
 | E | Interact with the aimed item or door, or enter or leave a hiding spot |
 | Left Ctrl | Crouch |
 | H | Whistle |
+| T | Take out or fold the flip phone. Look down, or slowly to the left, to read it, then move the mouse and click. On a controller, tap push to talk |
 | G | Hold your breath underwater |
 | M | Open or close the world map once you have it |
 | C | Toggle the camcorder |

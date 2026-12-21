@@ -11,6 +11,13 @@ func _ready() -> void:
 	super._ready()
 
 
+func _set_collected(value: bool) -> void:
+	super._set_collected(value)
+	if value and Party.in_game():
+		PalaceState.set_flag("blood_taken")
+		get_tree().call_group(&"palace_quest", &"refresh")
+
+
 func collect(player: CharacterBody3D) -> bool:
 	# never hand out a second vial, even if the scene was reloaded around a saved inventory
 	if AdventureInventory.find(PalaceState.BLOOD_ITEM) != -1 or PalaceState.get_flag("blood_taken"):

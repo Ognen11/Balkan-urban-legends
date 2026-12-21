@@ -60,6 +60,7 @@ func _on_guardian_pressed(guardian: Node) -> void:
 func _complete(player: Node) -> void:
 	is_solved = true
 	PalaceState.set_flag("guardians_solved")
+	Party.share_progress("palace", [str(get_tree().current_scene.get_path_to(self))])
 	await get_tree().create_timer(1.3, false).timeout
 	var origin := sound_origin.global_position if sound_origin else global_position
 	get_tree().call_group("world_audio", "play_at", UNLOCKED, origin, &"SFX", -2.0, 70.0)
@@ -72,6 +73,17 @@ func _complete(player: Node) -> void:
 	if secret_shelf:
 		secret_shelf.open(true)
 	PalaceState.save_progress()
+
+
+## A friend solved it. Usually this side has seen the same presses and is solved already.
+func apply_party_use() -> void:
+	if is_solved:
+		return
+	progress = order.size()
+	for guardian in guardians:
+		if not guardian.is_pressed:
+			guardian.press_in()
+	_complete(get_tree().get_first_node_in_group("player"))
 
 
 func _reset_sequence(player: Node) -> void:

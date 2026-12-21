@@ -73,6 +73,24 @@ func run() -> void:
 	var out_of_range := await _packet(third, "voice", 150)
 	_check(out_of_range.is_empty(), "distant listener receives no voice packets")
 	await _check_calls(online, spawn, distant, pcm)
+	# A guest's photograph counts for everyone.
+	var picture := Image.create(700, 380, false, Image.FORMAT_RGB8)
+	for x in 700:
+		for y in 380:
+			picture.set_pixel(x, y, Color(randf(), randf() * 0.5, 0.1))
+	picture.resize(400, 217)
+	var jpeg := picture.save_jpg_to_buffer(0.7)
+	var chunks := ceili(jpeg.size() / float(party.PHOTO_CHUNK))
+	_check(chunks <= party.MAX_PHOTO_CHUNKS, "even a noisy photo fits (%d parts)" % chunks)
+	for index in chunks:
+		Relay.send(first, 1, ["progress", party.epoch, ["photo", "baba_roga", index, chunks,
+			jpeg.slice(index * party.PHOTO_CHUNK, (index + 1) * party.PHOTO_CHUNK)]])
+	var inventory := root.get_node("AdventureInventory")
+	var tasks: Control = online.local.held_phone.screen
+	await _wait(func(): return inventory.quest_complete(&"baba_roga_photo"))
+	_check(inventory.photo_texture() != null, "a guest's photo reaches the host")
+	await _wait(func(): return tasks.task_text.begins_with("Offerings found: 1/4") or tasks.finished.size() > 0)
+	_check(inventory.SCROLL_QUESTS[&"baba_roga_photo"] in tasks.finished, "and the task is crossed off on the host's phone")
 	online.monster._start_patrol()
 	online.monster.hear_voice(online.monster.global_position + Vector3.RIGHT, 15.0)
 	_check(online.monster.pending_voice, "Baba Roga reacts to speech within hearing range")

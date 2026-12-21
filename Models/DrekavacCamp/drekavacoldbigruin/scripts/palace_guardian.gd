@@ -37,7 +37,14 @@ func interaction_prompt(key_label: String) -> String:
 func interact(_player: CharacterBody3D) -> void:
 	if is_pressed or _busy:
 		return
+	Party.share_progress("palace", [str(get_tree().current_scene.get_path_to(self))])
 	pressed.emit(self)
+
+
+## A friend pressed it.
+func apply_party_use() -> void:
+	if not is_pressed and not _busy:
+		pressed.emit(self)
 
 
 func press_in(animated := true) -> void:

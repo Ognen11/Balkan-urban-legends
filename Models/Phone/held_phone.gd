@@ -35,6 +35,7 @@ const GLANCE_MAX := deg_to_rad(42.0)
 ## Turning faster than this (radians per second) is a real turn, not a glance at the phone.
 const GLANCE_TURN_LIMIT := 2.2
 const EDGE_RESISTANCE := 45.0
+const BACKLIGHT := 2.1
 const ELBOW := Vector3(-0.34, -0.58, -0.10)
 # Little, ring, middle, index, thumb: fingers wrap the back and right edge, the thumb rests on the keys.
 const GRIP := [Vector3(0.20, 1.30, 0.80), Vector3(0.14, 1.30, 0.80), Vector3(0.12, 1.28, 0.80), Vector3(0.10, 1.25, 0.75), Vector3(0.25, 0.40, 0.35)]
@@ -71,6 +72,7 @@ var _sleeve: MeshInstance3D
 var _glow: OmniLight3D
 var _sound: AudioStreamPlayer
 var _toast: Label
+var _crosshair: CanvasItem
 var _toast_motion: Tween
 
 
@@ -100,6 +102,8 @@ func _ready() -> void:
 			var display := StandardMaterial3D.new()
 			display.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			display.albedo_texture = _view.get_texture()
+			# The levels' night tone mapping darkens it, so a backlight has to be brighter than white.
+			display.albedo_color = Color(BACKLIGHT, BACKLIGHT, BACKLIGHT)
 			part.material_override = display
 	_player = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	_player.play(&"FlipClose")
@@ -124,6 +128,7 @@ func _ready() -> void:
 	_sound.bus = &"SFX"
 	_sound.volume_db = -9.0
 	add_child(_sound)
+	_crosshair = owner.get_node("HealthHUD/Crosshair")
 	_build_toast()
 	screen.close_requested.connect(put_away)
 	screen.key_clicked.connect(_on_key_clicked)
@@ -395,6 +400,7 @@ func _zoom_view() -> void:
 	else:
 		camera.fov = _base_fov
 	_last_fov = camera.fov
+	_crosshair.modulate.a = 1.0 - reading
 
 
 func _restore_view() -> void:
@@ -402,6 +408,7 @@ func _restore_view() -> void:
 		owner.camera.fov = _base_fov
 	_last_fov = -1.0
 	reading = 0.0
+	_crosshair.modulate.a = 1.0
 
 
 func _pose(delta: float) -> void:

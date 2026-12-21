@@ -206,6 +206,7 @@ func refresh_control_hints() -> void:
 		owner.control_key_label(&"interact", "E"), move, owner.control_key_label(&"jump", "Space"),
 		owner.control_key_label(&"crouch", "Ctrl"),
 	]
+	control_hints.text += "\n%s - Phone" % ("Tap " + Controller.binding_label(&"push_to_talk", "D-pad ↑") if Controller.using_gamepad else owner.control_key_label(&"phone", "T"))
 	if Controller.using_gamepad:
 		control_hints.text += "\nD-pad ← → - Hotbar\n%s - Use item\nView - Inventory" % owner.control_key_label(&"use_item", "RB")
 

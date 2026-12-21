@@ -17,6 +17,7 @@ var _cross_found := false
 
 
 func _ready() -> void:
+	add_to_group(&"shared_objectives")
 	_scream.finished.connect(_start_objectives)
 	_entrance.body_entered.connect(_on_camp_entered)
 	AdventureInventory.item_added.connect(_on_item_added)
@@ -43,7 +44,17 @@ func _on_camp_entered(body: Node3D) -> void:
 	if body != _player or _camp_entered:
 		return
 	_camp_entered = true
+	Party.share_progress("camp")
 	_update_objective()
+
+
+## A friend reached the camp, or picked up something every player was looking for.
+func on_party_progress(camp_reached := false) -> void:
+	_camp_entered = _camp_entered or camp_reached
+	_map_found = _map_found or _map.collected
+	_cross_found = _cross_found or _cross.collected
+	if not get_tree().get_nodes_in_group(&"palace_quest").any(func(quest: Node): return quest.is_active()):
+		_update_objective()
 
 
 func _on_item_added(item: StringName) -> void:

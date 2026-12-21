@@ -35,6 +35,7 @@ func interact(player: CharacterBody3D) -> void:
 	if is_open:
 		return
 	_set_open(true)
+	Party.share_progress("palace", [str(get_tree().current_scene.get_path_to(self))])
 	get_tree().call_group("world_audio", "play_at", SLIDE, global_position, &"SFX", -8.0, 10.0)
 	if is_correct:
 		PalaceState.set_flag("compartment_open")
@@ -44,6 +45,17 @@ func interact(player: CharacterBody3D) -> void:
 		await get_tree().create_timer(0.45, false).timeout
 		get_tree().call_group("world_audio", "play_at", CLINK, global_position, &"SFX", -14.0, 8.0)
 		player.show_interaction_message(decoy_message)
+
+
+## A friend searched it.
+func apply_party_use() -> void:
+	if is_open:
+		return
+	_set_open(true)
+	get_tree().call_group("world_audio", "play_at", SLIDE, global_position, &"SFX", -8.0, 10.0)
+	if is_correct:
+		PalaceState.set_flag("compartment_open")
+		get_tree().call_group("palace_quest", "on_compartment_opened")
 
 
 func _set_open(animated: bool) -> void:

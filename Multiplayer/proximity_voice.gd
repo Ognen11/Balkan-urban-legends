@@ -120,6 +120,7 @@ func _call_player() -> AudioStreamPlayer:
 		_call = AudioStreamPlayer.new()
 		_call.stream = _generator()
 		_call.bus = CALL_BUS
+		_call.volume_db = 6.0  # the phone filter takes about this much away
 		add_child(_call)
 		_call.play()
 	return _call

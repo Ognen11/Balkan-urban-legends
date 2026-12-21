@@ -31,4 +31,5 @@ func interact(player: CharacterBody3D) -> void:
 		player.show_interaction_message(text)
 	if not flag_key.is_empty():
 		PalaceState.set_flag(flag_key)
+		Party.share_progress("palace_flag", [flag_key])
 	read.emit(self)

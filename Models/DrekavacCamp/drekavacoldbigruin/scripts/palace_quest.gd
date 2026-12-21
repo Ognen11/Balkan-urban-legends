@@ -36,6 +36,11 @@ func _ready() -> void:
 	_finished = PalaceState.get_flag("left_with_blood")
 
 
+## Whether the palace currently decides which objective is shown.
+func is_active() -> bool:
+	return _inside
+
+
 func on_guardian_progress() -> void:
 	refresh()
 
@@ -90,7 +95,8 @@ func _hand_back() -> void:
 
 
 func _has_blood() -> bool:
-	return AdventureInventory.find(PalaceState.BLOOD_ITEM) >= 0
+	# One vial is enough for the whole party.
+	return AdventureInventory.find(PalaceState.BLOOD_ITEM) >= 0 or (Party.in_game() and PalaceState.get_flag("blood_taken"))
 
 
 func refresh() -> void:

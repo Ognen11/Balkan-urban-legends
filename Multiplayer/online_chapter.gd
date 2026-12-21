@@ -17,6 +17,9 @@ var _timer := 0.0
 var _world_pose := Transform3D.IDENTITY
 var _has_world_pose := false
 var _received_pause := false
+var _photo_parts: Dictionary = {}
+## A friend's photo of Baba Roga, until there is room for it in the inventory.
+var _waiting_photo: Texture2D
 var _door_states: Dictionary = {}
 var _quest_states: Dictionary = {}
 var _hold_after: Dictionary = {}
@@ -102,6 +105,8 @@ func _physics_process(delta: float) -> void:
 	if _timer > 0.0:
 		return
 	_timer = 0.05
+	if _waiting_photo:
+		_take_shared_photo()
 	var avatar: Node3D = local.caretaker
 	Party.send_game("pose", [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
 		avatar.observed_crouch, avatar.hammer_equipped, avatar.headlamp_mode,
@@ -142,6 +147,8 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 		"alarm":
 			if Party.is_leader() and is_instance_valid(monster):
 				monster.hear_call(payload)
+		"progress":
+			_apply_progress(sender, payload)
 		"call":
 			calls.receive(sender, payload)
 		"voice":
@@ -182,6 +189,62 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 				"death":
 					local.end_capture()
 					local.take_damage(local.health)
+
+
+## A friend moved a shared objective along (Party.share_progress).
+func _apply_progress(sender: int, data: Array) -> void:
+	match data[0]:
+		"camp":
+			get_tree().call_group(&"shared_objectives", &"on_party_progress", true)
+		"palace_flag":
+			if data.size() == 2 and data[1] is String and data[1].length() < 64:
+				PalaceState.set_flag(data[1])
+				get_tree().call_group(&"palace_quest", &"refresh")
+		"palace":
+			var node := scene.get_node_or_null(NodePath(data[1])) if data.size() == 2 and data[1] is String else null
+			if node and node.has_method(&"apply_party_use"):
+				node.apply_party_use()
+		"photo":
+			_receive_photo(sender, data)
+		"last_dance":
+			if scene.is_in_group(&"city_level"):
+				scene.finish_last_dance()
+
+
+func _receive_photo(sender: int, data: Array) -> void:
+	if data.size() != 5 or not data[1] is String or not data[2] is int or not data[3] is int or not data[4] is PackedByteArray:
+		return
+	if data[3] not in range(1, Party.MAX_PHOTO_CHUNKS + 1) or data[2] not in range(data[3]):
+		return
+	if data[2] == 0:
+		_photo_parts[sender] = []
+	var parts: Array = _photo_parts.get(sender, [])
+	if parts.size() != data[2]:
+		return
+	parts.append(data[4])
+	if parts.size() < data[3]:
+		return
+	_photo_parts.erase(sender)
+	var bytes := PackedByteArray()
+	for part: PackedByteArray in parts:
+		bytes.append_array(part)
+	var image := Image.new()
+	if image.load_jpg_from_buffer(bytes) != OK:
+		return
+	var photo := ImageTexture.create_from_image(image)
+	if data[1] == "dance" and scene.is_in_group(&"city_level"):
+		scene.receive_dance_photo(photo)
+	elif data[1] == "baba_roga" and Party.chapter == 0:
+		_waiting_photo = photo
+
+
+func _take_shared_photo() -> void:
+	if AdventureInventory.quest_complete(AdventureInventory.PHOTO_QUEST):
+		_waiting_photo = null
+	elif AdventureInventory.take(AdventureInventory.PHOTO_QUEST, "Photo of Baba Roga", "", null, _waiting_photo):
+		_waiting_photo = null
+		local._refresh_inventory()
+		local.show_interaction_message("A friend sent you a photo of Baba Roga.")
 
 
 func _update_replica(sender: int, pose: Array) -> void:
@@ -284,6 +347,7 @@ func claim_pickup(pickup: Node3D, player: CharacterBody3D, recipient: int) -> vo
 	if city_gear:
 		_gear_claims[item][recipient] = true
 	Party.send_game("shared", ["pickup", str(scene.get_path_to(pickup)), recipient, shared])
+	get_tree().call_group(&"shared_objectives", &"on_party_progress")
 
 
 func _sync_doors() -> void:
@@ -332,6 +396,7 @@ func _apply_shared(data: Array) -> void:
 				if local.add_inventory_item(node.item_id, node.display_name, node) and not node.pickup_message.is_empty():
 					local.show_interaction_message(node.pickup_message)
 			node._set_collected(true)
+			get_tree().call_group(&"shared_objectives", &"on_party_progress")
 		"gramophone":
 			node.break_apart()
 		"prop":

@@ -75,6 +75,7 @@ func take_photo() -> void:
 		owner.show_interaction_message("The photo didn't develop. Try again.")
 	elif AdventureInventory.take(AdventureInventory.PHOTO_QUEST, "Photo of Baba Roga", "", null, photo):
 		owner._refresh_inventory()
+		Party.share_photo("baba_roga", photo)
 		owner.show_interaction_message("Got a photo of Baba Roga stirring the pot.")
 	else:
 		owner.show_interaction_message("Make room in your inventory for the photo.")
@@ -100,6 +101,7 @@ func _take_dance_photo(level: Node, camera: Camera3D) -> void:
 	if owner.health <= 0:
 		return
 	if level.store_dance_photo(photo):
+		Party.share_photo("dance", photo)
 		owner.show_interaction_message("Photo captured. Take it to the motel.")
 	else:
 		owner.show_interaction_message("The photo didn't develop. Try again.")

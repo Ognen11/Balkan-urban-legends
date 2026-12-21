@@ -315,6 +315,13 @@ func store_dance_photo(photo: Texture2D) -> bool:
 	return true
 
 
+## A friend photographed her.
+func receive_dance_photo(photo: Texture2D) -> void:
+	if not dance_photo:
+		dance_photo = photo
+		_update_objective()
+
+
 func finish_last_dance() -> void:
 	if level_finished or not dance_photo:
 		return

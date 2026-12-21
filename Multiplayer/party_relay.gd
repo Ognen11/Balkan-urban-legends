@@ -129,6 +129,10 @@ func _receive(sender: int, data: Array) -> void:
 		"call":
 			if payload is Array and payload.size() == 2 and payload[0] is String and payload[1] is int:
 				_call(room, sender, payload[0], payload[1])
+		"progress":
+			# Anyone can move a shared objective along: [kind, ...] (online_chapter.gd, _apply_progress).
+			if payload is Array and payload.size() in range(1, 6) and payload[0] is String:
+				_broadcast(room, [command, room.epoch, sender, payload], sender)
 		"interact", "hold", "observe", "struggle":
 			if command in ["interact", "hold"] and payload is String and payload.length() <= 256:
 				send(peer, leader, [command, room.epoch, sender, payload])

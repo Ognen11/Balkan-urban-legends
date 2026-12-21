@@ -5,6 +5,8 @@ signal message_changed(message: String)
 signal game_packet(command: String, sender: int, payload: Variant)
 
 const Relay := preload("res://Multiplayer/party_relay.gd")
+const PHOTO_CHUNK := 1200
+const MAX_PHOTO_CHUNKS := 64
 
 var code := ""
 var members: Array = []
@@ -198,6 +200,26 @@ func retry_chapter() -> void:
 func send_game(command: String, payload: Variant, channel := 0) -> void:
 	if in_game():
 		_send([command, epoch, payload], channel)
+
+
+## Tells the other players that this player moved a shared objective along.
+func share_progress(kind: String, details: Array = []) -> void:
+	send_game("progress", [kind] + details)
+
+
+## A photo as a small JPEG in several packets, so that the whole party has it.
+func share_photo(kind: String, photo: Texture2D) -> void:
+	if not in_game() or not photo:
+		return
+	var image := photo.get_image()
+	if image.is_compressed():
+		image.decompress()
+	var shrink := minf(1.0, 400.0 / maxi(image.get_width(), image.get_height()))
+	image.resize(maxi(1, int(image.get_width() * shrink)), maxi(1, int(image.get_height() * shrink)))
+	var bytes := image.save_jpg_to_buffer(0.7)
+	var total := ceili(bytes.size() / float(PHOTO_CHUNK))
+	for index in total:
+		share_progress("photo", [kind, index, total, bytes.slice(index * PHOTO_CHUNK, (index + 1) * PHOTO_CHUNK)])
 
 
 func _send(data: Array, channel := 0) -> void:
