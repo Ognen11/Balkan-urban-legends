@@ -28,7 +28,8 @@ func _ready() -> void:
 	_bounce.light_cull_mask = REFLECTION_LIGHT_LAYER | FACE_LAYER | APPARITION_LAYER
 	_lens.cull_mask = (camera.cull_mask | FACE_LAYER | APPARITION_LAYER) & ~(GLASS_LAYER | 4)
 	camera.cull_mask &= ~APPARITION_LAYER
-	$Glass.set_deferred("layers", GLASS_LAYER)
+	# Set before the city sorts its light masks; changing it later leaves a stale pair on the room light.
+	$Glass.layers = GLASS_LAYER
 
 
 func _process(_delta: float) -> void:

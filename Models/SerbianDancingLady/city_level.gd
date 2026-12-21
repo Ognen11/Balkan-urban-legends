@@ -5,11 +5,13 @@ const TownAtmosphere = preload("res://Models/SerbianDancingLady/town_atmosphere.
 const LastDanceEnding = preload("res://UI/last_dance_ending.tscn")
 const Apparition = preload("res://Models/SerbianDancingLady/lady_apparition.gd")
 const ChapterOpening = preload("res://Models/SerbianDancingLady/chapter_opening.gd")
+const CityOptimizer = preload("res://Models/SerbianDancingLady/city_optimizer.gd")
 const BUILDING_BARRIER := 1 << 17
 const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
 const HOSPITAL_EXTERIOR_LAYER := 1 << 12
 const HALL_APPARITION_LAYER := 1 << 13
+const MIRROR_GLASS_LAYER := 1 << 14
 const HALL_EXIT := AABB(Vector3(-10.8, 3.45, -7.9), Vector3(8.5, 1.5, 1.38))
 const HALL_APPARITION_POINT := Vector3(4.7, 3.04, -7.05)
 const NO_STREET_CELL := Vector2i(10000, 10000)
@@ -23,6 +25,16 @@ var _hall_scare_pending := false
 @onready var _scare_building: Node3D = $Apartments3Story
 var dance_photo: Texture2D
 var level_finished := false
+var _optimizer: CityOptimizer
+
+
+func _enter_tree() -> void:
+	if _optimizer:
+		return
+	_optimizer = CityOptimizer.new()
+	_optimizer.name = "CityOptimizer"
+	add_child(_optimizer)
+	_optimizer.batch_scenery(self, [$CharacterBody3D, $CharacterBody3D2])
 
 
 func _ready() -> void:
@@ -138,6 +150,7 @@ func _ready() -> void:
 	opening.name = "ChapterOpening"
 	add_child(opening)
 	opening.setup(self, _player)
+	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
 
 
 func _close_cabinet_doors() -> void:
@@ -279,7 +292,8 @@ func _prepare_building_lighting() -> void:
 
 
 func _darken_geometry(geometry: GeometryInstance3D, layer: int, dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D]) -> void:
-	geometry.layers = layer
+	if geometry.layers != MIRROR_GLASS_LAYER:
+		geometry.layers = layer
 	geometry.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if geometry.material_override:
 		geometry.material_override = _interior_material(geometry.material_override, dark_materials)
