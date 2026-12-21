@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 	voice.sample(transmitting)
 	if not Party.is_leader() and is_instance_valid(local.captor) and not local.scripted_capture:
 		local.update_struggle(delta)
-	status.text = "Microphone live · monsters can hear you" if transmitting else "Hold V to talk"
+	status.text = "Microphone live · monsters can hear you" if transmitting else "Hold %s to talk" % Controller.binding_label(&"push_to_talk", "V")
 	if local.health == 0:
 		status.text = "Spectating · rejoin in the next chapter"
 		for member: int in replicas:

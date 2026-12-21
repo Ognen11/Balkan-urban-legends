@@ -1,7 +1,11 @@
 extends Node3D
 
 const LAMP_CELL_SIZE := 24.0
+const LAMP_TRIANGLES := 9000
+const Slimmer := preload("res://Models/mesh_slimmer.gd")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
+const INTRO_DELAY := 1.5
+const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 
 @export_group("House Dread")
 @export var candle_dread_radius := 6.0
@@ -71,6 +75,14 @@ func _ready() -> void:
 	_update_house_environment()
 	_batch_lamps()
 	_setup_atmosphere()
+	_speak_intro()
+
+
+func _speak_intro() -> void:
+	# Pauses with the game, so the line is not missed behind the pause menu.
+	await get_tree().create_timer(INTRO_DELAY, false).timeout
+	if is_inside_tree():
+		Subtitles.say("Baba Roga", INTRO_LINE)
 
 
 func _batch_lamps() -> void:
@@ -99,7 +111,9 @@ func _batch_lamps() -> void:
 			materials.append(source.get_active_material(surface))
 		var key := [source.mesh, materials]
 		if not meshes.has(key):
-			meshes[key] = _merge_surfaces(source.mesh, materials)
+			# The lamp post scan is ~42k triangles; a merged multimesh loses the importer LODs,
+			# so it is simplified here and given its own LODs.
+			meshes[key] = Slimmer.slim(_merge_surfaces(source.mesh, materials), LAMP_TRIANGLES)
 		var location := source.global_position / LAMP_CELL_SIZE
 		var cell := Vector2i(floori(location.x), floori(location.z))
 		var batch_key := [key, cell]

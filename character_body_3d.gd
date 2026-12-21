@@ -48,7 +48,13 @@ const PICKUP_DISTANCE := 2.5
 @onready var motion_blur: ColorRect = $MotionBlur/Blur
 @onready var emotes: Node3D = $Head/Camera3D/Emotes
 @onready var hammer_pivot: Node3D = $Head/Camera3D/HammerPivot
-@onready var hammer_rest := hammer_pivot.rotation_degrees
+## Sledgehammer keyframes in camera space: where the shaft's butt end sits, the point the
+## shaft aims at, and the way the striking face looks.
+const HAMMER_SCALE := 0.72
+const HAMMER_REST := [Vector3(0.20, -0.40, -0.42), Vector3(0.43, 0.12, -0.65), Vector3(-1, 0, -1)]
+const HAMMER_WINDUP := [Vector3(0.22, -0.30, -0.32), Vector3(0.35, 0.90, 0.20), Vector3(0, 0, -1)]
+const HAMMER_STRIKE := [Vector3(0.06, -0.30, -0.32), Vector3(0.01, -0.38, -0.90), Vector3(0, -1, 0)]
+const HAMMER_RECOIL := [Vector3(0.07, -0.27, -0.33), Vector3(0.02, -0.30, -0.88), Vector3(0, -1, 0)]
 @onready var capture_light: OmniLight3D = $Head/Camera3D/CaptureLight
 @onready var vital_meters: Control = $HealthHUD/VitalMeters
 @onready var underwater_darkness: ColorRect = $UnderwaterFX/Darkness
@@ -160,6 +166,8 @@ var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
 var online_replica := false
+## Hotbar slot the controller's use button acts on.
+var pad_hotbar_slot := 0
 var replica_hidden := false
 var replica_peeking := false
 var party_member_id := 0
@@ -187,6 +195,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	hammer_pivot.transform = _hammer_transform(HAMMER_REST)
 	if online_replica:
 		emotes.set_process_unhandled_key_input(false)
 		flashlight.set_process(false)
@@ -223,6 +232,15 @@ func _ready() -> void:
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_window().focus_exited.connect(cancel_peek)
+	Controller.register_player(self)
+	Controller.device_changed.connect(_on_input_device_changed)
+
+
+func _on_input_device_changed(_using_gamepad: bool) -> void:
+	_refresh_inventory()
+	inventory_menu.refresh_control_hints()
+	if struggle_hud.visible and struggle_progress <= 0.0:
+		struggle_prompt.text = _struggle_hint()
 
 
 func take_damage(amount: int) -> void:
@@ -232,6 +250,8 @@ func take_damage(amount: int) -> void:
 		health_changed.emit(health)
 		if amount > 0 and not capture_committed:
 			damage_sound.play()
+			if not online_replica:
+				Controller.rumble(0.35, 0.6 if remaining == 0 else 0.25, 0.25)
 		if health == 0:
 			if online_replica:
 				Party.send_game("battle", [party_member_id, ["death"]])
@@ -300,9 +320,9 @@ func _update_breath_display(holding_breath: bool) -> void:
 	breath_meter.value = remaining
 	drowning_warning.visible = oxygen <= 0.0
 	if not holding_breath:
-		breath_prompt.text = "Press and hold G to hold your breath"
+		breath_prompt.text = "Press and hold %s to hold your breath" % control_key_label(&"hold_breath", "G")
 	elif remaining <= 3.0:
-		breath_prompt.text = "Release G now · %.1f s left" % remaining
+		breath_prompt.text = "Release %s now · %.1f s left" % [control_key_label(&"hold_breath", "G"), remaining]
 	else:
 		breath_prompt.text = "Holding breath · %.1f s left" % remaining
 
@@ -338,21 +358,33 @@ func _add_key(action: String, key: Key) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_apply_look(event.relative * mouse_sensitivity, invert_mouse_y)
+
+
+func _process(delta: float) -> void:
+	var turn := Controller.look_turn(delta)
+	if turn != Vector2.ZERO:
+		_apply_look(turn, Controller.invert_look_y)
+
+
+## Turns the view by `turn` radians (x = yaw, y = pitch) from the mouse or the right stick.
+func _apply_look(turn: Vector2, invert_y: bool) -> void:
 	if is_instance_valid(captor) or _roof_fall or is_sighting_focus_active():
 		return
+	var vertical_direction := 1.0 if invert_y else -1.0
 	if is_hiding():
-		if event is InputEventMouseMotion and _wants_to_peek():
-			var vertical_direction := 1.0 if invert_mouse_y else -1.0
-			head.rotation.y = clampf(head.rotation.y - event.relative.x * mouse_sensitivity, -0.65, 0.65)
-			head.rotation.x = clampf(head.rotation.x + event.relative.y * mouse_sensitivity * vertical_direction, -0.38, 0.38)
+		if _wants_to_peek():
+			head.rotation.y = clampf(head.rotation.y - turn.x, -0.65, 0.65)
+			head.rotation.x = clampf(head.rotation.x + turn.y * vertical_direction, -0.38, 0.38)
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_sway.x = clampf(camera_sway.x - event.relative.x * 0.00045, -0.035, 0.035)
-		var vertical_direction := 1.0 if invert_mouse_y else -1.0
-		_turn_blur += Vector2(event.relative.x, -event.relative.y * vertical_direction) * mouse_sensitivity
-		head.rotate_x(vertical_direction * event.relative.y * mouse_sensitivity)
-		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	rotate_y(-turn.x)
+	camera_sway.x = clampf(camera_sway.x - turn.x / maxf(mouse_sensitivity, 0.0001) * 0.00045, -0.035, 0.035)
+	_turn_blur += Vector2(turn.x, -turn.y * vertical_direction)
+	head.rotate_x(vertical_direction * turn.y)
+	head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -607,7 +639,7 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 	struggle_progress = 0.0
 	struggle_drain_delay = 0.0
 	last_struggle_direction = 0
-	struggle_prompt.text = "Alternate A / D or ← / →"
+	struggle_prompt.text = _struggle_hint()
 	struggle_meter.value = 0.0
 	if online_replica:
 		Party.send_game("battle", [party_member_id, ["grab"]])
@@ -667,7 +699,14 @@ func _apply_struggle_direction(direction: int) -> void:
 	struggle_drain_delay = struggle_grace
 	struggle_progress = minf(struggle_progress + struggle_gain, 1.0)
 	struggle_meter.value = struggle_progress
-	struggle_prompt.text = "Tap D or →" if direction < 0 else "Tap A or ←"
+	if Controller.using_gamepad:
+		struggle_prompt.text = "Push the left stick →" if direction < 0 else "Push the left stick ←"
+	else:
+		struggle_prompt.text = "Tap D or →" if direction < 0 else "Tap A or ←"
+
+
+func _struggle_hint() -> String:
+	return Controller.pick("Alternate A / D or ← / →", "Alternate the left stick ← / →")
 
 
 func follow_capture(feet: Vector3, focus: Vector3, delta: float) -> void:
@@ -859,6 +898,8 @@ func _refresh_inventory() -> void:
 		inventory_menu.update_slot_count(count, entry)
 		slot.tooltip_text = entry.get("name", "")
 		slot.add_theme_stylebox_override("panel", inventory_menu.hotbar_style(index == AdventureInventory.equipped_slot))
+		# Shows which slot the controller's use button acts on.
+		slot.self_modulate = Color(1.0, 0.86, 0.72) if Controller.using_gamepad and index == pad_hotbar_slot else Color.WHITE
 	_update_equipped_model()
 	inventory_menu.refresh()
 
@@ -953,8 +994,8 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	peek_amount = 0.0
 	peek_exposed = false
 	reset_physics_interpolation()
-	var photo_hint := "    C  Camcorder" if hiding_spot.allows_photography else ""
-	pickup_prompt.text = "Hold RMB  Peek%s    %s  Leave the %s" % [photo_hint, _interact_key_label(), hiding_spot.spot_name]
+	var photo_hint := "    %s  Camcorder" % control_key_label(&"camera_mode", "C") if hiding_spot.allows_photography else ""
+	pickup_prompt.text = "Hold %s  Peek%s    %s  Leave the %s" % [Controller.pick("RMB", "LT"), photo_hint, _interact_key_label(), hiding_spot.spot_name]
 	pickup_prompt.show()
 	return true
 
@@ -1105,12 +1146,7 @@ func _interact_key_label() -> String:
 
 
 func control_key_label(action: StringName, fallback: String) -> String:
-	var keys := InputMap.action_get_events(action)
-	var binding := keys[0] as InputEventKey if not keys.is_empty() else null
-	if not binding:
-		return fallback
-	var code := binding.physical_keycode if binding.physical_keycode != KEY_NONE else binding.keycode
-	return OS.get_keycode_string(code) if code != KEY_NONE else fallback
+	return Controller.binding_label(action, fallback)
 
 
 func _input(event: InputEvent) -> void:
@@ -1147,6 +1183,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if not is_gameplay_input_available():
+		return
+	if event is InputEventJoypadButton and _handle_pad_hotbar(event):
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("camera_mode") and not event.is_echo() and not is_sighting_focus_active():
 		set_camcorder_active(not camcorder.visible)
@@ -1207,17 +1246,61 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## D-pad left / right picks a hotbar slot; the use button (RB) uses it like its number key.
+func _handle_pad_hotbar(event: InputEventJoypadButton) -> bool:
+	if not event.pressed:
+		return false
+	if event.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+		var step := -1 if event.button_index == JOY_BUTTON_DPAD_LEFT else 1
+		pad_hotbar_slot = wrapi(pad_hotbar_slot + step, 0, AdventureInventory.HOTBAR_COUNT)
+		var entry: Dictionary = AdventureInventory.slots[pad_hotbar_slot]
+		var item_name: String = entry.get("name", "Empty")
+		var use_hint := "" if entry.is_empty() else "    %s  Use" % control_key_label(&"use_item", "RB")
+		show_interaction_message("Slot %d · %s%s" % [pad_hotbar_slot + 1, item_name, use_hint])
+		_refresh_inventory()
+		return true
+	if event.is_action_pressed(&"use_item"):
+		var item := AdventureInventory.item_at(pad_hotbar_slot)
+		if item == &"cigarette_box":
+			emotes.smoke_from_slot(pad_hotbar_slot)
+		elif item != &"":
+			use_inventory_slot(pad_hotbar_slot)
+		return true
+	return false
+
+
 func _swing_sledgehammer() -> void:
 	if not hammer_pivot.visible or (_hammer_swing and _hammer_swing.is_running()):
 		return
-	_hammer_swing = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	# Idle-process so the hands that follow the shaft in _process never lag a frame behind.
+	_hammer_swing = create_tween()
 	caretaker.broadcast_action(&"hammer")
-	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", Vector3(28, -5, -18), 0.23).set_trans(Tween.TRANS_SINE)
-	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", Vector3(-101, -4, 12), 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_hammer_swing.parallel().tween_property(hammer_pivot, "position", Vector3(0.17, -0.32, -0.67), 0.14)
+	# Lift it back over the shoulder, drop it hard through the centre of view, bounce, recover.
+	_tween_hammer(HAMMER_WINDUP, 0.30, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	_hammer_swing.tween_interval(0.05)
+	_tween_hammer(HAMMER_STRIKE, 0.15, Tween.TRANS_QUART, Tween.EASE_IN)
 	_hammer_swing.tween_callback(_strike_with_sledgehammer)
-	_hammer_swing.tween_property(hammer_pivot, "rotation_degrees", hammer_rest, 0.29).set_trans(Tween.TRANS_SINE)
-	_hammer_swing.parallel().tween_property(hammer_pivot, "position", Vector3(0.35, -0.43, -0.47), 0.29)
+	_tween_hammer(HAMMER_RECOIL, 0.07, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	_hammer_swing.tween_interval(0.08)
+	_tween_hammer(HAMMER_REST, 0.40, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+
+
+static func _hammer_transform(key: Array) -> Transform3D:
+	var shaft: Vector3 = (key[1] - key[0]).normalized()
+	var face: Vector3 = (key[2] as Vector3).slide(shaft).normalized()
+	var basis := Basis(face, shaft, face.cross(shaft)).scaled_local(Vector3.ONE * HAMMER_SCALE)
+	return Transform3D(basis, key[0])
+
+
+func _tween_hammer(key: Array, duration: float, trans: Tween.TransitionType, ease: Tween.EaseType) -> void:
+	var to := _hammer_transform(key)
+	var state := {}
+	_hammer_swing.tween_callback(func(): state.from = hammer_pivot.transform)
+	_hammer_swing.tween_method(func(weight: float):
+		var from: Transform3D = state.from
+		var turn := from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(), weight)
+		hammer_pivot.transform = Transform3D(Basis(turn).scaled_local(Vector3.ONE * HAMMER_SCALE), from.origin.lerp(to.origin, weight))
+	, 0.0, 1.0, duration).set_trans(trans).set_ease(ease)
 
 
 func _strike_with_sledgehammer() -> void:
@@ -1255,7 +1338,8 @@ func use_inventory_slot(slot: int) -> void:
 		&"blinding_despair":
 			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
 			if AdventureInventory.equipped_slot >= 0:
-				show_interaction_message("Blinding Despair equipped. Hold and release left-click to throw." if show_potion_arc else "Blinding Despair equipped. Left-click to throw.")
+				var throw_button := Controller.pick("left-click", "RT")
+				show_interaction_message("Blinding Despair equipped. Hold and release %s to throw." % throw_button if show_potion_arc else "Blinding Despair equipped. %s to throw." % (throw_button.left(1).to_upper() + throw_button.substr(1)))
 		&"sledgehammer":
 			set_camcorder_active(false)
 			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot

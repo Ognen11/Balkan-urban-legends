@@ -79,6 +79,9 @@ var flashlight_row: HBoxContainer
 var flashlight_key: Label
 var flashlight_battery: BatteryBars
 var control_hints: Label
+var close_button: Button
+## Slot picked up with the controller's Y button, waiting for a slot to move to. -1 when none.
+var pad_moving_slot := -1
 
 
 func _ready() -> void:
@@ -183,10 +186,14 @@ func refresh_control_hints() -> void:
 		owner.control_key_label(&"move_right", "D"),
 	])
 	var move := "WASD" if "".join(move_keys) == "WASD" else " / ".join(move_keys)
+	if Controller.using_gamepad:
+		move = "Left stick"
 	control_hints.text = "%s - Use/Hide\n%s - Move\n%s - Jump\n%s - Crouch" % [
 		owner.control_key_label(&"interact", "E"), move, owner.control_key_label(&"jump", "Space"),
 		owner.control_key_label(&"crouch", "Ctrl"),
 	]
+	if Controller.using_gamepad:
+		control_hints.text += "\nD-pad ← → - Hotbar\n%s - Use item\nView - Inventory" % owner.control_key_label(&"use_item", "RB")
 
 
 func _build_inventory(center: CenterContainer) -> void:
@@ -216,7 +223,7 @@ func _build_inventory(center: CenterContainer) -> void:
 	count_label = _label("", 16, Color("#b8b8b8"))
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	heading.add_child(count_label)
-	var close_button := _button("Close  [Tab]")
+	close_button = _button("Close  [Tab]")
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(toggle)
 	heading.add_child(close_button)
@@ -236,6 +243,9 @@ func _build_inventory(center: CenterContainer) -> void:
 		slot.add_theme_stylebox_override("hover", slot_hover)
 		slot.add_theme_stylebox_override("pressed", slot_selected)
 		slot.pressed.connect(_select.bind(index))
+		slot.focus_entered.connect(func():
+			if Controller.using_gamepad:
+				_select(index))
 		slot.set_drag_forwarding(_start_drag.bind(index), _can_drop_item.bind(index), _drop_item.bind(index))
 		var is_hotbar := index < AdventureInventory.HOTBAR_COUNT
 		var grid := hotbar if is_hotbar else storage
@@ -530,10 +540,14 @@ func refresh() -> void:
 			use_button.text = "Inspect"
 		_:
 			use_button.text = "Use"
-	if item == &"":
+	if pad_moving_slot >= 0:
+		detail_label.text = "Moving %s  ·  Pick a slot and press Y. B cancels." % AdventureInventory.slots[pad_moving_slot].get("name", "item")
+	elif item == &"" and Controller.using_gamepad:
+		detail_label.text = "A  Select    X  Use    Y  Move item    B  Close"
+	elif item == &"":
 		detail_label.text = "Drag items to rearrange them. Click an item to select it."
 	elif item == &"blinding_despair":
-		detail_label.text = "Blinding Despair  ·  Equip, then left-click to throw."
+		detail_label.text = "Blinding Despair  ·  Equip, then %s to throw." % Controller.pick("left-click", "RT")
 	elif item == &"baba_roga_eye":
 		detail_label.text = "Baba Roga's Eye  ·  A trophy from defeating her."
 	else:
@@ -555,6 +569,7 @@ func toggle() -> void:
 func close() -> void:
 	if not is_open():
 		return
+	pad_moving_slot = -1
 	if get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
 	veil.hide()
@@ -585,6 +600,9 @@ func _show_document(panel: Control) -> void:
 	inventory_panel.hide()
 	cake_note_panel.visible = panel == cake_note_panel
 	photo_panel.visible = panel == photo_panel
+	var buttons := panel.find_children("*", "Button", true, false)
+	if not buttons.is_empty():
+		(buttons[0] as Button).grab_focus()
 
 
 func _open_veil() -> void:
@@ -600,7 +618,43 @@ func _show_inventory() -> void:
 	cake_note_panel.hide()
 	photo_panel.hide()
 	inventory_panel.show()
+	close_button.text = Controller.pick("Close  [Tab]", "Close  [B]")
 	refresh()
+	slots[maxi(selected, 0)].grab_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_open() or not inventory_panel.visible or not event is InputEventJoypadButton or not event.pressed:
+		return
+	match event.button_index:
+		JOY_BUTTON_X:
+			if not use_button.disabled:
+				_use()
+		JOY_BUTTON_Y:
+			_pad_move()
+		JOY_BUTTON_B:
+			if pad_moving_slot < 0:
+				return
+			pad_moving_slot = -1
+			refresh()
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+## Controller stand-in for drag and drop: Y picks the selected item up, Y on another slot puts it there.
+func _pad_move() -> void:
+	if selected < 0:
+		return
+	if pad_moving_slot < 0:
+		if AdventureInventory.item_at(selected) != &"":
+			pad_moving_slot = selected
+		refresh()
+		return
+	if pad_moving_slot != selected:
+		AdventureInventory.swap(pad_moving_slot, selected)
+	pad_moving_slot = -1
+	owner._refresh_inventory()
 
 
 func _select(index: int) -> void:

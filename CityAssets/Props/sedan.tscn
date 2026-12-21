@@ -296,7 +296,7 @@ position = Vector3(-0.64255, 0.62, 2.342)
 mesh = SubResource("Mesh_TailLampL")
 
 [node name="MirrorL" type="MeshInstance3D" parent="."]
-position = Vector3(-0.988, 1.1, -1.0019)
+position = Vector3(-0.95, 0.99, -1.0019)
 mesh = SubResource("Mesh_MirrorL")
 
 [node name="TireLFront" type="MeshInstance3D" parent="."]
@@ -342,7 +342,7 @@ position = Vector3(0.64255, 0.62, 2.342)
 mesh = SubResource("Mesh_TailLampR")
 
 [node name="MirrorR" type="MeshInstance3D" parent="."]
-position = Vector3(0.988, 1.1, -1.0019)
+position = Vector3(0.95, 0.99, -1.0019)
 mesh = SubResource("Mesh_MirrorR")
 
 [node name="TireRFront" type="MeshInstance3D" parent="."]

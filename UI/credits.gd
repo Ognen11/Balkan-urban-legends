@@ -1,0 +1,46 @@
+extends RefCounted
+## Text of the end credits. Keep in step with CREDITS.md and the licence files in the project.
+
+const DEVELOPER := "Ognen11"
+
+## Each section: a heading, then lines. A line may be "Name|Detail" to show a smaller detail under the name.
+const SECTIONS := [
+	["A game by", [DEVELOPER]],
+	["Design, code, levels and story", [DEVELOPER]],
+	["Made with", [
+		"Godot Engine|© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur · MIT License",
+		"Terrain3D|© Cory Petkovsek, Roope Palmroos and contributors · MIT License",
+		"Sky3D|© Cory Petkovsek and contributors, © J. Cuéllar · MIT License",
+	]],
+	["Characters", [
+		"Human Base Meshes bundle v1.4.1|Blender Studio and community contributors · CC0 1.0",
+	]],
+	["Models and textures from Poly Haven · CC0 1.0", [
+		"Brown Mud 02", "Clay Roof Tiles 02", "Coral Fort Wall 02", "Damaged Plaster",
+		"Distressed Painted Planks", "Dry Branches Medium 01", "Dry River Pebbles", "Farm Soil",
+		"Fern 02", "Forest Leaves 02", "Kloppenheim 02 Puresky", "Lantern 01",
+		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rusty Metal", "Tree Stump 01",
+		"Weathered Peeling Timber", "Weathered Planks", "Wine Barrel 01", "Wooden Bucket 01",
+	]],
+	["City models", [
+		"Downtown City MegaKit and models|Quaternius · CC0 1.0",
+	]],
+	["Sound · Pixabay Content License", [
+		"Fluorescent Light|SoundReality",
+		"Night Village Ambience · Dogs Barking|SoundsForYou",
+		"Cemetery Wind|DRAGON-STUDIO",
+		"Footsteps Walking Boots Parquet 1|SoundReality",
+		"concrete footsteps 1|patchytherat (Freesound)",
+		"Walking On a Gravel|kokoreli777",
+		"Walking through grass|freesound_community",
+		"Running on dirt road|spinopel",
+	]],
+	["Fonts · SIL Open Font License 1.1", [
+		"Newsreader", "Nosifer", "UnifrakturMaguntia",
+	]],
+	["Inspired by", [
+		"The folk tales of the Balkans|and everyone who still tells them after dark",
+	]],
+]
+
+const CLOSING := "Thank you for playing."

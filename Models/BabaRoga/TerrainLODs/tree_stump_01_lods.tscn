@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods_lod0.res" id="1_mqme2"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods_lod1.res" id="2_iuxt7"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods_lod2.res" id="3_difp4"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods_lod3.res" id="4_xdrs2"]
+
+[node name="tree_stump_01_lods" type="Node3D" unique_id=2040641625]
+
+[node name="LOD0" type="MeshInstance3D" parent="." unique_id=1833969736]
+mesh = ExtResource("1_mqme2")
+
+[node name="LOD1" type="MeshInstance3D" parent="." unique_id=475237822]
+mesh = ExtResource("2_iuxt7")
+
+[node name="LOD2" type="MeshInstance3D" parent="." unique_id=151881235]
+mesh = ExtResource("3_difp4")
+
+[node name="LOD3" type="MeshInstance3D" parent="." unique_id=14682166]
+mesh = ExtResource("4_xdrs2")

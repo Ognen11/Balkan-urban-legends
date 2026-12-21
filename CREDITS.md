@@ -25,6 +25,10 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01) | CC0 | `Models/polyhaven` |
 | [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) | CC0 | `Models/polyhaven` |
 
+## Character base meshes
+
+The remade Baba Roga and Serbian Dancing Lady start from the realistic female body, jaw and teeth in the [Human Base Meshes bundle v1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/) by Blender Studio and community contributors, licensed [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The reshaping, sculpted detail, textures, hair, clothing, rigs and animations were generated for this project by the scripts in `Models/CharacterRemake/BlenderSource/`.
+
 ## Serbian Dancing Lady residential street
 
 The following recordings are used in-game under the [Pixabay Content License](https://pixabay.com/service/license-summary/).

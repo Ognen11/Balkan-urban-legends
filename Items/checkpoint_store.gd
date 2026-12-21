@@ -60,13 +60,15 @@ func load_campaign(id: String) -> Dictionary:
 	return _load_campaign(id, true)
 
 
-func save_campaign(id: String, mode: String, chapter: String, snapshot: Dictionary) -> Error:
+func save_campaign(id: String, mode: String, chapter: String, snapshot: Dictionary, finished := false) -> Error:
 	if not _is_campaign_id(id) or mode not in ["Solo", "Co-op"] or not CHAPTERS.has(chapter):
 		return ERR_INVALID_PARAMETER
 	var result := DirAccess.make_dir_recursive_absolute(directory.path_join("campaigns"))
 	if result != OK:
 		return result
-	var metadata := {"chapter": chapter, "mode": mode, "updated": int(Time.get_unix_time_from_system())}
+	# A campaign stays finished once its ending has been reached, even if it is replayed and saved again.
+	finished = finished or bool(_load_campaign(id, false).get("finished", false))
+	var metadata := {"chapter": chapter, "mode": mode, "updated": int(Time.get_unix_time_from_system()), "finished": finished}
 	return _write(_campaign_path(id, 0), _campaign_path(id, 1), snapshot, metadata)
 
 
@@ -163,6 +165,8 @@ func _read(path: String, load_state: bool, campaign: bool) -> Dictionary:
 	if campaign:
 		var meta: Variant = payload.get("campaign")
 		if meta is not Dictionary or not CHAPTERS.has(meta.get("chapter")) or meta.get("mode") not in ["Solo", "Co-op"] or meta.get("updated") is not int:
+			return {}
+		if meta.get("finished", false) is not bool:
 			return {}
 	if not load_state:
 		payload.erase("state")

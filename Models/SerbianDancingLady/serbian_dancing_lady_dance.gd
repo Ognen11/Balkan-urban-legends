@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-enum State { PATROL, DANCING, CHASING, ROOF_CAPTURE, INDOOR_CAPTURE }
+enum State { PATROL, DANCING, CHASING, ROOF_CAPTURE, INDOOR_CAPTURE, NOTICING }
 
 const DANCE: StringName = &"SerbianDance"
 const WALK: StringName = &"StreetWalk"
@@ -30,6 +30,14 @@ const ROOF_SMILE_END := ROOF_SMILE_START + 2.0
 const ROOF_HOLD_POSE := 1.04
 const ROOF_POSE_HOLD := ROOF_SMILE_END - ROOF_HOLD_POSE
 const ROOF_RELEASE_TIME := 1.62 + ROOF_POSE_HOLD
+## The beat between "she sees me" and "she runs": she freezes, the song stops,
+## her head turns to the player, then one hard step and the chase.
+const NOTICE_TIME := 1.05
+const NOTICE_STOMP := 0.78
+const NOTICE_HEAD_TURN := 0.32
+const MAX_HEAD_YAW := 1.15
+const STOMP := preload("res://SFX/Footsteps/stone.res")
+const Tones := preload("res://SFX/ambience_tones.gd")
 
 @export var patrol_waypoints := PackedVector3Array()
 @export var walk_speed := 1.75
@@ -43,6 +51,14 @@ const ROOF_RELEASE_TIME := 1.62 + ROOF_POSE_HOLD
 @onready var _skeleton := $Visual.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 
 var _state := State.PATROL
+## Set by the chapter's scripted moments (the opening glimpse); the AI waits.
+var scripted := false
+var _notice_time := 0.0
+var _notice_stomped := false
+var _gaze_rest := Quaternion.IDENTITY
+var _neck_rest := Quaternion.IDENTITY
+var _neck_bone := -1
+var _gazing := false
 var _sight := CitySightLines.new()
 var _player: CharacterBody3D
 var _camera: Camera3D
@@ -80,6 +96,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	_head_bone = _skeleton.find_bone("Head")
+	_neck_bone = _skeleton.find_bone("Neck")
 	_chest_bone = _skeleton.find_bone("Chest")
 	_mouth_offset = _skeleton.get_bone_global_rest(_head_bone).affine_inverse() * Vector3(0.0, 1.50, 0.088)
 	if patrol_waypoints.is_empty():
@@ -106,6 +123,8 @@ func _physics_process(delta: float) -> void:
 			_catch_center_distance = CHASE_CATCH_DISTANCE + player_body.radius + body_shape.shape.radius
 			_camera = _player.get_node_or_null(^"Head/Camera3D") as Camera3D
 			_excluded.assign([get_rid(), _player.get_rid()])
+	if scripted:
+		return
 	if _state == State.ROOF_CAPTURE:
 		_update_roof_capture(delta)
 		return
@@ -117,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		_update_city_encounter(delta)
 	if _state == State.PATROL:
 		_follow_street(delta)
-	elif _state == State.DANCING:
+	elif _state == State.DANCING or _state == State.NOTICING:
 		velocity.x = 0.0
 		velocity.z = 0.0
 	elif _state != State.CHASING:
@@ -131,6 +150,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_city_encounter(delta: float) -> void:
+	if _state == State.NOTICING:
+		_update_noticing(delta)
+		return
 	if _state == State.DANCING and _horizontal_player_offset().length() > FOLLOW_RADIUS:
 		_resume_patrol()
 	if _cooldown_left > 0.0001:
@@ -173,10 +195,123 @@ func _update_city_encounter(delta: float) -> void:
 	var direction := (feet - global_position).slide(Vector3.UP).normalized()
 	if distance > 3.0 and (-global_basis.z).dot(direction) < 0.34:
 		return
+	if distance < 2.2:
+		# Too close for a warning: she is already on the player.
+		_start_chase()
+		_last_seen_feet = feet
+		_lost_sight_left = CHASE_SIGHT_GRACE
+		_pursue(delta, feet, false)
+		return
+	_begin_noticing()
+
+
+func _begin_noticing() -> void:
+	_state = State.NOTICING
+	_notice_time = 0.0
+	_notice_stomped = false
+	velocity = Vector3.ZERO
+	_set_dance_glow(false)
+	_cut_music()
+	animation_player.pause()
+	_begin_gaze()
+	get_tree().call_group("world_audio", "play_effect_at", &"hiss", global_position + Vector3.UP * EYE_HEIGHT,
+		&"Voice/Monster", -9.0, 26.0)
+
+
+func _update_noticing(delta: float) -> void:
+	_notice_time += delta
+	var feet := _player.global_position - Vector3.UP
+	if _player.is_hiding() or not _player.can_be_captured() or _city.building_at(feet):
+		# The player broke line of sight in time: she goes back to the street.
+		_end_gaze()
+		_resume_patrol()
+		_cooldown_left = 2.5
+		return
+	var head_turn := smoothstep(0.0, NOTICE_HEAD_TURN, _notice_time)
+	gaze_at(_camera.global_position, head_turn)
+	if _notice_time >= NOTICE_STOMP:
+		# The body squares up to the player just before the stride.
+		_face(feet - global_position, 1.0 - exp(-16.0 * delta))
+	if _notice_time >= NOTICE_STOMP and not _notice_stomped:
+		_notice_stomped = true
+		stomp()
+	if _notice_time < NOTICE_TIME:
+		return
+	_end_gaze()
 	_start_chase()
 	_last_seen_feet = feet
 	_lost_sight_left = CHASE_SIGHT_GRACE
 	_pursue(delta, feet, false)
+
+
+## One heavy footfall, the cue that she is about to run.
+func stomp() -> void:
+	get_tree().call_group("world_audio", "play_at", STOMP, global_position + Vector3.UP * 0.1, &"Voice/Monster", 2.0, 34.0, 0.58)
+	get_tree().call_group("world_audio", "play_at", Tones.stream(&"crunch"), global_position + Vector3.UP * 0.1,
+		&"Voice/Monster", -6.0, 30.0, 0.55)
+
+
+func _cut_music() -> void:
+	dance_music.stop()
+	var distant := get_node_or_null(^"DistantDanceMusic") as AudioStreamPlayer3D
+	if distant:
+		distant.volume_db = -70.0
+		distant.stop()
+
+
+## Freeze the current pose so the head can be turned on its own.
+func _begin_gaze() -> void:
+	if _head_bone < 0:
+		return
+	_gazing = true
+	_gaze_rest = _skeleton.get_bone_pose_rotation(_head_bone)
+	if _neck_bone >= 0:
+		_neck_rest = _skeleton.get_bone_pose_rotation(_neck_bone)
+
+
+func _end_gaze() -> void:
+	if not _gazing:
+		return
+	_gazing = false
+	_skeleton.set_bone_pose_rotation(_head_bone, _gaze_rest)
+	if _neck_bone >= 0:
+		_skeleton.set_bone_pose_rotation(_neck_bone, _neck_rest)
+
+
+## Turns her neck and head toward a point while the body holds still.
+func gaze_at(point: Vector3, amount: float) -> void:
+	if not _gazing:
+		_begin_gaze()
+		if not _gazing:
+			return
+	_skeleton.set_bone_pose_rotation(_head_bone, _gaze_rest)
+	if _neck_bone >= 0:
+		_skeleton.set_bone_pose_rotation(_neck_bone, _neck_rest)
+	var forward := (-global_basis.z).slide(Vector3.UP).normalized()
+	var to_point := (point - global_position).slide(Vector3.UP).normalized()
+	if forward.is_zero_approx() or to_point.is_zero_approx():
+		return
+	var yaw := clampf(forward.signed_angle_to(to_point, Vector3.UP), -MAX_HEAD_YAW, MAX_HEAD_YAW) * amount
+	var up := (_skeleton.global_basis.inverse() * Vector3.UP).normalized()
+	if _neck_bone >= 0:
+		_rotate_bone(_neck_bone, up, yaw * 0.4)
+	_rotate_bone(_head_bone, up, yaw * (0.6 if _neck_bone >= 0 else 1.0))
+
+
+func _rotate_bone(bone: int, skeleton_axis: Vector3, angle: float) -> void:
+	var parent := _skeleton.get_bone_parent(bone)
+	var parent_basis := _skeleton.get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY
+	var pose := _skeleton.get_bone_global_pose(bone).basis
+	var turned := Basis(skeleton_axis, angle) * pose
+	_skeleton.set_bone_pose_rotation(bone, (parent_basis.inverse() * turned).get_rotation_quaternion())
+
+
+## Scripted beats release her back to the AI through here.
+func release_to_patrol(grace: float) -> void:
+	scripted = false
+	_end_gaze()
+	_cooldown_left = grace
+	_resume_patrol()
 
 
 func _start_chase() -> void:
@@ -278,7 +413,7 @@ func _follow_street(delta: float) -> void:
 
 
 func hear_voice(origin: Vector3, radius: float) -> void:
-	if _state != State.PATROL or global_position.distance_squared_to(origin) > radius * radius:
+	if scripted or _state != State.PATROL or global_position.distance_squared_to(origin) > radius * radius:
 		return
 	var center := Vector2(origin.x, origin.z)
 	var from := Vector2(global_position.x, global_position.z)
@@ -621,3 +756,4 @@ func _resume_patrol() -> void:
 	_route_refresh_left = 0.0
 	dance_music.stop()
 	animation_player.play(WALK, 0.20)
+	animation_player.speed_scale = 1.0

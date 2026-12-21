@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://cxbqrfid4qmbv" path="res://Models/polyhaven/grass_bermuda_01/bermuda_short.glb" id="Bermuda_short"]
 [ext_resource type="PackedScene" uid="uid://cfomcemja1i1a" path="res://Models/polyhaven/tree_stump_01/tree_stump_01_1k.gltf" id="Dressing_14_wl5gt"]
 [ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/TerrainLODs/dead_tree_trunk_lods.tscn" id="TrunkLODs"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods.tscn" id="StumpLODs"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_b6wx3"]
 name = "tree"
@@ -17,6 +19,7 @@ scene_file = ExtResource("2_jeg0d")
 density = 0.040091965
 last_lod = 1
 last_shadow_lod = 1
+lod0_range = 12.0
 lod1_range = 128.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_72att"]
@@ -76,20 +79,25 @@ lod2_range = 320.0
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_n12uh"]
 name = "grass_ground_1k"
 id = 4
-scene_file = ExtResource("3_bcn8d")
+scene_file = ExtResource("TrunkLODs")
 density = 3.425
-last_lod = 0
-last_shadow_lod = 0
-lod0_range = 128.0
+last_lod = 3
+last_shadow_lod = 2
+lod0_range = 14.0
+lod1_range = 32.0
+lod2_range = 70.0
+lod3_range = 128.0
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_d7e0o"]
 name = "tree_stump_01_1k"
 id = 5
-scene_file = ExtResource("Dressing_14_wl5gt")
+scene_file = ExtResource("StumpLODs")
 density = 7.7025023
-last_lod = 0
-last_shadow_lod = 0
-lod0_range = 128.0
+last_lod = 2
+last_shadow_lod = 1
+lod0_range = 10.0
+lod1_range = 28.0
+lod2_range = 128.0
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_bermuda_short"]
 name = "Bermuda Grass - Short"

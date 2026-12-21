@@ -3,19 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7nofms454y66"
-path.s3tc="res://.godot/imported/drekavac_drekavac_skin_color.png-ed56f9b04d37d2610248f42590e31542.s3tc.ctex"
+path.s3tc="res://.godot/imported/drekavac_Drekavac_Skin_Color.png-658fd00d6aae8b7c9c2f33d8b6a9ccf5.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "a413a797ecda53687c8ef1df8fdfc52c"
+"md5": "1fa59d87940d143f98f304df8c82c68f"
 }
 
 [deps]
 
-source_file="res://Models/Drekavac/drekavac_drekavac_skin_color.png"
-dest_files=["res://.godot/imported/drekavac_drekavac_skin_color.png-ed56f9b04d37d2610248f42590e31542.s3tc.ctex"]
+source_file="res://Models/Drekavac/drekavac_Drekavac_Skin_Color.png"
+dest_files=["res://.godot/imported/drekavac_Drekavac_Skin_Color.png-658fd00d6aae8b7c9c2f33d8b6a9ccf5.s3tc.ctex"]
 
 [params]
 

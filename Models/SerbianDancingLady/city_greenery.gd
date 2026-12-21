@@ -31,7 +31,7 @@ func populate(city: Node3D) -> void:
 			var bounds := _walk_bounds(paving)
 			_paving_footprints.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 	for plot: Node3D in city.get_node("CitySidewalkLayout").get_children():
-		if not String(plot.name).begins_with("Block_") or plot.name in [&"Block_B3", &"Block_B4"]:
+		if not String(plot.name).begins_with("Block_") or plot.name in [&"Block_B3", &"Block_B4", &"Block_A2", &"Block_A3", &"Block_A4", &"Block_C4"]:
 			continue
 		var sides := _plantable_rect(plot)
 		if not sides.has_area():

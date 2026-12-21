@@ -22,6 +22,7 @@ var start_button: Button
 var wait_label: Label
 var status: Label
 var _solo_open := false
+var _digit_pad: PanelContainer
 var _lobby_code := ""
 
 
@@ -63,6 +64,8 @@ void fragment() {
 	divider.custom_minimum_size = Vector2(72, 2)
 	divider.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	title_column.add_child(divider)
+	if AdventureInventory.campaign_finished():
+		_label(title_column, "Campaign completed", 22, MUTED)
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = 500
 	column.add_theme_constant_override("separation", 16)
@@ -85,6 +88,7 @@ void fragment() {
 	join_input.text_changed.connect(func(_value: String): _refresh())
 	join_input.text_submitted.connect(func(value: String): Party.join_game(value))
 	join_row.add_child(join_input)
+	join_input.gui_input.connect(_on_join_input_gui)
 	join_button = _button(join_row, "Join Game", func(): Party.join_game(join_input.text))
 	join_button.custom_minimum_size.x = 170
 	solo_button = _button(home, "Play Solo", _open_solo)
@@ -116,8 +120,67 @@ void fragment() {
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.y = 52
 	Party.lobby_changed.connect(_refresh)
+	_build_digit_pad()
 	_refresh()
 	create_button.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _digit_pad or not event.is_action_pressed(&"ui_cancel"):
+		return
+	if _digit_pad.visible:
+		_close_digit_pad()
+	elif _solo_open:
+		_close_solo()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## A controller cannot type, so pressing A on the room code field opens an on-screen number pad.
+func _on_join_input_gui(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and event.is_action(&"ui_accept") and join_input.editable:
+		join_input.accept_event()
+		_digit_pad.show()
+		_digit_pad.get_node("Grid").get_child(0).grab_focus()
+
+
+func _build_digit_pad() -> void:
+	_digit_pad = PanelContainer.new()
+	_digit_pad.add_theme_stylebox_override("panel", _box("#161311", "#955642"))
+	_digit_pad.get_theme_stylebox("panel").set_content_margin_all(18)
+	add_child(_digit_pad)
+	_digit_pad.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_digit_pad.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_digit_pad.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var grid := GridContainer.new()
+	grid.name = "Grid"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_digit_pad.add_child(grid)
+	for key in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "Done"]:
+		var button := _button(grid, key, _press_digit.bind(key))
+		button.custom_minimum_size = Vector2(96, 64)
+	_digit_pad.hide()
+
+
+func _press_digit(key: String) -> void:
+	if key == "Done":
+		_close_digit_pad()
+		if not join_button.disabled:
+			join_button.grab_focus()
+		return
+	if key == "⌫":
+		join_input.text = join_input.text.left(-1)
+	elif join_input.text.length() < join_input.max_length:
+		join_input.text += key
+	_refresh()
+
+
+func _close_digit_pad() -> void:
+	_digit_pad.hide()
+	join_input.grab_focus()
 
 
 func _refresh() -> void:
@@ -203,7 +266,10 @@ func _fill_campaign_picker(picker: OptionButton) -> void:
 		if chapter < 0:
 			continue
 		var date := Time.get_datetime_string_from_unix_time(save["updated"] + int(timezone["bias"]) * 60, true)
-		picker.add_item("%s · %s · %s" % [CHAPTER_NAMES[chapter], save["mode"], date])
+		var entry := "%s · %s · %s" % [CHAPTER_NAMES[chapter], save["mode"], date]
+		if save.get("finished", false):
+			entry = "Completed · " + entry
+		picker.add_item(entry)
 		picker.set_item_metadata(picker.item_count - 1, save["id"])
 	picker.select(0)
 

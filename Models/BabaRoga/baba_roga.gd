@@ -17,10 +17,12 @@ const DRAG_SPEED := 3.6
 const DRAG_DISTANCE := 1.15
 const DRAG_STALL_TIME := 5.0
 const RETARGET_INTERVAL := 0.25
-const CHASE_MEMORY_SECONDS := 3.0
-const CHASE_SIGHT_BONUS := 4.0
+const CHASE_MEMORY_SECONDS := 5.0
+const CHASE_SIGHT_BONUS := 6.0
+## When she loses sight, she heads for where the player was running to, this many seconds ahead.
+const LOST_SIGHT_LEAD := 1.6
 const REST_DISTANCE := 72.0
-const FLEE_DURATION := 5.0
+const FLEE_DURATION := 3.6
 const EYE_FLIGHT_TIME := 0.95
 const CAULDRON_INTERVAL := 60.0
 const STIR_DURATION := 12.0
@@ -43,25 +45,30 @@ var flee_goal := Vector3.ZERO
 var search_goal := Vector3.ZERO
 var flee_direction := Vector3.FORWARD
 # The model's default pose already adds 25 degrees of forward chest pitch.
-const CROUCH_ANGLE := deg_to_rad(37.0)
+## Extra forward bend added to the chest on top of the model's rest pose (the 2026-12 model is already hunched in its rest pose).
+@export_range(0.0, 60.0, 0.5, "radians_as_degrees") var crouch_angle := deg_to_rad(37.0)
 const BITE_OPEN_ANGLE := 0.82
 const STEP_HEIGHT := 0.45
 var _steps := StepUp.new()
 
-@export var chase_speed: float = 3.0
-@export var patrol_speed: float = 1.95
-@export var sight_range: float = 13.0
-@export_range(30.0, 170.0) var vision_cone_degrees: float = 105.0
-@export var hearing_range: float = 23.0
-@export var search_duration: float = 13.0
-@export var attack_windup: float = 0.65
+## Base chase speed. The player walks at 4.0 and sprints at 7.0 m/s.
+@export var chase_speed: float = 4.4
+## Extra speed for a short lunge once she is close and can see the player.
+@export var lunge_bonus: float = 0.8
+@export var lunge_range: float = 6.0
+@export var patrol_speed: float = 2.1
+@export var sight_range: float = 16.0
+@export_range(30.0, 170.0) var vision_cone_degrees: float = 120.0
+@export var hearing_range: float = 27.0
+@export var search_duration: float = 20.0
+@export var attack_windup: float = 0.5
 @export var basement: Node3D
 @export var trail_patrol: Node3D
 
 @export_group("Stealth")
 @export_range(0.1, 4.0, 0.05) var sneak_speed := 1.20
 @export_range(0.5, 10.0, 0.1) var peek_detection_range := 5.5
-@export_range(0.0, 60.0, 0.5) var patrol_before_sneak := 16.0
+@export_range(0.0, 60.0, 0.5) var patrol_before_sneak := 11.0
 @export_range(5.0, 120.0, 1.0) var sneak_duration := 48.0
 
 @export_group("Blinding Despair")
@@ -85,7 +92,7 @@ var escape_recoil_left := 0.0
 var bite_has_hit := false
 
 @export_group("Creature Presence")
-@export var hunt_speed := 1.55
+@export var hunt_speed := 2.6
 @export var idle_head_tilt := 0.17
 @export var mesh_distance := 42.0
 @export var mesh_fade_distance := 7.0
@@ -155,6 +162,7 @@ var near_pose := true
 var pose_elapsed := 0.0
 var seen_player: Player
 var last_known_position := Vector3.ZERO
+var last_seen_velocity := Vector3.ZERO
 var since_seen := INF
 var state_left := 0.0
 var pending_noise := Vector3.INF
@@ -389,6 +397,7 @@ func _physics_process(delta: float) -> void:
 	since_seen += delta
 	if perception_tick and state != State.COOLDOWN and is_instance_valid(seen_player) and seen_player.health > 0:
 		last_known_position = seen_player.get_sneak_approach()
+		last_seen_velocity = seen_player.velocity.slide(Vector3.UP)
 		since_seen = 0.0
 		if state != State.CHASE and state != State.ATTACK:
 			leaving_cauldron = false
@@ -472,7 +481,7 @@ func _chase(delta: float, perception_tick: bool) -> void:
 		return
 	if (target.is_hiding() and not target.is_peeking()) or since_seen > CHASE_MEMORY_SECONDS:
 		chase_sound.stop()
-		_enter_state(State.HUNT, 12.0)
+		_hunt_where_they_ran()
 		return
 	if perception_tick and grab_cooldown == 0.0 and basement and _can_grab_player():
 		_enter_state(State.ATTACK, attack_windup)
@@ -481,13 +490,27 @@ func _chase(delta: float, perception_tick: bool) -> void:
 	_travel_to(last_known_position, delta)
 	if travel_stuck >= 3.3 and global_position.distance_squared_to(last_known_position) > 2.2 * 2.2:
 		chase_sound.stop()
-		_enter_state(State.HUNT, 12.0)
+		_hunt_where_they_ran()
 		return
 	_pose_upper_body(delta, 16.0)
 
 
+## Lost sight of them: instead of stopping where they were last seen, head on to where they were running.
+func _hunt_where_they_ran() -> void:
+	var lead := last_seen_velocity * LOST_SIGHT_LEAD
+	if lead.length_squared() > 0.25:
+		var map := navigation.get_navigation_map()
+		var ahead := NavigationServer3D.map_get_closest_point(map, last_known_position + lead)
+		if absf(ahead.y - last_known_position.y) < 2.0:
+			last_known_position = ahead
+	last_seen_velocity = Vector3.ZERO
+	_enter_state(State.HUNT, 15.0)
+
+
 func _attack(delta: float) -> void:
-	_move_body(Vector3.ZERO, delta)
+	# She keeps closing in during the wind-up, so simply walking away no longer dodges the grab.
+	var toward := (target.global_position - global_position).slide(Vector3.UP) if is_instance_valid(target) else Vector3.ZERO
+	_move_body(toward.normalized() if toward.length() > 0.9 else Vector3.ZERO, delta)
 	if not is_instance_valid(target) or target.health == 0:
 		_start_patrol()
 		return
@@ -588,7 +611,7 @@ func _stir_cauldron(delta: float) -> void:
 	_move_body(Vector3.ZERO, delta)
 	_face_toward(cauldron.global_position, delta)
 	var blend := 1.0 - exp(-10.0 * delta)
-	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE + 0.12) * chest_rest, blend)
+	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, crouch_angle + 0.12) * chest_rest, blend)
 	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, 0.32) * head_rest, blend)
 
 	var angle := stir_time * TAU * 0.65
@@ -832,7 +855,7 @@ func _rest_upper_body(delta: float) -> void:
 		return
 	var blend := 1.0 - exp(-8.0 * minf(pose_elapsed, 0.15))
 	pose_elapsed = 0.0
-	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE) * chest_rest, blend)
+	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, crouch_angle) * chest_rest, blend)
 	var tilt := idle_head_tilt * (0.76 + cos(floorf(presence_clock * 1.4) * 1.73) * 0.24)
 	_rotate_bone(head_bone, Quaternion(Vector3.BACK, tilt) * head_rest, blend * 0.55)
 
@@ -1038,7 +1061,7 @@ func _pose_upper_body(delta: float, turn_speed: float) -> void:
 	var yaw := clampf(atan2(direction.x, direction.z), -1.45, 1.45)
 	var turn := Quaternion(Vector3.UP, yaw)
 	var blend := 1.0 - exp(-turn_speed * delta)
-	_rotate_bone(chest_bone, turn * Quaternion(Vector3.RIGHT, CROUCH_ANGLE) * chest_rest, blend)
+	_rotate_bone(chest_bone, turn * Quaternion(Vector3.RIGHT, crouch_angle) * chest_rest, blend)
 
 	var head_origin := skeleton.get_bone_global_pose(head_bone).origin
 	var head_direction := (skeleton.to_local(look_at_position) - head_origin).normalized()
@@ -1177,7 +1200,7 @@ func _eat_player(delta: float) -> void:
 	_move_body(Vector3.ZERO, delta)
 	_face_toward(target.global_position, delta)
 	var anticipation := smoothstep(0.0, 0.16, phase) * (1.0 - lunge)
-	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, CROUCH_ANGLE - anticipation * 0.19 + lunge * bite_pitch) * chest_rest, 0.74)
+	_rotate_bone(chest_bone, Quaternion(Vector3.RIGHT, crouch_angle - anticipation * 0.19 + lunge * bite_pitch) * chest_rest, 0.74)
 	_rotate_bone(head_bone, Quaternion(Vector3.RIGHT, lunge * 0.48 - anticipation * 0.22) * Quaternion(Vector3.BACK, -0.18 * anticipation) * head_rest, 0.85)
 	var open := smoothstep(0.04, 0.29, phase) * (1.0 - smoothstep(bite_impact_fraction - 0.06, bite_impact_fraction, phase))
 	skeleton.set_bone_pose_rotation(jaw_bone, jaw_rest * Quaternion(Vector3.RIGHT, BITE_OPEN_ANGLE * open))
@@ -1217,15 +1240,20 @@ func _release_player() -> void:
 
 func _current_chase_speed() -> float:
 	var mental_health := target.mental_health if is_instance_valid(target) else 100.0
+	var speed := chase_speed
 	if mental_health <= 20.0:
-		return chase_speed + 5.0
-	if mental_health < 40.0:
-		return chase_speed + 3.0
-	if mental_health < 60.0:
-		return chase_speed + 2.0
-	if mental_health < 80.0:
-		return chase_speed + 1.0
-	return chase_speed
+		speed += 2.6
+	elif mental_health < 40.0:
+		speed += 1.8
+	elif mental_health < 60.0:
+		speed += 1.2
+	elif mental_health < 80.0:
+		speed += 0.6
+	# a short burst once she is close and still has eyes on them
+	if is_instance_valid(target) and since_seen < 0.4 and global_position.distance_squared_to(target.global_position) < lunge_range * lunge_range:
+		speed += lunge_bonus
+	# never quite as fast as a sprint (7.0), so running is still a way out
+	return minf(speed, 6.6)
 
 
 func _travel_to(goal: Vector3, delta: float) -> void:
@@ -1322,6 +1350,8 @@ func _movement_speed() -> float:
 	if state == State.DRAG or state == State.EAT:
 		return DRAG_SPEED
 	var speed := _current_chase_speed() if state == State.CHASE else patrol_speed
+	if state == State.ATTACK:
+		speed = chase_speed * 0.9
 	if state == State.HUNT or state == State.INVESTIGATE:
 		speed = hunt_speed
 	if state == State.SNEAK:
