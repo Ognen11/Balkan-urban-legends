@@ -23,7 +23,7 @@ const FAINT := Color("#8fb0b2")
 const GOOD := Color("#8fd68a")
 const AMBER := Color("#f0c27a")
 const BAD := Color("#ef7f6d")
-## A call needs more sanity than this, and costs this much.
+## A call needs at least this much sanity, and costs this much.
 const CALL_SANITY := 50.0
 const CALL_COST := 30.0
 
@@ -34,8 +34,8 @@ var task_hint := ""
 var task_progress := -1.0
 ## Lines of the current checklist: [text, done].
 var checklist: Array[Array] = []
-## Finished tasks, newest first: [text, who finished it].
-var finished: Array[Array] = []
+## Finished tasks, newest first.
+var finished := PackedStringArray()
 var unseen_tasks := 0
 ## Teammates: {id, name, state}. State is "", "far", "busy" or "dead".
 var contacts: Array[Dictionary] = []
@@ -109,8 +109,8 @@ func set_task(text: String, progress: float, hint: String, bbcode: String) -> vo
 	queue_redraw()
 
 
-func add_finished(text: String, who: String) -> void:
-	finished.push_front([text, who])
+func add_finished(text: String) -> void:
+	finished.insert(0, text)
 	if page != Page.TASKS:
 		unseen_tasks += 1
 	queue_redraw()
@@ -179,7 +179,7 @@ func press(action: String) -> void:
 
 ## Why a call cannot be made right now, or an empty string.
 func call_block() -> String:
-	return "" if sanity > CALL_SANITY else "Too shaken to call. You need more than %d sanity." % CALL_SANITY
+	return "" if sanity >= CALL_SANITY else "Too shaken to call. You need at least %d sanity." % CALL_SANITY
 
 
 func _update_hover() -> void:
@@ -313,11 +313,7 @@ func _draw_tasks() -> void:
 		y += 8
 		for entry in finished:
 			_check(Vector2(27, y + 15), 7, GOOD)
-			var bottom := _paragraph(entry[0], Vector2(44, y + 2), SIZE.x - 66, 18, INK)
-			if not str(entry[1]).is_empty():
-				_write(entry[1], Vector2(44, bottom + 14), 14, FAINT)
-				bottom += 18
-			y = bottom + 8
+			y = _paragraph(entry, Vector2(44, y + 2), SIZE.x - 66, 18, INK) + 8
 	_scroll_limit = maxf(0.0, y - top - (SOFTKEY_TOP - STATUS_HEIGHT) + 20)
 	if _scroll_limit > 0.0:
 		var span := SOFTKEY_TOP - STATUS_HEIGHT - 16

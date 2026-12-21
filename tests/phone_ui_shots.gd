@@ -20,8 +20,8 @@ func _run() -> void:
 	view.add_child(screen)
 	screen.sanity = 72.0
 	screen.set_task("Offerings found: 2/4", 0.5, "Hint: She keeps her jars down in the cellar", "")
-	screen.add_finished("Open the chest", "You")
-	screen.add_finished("Find a lighter near a campsite", "Player 2")
+	screen.add_finished("Open the chest")
+	screen.add_finished("Find a lighter near a campsite")
 	screen.contacts = [{"id": 2, "name": "Player 2", "state": ""}, {"id": 3, "name": "Player 3", "state": "far"}, {"id": 4, "name": "Player 4", "state": "dead"}] as Array[Dictionary]
 	screen.other_name = "Player 3"
 	var shots := {"home": [Screen.Page.HOME, Vector2(100, 330)], "tasks": [Screen.Page.TASKS, Vector2(200, 380)],

@@ -14,6 +14,7 @@
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
 [ext_resource type="Script" uid="uid://ca820aa0w64og" path="res://character_body_3d.gd" id="Movement"]
 [ext_resource type="PackedScene" path="res://UI/objective_tracker.tscn" id="ObjectiveTracker"]
+[ext_resource type="Script" path="res://Models/Phone/held_phone.gd" id="HeldPhone"]
 [ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer.tscn" id="Sledgehammer"]
 [ext_resource type="Shader" path="res://UI/motion_blur.gdshader" id="MotionBlur"]
@@ -147,6 +148,10 @@ visible = false
 [node name="HeldFieldScroll" type="Node3D" parent="Head/Camera3D" unique_id=35817133]
 visible = false
 script = ExtResource("HeldScroll")
+
+[node name="HeldPhone" type="Node3D" parent="Head/Camera3D"]
+visible = false
+script = ExtResource("HeldPhone")
 
 [node name="Caretaker" parent="." unique_id=813231689 instance=ExtResource("Avatar")]
 

@@ -12,7 +12,7 @@ signal device_changed(using_gamepad: bool)
 const KEYBOARD_DEFAULTS := {
 	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
 	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "crouch": KEY_CTRL, "interact": KEY_E,
-	"flashlight_toggle": KEY_F, "camera_mode": KEY_C, "hold_breath": KEY_G, "push_to_talk": KEY_V,
+	"flashlight_toggle": KEY_F, "camera_mode": KEY_C, "hold_breath": KEY_G, "push_to_talk": KEY_V, "phone": KEY_T,
 }
 ## Controller buttons that can be rebound in Settings > Controls.
 const PAD_DEFAULTS := {
@@ -46,6 +46,8 @@ const TRIGGER_PRESS := 0.55
 const TRIGGER_RELEASE := 0.3
 const GESTURE_HOLD := 0.45
 const STICK_DEADZONE := 0.2
+## A push-to-talk press shorter than this opens or folds the phone.
+const PHONE_TAP := 0.25
 
 var using_gamepad := false
 ## Right stick turn rate in degrees per second at full tilt.
@@ -55,6 +57,7 @@ var vibration := true
 var _player: Node
 var _trigger_down := {JOY_AXIS_TRIGGER_LEFT: false, JOY_AXIS_TRIGGER_RIGHT: false}
 var _gesture_held := -1.0
+var _talk_pressed_at := 0
 var _sprint_latched := false
 var _sprint_idle := 0.0
 
@@ -206,6 +209,14 @@ func _input(event: InputEvent) -> void:
 			Input.action_press(&"sprint")
 		else:
 			Input.action_release(&"sprint")
+	if button.is_action(&"push_to_talk"):
+		if button.pressed:
+			_talk_pressed_at = Time.get_ticks_msec()
+		elif _gameplay() and Time.get_ticks_msec() - _talk_pressed_at < PHONE_TAP * 1000.0:
+			var tap := InputEventAction.new()
+			tap.action = &"phone"
+			tap.pressed = true
+			Input.parse_input_event(tap)
 	match button.button_index:
 		JOY_BUTTON_START:
 			if button.pressed:

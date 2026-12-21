@@ -26,7 +26,7 @@ const QUALITY_PRESETS := [
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
 	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "crouch":KEY_CTRL, "interact":KEY_E, "flashlight_toggle":KEY_F,
-	"camera_mode":KEY_C, "world_map":KEY_M, "whistle":KEY_H, "hold_breath":KEY_G}
+	"camera_mode":KEY_C, "world_map":KEY_M, "whistle":KEY_H, "hold_breath":KEY_G, "phone":KEY_T}
 const DETAIL_DISTANCE_SCALES := [0.65, 1.0, 1.6]
 
 var defaults := {}
@@ -587,7 +587,7 @@ func _build_menu() -> void:
 	_toggle(controls,"Invert look Y","invert_look_y")
 	_toggle(controls,"Vibration","vibration")
 	var pad_help := Label.new()
-	pad_help.text = "Select a binding, then press a controller button. Menu pauses, View opens the inventory, D-pad ← → picks a hotbar slot and D-pad ↓ gestures (hold for the second gesture)."
+	pad_help.text = "Select a binding, then press a controller button. Menu pauses, View opens the inventory, tapping push to talk opens the phone, D-pad ← → picks a hotbar slot and D-pad ↓ gestures (hold for the second gesture)."
 	pad_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.add_child(pad_help)
 	for action in Controller.PAD_DEFAULTS:

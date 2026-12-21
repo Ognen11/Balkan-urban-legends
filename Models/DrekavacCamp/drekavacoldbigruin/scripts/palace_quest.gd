@@ -56,6 +56,8 @@ func _on_grounds_entered(body: Node) -> void:
 	if body != _player:
 		return
 	_inside = true
+	if _tracker:
+		_tracker.set_aside()
 	PalaceState.set_flag("visited")
 	refresh()
 
@@ -78,6 +80,8 @@ func _on_grounds_exited(body: Node) -> void:
 func _hand_back() -> void:
 	if _inside or not is_inside_tree():
 		return
+	if _tracker:
+		_tracker.set_aside()
 	var camp := get_tree().current_scene.get_node_or_null("Campside")
 	if camp and camp.has_method("_update_objective"):
 		camp._update_objective()

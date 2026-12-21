@@ -83,6 +83,7 @@ const HAMMER_RECOIL := [Vector3(0.07, -0.27, -0.33), Vector3(0.02, -0.30, -0.88)
 @onready var inventory_menu = $AdventureHUD/AdventureMenu
 @onready var potion_in_hand: Node3D = $Head/Camera3D/PotionInHand
 @onready var held_scroll = $Head/Camera3D/HeldFieldScroll
+@onready var held_phone = $Head/Camera3D/HeldPhone
 
 @onready var damage_sound: AudioStreamPlayer3D = $DamageSound
 @onready var capture_scream: AudioStreamPlayer = $CaptureScream
@@ -376,6 +377,7 @@ func _setup_input() -> void:
 	_add_key("camera_mode", KEY_C)
 	_add_key("hold_breath", KEY_G)
 	_add_key("world_map", KEY_M)
+	_add_key("phone", KEY_T)
 
 
 func _add_key(action: String, key: Key) -> void:
@@ -410,6 +412,9 @@ func _apply_look(turn: Vector2, invert_y: bool) -> void:
 			head.rotation.x = clampf(head.rotation.x + turn.y * vertical_direction, -0.38, 0.38)
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	turn = held_phone.take_look(turn)
+	if turn == Vector2.ZERO:
 		return
 	rotate_y(-turn.x)
 	camera_sway.x = clampf(camera_sway.x - turn.x / maxf(mouse_sensitivity, 0.0001) * 0.00045, -0.035, 0.035)
@@ -610,6 +615,7 @@ func _set_crouching(crouching: bool) -> void:
 func begin_sighting_focus(focus_point: Callable) -> void:
 	if is_sighting_focus_active() or inventory_menu.is_open():
 		return
+	held_phone.put_away(true)
 	set_camcorder_active(false)
 	_clear_motion_blur()
 	_sighting_point = focus_point
@@ -661,6 +667,7 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 		return false
 	_end_sighting_focus()
 	set_camcorder_active(false)
+	held_phone.put_away(true)
 	captor = by
 	_clear_motion_blur()
 	captured_fov = camera.fov
@@ -1078,7 +1085,7 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
-	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and health > 0
+	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and health > 0
 	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
 	held_scroll.set_displayed(can_show_equipment and equipped_item == &"field_scroll")
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
@@ -1171,6 +1178,8 @@ func _update_peek(delta: float) -> void:
 
 
 func set_camcorder_active(active: bool) -> void:
+	if active:
+		held_phone.put_away(true)
 	camcorder.set_active(active)
 	if active:
 		_end_potion_preview()
@@ -1413,7 +1422,10 @@ func _input(event: InputEvent) -> void:
 			return
 	if not is_gameplay_input_available():
 		return
-	if event is InputEventJoypadButton and _handle_pad_hotbar(event):
+	if not held_phone.is_focused() and event is InputEventJoypadButton and _handle_pad_hotbar(event):
+		get_viewport().set_input_as_handled()
+		return
+	if held_phone.handle_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("whistle") and not event.is_echo():
