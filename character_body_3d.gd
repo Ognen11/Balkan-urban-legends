@@ -969,14 +969,14 @@ func cut_to_bite_impact(play_player_scream := true) -> void:
 	capture_scream.play()
 
 
-func aim_roof_camera(focus: Vector3, zoom: float) -> void:
+func aim_roof_camera(focus: Vector3, zoom: float, roll := 0.0, fov_offset := 0.0) -> void:
 	var aim := camera.global_position.direction_to(focus)
 	if not aim.is_zero_approx():
 		if aim.slide(Vector3.UP).length_squared() > 0.000001:
 			rotation.y = atan2(-aim.x, -aim.z)
 		head.rotation = Vector3(asin(clampf(aim.y, -1.0, 1.0)), 0.0, 0.0)
-	camera.rotation.z = 0.0
-	camera.fov = maxf(25.0, captured_fov - zoom * 9.0)
+	camera.rotation.z = roll
+	camera.fov = clampf(captured_fov - zoom * 9.0 + fov_offset, 25.0, 110.0)
 	capture_light.light_energy = lerpf(0.65, 1.25, zoom)
 
 
@@ -984,7 +984,7 @@ func launch_roof_fall(direction: Vector3, focus: Callable) -> void:
 	_roof_fall = true
 	_roof_fall_time = 0.0
 	_roof_focus = focus
-	velocity = direction * 5.7 + Vector3.UP * 3.6
+	velocity = direction * 6.2 + Vector3.UP * 3.4
 
 
 func _update_roof_fall(delta: float) -> void:
@@ -992,7 +992,14 @@ func _update_roof_fall(delta: float) -> void:
 	velocity.y -= gravity * delta
 	move_and_slide()
 	if _roof_focus.is_valid():
-		aim_roof_camera(_roof_focus.call(), 1.0 - smoothstep(0.0, 0.45, _roof_fall_time))
+		# Keep her in frame as she leans over the ledge: the shove's roll and FOV punch settle,
+		# then the fall starts to tumble and the view stretches wide.
+		var t := _roof_fall_time
+		var kick := 1.0 - smoothstep(0.0, 0.55, t)
+		var tumble := sin(t * 2.6) * 0.38 * smoothstep(0.3, 1.4, t)
+		var shake := sin(t * 47.0) * 0.025 * kick
+		aim_roof_camera(_roof_focus.call(), 1.0 - smoothstep(0.0, 0.45, t), 0.13 * kick + tumble + shake,
+			15.0 * kick + 18.0 * smoothstep(0.5, 2.2, t))
 	if (is_on_floor() and _roof_fall_time > 0.35) or _roof_fall_time > 7.0:
 		_roof_fall = false
 		_roof_focus = Callable()

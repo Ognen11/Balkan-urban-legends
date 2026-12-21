@@ -29,12 +29,19 @@ const CHASE_SIGHT_GRACE := 1.8
 const FOLLOW_RADIUS := 50.0
 const FOLLOW_REPLAN_DISTANCE := 4.0
 const FOLLOW_LEG_TIME := 8.0
+## RoofThrow beats, authored in Blender (RefMatch/scripts/throw/throw_anim.py): grab in the street,
+## cut to the roof at 0.35, hoist, savour, coil back over her right shoulder, shove at 2.76,
+## then lean over the ledge to watch the fall. The player rides her hands until the release.
 const ROOF_TELEPORT_TIME := 0.35
 const ROOF_SMILE_START := 0.52
-const ROOF_SMILE_END := ROOF_SMILE_START + 2.0
-const ROOF_HOLD_POSE := 1.04
-const ROOF_POSE_HOLD := ROOF_SMILE_END - ROOF_HOLD_POSE
-const ROOF_RELEASE_TIME := 1.62 + ROOF_POSE_HOLD
+const ROOF_SMILE_END := 6.0
+const ROOF_WINDUP_START := 2.0
+const ROOF_WINDUP_PEAK := 2.56
+const ROOF_RELEASE_TIME := 2.76
+## The player's feet sit this far in front of and below her hands while she holds them, so the
+## camera sits between her hands at about her eye level.
+const ROOF_GRIP_FORWARD := 0.05
+const ROOF_GRIP_DROP := 0.70
 ## The beat between "she sees me" and "she runs": she freezes, the song stops,
 ## her head turns to the player, then one hard step and the chase.
 const NOTICE_TIME := 1.05
@@ -768,34 +775,54 @@ func _update_roof_capture(delta: float) -> void:
 	if not is_instance_valid(_player) or _player.captor != self:
 		_resume_patrol()
 		return
-	if _capture_time >= ROOF_RELEASE_TIME:
-		_capture_time += delta
-		animation_player.seek(minf(_capture_time - ROOF_POSE_HOLD, 1.9), true)
-		_update_roof_grin()
-		return
 	var last := _capture_time
 	_capture_time += delta
-	var held := clampf(_capture_time - ROOF_HOLD_POSE, 0.0, ROOF_POSE_HOLD)
-	animation_player.seek(_capture_time - held, true)
+	# The whole throw is one authored clip now; after the release she keeps leaning over the
+	# ledge (the clip's follow-through) and holds its last pose.
+	animation_player.seek(minf(_capture_time, animation_player.get_animation(ROOF_THROW).length), true)
+	_update_roof_grin()
+	if last >= ROOF_RELEASE_TIME:
+		return
 	var forward: Vector3 = _city.roof_throw_direction()
 	var teleported := last < ROOF_TELEPORT_TIME and _capture_time >= ROOF_TELEPORT_TIME
 	if teleported:
 		global_position = _city.roof_throw_origin()
 		_face(forward, 1.0)
 		reset_physics_interpolation()
-		_grab_origin = global_position + forward * 0.71
 		jumpscare.play()
-	var reach := smoothstep(0.0, ROOF_TELEPORT_TIME, _capture_time)
-	var grip := _grab_origin.lerp(to_global(Vector3(0, 0, -0.65)), reach)
+	var feet: Vector3
+	if _capture_time < ROOF_TELEPORT_TIME:
+		var reach := smoothstep(0.0, ROOF_TELEPORT_TIME, _capture_time)
+		feet = _grab_origin.lerp(to_global(Vector3(0, 0, -0.65)), reach) + Vector3.UP * (0.54 * reach)
+	else:
+		# Ride her hands: the hoist, the coil and the shove move the camera with them.
+		feet = _hands_center() + forward * ROOF_GRIP_FORWARD - Vector3.UP * ROOF_GRIP_DROP
 	var focus := _roof_face()
-	_player.follow_capture(grip + Vector3.UP * (0.54 * reach), focus, delta)
-	_update_roof_grin()
+	_player.follow_capture(feet, focus, delta)
 	if _capture_time >= ROOF_TELEPORT_TIME:
-		_player.aim_roof_camera(focus, _smile_weight())
+		var coil := smoothstep(ROOF_WINDUP_START, ROOF_WINDUP_PEAK, _capture_time)
+		var shove := smoothstep(ROOF_WINDUP_PEAK, ROOF_RELEASE_TIME, _capture_time)
+		# Tighten in and tilt with the wind-up, then punch wide as she throws.
+		_player.aim_roof_camera(focus, _smile_weight(), -0.07 * coil * (1.0 - shove) + 0.13 * shove,
+			-7.0 * coil * (1.0 - shove) + 15.0 * shove)
 	if teleported:
 		_player.reset_physics_interpolation()
 	if _capture_time >= ROOF_RELEASE_TIME:
+		stomp()
 		_player.launch_roof_fall(forward, _roof_face)
+
+
+func _hands_center() -> Vector3:
+	var total := Vector3.ZERO
+	var count := 0
+	for bone_name in [&"Hand.L", &"Hand.R", &"Hand_L", &"Hand_R"]:
+		var bone := _skeleton.find_bone(bone_name)
+		if bone >= 0:
+			total += _skeleton.to_global(_skeleton.get_bone_global_pose(bone).origin)
+			count += 1
+	if count == 0:
+		return to_global(Vector3(0, 1.5, -0.45))
+	return total / count
 
 
 func _roof_face() -> Vector3:
