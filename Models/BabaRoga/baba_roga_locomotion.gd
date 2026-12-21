@@ -1,6 +1,17 @@
 extends SkeletonModifier3D
 
+## Clips keyed in Blender by tools/blender/walk_cycles.py.
+const WALKS := preload("res://Models/BabaRoga/baba_roga_walks.glb")
+## Ground speed of each clip on the unscaled rig, printed by walk_cycles.py. Playback is
+## matched to how fast she really moves, so a planted foot stays where it was put down.
+const CLIP_SPEED := {&"Walk": 1.5, &"Run": 3.6, &"DragWalk": 1.3}
+const RUN_ABOVE := 3.2
+const WALK_BELOW := 2.8
 const JOINT_NAMES := ["Thigh_L", "Shin_L", "Foot_L", "Thigh_R", "Shin_R", "Foot_R", "Spine"]
+## Laid over the pose while she walks. The game poses these bones itself when she grabs,
+## stirs or bites, so they stay out of the animation tree.
+const FREE_ARM := ["Neck", "Clavicle_L", "UpperArm_L", "Forearm_L", "Hand_L"]
+const STAFF_ARM := ["UpperArm_R", "Forearm_R", "Hand_R"]
 
 var actor: CharacterBody3D
 var rig: Skeleton3D
@@ -8,8 +19,18 @@ var graph: AnimationTree
 var playback: AnimationNodeStateMachinePlayback
 var joints: Array[int] = []
 var floor_offset := [0.0, 0.0]
+var floor_target := [0.0, 0.0]
 var cast_left := 0.0
-var move_blend := 0.0
+var running := false
+var gait: StringName = &"Walk"
+var gait_rate := 1.0
+## Ground she really covers per second. On stairs that is about half of her velocity.
+var pace := 0.0
+var gait_phase := 0.0
+var free_arm_weight := 0.0
+var staff_arm_weight := 0.0
+var clips := AnimationLibrary.new()
+var arm_clips := {}
 
 
 func _ready() -> void:
@@ -17,11 +38,8 @@ func _ready() -> void:
 	for joint in JOINT_NAMES:
 		joints.append(rig.find_bone(joint))
 	var model: Node3D = actor.model
-	var clips := AnimationLibrary.new()
 	clips.add_animation(&"Idle", _clip(2.5, 0.0, 0.016))
-	clips.add_animation(&"Walk", _clip(1.15, 0.36, 0.052))
-	clips.add_animation(&"Run", _clip(0.72, 0.67, 0.13, 0.19, 0.25))
-	clips.add_animation(&"DragWalk", _clip(1.57, 0.28, 0.036, 0.06, -0.34))
+	_add_walks()
 	clips.add_animation(&"Search", _clip(2.1, 0.0, 0.058, -0.08))
 	clips.add_animation(&"Attack", _clip(0.74, 0.0, 0.085, -0.16))
 	clips.add_animation(&"Door", _clip(0.85, 0.18, 0.055, -0.04))
@@ -30,17 +48,10 @@ func _ready() -> void:
 	player.name = "LocomotionClips"
 	player.add_animation_library(&"", clips)
 	model.add_child(player)
-	var move := AnimationNodeBlendSpace1D.new()
-	move.min_space = 0.0
-	move.max_space = 1.0
-	move.add_blend_point(_clip_node(&"Idle"), 0.0, -1, &"Idle")
-	move.add_blend_point(_clip_node(&"Walk"), 0.4, -1, &"Walk")
-	move.add_blend_point(_clip_node(&"Run"), 1.0, -1, &"Run")
 	var machine := AnimationNodeStateMachine.new()
-	machine.add_node(&"Move", move)
-	for name_: StringName in [&"Idle", &"Search", &"Attack", &"Door", &"Bite", &"DragWalk"]:
+	for name_: StringName in clips.get_animation_list():
 		machine.add_node(name_, _clip_node(name_))
-	var states: Array[StringName] = [&"Move", &"Idle", &"Search", &"Attack", &"Door", &"Bite", &"DragWalk"]
+	var states := clips.get_animation_list()
 	for start in states:
 		for end in states:
 			if start == end:
@@ -53,9 +64,38 @@ func _ready() -> void:
 	graph.tree_root = machine
 	model.add_child(graph)
 	graph.anim_player = graph.get_path_to(player)
+	graph.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	graph.active = true
 	playback = graph.get("parameters/playback") as AnimationNodeStateMachinePlayback
 	playback.start(&"Idle")
+
+
+## Walk, Run and DragWalk from Blender, with their tracks pointed at this skeleton.
+func _add_walks() -> void:
+	var source := WALKS.instantiate()
+	var player := source.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	for clip_name: StringName in CLIP_SPEED:
+		var clip := player.get_animation(clip_name).duplicate(true) as Animation
+		clip.loop_mode = Animation.LOOP_LINEAR
+		for track in range(clip.get_track_count() - 1, -1, -1):
+			var path := clip.track_get_path(track)
+			var bone := String(path.get_concatenated_subnames())
+			if bone.is_empty():
+				bone = path.get_name(path.get_name_count() - 1)
+			if bone in FREE_ARM or bone in STAFF_ARM or bone in JOINT_NAMES or bone == "Pelvis":
+				clip.track_set_path(track, NodePath("BabaRogaRig/Skeleton3D:" + bone))
+			else:
+				clip.remove_track(track)
+		var arms := clip.duplicate(true) as Animation
+		for track in range(clip.get_track_count() - 1, -1, -1):
+			var bone := String(clip.track_get_path(track).get_concatenated_subnames())
+			if bone in FREE_ARM or bone in STAFF_ARM:
+				clip.remove_track(track)
+			else:
+				arms.remove_track(arms.find_track(clip.track_get_path(track), clip.track_get_type(track)))
+		clips.add_animation(clip_name, clip)
+		arm_clips[clip_name] = arms
+	source.free()
 
 
 func _clip_node(clip: StringName) -> AnimationNodeAnimation:
@@ -102,7 +142,32 @@ func _clip(duration: float, stride: float, torso_motion: float, torso_angle: flo
 			if index == 6:
 				angle = torso_angle + sin(phase) * torso_motion
 			clip.rotation_track_insert_key(track, duration * key / 12.0, base * Quaternion(hinge, angle))
+	# The walks move the hips. Hold them at rest here so she settles back when she stops.
+	var pelvis := rig.find_bone("Pelvis")
+	var path := NodePath("BabaRogaRig/Skeleton3D:Pelvis")
+	var turn := clip.add_track(Animation.TYPE_ROTATION_3D)
+	clip.track_set_path(turn, path)
+	clip.rotation_track_insert_key(turn, 0.0, rig.get_bone_rest(pelvis).basis.get_rotation_quaternion())
+	var shift := clip.add_track(Animation.TYPE_POSITION_3D)
+	clip.track_set_path(shift, path)
+	clip.position_track_insert_key(shift, 0.0, rig.get_bone_rest(pelvis).origin)
 	return clip
+
+
+func _process(delta: float) -> void:
+	if not graph:
+		return
+	var walking := CLIP_SPEED.has(playback.get_current_node())
+	graph.advance(delta * (gait_rate if walking else 1.0))
+	if walking:
+		gait_phase = playback.get_current_play_position()
+	# Her hands belong to the game while she grabs, drags or bites.
+	var hands_busy: bool = actor.state in [actor.State.ATTACK, actor.State.DRAG, actor.State.EAT,
+			actor.State.STIR, actor.State.BLINDED, actor.State.DEFEATED]
+	free_arm_weight = move_toward(free_arm_weight, 1.0 if walking else 0.0, delta * 5.0)
+	staff_arm_weight = move_toward(staff_arm_weight, 1.0 if walking and not hands_busy else 0.0, delta * 5.0)
+	for leg in 2:
+		floor_offset[leg] = lerpf(floor_offset[leg], floor_target[leg], 1.0 - exp(-14.0 * delta))
 
 
 func _physics_process(delta: float) -> void:
@@ -110,47 +175,57 @@ func _physics_process(delta: float) -> void:
 		return
 	var state: int = actor.state
 	var speed := actor.velocity.slide(Vector3.UP).length()
-	var animation: StringName = &"Move" if speed > 0.16 else &"Idle"
+	var covered := actor.get_real_velocity().slide(Vector3.UP).length()
+	pace = minf(speed, lerpf(pace, covered, 1.0 - exp(-14.0 * delta)))
+	running = pace > (WALK_BELOW if running else RUN_ABOVE)
+	var stepping := speed > 0.16
+	var animation: StringName = &"Idle"
 	if state == actor.State.EAT:
 		animation = &"Bite"
-	elif actor.door_pose_left > 0.0:
+	elif state in [actor.State.STIR, actor.State.DEFEATED, actor.State.BLINDED]:
+		animation = &"Idle"
+	elif actor.door_pose_left > 0.0 and speed <= 0.3:
 		animation = &"Door"
-	elif state in [actor.State.ATTACK, actor.State.DRAG, actor.State.EAT]:
-		animation = &"Attack"
 	elif state in [actor.State.INVESTIGATE, actor.State.HUNT, actor.State.SEARCH] and speed <= 0.3:
 		animation = &"Search"
-	elif state in [actor.State.INVESTIGATE, actor.State.HUNT] and speed > 0.3:
+	elif state in [actor.State.INVESTIGATE, actor.State.HUNT] and not running:
 		animation = &"DragWalk"
-	elif state == actor.State.STIR or state == actor.State.DEFEATED or state == actor.State.BLINDED:
-		animation = &"Idle"
+	elif stepping:
+		animation = &"Run" if running else &"Walk"
+	elif state in [actor.State.ATTACK, actor.State.DRAG]:
+		animation = &"Attack"
+	if CLIP_SPEED.has(animation):
+		gait = animation
+		gait_rate = clampf(pace / (CLIP_SPEED[gait] * rig.global_basis.get_scale().y), 0.35, 2.0)
 	if playback.get_current_node() != animation:
 		playback.travel(animation)
-	move_blend = move_toward(move_blend, clampf(speed / 5.0, 0.0, 1.0), delta * 3.0)
-	graph.set("parameters/Move/blend_position", move_blend)
 	cast_left -= delta
 	if cast_left <= 0.0:
 		cast_left = 0.11
-		_sample_floor(actor.is_on_floor() and actor.distance_to_observer < 17.0 and animation in [&"Move", &"Idle", &"DragWalk"] and state != actor.State.DEFEATED)
+		_sample_floor(actor.is_on_floor() and actor.distance_to_observer < 17.0 and (CLIP_SPEED.has(animation) or animation == &"Idle") and state != actor.State.DEFEATED)
 
 
 func _sample_floor(enabled: bool) -> void:
 	for leg in 2:
-		floor_offset[leg] = 0.0
+		floor_target[leg] = 0.0
 		if not enabled:
 			continue
 		var foot := rig.to_global(rig.get_bone_global_pose(joints[leg * 3 + 2]).origin)
-		var ray := PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.20, foot - Vector3.UP * 0.35, 1, [actor.get_rid()])
+		var level := Vector3(foot.x, actor.global_position.y, foot.z)
+		var ray := PhysicsRayQueryParameters3D.create(level + Vector3.UP * 0.35, level - Vector3.UP * 0.35, 1, [actor.get_rid()])
 		var hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
 		if not hit.is_empty() and hit.normal.y > 0.55:
-			# Only plant the stance foot. Leave the raised foot to the authored stride.
-			var offset: float = hit.position.y + 0.13 - foot.y
-			if absf(offset) < 0.20:
-				floor_offset[leg] = offset / rig.global_basis.get_scale().y
+			# How far the ground under this foot is from the ground she stands on. Measuring
+			# from the foot itself would pull a raised foot back down in the middle of a step.
+			var offset: float = hit.position.y - actor.global_position.y
+			if absf(offset) < 0.25:
+				floor_target[leg] = offset / rig.global_basis.get_scale().y
 
 
 func _process_modification() -> void:
-	if not rig:
+	if not rig or not graph:
 		return
+	_pose_arms()
 	for leg in 2:
 		var offset: float = floor_offset[leg]
 		if absf(offset) < 0.012:
@@ -162,7 +237,7 @@ func _process_modification() -> void:
 		var foot := rig.get_bone_global_pose(joints[leg * 3 + 2]).origin
 		var upper := hip.distance_to(knee)
 		var lower := knee.distance_to(foot)
-		var target := foot + Vector3.UP * offset * 0.68
+		var target := foot + Vector3.UP * offset
 		var axis := hip.direction_to(target)
 		var reach := clampf(hip.distance_to(target), 0.1, upper + lower - 0.002)
 		var distance := (upper * upper - lower * lower + reach * reach) / (2.0 * reach)
@@ -172,6 +247,20 @@ func _process_modification() -> void:
 		var current_knee := rig.get_bone_global_pose(shin).origin
 		var current_foot := rig.get_bone_global_pose(joints[leg * 3 + 2]).origin
 		_turn_joint(shin, current_knee.direction_to(current_foot), current_knee.direction_to(hip + axis * reach))
+
+
+func _pose_arms() -> void:
+	var clip := arm_clips[gait] as Animation
+	for track in clip.get_track_count():
+		if clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone := String(clip.track_get_path(track).get_concatenated_subnames())
+		var weight := smoothstep(0.0, 1.0, staff_arm_weight if bone in STAFF_ARM else free_arm_weight)
+		if weight <= 0.0:
+			continue
+		var index := rig.find_bone(bone)
+		var pose := clip.rotation_track_interpolate(track, gait_phase)
+		rig.set_bone_pose_rotation(index, rig.get_bone_pose_rotation(index).slerp(pose, weight))
 
 
 func _turn_joint(index: int, from: Vector3, to: Vector3) -> void:

@@ -324,12 +324,12 @@ def lady_clip(rig, fps, cycle, speed, stance):
     for side in 'LR':
         head = bones['Foot.' + side].head_local
         # she places one foot almost in front of the other, like a slow procession
-        feet[side] = FootPath(bones, 'Foot.' + side, head.x * 0.55, stride, head.y - 0.04, stance,
-                              0.075, -0.18, 0.62)
+        feet[side] = FootPath(bones, 'Foot.' + side, head.x * 0.75, stride, head.y - 0.04, stance,
+                              0.06, -0.16, 0.50)
 
     def pose(P, p):
         w = 2 * math.pi * p
-        P.move('Pelvis', (0.028 * math.sin(w - 0.4), 0.0, -0.035 - 0.017 * math.cos(4 * math.pi * (p - 0.07))))
+        P.move('Pelvis', (0.028 * math.sin(w - 0.4), 0.0, -0.058 - 0.015 * math.cos(4 * math.pi * (p - 0.07))))
         P.rot('Pelvis', Quaternion(Z, 0.10 * -math.cos(w)) @ Quaternion(Y, -0.045 * math.sin(w - 0.3)))
         P.rot('Spine', Quaternion(X, 0.05) @ Quaternion(Z, 0.05 * math.cos(w)) @ Quaternion(Y, 0.03 * math.sin(w - 0.3)))
         P.rot('Chest', Quaternion(X, 0.07) @ Quaternion(Z, 0.04 * math.cos(w)))
@@ -347,15 +347,13 @@ def lady_clip(rig, fps, cycle, speed, stance):
             P.rot('Forearm.' + side, Quaternion(X, -0.12 - 0.12 * max(0.0, -math.cos(w + ph))))
             P.rot('Hand.' + side, Quaternion(X, 0.18 * math.sin(w + ph - 0.7) + 0.05))
         worst = 0.0
-        rest_thigh = {}
         for side, offset in (('L', 0.0), ('R', 0.5)):
-            before = P.matrix('Thigh.' + side).to_quaternion()
             ankle, pitch = feet[side].at(p - offset)
             worst = max(worst, P.leg('Thigh.' + side, 'Shin.' + side, 'Foot.' + side, ankle, pitch,
                                      Vector((0, -1, 0))))
-            turn = P.matrix('Thigh.' + side).to_quaternion() @ before.inverted()
-            # the skirt follows each thigh, a little behind
-            P.rot('Skirt.' + side, Quaternion().slerp(turn, 0.7))
+            # the skirt follows the whole leg: it must reach the calf, or the cut calf shows below the hem
+            knee, foot = P.matrix('Shin.' + side).translation, P.matrix('Foot.' + side).translation
+            P.aim('Skirt.' + side, knee.lerp(foot, 0.72))
         return worst
 
     act = bake(rig, CLIP, frames, pose, LADY_KEYED, located=('Pelvis',), speed=speed,
@@ -383,12 +381,12 @@ if __name__ == '__main__':
         print(f'CLIP_SPEED Run {v}')
         CLIP = 'DragWalk'
         _, v = baba_clip(rig, fps, 1.12, 1.3, 0.62, 0.08, 0.03, 0.06, 0.12, 0.10, 0.22, limp=0.75,
-                         drop=0.05, lurch=0.07)
+                         drop=0.08, lurch=0.07)
         print(f'CLIP_SPEED DragWalk {v}')
     else:
         rig = bpy.data.objects['DancingLadyRig']
         CLIP = 'StreetWalk'
-        _, v = lady_clip(rig, fps, 1.1, 1.2, 0.6)
+        _, v = lady_clip(rig, fps, 1.05, 1.2, 0.58)
         print(f'CLIP_SPEED StreetWalk {v}')
         rig.animation_data.action = bpy.data.actions['SerbianDance']
     for o in hidden:

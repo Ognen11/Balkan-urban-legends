@@ -4,6 +4,11 @@ enum State { PATROL, DANCING, CHASING, ROOF_CAPTURE, INDOOR_CAPTURE, NOTICING }
 
 const DANCE: StringName = &"SerbianDance"
 const WALK: StringName = &"StreetWalk"
+## Ground speed of the StreetWalk clip (tools/blender/walk_cycles.py). Playing it at
+## speed / WALK_CLIP_SPEED keeps her planted foot still on the ground.
+const WALK_CLIP_SPEED := 1.2
+const RUN_CLIP_SPEED := 6.45
+const HURRY: StringName = &"Locomotion/StreetRun"
 const RUN: StringName = &"StreetRun"
 const ROOF_THROW: StringName = &"RoofThrow"
 const RoofGrin = preload("res://Models/SerbianDancingLady/roof_grin.gd")
@@ -320,7 +325,7 @@ func _start_chase() -> void:
 	_route_refresh_left = 0.0
 	dance_music.stop()
 	animation_player.speed_scale = 1.0
-	animation_player.play(&"Locomotion/StreetRun", 0.16)
+	animation_player.play(HURRY, 0.16)
 
 
 func _has_clear_street_view(feet: Vector3) -> bool:
@@ -368,7 +373,7 @@ func _run_toward(target: Vector3, delta: float) -> void:
 	var move := _route_toward(target, delta)
 	_face(move, 1.0 - exp(-13.0 * delta))
 	var speed: float = maxf(_player.sprint_speed - 0.55, 0.5)
-	animation_player.speed_scale = speed / 6.45
+	animation_player.speed_scale = speed / RUN_CLIP_SPEED
 	_drive_street(move, speed, delta)
 
 
@@ -407,7 +412,12 @@ func _follow_street(delta: float) -> void:
 	if _voice_left > 0.0 and global_position.distance_squared_to(_voice_goal) > 2.25:
 		destination = _voice_goal
 	var offset := _route_toward(destination, delta)
-	animation_player.speed_scale = lerpf(1.45, 2.25, smoothstep(walk_speed, walk_speed + 3.0, speed))
+	# Catching up from far away is too fast for a walk, and her feet would skate.
+	var hurrying := speed > (2.7 if animation_player.current_animation == HURRY else 3.1)
+	var gait := HURRY if hurrying else WALK
+	if animation_player.current_animation != gait:
+		animation_player.play(gait, 0.25)
+	animation_player.speed_scale = speed / (RUN_CLIP_SPEED if hurrying else WALK_CLIP_SPEED)
 	_face(offset, 1.0 - exp(-9.0 * delta))
 	_drive_street(offset, speed, delta)
 
@@ -466,6 +476,31 @@ func _visible_to_player(feet: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+## Points each side of the skirt at that calf, so the running legs stay under the dress.
+func _drape_skirt(clip: Animation, rig_path: NodePath, suffix: String) -> void:
+	var track := clip.find_track(NodePath("%s:Skirt%s" % [rig_path, suffix]), Animation.TYPE_ROTATION_3D)
+	if track == -1:
+		return
+	var skirt := _skeleton.get_bone_rest(_skeleton.find_bone("Skirt" + suffix))
+	for key in range(clip.track_get_key_count(track) - 1, -1, -1):
+		clip.track_remove_key(track, key)
+	var back := _skeleton.get_bone_global_rest(_skeleton.find_bone("Pelvis")).basis.inverse() * Vector3.FORWARD
+	for sample in 19:
+		var time := float(sample) / 18.0 * clip.length
+		var leg: Array[Transform3D] = []
+		for bone_name: String in ["Thigh", "Shin", "Foot"]:
+			var rest := _skeleton.get_bone_rest(_skeleton.find_bone(bone_name + suffix))
+			var bone_track := clip.find_track(NodePath("%s:%s%s" % [rig_path, bone_name, suffix]), Animation.TYPE_ROTATION_3D)
+			rest.basis = Basis(clip.rotation_track_interpolate(bone_track, time))
+			leg.append(rest if leg.is_empty() else leg[-1] * rest)
+		var calf := leg[1].origin.lerp(leg[2].origin, 0.85)
+		var reach := (calf - skirt.origin).dot(back)
+		# The cloth is shared between both legs, so it has to lead each calf to cover it.
+		calf += back * (reach * (0.8 if reach > 0.0 else 0.24 * smoothstep(0.2, 0.42, -reach)))
+		var turn := Quaternion(skirt.basis.y.normalized(), skirt.origin.direction_to(calf))
+		clip.rotation_track_insert_key(track, time, turn * skirt.basis.get_rotation_quaternion())
+
+
 func _prepare_run() -> void:
 	var clip := animation_player.get_animation(RUN).duplicate() as Animation
 	clip.loop_mode = Animation.LOOP_LINEAR
@@ -488,12 +523,18 @@ func _prepare_run() -> void:
 				var leg := Stride.leg(phase)
 				var arm := Stride.arm(phase + 0.5)
 				var angle: float = leg[joint] if joint < 3 else arm[joint - 3]
+				# A sprinter's high knees and heel kick would throw her calves right out of the dress.
+				if joint == 0:
+					angle *= 0.6 if angle > 0.0 else 0.7
+				elif joint == 1:
+					angle *= 0.42
 				var turn := Stride.pitch(_skeleton, bone, angle)
 				if joint == 3:
 					var parent := _skeleton.get_bone_global_rest(_skeleton.get_bone_parent(bone)).basis
 					var axis := (parent.inverse() * Vector3.BACK).normalized()
-					turn = Quaternion(axis, deg_to_rad(-51.0 if side == 0 else 51.0)) * turn
+					turn = Quaternion(axis, deg_to_rad(8.0 if side == 0 else -8.0)) * turn
 				clip.rotation_track_insert_key(track, t * clip.length, turn)
+		_drape_skirt(clip, rig_path, suffix)
 	var library := AnimationLibrary.new()
 	library.add_animation(RUN, clip)
 	animation_player.add_animation_library(&"Locomotion", library)

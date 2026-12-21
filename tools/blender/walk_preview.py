@@ -48,7 +48,7 @@ cam_data.type = 'ORTHO'
 cam_data.ortho_scale = 2.4
 cam = bpy.data.objects.new('walk_cam', cam_data)
 sc.collection.objects.link(cam)
-turn = {'side': math.pi / 2, 'staff': -math.pi / 2, 'front': math.pi * 0.14}[view]
+turn = {'side': math.pi / 2, 'staff': -math.pi / 2, 'front': math.pi * 0.14, 'back': math.pi * 0.8}[view]
 cam.location = (6 * math.sin(turn), -6 * math.cos(turn), 0.95)
 cam.rotation_euler = (math.pi / 2, 0, turn)
 sc.camera = cam

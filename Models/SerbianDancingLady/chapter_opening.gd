@@ -575,7 +575,7 @@ func _begin_leaving() -> void:
 	_lady._set_dance_glow(false)
 	_lady._end_gaze()
 	_lady.animation_player.play(_lady.WALK, 0.35)
-	_lady.animation_player.speed_scale = 1.45
+	_lady.animation_player.speed_scale = _lady.walk_speed / _lady.WALK_CLIP_SPEED
 
 
 func _walk_away(delta: float) -> void:
