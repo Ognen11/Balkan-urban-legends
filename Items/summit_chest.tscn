@@ -1,26 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Items/summit_chest.gd" id="Logic"]
-[ext_resource type="Texture2D" path="res://Textures/wood_shutter_diff_1k.jpg" id="Wood"]
 [ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
-
-[sub_resource type="StandardMaterial3D" id="Oak"]
-albedo_color = Color(0.46, 0.31, 0.21, 1)
-albedo_texture = ExtResource("Wood")
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Iron"]
-albedo_color = Color(0.125, 0.094, 0.066, 1)
-roughness = 0.73
-metallic = 0.66
-
-[sub_resource type="StandardMaterial3D" id="Brass"]
-albedo_color = Color(0.35, 0.235, 0.105, 1)
-metallic = 0.64
-roughness = 0.62
-
-[sub_resource type="BoxMesh" id="Cube"]
-size = Vector3(1, 1, 1)
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/SummitChest.glb" id="ChestModel"]
 
 [sub_resource type="BoxShape3D" id="Collision"]
 size = Vector3(1.30, 0.70, 0.84)
@@ -32,8 +14,13 @@ script = ExtResource("Logic")
 position = Vector3(0, 0.33, 0)
 shape = SubResource("Collision")
 
+[node name="Model" parent="." instance=ExtResource("ChestModel")]
+
 [node name="Lid" type="Node3D" parent="."]
 position = Vector3(0, 0.52, 0.37)
+
+[node name="MoveModelLid" type="RemoteTransform3D" parent="Lid"]
+remote_path = NodePath("../../Model/SummitChest_Lid")
 
 [node name="Flashlight" parent="." instance=ExtResource("Torch")]
 position = Vector3(0, 0.20, 0.0)
@@ -44,129 +31,3 @@ position = Vector3(0.50, 1.10, -0.9)
 light_color = Color(1, 0.70, 0.43, 1)
 light_energy = 1.0
 omni_range = 4.1
-
-[node name="Bottom" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.095, 0)
-scale = Vector3(1.25, 0.16, 0.77)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LeftSide" type="MeshInstance3D" parent="."]
-position = Vector3(-0.575, 0.3, 0)
-scale = Vector3(0.09, 0.41, 0.77)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LeftRail" type="MeshInstance3D" parent="."]
-position = Vector3(-0.49, 0.12, 0)
-scale = Vector3(0.16, 0.16, 0.8)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
-
-[node name="RightSide" type="MeshInstance3D" parent="."]
-position = Vector3(0.575, 0.3, 0)
-scale = Vector3(0.09, 0.41, 0.77)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="RightRail" type="MeshInstance3D" parent="."]
-position = Vector3(0.49, 0.12, 0)
-scale = Vector3(0.16, 0.16, 0.8)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
-
-[node name="FrontPlank0" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.232, -0.356)
-scale = Vector3(1.15, 0.1, 0.089)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="BackPlank0" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.232, 0.356)
-scale = Vector3(1.15, 0.1, 0.089)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="FrontPlank1" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.337, -0.356)
-scale = Vector3(1.15, 0.1, 0.089)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="BackPlank1" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.337, 0.356)
-scale = Vector3(1.15, 0.1, 0.089)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="FrontPlank2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.442, -0.356)
-scale = Vector3(1.15, 0.1, 0.089)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="BackPlank2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.442, 0.356)
-scale = Vector3(1.15, 0.1, 0.089)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LidPlank0" type="MeshInstance3D" parent="Lid"]
-position = Vector3(0, 0.044, -0.095)
-scale = Vector3(1.29, 0.115, 0.182)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LidPlank1" type="MeshInstance3D" parent="Lid"]
-position = Vector3(0, 0.044, -0.281)
-scale = Vector3(1.29, 0.115, 0.182)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LidPlank2" type="MeshInstance3D" parent="Lid"]
-position = Vector3(0, 0.044, -0.46699999999999997)
-scale = Vector3(1.29, 0.115, 0.182)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LidPlank3" type="MeshInstance3D" parent="Lid"]
-position = Vector3(0, 0.044, -0.653)
-scale = Vector3(1.29, 0.115, 0.182)
-mesh = SubResource("Cube")
-material_override = SubResource("Oak")
-
-[node name="LeftTopBand" type="MeshInstance3D" parent="Lid"]
-position = Vector3(-0.44, 0.109, -0.368)
-scale = Vector3(0.1, 0.029, 0.77)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
-
-[node name="LeftFrontBand" type="MeshInstance3D" parent="."]
-position = Vector3(-0.44, 0.325, -0.409)
-scale = Vector3(0.1, 0.36, 0.026)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
-
-[node name="RightTopBand" type="MeshInstance3D" parent="Lid"]
-position = Vector3(0.44, 0.109, -0.368)
-scale = Vector3(0.1, 0.029, 0.77)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
-
-[node name="RightFrontBand" type="MeshInstance3D" parent="."]
-position = Vector3(0.44, 0.325, -0.409)
-scale = Vector3(0.1, 0.36, 0.026)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
-
-[node name="Latch" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.445, -0.419)
-scale = Vector3(0.155, 0.17, 0.035)
-mesh = SubResource("Cube")
-material_override = SubResource("Brass")
-
-[node name="Keyhole" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.438, -0.445)
-scale = Vector3(0.031, 0.054, 0.012)
-mesh = SubResource("Cube")
-material_override = SubResource("Iron")
