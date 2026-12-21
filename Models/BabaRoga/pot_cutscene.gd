@@ -189,7 +189,8 @@ func _process(delta: float) -> void:
 		_black.show()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+# The caught player swallows every key, so this has to hear them first.
+func _input(event: InputEvent) -> void:
 	# Friends online would still be waiting on her, so only a solo game can jump ahead.
 	if elapsed > SKIP_AFTER and not Party.in_game() and event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
