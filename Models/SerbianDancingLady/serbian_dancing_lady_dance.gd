@@ -47,7 +47,8 @@ const Tones := preload("res://SFX/ambience_tones.gd")
 @export var patrol_waypoints := PackedVector3Array()
 @export var walk_speed := 1.75
 @export var sight_range := 38.0
-@export var chase_start_range := 8.0
+## How close the player can get (in the open, in front of her) before she notices and runs.
+@export var chase_start_range := 16.0
 
 @onready var animation_player: AnimationPlayer = $Visual/AnimationPlayer
 @onready var body_shape: CollisionShape3D = $CollisionShape3D
