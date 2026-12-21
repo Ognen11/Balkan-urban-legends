@@ -21,11 +21,17 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 		wind_overlap = int(rate * 0.10)
 	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack", &"staff_tap"]:
 		length = int(rate * 0.72)
+	if kind == &"splash":
+		length = int(rate * 1.3)
+	elif kind == &"boil":
+		length = rate * 10
 	var samples := PackedByteArray()
 	samples.resize(length * 2)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 313
 	var wind := 0.0
+	var drip := 0.0
+	var drip_pitch := 200.0
 	for i in length + wind_overlap:
 		var t := float(i) / rate
 		var wave := 0.0
@@ -66,6 +72,22 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 				var knock := exp(-t * 42.0)
 				wave = (sin(TAU * 212.0 * t) * 0.42 + sin(TAU * 437.0 * t) * 0.22) * knock
 				wave += rng.randf_range(-0.34, 0.34) * exp(-t * 190.0) + sin(TAU * 96.0 * t) * 0.20 * exp(-t * 19.0)
+			&"splash":
+				# The slap of a body on thick stew, then the drops falling back in.
+				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.50 * exp(-t * 2.4) + 0.05)
+				wave = wind * 1.15 * exp(-t * 3.6) * minf(1.0, t * 90.0) + sin(TAU * (92.0 * t - 34.0 * t * t)) * 0.42 * exp(-t * 8.0)
+				if rng.randf() < 0.004:
+					drip = 1.0
+					drip_pitch = rng.randf_range(420.0, 980.0)
+				drip *= 0.991
+				wave += sin(TAU * drip_pitch * (1.0 + (1.0 - drip) * 0.6) * t) * drip * 0.10 * smoothstep(0.1, 0.4, t) * (1.0 - smoothstep(0.9, 1.3, t))
+			&"boil":
+				if rng.randf() < 0.0016:
+					drip = 1.0
+					drip_pitch = rng.randf_range(90.0, 260.0)
+				drip *= 0.9965
+				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.05)
+				wave = sin(TAU * drip_pitch * t) * drip * 0.30 + wind * 0.22
 			&"humming":
 				var line := 116.0 * t + 6.0 * maxf(0.0, t - 0.49) + 9.0 * maxf(0.0, t - 1.09) - 21.0 * maxf(0.0, t - 1.42)
 				var starts := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(2.12, 3.0, t))
