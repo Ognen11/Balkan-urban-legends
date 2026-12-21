@@ -166,6 +166,8 @@ var near_pose := true
 var pose_elapsed := 0.0
 var seen_player: Player
 var last_known_position := Vector3.ZERO
+var call_clue := Vector3.INF
+var call_clue_left := 0.0
 var last_seen_velocity := Vector3.ZERO
 var since_seen := INF
 var state_left := 0.0
@@ -291,6 +293,16 @@ func hear_voice(origin: Vector3, radius: float) -> void:
 	set_physics_process(true)
 
 
+## A phone call gives the caller's exact place away at any distance. She goes there as soon as she
+## has finished with anyone she is already chasing.
+func hear_call(origin: Vector3) -> void:
+	if state == State.DEFEATED:
+		return
+	call_clue = origin
+	call_clue_left = 90.0
+	set_physics_process(true)
+
+
 func notice_house_entry(origin: Vector3) -> void:
 	if state == State.DEFEATED:
 		return
@@ -324,9 +336,16 @@ func _physics_process(delta: float) -> void:
 	door_pose_left = maxf(0.0, door_pose_left - delta)
 	pose_elapsed += delta
 	cauldron_time = maxf(0.0, cauldron_time - delta)
+	if call_clue.is_finite():
+		call_clue_left -= delta
+		if call_clue_left <= 0.0:
+			call_clue = Vector3.INF
 	if state == State.STIR:
-		_stir_cauldron(delta)
-		return
+		if not call_clue.is_finite():
+			_stir_cauldron(delta)
+			return
+		_stop_stirring()
+		_start_patrol()
 	perception_time -= delta
 	var perception_tick := perception_time <= 0.0
 	if perception_tick:
@@ -396,6 +415,15 @@ func _physics_process(delta: float) -> void:
 			pending_voice = false
 			leaving_cauldron = false
 		house_entry_clue = Vector3.INF
+
+	if call_clue.is_finite() and state not in [State.CHASE, State.ATTACK]:
+		last_known_position = call_clue
+		call_clue = Vector3.INF
+		_enter_state(State.INVESTIGATE, 25.0 + global_position.distance_to(last_known_position) * 2.0 / hunt_speed)
+		target = null
+		pending_noise = Vector3.INF
+		pending_voice = false
+		leaving_cauldron = false
 
 	state_left -= delta
 	since_seen += delta

@@ -3,12 +3,15 @@ extends Node
 const RATE := 16000
 const SAMPLES := 320
 const BUS := &"Player Voice"
+## A call: the same voice through a small phone speaker, at full volume wherever the speaker is.
+const CALL_BUS := &"Phone Call"
 const MIC := &"Voice Capture"
 
 var _capture := AudioEffectCapture.new()
 var _microphone: AudioStreamPlayer
 var _receivers: Dictionary = {}
 var _last_playback: Dictionary = {}
+var _call: AudioStreamPlayer
 var _source_samples := 960
 
 
@@ -16,6 +19,22 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_prepare_bus(BUS)
+	if AudioServer.get_bus_index(CALL_BUS) == -1:
+		_prepare_bus(CALL_BUS)
+		var line := AudioServer.get_bus_index(CALL_BUS)
+		AudioServer.set_bus_send(line, BUS)
+		var low_cut := AudioEffectHighPassFilter.new()
+		low_cut.cutoff_hz = 420.0
+		low_cut.db = AudioEffectFilter.FILTER_12DB
+		var high_cut := AudioEffectLowPassFilter.new()
+		high_cut.cutoff_hz = 3300.0
+		high_cut.db = AudioEffectFilter.FILTER_12DB
+		var grit := AudioEffectDistortion.new()
+		grit.mode = AudioEffectDistortion.MODE_OVERDRIVE
+		grit.drive = 0.12
+		AudioServer.add_bus_effect(line, low_cut)
+		AudioServer.add_bus_effect(line, high_cut)
+		AudioServer.add_bus_effect(line, grit)
 	_prepare_bus(MIC)
 	var bus := AudioServer.get_bus_index(MIC)
 	while AudioServer.get_bus_effect_count(bus) > 0:
@@ -58,16 +77,13 @@ func sample(transmitting: bool) -> void:
 		Party.send_game("voice", packet, 2)
 
 
-func receive(speaker: Node3D, packet: PackedByteArray) -> void:
+func receive(speaker: Node3D, packet: PackedByteArray, on_call := false) -> void:
 	if DisplayServer.get_name() == "headless" or packet.size() != SAMPLES * 2:
 		return
-	var source := _receivers.get(speaker) as AudioStreamPlayer3D
+	var source: Node = _call_player() if on_call else _receivers.get(speaker)
 	if not is_instance_valid(source):
 		source = AudioStreamPlayer3D.new()
-		var generator := AudioStreamGenerator.new()
-		generator.mix_rate = RATE
-		generator.buffer_length = 0.12
-		source.stream = generator
+		source.stream = _generator()
 		source.bus = BUS
 		source.position.y = 0.55
 		source.unit_size = 3.5
@@ -76,7 +92,7 @@ func receive(speaker: Node3D, packet: PackedByteArray) -> void:
 		speaker.add_child(source)
 		source.play()
 		_receivers[speaker] = source
-	var playback := source.get_stream_playback() as AudioStreamGeneratorPlayback
+	var playback: AudioStreamGeneratorPlayback = source.get_stream_playback() as AudioStreamGeneratorPlayback
 	if not playback or not playback.can_push_buffer(SAMPLES):
 		return
 	var frames := PackedVector2Array()
@@ -90,6 +106,23 @@ func receive(speaker: Node3D, packet: PackedByteArray) -> void:
 		var sample_value := packet.decode_s16(index * 2) / 32768.0
 		frames[index] = Vector2(sample_value, sample_value)
 	playback.push_buffer(frames)
+
+
+func _generator() -> AudioStreamGenerator:
+	var generator := AudioStreamGenerator.new()
+	generator.mix_rate = RATE
+	generator.buffer_length = 0.12
+	return generator
+
+
+func _call_player() -> AudioStreamPlayer:
+	if not _call:
+		_call = AudioStreamPlayer.new()
+		_call.stream = _generator()
+		_call.bus = CALL_BUS
+		add_child(_call)
+		_call.play()
+	return _call
 
 
 func forget(speaker: Node3D) -> void:

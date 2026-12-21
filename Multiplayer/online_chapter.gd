@@ -2,6 +2,7 @@ extends Node
 
 const PlayerScene := preload("res://player.tscn")
 const Voice := preload("res://Multiplayer/proximity_voice.gd")
+const PhoneCalls := preload("res://Multiplayer/phone_calls.gd")
 const Probe := preload("res://Items/interaction_probe.gd")
 
 var scene: Node3D
@@ -10,6 +11,7 @@ var monster: Node3D
 var replicas: Dictionary = {}
 var seen_at: Dictionary = {}
 var voice: Node
+var calls: PhoneCalls
 var status: Label
 var _timer := 0.0
 var _world_pose := Transform3D.IDENTITY
@@ -44,6 +46,10 @@ func _ready() -> void:
 			timer.stop()
 	voice = Voice.new()
 	add_child(voice)
+	calls = PhoneCalls.new()
+	calls.name = "PhoneCalls"
+	add_child(calls)
+	calls.setup(self, local)
 	Party.game_packet.connect(_receive)
 	Party.lobby_changed.connect(_remove_departed)
 	if Party.is_leader():
@@ -78,6 +84,8 @@ func _physics_process(delta: float) -> void:
 	if not Party.is_leader() and is_instance_valid(local.captor) and not local.scripted_capture:
 		local.update_struggle(delta)
 	status.text = "Microphone live · monsters can hear you" if transmitting else "Hold %s to talk" % Controller.binding_label(&"push_to_talk", "V")
+	if calls.phase == PhoneCalls.Phase.TALKING:
+		status.text = "On a call with %s · %s" % [calls.name_of(calls.other), status.text]
 	if local.health == 0:
 		status.text = "Spectating · rejoin in the next chapter"
 		for member: int in replicas:
@@ -131,9 +139,14 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 		"noise":
 			if Party.is_leader():
 				_alert_monster(payload)
+		"alarm":
+			if Party.is_leader() and is_instance_valid(monster):
+				monster.hear_call(payload)
+		"call":
+			calls.receive(sender, payload)
 		"voice":
 			if replicas.has(sender) and not Party.muted_members.has(sender):
-				voice.receive(replicas[sender], payload)
+				voice.receive(replicas[sender], payload, calls.is_talking_to(sender))
 		"world":
 			if is_instance_valid(monster):
 				_world_pose = payload[0]

@@ -72,6 +72,7 @@ func run() -> void:
 	_check(not heard.is_empty() and heard[2] == first.get_unique_id(), "nearby listener receives voice")
 	var out_of_range := await _packet(third, "voice", 150)
 	_check(out_of_range.is_empty(), "distant listener receives no voice packets")
+	await _check_calls(online, spawn, distant, pcm)
 	online.monster._start_patrol()
 	online.monster.hear_voice(online.monster.global_position + Vector3.RIGHT, 15.0)
 	_check(online.monster.pending_voice, "Baba Roga reacts to speech within hearing range")
@@ -102,6 +103,82 @@ func run() -> void:
 	DirAccess.remove_absolute(store.directory)
 	print("Party smoke finished with %d failures." % failures)
 	quit(1 if failures else 0)
+
+
+## The host calls the guest 25 m away, and that guest then calls the host.
+func _check_calls(online: Node, spawn: Transform3D, distant: Transform3D, pcm: PackedByteArray) -> void:
+	var third := guests[2]
+	var far_id := third.get_unique_id()
+	var player: CharacterBody3D = online.local
+	var screen: Control = player.held_phone.screen
+	var calls: Node = online.calls
+	var idle := calls.Phase.IDLE as int
+	await _wait(func(): return screen.contacts.size() == 3)
+	_check(screen.contacts.size() == 3 and screen.contacts[2]["name"] == "Player 4", "the phone lists every teammate")
+	player.change_mental_health(49.0 - player.mental_health)
+	calls.dial(far_id)
+	_check(calls.phase == idle, "49 sanity is too little for a call")
+	player.change_mental_health(50.0 - player.mental_health)
+	online.monster._start_patrol()
+	calls.dial(far_id)
+	var ring := await _packet(third, "call")
+	_check(not ring.is_empty() and ring[2] == party.player_id() and ring[3] == "ring", "50 sanity rings the other phone")
+	await _wait(func(): return player.mental_health < 50.0)
+	_check(is_equal_approx(player.mental_health, 20.0), "the call costs 30 sanity")
+	await _wait(func(): return online.monster.state == online.monster.State.INVESTIGATE)
+	_check(online.monster.last_known_position.distance_to(player.global_position) < 0.5
+		and online.monster.state == online.monster.State.INVESTIGATE, "the monster heads for the caller's exact position")
+	# A third party finds both lines busy.
+	Relay.send(guests[0], 1, ["call", party.epoch, ["ring", far_id]])
+	var busy := await _packet(guests[0], "call")
+	_check(not busy.is_empty() and busy[3] == "busy", "a second caller gets the busy tone")
+	# Nobody can answer for someone else, and the caller cannot answer the call themselves.
+	Relay.send(guests[0], 1, ["call", party.epoch, ["answer", party.player_id()]])
+	party.send_game("call", ["answer", far_id])
+	await _wait(func(): return false, 150)
+	_check(calls.phase == calls.Phase.DIALING, "only the person called can answer")
+	Relay.send(third, 1, ["call", party.epoch, ["answer", party.player_id()]])
+	await _wait(func(): return calls.phase == calls.Phase.TALKING)
+	_check(calls.is_talking_to(far_id) and screen.page == screen.Page.TALKING, "answering connects the call")
+	Relay.send(guests[0], 1, ["pose", party.epoch, [spawn, 0.0, false, false, false, -1, 0.0, true, 0, false, false]], 1)
+	party.send_game("pose", [player.global_transform, 0.0, false, false, false, -1, 0.0, true, 0, false, false], 1)
+	for _frame in 6:
+		party.send_game("voice", pcm, 2)
+		await _wait(func(): return false, 25)
+	var line := await _packet(third, "voice")
+	_check(not line.is_empty() and line[2] == party.player_id(), "a voice on a call carries past earshot")
+	var spoken: Array = []
+	var listen := func(command: String, sender: int, _payload: Variant):
+		if command == "voice" and sender == far_id:
+			spoken.append(sender)
+	party.game_packet.connect(listen)
+	for _frame in 6:
+		Relay.send(third, 1, ["voice", party.epoch, pcm], 2)
+		await _wait(func(): return false, 25)
+	await _wait(func(): return not spoken.is_empty())
+	_check(not spoken.is_empty(), "and both ways")
+	party.game_packet.disconnect(listen)
+	calls.hang_up()
+	calls.dial(far_id)
+	_check(calls.phase == idle, "20 sanity left is too little for another call")
+	var ended := await _packet(third, "call", 1500, func(packet: Array): return packet[3] == "end")
+	_check(not ended.is_empty(), "hanging up ends the call for both")
+	Relay.send(third, 1, ["voice", party.epoch, pcm], 2)
+	Relay.send(third, 1, ["call", party.epoch, ["ring", party.player_id()]])
+	await _wait(func(): return calls.phase == calls.Phase.INCOMING)
+	_check(calls.phase == calls.Phase.INCOMING and player.held_phone.ringing, "an incoming call rings")
+	_check(online.monster.call_clue.distance_to(distant.origin) < 0.5
+		or online.monster.last_known_position.distance_to(distant.origin) < 0.5, "a guest's call sends the monster to the guest")
+	_check(is_equal_approx(player.mental_health, 20.0), "answering costs nothing")
+	calls.answer()
+	await _wait(func(): return calls.phase == calls.Phase.TALKING)
+	_check(calls.is_talking_to(far_id), "the host can answer")
+	Relay.send(third, 1, ["pose", party.epoch, [distant, 0.0, false, false, false, -1, 0.0, false, 0, false, false]], 1)
+	await _wait(func(): return calls.phase == idle)
+	_check(calls.phase == idle, "a death ends the call")
+	Relay.send(third, 1, ["pose", party.epoch, [distant, 0.0, false, false, false, -1, 0.0, true, 0, false, false]], 1)
+	await _wait(func(): return false, 80)
+
 
 
 func _check_city_gear() -> void:

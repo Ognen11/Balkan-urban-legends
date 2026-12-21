@@ -15,7 +15,7 @@ const ANCHORS := [
 ]
 const TRAIL_CRATES := [
 	[Vector3(-41.2, 0.0, -20.5), 1.2],
-	[Vector3(-32.4, 0.0, 1.5), -1.3],
+	[Vector3(-31.3, 0.0, 1.5), -1.3],
 ]
 ## In the house's own space, against the front wall of the parlor.
 const PARLOR_CABINET := Vector3(7.75, 0.75, 7.18)

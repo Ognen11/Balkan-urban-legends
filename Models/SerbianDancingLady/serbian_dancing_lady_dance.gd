@@ -57,6 +57,8 @@ const Tones := preload("res://SFX/ambience_tones.gd")
 
 var _state := State.PATROL
 ## Set by the chapter's scripted moments (the opening glimpse); the AI waits.
+const CALL_SPEED := 4.4
+
 var scripted := false
 var _notice_time := 0.0
 var _notice_stomped := false
@@ -83,6 +85,8 @@ var _follow_center := Vector2.INF
 var _follow_target := Vector3.INF
 var _voice_goal := Vector3.INF
 var _voice_left := 0.0
+var _call_goal := Vector3.INF
+var _call_left := 0.0
 var _follow_leg_left := 0.0
 var _catch_center_distance := CHASE_CATCH_DISTANCE
 var _grab_origin: Vector3
@@ -400,7 +404,13 @@ func _follow_street(delta: float) -> void:
 	_voice_left = maxf(0.0, _voice_left - delta)
 	var destination := Vector3.INF
 	var speed := walk_speed
-	if is_instance_valid(_player) and _player.health > 0:
+	if _call_left > 0.0:
+		_call_left -= delta
+		if global_position.distance_squared_to(_call_goal) < 2.25:
+			_call_left = 0.0
+		destination = _call_goal
+		speed = CALL_SPEED
+	elif is_instance_valid(_player) and _player.health > 0:
 		var gap := _horizontal_player_offset()
 		var distance := gap.length()
 		_update_follow_target(gap, distance, delta)
@@ -413,7 +423,7 @@ func _follow_street(delta: float) -> void:
 			_waypoint = (_waypoint + 1) % patrol_waypoints.size()
 			destination = _city.to_global(patrol_waypoints[_waypoint])
 			_route_refresh_left = 0.0
-	if _voice_left > 0.0 and global_position.distance_squared_to(_voice_goal) > 2.25:
+	if _call_left <= 0.0 and _voice_left > 0.0 and global_position.distance_squared_to(_voice_goal) > 2.25:
 		destination = _voice_goal
 	var offset := _route_toward(destination, delta)
 	# Catching up from far away is too fast for a walk, and her feet would skate.
@@ -433,6 +443,17 @@ func hear_voice(origin: Vector3, radius: float) -> void:
 	var from := Vector2(global_position.x, global_position.z)
 	_voice_goal = _city.nearby_street_point(center, (from - center).normalized(), global_position.y)
 	_voice_left = 4.0 if _voice_goal.is_finite() else 0.0
+	_route_refresh_left = 0.0
+
+
+## A phone call gives the caller's exact place away at any distance. She goes to that spot, or to the
+## street outside it, once she is back on patrol.
+func hear_call(origin: Vector3) -> void:
+	var spot: Vector3 = _city.closest_street_point(origin)
+	if not spot.is_finite():
+		return
+	_call_goal = Vector3(spot.x, global_position.y, spot.z)
+	_call_left = 30.0 + global_position.distance_to(_call_goal) * 2.0 / CALL_SPEED
 	_route_refresh_left = 0.0
 
 

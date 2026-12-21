@@ -259,6 +259,8 @@ func _on_key_clicked() -> void:
 ## Events while the player is in control. Returns true when the phone used the event.
 func handle_input(event: InputEvent) -> bool:
 	if event.is_action_pressed(&"phone") and not event.is_echo():
+		if event is InputEventAction and is_open and screen.page == PhoneScreen.Page.TALKING:
+			return true  # a short push-to-talk press on a controller, not a wish to hang up
 		toggle()
 		return true
 	if not is_open:
@@ -327,6 +329,9 @@ func _process(delta: float) -> void:
 	if not is_raised():
 		return
 	_time += delta
+	if screen.sanity != owner.mental_health:
+		screen.sanity = owner.mental_health
+		screen.queue_redraw()
 	var in_reach: bool = is_open and not owner.emotes.hand.visible and not owner.inventory_menu.is_open()
 	_update_lift(delta, in_reach)
 	_update_focus(delta, in_reach)

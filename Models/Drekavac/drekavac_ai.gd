@@ -74,6 +74,8 @@ var _detour_left := 0.0
 var _detour_direction := Vector3.ZERO
 var _voice_goal := Vector3.INF
 var _voice_left := 0.0
+var _call_goal := Vector3.INF
+var _call_left := 0.0
 var alert_left := 0.0
 var scream_cooldown_left := 0.0
 var ground_speed := 0.0
@@ -503,7 +505,14 @@ func _update_steering(elapsed: float, enraged := false) -> void:
 		return
 
 	if not chasing:
-		if whistle_left > 0.0 and _flat_offset(whistle_position).length() > 1.4:
+		if _call_left > 0.0:
+			_call_left -= elapsed
+			if _flat_offset(_call_goal).length() <= 1.4:
+				_call_left = 0.0
+		if _call_left > 0.0:
+			goal = _call_goal
+			run_left = maxf(run_left, 1.0)
+		elif whistle_left > 0.0 and _flat_offset(whistle_position).length() > 1.4:
 			goal = whistle_position
 		else:
 			whistle_left = 0.0
@@ -709,6 +718,27 @@ func hear_voice(origin: Vector3, radius: float) -> void:
 		return
 	_voice_goal = origin
 	_voice_left = 4.0
+
+
+## A phone call gives the caller's exact place away at any distance. It runs there once it is not
+## chasing anyone.
+func hear_call(origin: Vector3) -> void:
+	if not spawned:
+		return
+	var spot := _dry_ground(origin)
+	for radius in range(2, 40, 2):
+		if spot.is_finite():
+			break
+		for step in 12:
+			var near := _dry_ground(origin + Vector3.FORWARD.rotated(Vector3.UP, step * TAU / 12.0) * radius)
+			if near.is_finite():
+				spot = near
+				break
+	if not spot.is_finite():
+		return
+	_call_goal = spot
+	_call_left = 30.0 + _flat_offset(spot).length() * 2.5 / roaming_run_speed
+	decision_left = 0.0
 
 
 func _find_party_target() -> void:

@@ -94,6 +94,9 @@ func _ready() -> void:
 	_checkpoint.name = "ChapterCheckpoint"
 	add_child(_checkpoint)
 	_checkpoint.setup(_player, "serbian_dancing_lady", [_player.global_transform, RESTAURANT_ANCHOR, MOTEL_ANCHOR])
+	if Party.in_game():
+		# The ground is normally only solid around the camera. A friend's call can send her far from it.
+		($Terrain3D as Terrain3D).collision.mode = Terrain3DCollision.FULL_GAME
 	_close_cabinet_doors()
 	var night: Environment = $WorldEnvironment.environment
 	night.adjustment_saturation = 0.92
@@ -181,6 +184,7 @@ func _ready() -> void:
 				var cylinder := shape.shape as CylinderShape3D
 				size = Vector3(cylinder.radius * 2.0, cylinder.height, cylinder.radius * 2.0)
 			_block_street((shape.global_transform * AABB(-size * 0.5, size)).grow(0.3))
+	_block_street_props()
 	var atmosphere := TownAtmosphere.new()
 	atmosphere.name = "TownAtmosphere"
 	add_child(atmosphere)
@@ -475,9 +479,34 @@ func nearby_street_point(center: Vector2, direction: Vector2, height: float) -> 
 	return Vector3.INF
 
 
+## The point itself when it is on open street, or the nearest street to it.
+func closest_street_point(point: Vector3) -> Vector3:
+	var center := Vector2(point.x, point.z)
+	for radius in range(0, 60, 2):
+		var best := NO_STREET_CELL
+		for step in (16 if radius > 0 else 1):
+			var cell := _nearest_street(center + Vector2.RIGHT.rotated(step * TAU / 16.0) * radius)
+			if cell != NO_STREET_CELL and (best == NO_STREET_CELL
+					or center.distance_squared_to(cell) < center.distance_squared_to(best)):
+				best = cell
+		if best != NO_STREET_CELL:
+			return Vector3(best.x, point.y, best.y)
+	return Vector3.INF
+
+
+## Whether she can walk straight there: clear at both shoulders as well as down the middle.
+func _is_open_street(from: Vector3, to: Vector3, excluded: Array[RID]) -> bool:
+	var shoulder := (to - from).slide(Vector3.UP).normalized().cross(Vector3.UP) * 0.3
+	for side: Vector3 in [Vector3.ZERO, shoulder, -shoulder, shoulder * 0.5, -shoulder * 0.5]:
+		var offset := side + Vector3.UP * 0.73
+		var ray := PhysicsRayQueryParameters3D.create(from + offset, to + offset, 1 | BUILDING_BARRIER, excluded)
+		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	return true
+
+
 func street_step(from: Vector3, to: Vector3, excluded: Array[RID]) -> Vector3:
-	var ray := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.73, to + Vector3.UP * 0.73, 1 | BUILDING_BARRIER, excluded)
-	if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+	if _is_open_street(from, to, excluded):
 		return to
 	var source := _nearest_street(Vector2(from.x, from.z))
 	var goal := _nearest_street(Vector2(to.x, to.z))
@@ -513,6 +542,32 @@ func _nearest_street(point: Vector2) -> Vector2i:
 				closest = cell
 				distance = length_squared
 	return closest
+
+
+## Keeps the Lady's routes off everything solid that the lists above leave out, such as the kiosk, the
+## burned-out car, the fountain and the park's fences, trees and benches.
+func _block_street_props() -> void:
+	# Bodies are only in the physics space after a physics frame.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var lady: CharacterBody3D = $CharacterBody3D
+	var body := CapsuleShape3D.new()
+	# Half a cell, so that a thin fence between two cells blocks them both.
+	body.radius = 0.5
+	body.height = 1.0
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.collision_mask = lady.collision_mask
+	query.exclude = [lady.get_rid(), _player.get_rid()]
+	var space := get_world_3d().direct_space_state
+	for y in range(_streets.region.position.y, _streets.region.end.y):
+		for x in range(_streets.region.position.x, _streets.region.end.x):
+			var cell := Vector2i(x, y)
+			if _streets.is_point_solid(cell):
+				continue
+			query.transform.origin = Vector3(x, 1.15, y)
+			if not space.intersect_shape(query, 1).is_empty():
+				_streets.set_point_solid(cell)
 
 
 func _block_street(bounds: AABB) -> void:

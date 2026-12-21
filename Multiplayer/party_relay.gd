@@ -66,7 +66,7 @@ func _receive(sender: int, data: Array) -> void:
 			while rooms.has(code):
 				number = (number + 1) % 1000000
 				code = "%06d" % number
-			rooms[code] = {"members": [], "chapter": -1, "epoch": 0, "positions": {}, "voice_at": {}}
+			rooms[code] = {"members": [], "chapter": -1, "epoch": 0, "positions": {}, "voice_at": {}, "calls": {}}
 		elif data.size() != 2 or not data[1] is String or not rooms.has(data[1]):
 			send(peer, sender, ["error", "Room code not found."])
 			return
@@ -120,10 +120,15 @@ func _receive(sender: int, data: Array) -> void:
 			if not payload[8] is int or payload[8] not in [0, 1, 2] or not payload[9] is bool or not payload[10] is bool:
 				return
 			room.positions[sender] = pose.origin if payload[7] else Vector3.INF
+			if not payload[7]:
+				_end_call(room, sender, true)
 			_broadcast(room, ["pose", room.epoch, sender, payload], sender, 1)
 		"voice":
 			if payload is PackedByteArray and payload.size() == VOICE_BYTES:
 				_voice(room, sender, payload, now)
+		"call":
+			if payload is Array and payload.size() == 2 and payload[0] is String and payload[1] is int:
+				_call(room, sender, payload[0], payload[1])
 		"interact", "hold", "observe", "struggle":
 			if command in ["interact", "hold"] and payload is String and payload.length() <= 256:
 				send(peer, leader, [command, room.epoch, sender, payload])
@@ -151,10 +156,55 @@ func _voice(room: Dictionary, sender: int, voice: PackedByteArray, now: int) -> 
 		if energy / (voice.size() / 8.0) >= 330.0:
 			room["noise_%d" % sender] = now + 400
 			send(peer, room.members[0], ["noise", room.epoch, sender, position])
+	var call: Dictionary = room.calls.get(sender, {})
 	for recipient: int in room.members:
 		var listener: Vector3 = room.positions.get(recipient, Vector3.INF)
-		if recipient != sender and listener.is_finite() and position.distance_squared_to(listener) <= VOICE_RANGE * VOICE_RANGE:
+		if recipient == sender or not listener.is_finite():
+			continue
+		var on_the_line: bool = call.get("other", 0) == recipient and call["live"]
+		if on_the_line or position.distance_squared_to(listener) <= VOICE_RANGE * VOICE_RANGE:
 			send(peer, recipient, ["voice", room.epoch, sender, voice], 2)
+
+
+## Phone calls. A member is in `room.calls` from the first ring until either side hangs up.
+func _call(room: Dictionary, sender: int, action: String, other: int) -> void:
+	var calls: Dictionary = room.calls
+	match action:
+		"ring":
+			var position: Vector3 = room.positions.get(sender, Vector3.INF)
+			if not position.is_finite() or other == sender or not room.members.has(other):
+				return
+			if calls.has(sender) or calls.has(other) or not room.positions.get(other, Vector3.INF).is_finite():
+				send(peer, sender, ["call", room.epoch, other, "busy"])
+				return
+			calls[sender] = {"other": other, "live": false, "caller": true}
+			calls[other] = {"other": sender, "live": false, "caller": false}
+			send(peer, sender, ["call", room.epoch, other, "ringing"])
+			send(peer, other, ["call", room.epoch, sender, "ring"])
+			# Whoever dials gives their exact place away, answered or not.
+			send(peer, room.members[0], ["alarm", room.epoch, sender, position])
+		"answer":
+			var call: Dictionary = calls.get(sender, {})
+			if call.is_empty() or call.other != other or call.caller or call.live:
+				return
+			call.live = true
+			calls[other].live = true
+			send(peer, sender, ["call", room.epoch, other, "answer"])
+			send(peer, other, ["call", room.epoch, sender, "answer"])
+		"end":
+			_end_call(room, sender)
+
+
+## `tell_both` when neither side asked for it. A side that hung up already knows.
+func _end_call(room: Dictionary, member: int, tell_both := false) -> void:
+	var call: Dictionary = room.calls.get(member, {})
+	if call.is_empty():
+		return
+	room.calls.erase(member)
+	room.calls.erase(call.other)
+	send(peer, call.other, ["call", room.epoch, member, "end"])
+	if tell_both:
+		send(peer, member, ["call", room.epoch, call.other, "end"])
 
 
 func _load(room: Dictionary, chapter: int, shared: Dictionary = {}) -> void:
@@ -162,6 +212,7 @@ func _load(room: Dictionary, chapter: int, shared: Dictionary = {}) -> void:
 	room.epoch += 1
 	room.positions.clear()
 	room.voice_at.clear()
+	room.calls.clear()
 	var packet := ["load", chapter, room.epoch]
 	if not shared.is_empty():
 		packet.append(shared)
@@ -176,6 +227,7 @@ func _depart(sender: int) -> void:
 	membership.erase(sender)
 	var room: Dictionary = rooms[code]
 	var leader_left: bool = room.members[0] == sender
+	_end_call(room, sender)
 	room.members.erase(sender)
 	room.positions.erase(sender)
 	room.voice_at.erase(sender)

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const EDGE_REACH := 0.32
+
 var obstruction := KinematicCollision3D.new()
 var landing := KinematicCollision3D.new()
 
@@ -15,12 +17,18 @@ func climb(body: CharacterBody3D, motion: Vector3, max_height: float) -> float:
 	if body.test_move(body.global_transform, lift):
 		return 0.0
 	var raised := body.global_transform.translated(lift)
-	if body.test_move(raised, motion):
+	var reach := motion
+	if body.test_move(raised, reach):
 		return 0.0
-	if not body.test_move(raised.translated(motion), -lift, landing):
+	if not body.test_move(raised.translated(reach), -lift, landing):
 		return 0.0
 	if landing.get_normal().dot(Vector3.UP) < cos(body.floor_max_angle):
-		return 0.0
+		# A round body met head on touches only the edge of the step. Look a little further onto it.
+		reach = motion.normalized() * EDGE_REACH
+		if body.test_move(raised, reach) or not body.test_move(raised.translated(reach), -lift, landing):
+			return 0.0
+		if landing.get_normal().dot(Vector3.UP) < cos(body.floor_max_angle):
+			return 0.0
 	var rise := max_height + landing.get_travel().y
 	if rise < 0.018:
 		return 0.0
