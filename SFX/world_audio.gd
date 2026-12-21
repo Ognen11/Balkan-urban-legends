@@ -15,6 +15,7 @@ const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
 const ROOM_WET := {"Outdoors": 0.0, "VillageInterior": 0.10, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23,
 	"Street": 0.14, "PalaceHall": 0.2, "PalaceVault": 0.3}
 const Tones := preload("res://SFX/ambience_tones.gd")
+const STAFF_REACH := 26.0
 const PLAYER_MOVEMENT_GAIN := 0.8
 
 @export_group("Player Movement")
@@ -49,6 +50,8 @@ var monster_steps: AudioStreamPlayer3D
 var breathing: AudioStreamPlayer
 var music: AudioStreamPlayer
 var step_distance := 0.0
+var staff_taps: AudioStreamPlayer3D
+var staff_tap_left := 0.0
 var monster_step_left := 0.0
 var acoustics_left := 0.0
 var ambience_left := 8.0
@@ -109,6 +112,10 @@ func _setup() -> void:
 	footsteps = _emitter(self, &"SFX", 1.4, 14.0)
 	if is_instance_valid(witch):
 		monster_steps = _emitter(witch, &"Voice/Monster", 2.2, 20.0)
+		staff_taps = _emitter(witch, &"Voice/Monster", 3.4, STAFF_REACH)
+		staff_taps.stream = Tones.stream(&"staff_tap")
+		# The knock carries through walls, so the player hears her coming before she sees them.
+		staff_taps.set_meta(&"long_range_voice", true)
 	breathing = AudioStreamPlayer.new()
 	breathing.bus = &"SFX"
 	breathing.stream = BREATH
@@ -144,6 +151,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_steps(delta)
 	_update_monster_steps(delta)
+	_update_staff_taps(delta)
 	_update_monster_voice(delta)
 	acoustics_left -= delta
 	if acoustics_left <= 0.0:
@@ -434,6 +442,25 @@ func _update_monster_steps(delta: float) -> void:
 	_update_source(monster_steps)
 	monster_steps.play()
 	monster_step_left = clampf(1.35 / speed, 0.35, 0.80)
+
+
+## Her staff knocks once a stride while she walks. When she creeps up on the player she lifts it, so
+## the knocking stopping is a warning too.
+func _update_staff_taps(delta: float) -> void:
+	if not is_instance_valid(staff_taps):
+		return
+	staff_tap_left -= delta
+	if staff_tap_left > 0.0 or not witch.is_on_floor() or not witch.is_in_group("baba_roga") or bite_muted:
+		return
+	if witch.state in [witch.State.SNEAK, witch.State.CHASE, witch.State.ATTACK, witch.State.DRAG, witch.State.EAT, witch.State.FLEE]:
+		return
+	var speed := witch.velocity.slide(Vector3.UP).length()
+	if speed < 0.55 or listener.global_position.distance_squared_to(witch.global_position) > STAFF_REACH * STAFF_REACH:
+		return
+	staff_taps.pitch_scale = randf_range(0.92, 1.06)
+	staff_taps.volume_db = randf_range(-7.0, -4.5)
+	play_source(staff_taps)
+	staff_tap_left = clampf(2.3 / speed, 0.7, 1.4)
 
 
 func _surface(point: Vector3) -> StringName:

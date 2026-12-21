@@ -4,6 +4,7 @@ const LAMP_CELL_SIZE := 24.0
 const LAMP_TRIANGLES := 9000
 const Slimmer := preload("res://Models/mesh_slimmer.gd")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
+const Quest := preload("res://Models/BabaRoga/baba_roga_quest.gd")
 const INTRO_DELAY := 1.5
 const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 
@@ -75,7 +76,12 @@ func _ready() -> void:
 	_update_house_environment()
 	_batch_lamps()
 	_setup_atmosphere()
-	_speak_intro()
+	var quest := Quest.new()
+	quest.name = "Quest"
+	add_child(quest)
+	quest.setup(self, player)
+	if not quest.resumed():
+		_speak_intro()
 
 
 func _speak_intro() -> void:

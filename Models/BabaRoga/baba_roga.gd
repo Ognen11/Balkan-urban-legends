@@ -9,8 +9,11 @@ const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
 const StepUp := preload("res://Models/step_up.gd")
 const SNEAK_CUE := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const FIRST_SCREAM_DELAY := 10.0
-const SCREAM_MIN_INTERVAL := 30.0
-const SCREAM_MAX_INTERVAL := 45.0
+const SCREAM_MIN_INTERVAL := 75.0
+const SCREAM_MAX_INTERVAL := 120.0
+## On the trail she sometimes stops to listen, and sometimes turns back the way she came.
+const LISTEN_CHANCE := 0.35
+const TURN_BACK_CHANCE := 0.22
 const GRAB_RANGE := 1.75
 const GRAB_TIME := 0.15
 const DRAG_SPEED := 3.6
@@ -154,6 +157,7 @@ var cached_doors: Array[Node3D] = []
 var patrol_markers: Array[Marker3D] = []
 var patrol_marker_index := 0
 var patrol_direction := 1
+var listen_left := 0.0
 var beam_panes: Array[RID] = []
 var perception_time := 0.0
 var beam_hit: Flashlight
@@ -450,6 +454,7 @@ func _enter_state(next: State, seconds: float = 0.0) -> void:
 func _start_patrol() -> void:
 	_enter_state(State.PATROL)
 	target = null
+	listen_left = 0.0
 	search_time = 0.0
 	patrol_left = patrol_before_sneak
 	chase_sound.stop()
@@ -793,6 +798,12 @@ func _patrol(delta: float) -> void:
 		_move_body(Vector3.ZERO, delta)
 		return
 	navigation_ready = true
+	if listen_left > 0.0:
+		listen_left -= delta
+		_move_body(Vector3.ZERO, delta)
+		_face_toward(global_position + global_basis.z.rotated(Vector3.UP, sin(presence_clock * 0.9) * 0.8), delta, 2.0)
+		_rest_upper_body(delta)
+		return
 	stuck_time += delta
 	if stuck_time >= 3.0:
 		if global_position.distance_to(progress_position) < 0.35:
@@ -843,6 +854,10 @@ func _choose_roaming_goal(map: RID) -> Vector3:
 func _next_trail_goal(map: RID) -> Vector3:
 	var goal := NavigationServer3D.map_get_closest_point(map, patrol_markers[patrol_marker_index].global_position)
 	if (goal - global_position).slide(Vector3.UP).length() < 0.9 and patrol_markers.size() > 1:
+		if randf() < LISTEN_CHANCE:
+			listen_left = randf_range(1.5, 3.5)
+		if randf() < TURN_BACK_CHANCE:
+			patrol_direction = -patrol_direction
 		var next := patrol_marker_index + patrol_direction
 		if next < 0 or next >= patrol_markers.size():
 			patrol_direction = -patrol_direction
@@ -1242,13 +1257,13 @@ func _current_chase_speed() -> float:
 	var mental_health := target.mental_health if is_instance_valid(target) else 100.0
 	var speed := chase_speed
 	if mental_health <= 20.0:
-		speed += 2.6
+		speed += 1.4
 	elif mental_health < 40.0:
-		speed += 1.8
+		speed += 1.0
 	elif mental_health < 60.0:
-		speed += 1.2
-	elif mental_health < 80.0:
 		speed += 0.6
+	elif mental_health < 80.0:
+		speed += 0.3
 	# a short burst once she is close and still has eyes on them
 	if is_instance_valid(target) and since_seen < 0.4 and global_position.distance_squared_to(target.global_position) < lunge_range * lunge_range:
 		speed += lunge_bonus

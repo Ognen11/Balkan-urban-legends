@@ -19,7 +19,7 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 	if kind == &"wind":
 		length = rate * 6
 		wind_overlap = int(rate * 0.10)
-	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack"]:
+	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack", &"staff_tap"]:
 		length = int(rate * 0.72)
 	var samples := PackedByteArray()
 	samples.resize(length * 2)
@@ -61,6 +61,11 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 				wave = (wind * 0.53 + sin(TAU * 92.0 * t) * 0.28) * crackle
 			&"crack":
 				wave = (rng.randf_range(-0.61, 0.61) + sin(TAU * 630.0 * t) * 0.18) * exp(-t * 45.0)
+			&"staff_tap":
+				# A hard wooden knock with a short body, like a stick on a floorboard.
+				var knock := exp(-t * 42.0)
+				wave = (sin(TAU * 212.0 * t) * 0.42 + sin(TAU * 437.0 * t) * 0.22) * knock
+				wave += rng.randf_range(-0.34, 0.34) * exp(-t * 190.0) + sin(TAU * 96.0 * t) * 0.20 * exp(-t * 19.0)
 			&"humming":
 				var line := 116.0 * t + 6.0 * maxf(0.0, t - 0.49) + 9.0 * maxf(0.0, t - 1.09) - 21.0 * maxf(0.0, t - 1.42)
 				var starts := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(2.12, 3.0, t))
