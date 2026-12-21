@@ -53,3 +53,7 @@ Each recording was edited into individual footsteps for the game under the [Pixa
 | Gravel | [Walking On a Gravel](https://pixabay.com/sound-effects/city-walking-on-a-gravel-169409/) | kokoreli777 |
 | Grass | [Walking through grass](https://pixabay.com/sound-effects/film-special-effects-walking-through-grass-80308/) | freesound_community |
 | Dirt | [Running on dirt road](https://pixabay.com/sound-effects/film-special-effects-running-on-dirt-road-345729/) | spinopel |
+
+## Flip phone
+
+The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and textured for this project in Blender. It uses no third-party assets. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`.
