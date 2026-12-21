@@ -28,7 +28,6 @@ var _lady: CharacterBody3D
 var _dogs: AudioStreamPlayer3D
 var _wind: AudioStreamPlayer3D
 var _hum: AudioStreamPlayer3D
-var _distant_music: AudioStreamPlayer3D
 var _flicker: SpotLight3D
 var _flicker_lens: StandardMaterial3D
 var _window_light: OmniLight3D
@@ -197,14 +196,6 @@ func _add_local_audio() -> void:
 	_dogs = _emitter(self, &"DistantCourtyardDogs", COURTYARD_DOGS, Vector3(-54.0, 1.8, 45.0), 44.0, true)
 	_wind = _emitter(self, &"AlleyWind", ALLEY_WIND, Vector3(-23.5, 2.3, 39.8), 29.0)
 	_hum = _emitter(self, &"ElectricalHum", LAMP_BUZZ, Vector3(-34.75, 4.55, 37.50), 15.0, true)
-	var dance := _lady.get_node("DanceMusic") as AudioStreamPlayer3D
-	if dance.stream is AudioStreamMP3:
-		var song := dance.stream as AudioStreamMP3
-		_distant_music = _emitter(_lady, &"DistantDanceMusic", song, Vector3.UP * 1.1, 45.0, true)
-		_distant_music.bus = &"Music"
-		_distant_music.unit_size = 7.0
-		_distant_music.attenuation_filter_cutoff_hz = 2200.0
-		_distant_music.set_meta(&"long_range_voice", true)
 
 
 func _emitter(parent: Node, label: StringName, sample: AudioStreamMP3, location: Vector3,
@@ -244,9 +235,6 @@ func _process(delta: float) -> void:
 		if _wind_left <= 0.0:
 			_wind_left = 24.0 + fmod(_elapsed * 0.785, 18.0)
 			_wind.play()
-	if _distant_music:
-		var cue: bool = nearby and lady_state == _lady.State.PATROL and distance > 8.0 and distance < 43.0
-		_fade(_distant_music, cue, -32.0 - smoothstep(22.0, 43.0, distance) * 12.0, dt)
 	if _flicker:
 		var failed := nearby and fposmod(_elapsed + 4.2, 12.0) < 0.42
 		var flicker := 0.17 + 0.18 * absf(sin(_elapsed * 21.0)) if failed else 1.0

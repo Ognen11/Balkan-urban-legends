@@ -6,6 +6,26 @@ const LastDanceEnding = preload("res://UI/last_dance_ending.tscn")
 const Apparition = preload("res://Models/SerbianDancingLady/lady_apparition.gd")
 const ChapterOpening = preload("res://Models/SerbianDancingLady/chapter_opening.gd")
 const CityOptimizer = preload("res://Models/SerbianDancingLady/city_optimizer.gd")
+const ChapterCheckpoint = preload("res://Items/chapter_checkpoint.gd")
+const TownRefuges = preload("res://Models/SerbianDancingLady/town_refuges.gd")
+const TownNotes = preload("res://Models/SerbianDancingLady/town_notes.gd")
+const HerSong = preload("res://Models/SerbianDancingLady/her_song.gd")
+## Body positions a retry can start from, after the chapter's own entry road: the restaurant and
+## the motel lobby.
+const RESTAURANT_ANCHOR := Transform3D(Basis(Vector3.UP, PI), Vector3(-26.3, 1.12, 48.6))
+const MOTEL_ANCHOR := Transform3D(Basis.IDENTITY, Vector3(19.4, 1.12, 12.6))
+const RESUME_GRACE := 15.0
+## Cars at the curb of the longest empty streets. Each one is a place to hide.
+const CURB_CARS := [
+	["CurbSedan1", preload("res://CityAssets/Props/sedan.tscn"), Vector3(-4.3, 0, -30), 0.0],
+	["CurbTruck2", preload("res://CityAssets/Props/truck.tscn"), Vector3(-30, 0, 4.4), PI / 2.0],
+	["CurbSedan3", preload("res://CityAssets/Props/sedan.tscn"), Vector3(31, 0, -4.5), -PI / 2.0],
+	["CurbHatchback4", preload("res://CityAssets/Props/hatchback.tscn"), Vector3(40.2, 0, -32), 0.0],
+	["CurbSedan5", preload("res://CityAssets/Props/sedan.tscn"), Vector3(46.2, 0, 16), PI],
+	["CurbTruck6", preload("res://CityAssets/Props/truck.tscn"), Vector3(63, 0, 36.3), PI / 2.0],
+	["CurbHatchback7", preload("res://CityAssets/Props/hatchback.tscn"), Vector3(-31, 0, -61.9), -PI / 2.0],
+	["CurbHatchback8", preload("res://CityAssets/Props/hatchback.tscn"), Vector3(83.4, 0, 44), PI],
+]
 const BUILDING_BARRIER := 1 << 17
 const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
@@ -26,6 +46,8 @@ var _hall_scare_pending := false
 var dance_photo: Texture2D
 var level_finished := false
 var _optimizer: CityOptimizer
+var _checkpoint: ChapterCheckpoint
+var _refuges: TownRefuges
 
 
 func _enter_tree() -> void:
@@ -38,6 +60,10 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_checkpoint = ChapterCheckpoint.new()
+	_checkpoint.name = "ChapterCheckpoint"
+	add_child(_checkpoint)
+	_checkpoint.setup(_player, "serbian_dancing_lady", [_player.global_transform, RESTAURANT_ANCHOR, MOTEL_ANCHOR])
 	_close_cabinet_doors()
 	var night: Environment = $WorldEnvironment.environment
 	night.adjustment_saturation = 0.92
@@ -76,6 +102,12 @@ func _ready() -> void:
 			_block_street(bounds.grow(0.42))
 	add_child(barriers)
 	$CharacterBody3D.collision_mask |= BUILDING_BARRIER
+	for entry: Array in CURB_CARS:
+		var car: Node3D = entry[1].instantiate()
+		car.name = entry[0]
+		car.position = $ParkedVehicles.to_local(entry[2])
+		car.rotation.y = entry[3]
+		$ParkedVehicles.add_child(car)
 	for vehicle: StaticBody3D in $ParkedVehicles.get_children() + get_tree().get_nodes_in_group(&"ambulance"):
 		if not is_ancestor_of(vehicle):
 			continue
@@ -136,13 +168,16 @@ func _ready() -> void:
 	if Party.in_game():
 		_add_party_pickups($Restaurant/SledgehammerPickup, Vector3(0, 0, -0.7))
 		_add_party_pickups($Restaurant/EmptyInterior/DiningRoom/HeadlampPickup, Vector3(0.46, 0, 0))
-	var scare_gramophone := _scare_building.get_node(^"EmptyInterior/Level_02/Apartment_04/GramophoneTable")
-	scare_gramophone.instrument_broken.connect(_arm_hall_scare)
 	for gramophone in get_tree().get_nodes_in_group("gramophone"):
 		if is_ancestor_of(gramophone):
 			_gramophone_total += 1
+			if _checkpoint.marked(_gramophone_mark(gramophone)):
+				gramophone.break_apart(false)
 			_gramophones_broken += int(gramophone.broken)
-			gramophone.instrument_broken.connect(_on_gramophone_broken)
+			gramophone.instrument_broken.connect(_on_gramophone_broken.bind(gramophone))
+	var scare_gramophone := _scare_building.get_node(^"EmptyInterior/Level_02/Apartment_04/GramophoneTable")
+	if not scare_gramophone.broken:
+		scare_gramophone.instrument_broken.connect(_arm_hall_scare)
 	if _gramophone_total > 0:
 		AdventureInventory.item_added.connect(_on_objective_item_added)
 		_update_objective()
@@ -150,6 +185,20 @@ func _ready() -> void:
 	opening.name = "ChapterOpening"
 	add_child(opening)
 	opening.setup(self, _player)
+	if _checkpoint.resumed and not lady.scripted:
+		lady.release_to_patrol(RESUME_GRACE)
+	var song := HerSong.new()
+	song.name = "HerSong"
+	lady.add_child(song)
+	song.setup(lady, _player)
+	_refuges = TownRefuges.new()
+	_refuges.name = "TownRefuges"
+	add_child(_refuges)
+	_refuges.setup(self, _player, [$Restaurant, $Motel])
+	var notes := TownNotes.new()
+	notes.name = "TownNotes"
+	add_child(notes)
+	notes.populate(self)
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
 
 
@@ -177,10 +226,22 @@ func _add_party_pickups(original: Area3D, spacing: Vector3) -> void:
 func _on_objective_item_added(item_id: StringName) -> void:
 	if item_id in [&"headlamp", &"sledgehammer", &"patient_list"]:
 		_update_objective()
+		_checkpoint.request()
 
 
-func _on_gramophone_broken() -> void:
+func _gramophone_mark(gramophone: Node) -> String:
+	return "gramophone/%s" % get_path_to(gramophone)
+
+
+## The restaurant and the motel are safe until the last dance begins.
+func is_refuge(building: Node3D) -> bool:
+	return building != null and _refuges != null and _refuges.shelters(building)
+
+
+func _on_gramophone_broken(gramophone: Node) -> void:
 	_gramophones_broken += 1
+	_checkpoint.mark(_gramophone_mark(gramophone))
+	_checkpoint.request()
 	if _gramophones_broken == _gramophone_total and _player.has_inventory_item(&"sledgehammer"):
 		_show_gramophone_progress()
 		await get_tree().create_timer(0.65, false).timeout
@@ -189,7 +250,7 @@ func _on_gramophone_broken() -> void:
 
 func _show_gramophone_progress() -> void:
 	var progress := float(_gramophones_broken) / _gramophone_total
-	_player.set_objective_text("Gramophones Broken: %d/%d" % [_gramophones_broken, _gramophone_total], progress, "Hint: Follow her song. Every gramophone plays it.")
+	_player.set_objective_text("Gramophones Broken: %d/%d" % [_gramophones_broken, _gramophone_total], progress, "Hint: Every gramophone plays her song. If the song bends out of tune, it is her.")
 
 
 func _update_objective() -> void:

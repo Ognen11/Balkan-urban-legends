@@ -179,6 +179,10 @@ func _update_city_encounter(delta: float) -> void:
 	var feet := _player.global_position - Vector3.UP
 	var building: Node3D = _city.building_at(feet)
 	if building:
+		if _city.is_refuge(building):
+			if _state != State.PATROL:
+				_resume_patrol()
+			return
 		if _state == State.CHASING:
 			_resume_patrol()
 		_update_indoor_sighting(building)
