@@ -102,8 +102,17 @@ func run() -> void:
 	for replica: Node3D in online.replicas.values():
 		replica.global_position = portal.global_position
 	portal.interact(online.local)
-	await _wait(func(): return current_scene != null and current_scene.scene_file_path == city, 6500)
-	_check(current_scene != null and current_scene.scene_file_path == city, "party advances directly from Baba Roga to the city")
+	var forest: String = Relay.CHAPTERS[Relay.Chapter.DREKAVAC]
+	await _wait(func(): return current_scene != null and current_scene.scene_file_path == forest, 40000)
+	_check(current_scene != null and current_scene.scene_file_path == forest, "party goes from Baba Roga to Drekavac after the cutscene")
+	_check(not paused and party.epoch == 2, "Drekavac is running for the party")
+	var forest_load := await _packet(first, "load")
+	_check(not forest_load.is_empty() and forest_load[1] == Relay.Chapter.DREKAVAC, "guest receives the Drekavac transition")
+	party.next_chapter()
+	await _packet(first, "load")
+	party.next_chapter()
+	await _wait(func(): return current_scene != null and current_scene.scene_file_path == city, 20000)
+	_check(current_scene != null and current_scene.scene_file_path == city, "the party goes on through Karakundzula to the city")
 	var city_load := await _packet(first, "load")
 	_check(not city_load.is_empty() and city_load[1] == Relay.Chapter.SERBIAN_DANCING_LADY, "guest receives the city transition")
 	if current_scene != null and current_scene.scene_file_path == city:

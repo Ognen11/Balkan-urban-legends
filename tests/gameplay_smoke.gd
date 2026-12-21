@@ -78,7 +78,14 @@ func _run() -> void:
 		recess.filled = true
 	portal.interact(survivor)
 	await _ticks(60)
-	_check(current_scene and current_scene.scene_file_path == "res://SerbianDancingLady.tscn", "the ritual opens the city directly in solo play")
+	_check(paused and current_scene.scene_file_path == "res://baba_roga.tscn", "the ritual starts the closing cutscene")
+	for tick in 1500:
+		if current_scene and current_scene.scene_file_path == "res://Drekavac.tscn":
+			break
+		await physics_frame
+	_check(current_scene and current_scene.scene_file_path == "res://Drekavac.tscn", "the ritual opens Drekavac in solo play")
+	_check(not paused, "Drekavac is running")
+	_check(current_scene.has_node("CityTrailExit"), "Drekavac has a trail on to Karakundzula")
 	for filename in DirAccess.get_files_at(checkpoint_directory):
 		DirAccess.remove_absolute(checkpoint_directory.path_join(filename))
 	DirAccess.remove_absolute(checkpoint_directory)

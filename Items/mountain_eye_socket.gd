@@ -1,5 +1,7 @@
 extends Area3D
 
+const LastLook := preload("res://Models/BabaRoga/last_look_cutscene.gd")
+
 @onready var ritual_light: OmniLight3D = $BlueLight
 @onready var whispers: AudioStreamPlayer3D = $RitualWhispers
 @onready var recesses := $Offerings.get_children()
@@ -19,7 +21,7 @@ func interaction_prompt(key_label: String) -> String:
 		return "The hollow is opening…"
 	var placed := _placed_count()
 	if placed == recesses.size():
-		return "%s  Enter the city" % key_label
+		return "%s  Enter the hollow" % key_label
 	return "Place the offerings (%d / %d)" % [placed, recesses.size()]
 
 
@@ -46,8 +48,14 @@ func interact(player: CharacterBody3D) -> void:
 	await ritual.finished
 	var relay := Party.Relay
 	var destination: String = relay.CHAPTERS[relay.EXITS[relay.Chapter.BABA_ROGA]]
-	if is_instance_valid(player) and player.health > 0 and get_tree().change_scene_to_file(destination) == OK:
-		return
+	if is_instance_valid(player) and player.health > 0:
+		var cutscene := LastLook.new()
+		cutscene.play(get_tree().current_scene)
+		await cutscene.finished
+		get_tree().paused = false
+		if get_tree().change_scene_to_file(destination) == OK:
+			return
+		cutscene.cancel()
 	opening = false
 	ritual_light.light_energy = normal_energy
 	if is_instance_valid(player) and player.health > 0:
