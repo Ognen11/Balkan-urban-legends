@@ -26,6 +26,26 @@ const CURB_CARS := [
 	["CurbHatchback7", preload("res://CityAssets/Props/hatchback.tscn"), Vector3(-31, 0, -61.9), -PI / 2.0],
 	["CurbHatchback8", preload("res://CityAssets/Props/hatchback.tscn"), Vector3(83.4, 0, 44), PI],
 ]
+## Six gramophones for one player and two more for each friend. The order decides which ones a
+## smaller party gets: the first six ring the starting streets, the last ones are the longest walks.
+const SOLO_GRAMOPHONES := 6
+const GRAMOPHONES_PER_FRIEND := 2
+const GRAMOPHONES: Array[NodePath] = [
+	^"Apartments3Story/EmptyInterior/Level_02/Apartment_04/GramophoneTable",
+	^"Apartments5Story2/EmptyInterior/Level_02/Apartment_03/GramophoneTable",
+	^"Apartments5Story/EmptyInterior/Level_02/Apartment_03/GramophoneTable",
+	^"Apartments3Story2/EmptyInterior/Level_02/Apartment_04/GramophoneTable",
+	^"2_Story_Double2/EnterableApartment/GramophoneTable",
+	^"Apartments5Story5/EmptyInterior/Level_02/Apartment_03/GramophoneTable",
+	^"3_Story/EnterableApartment/GramophoneTable",
+	^"Apartments3Story3/EmptyInterior/Level_02/Apartment_04/GramophoneTable",
+	^"2_Story_Double/EnterableApartment/GramophoneTable",
+	^"Apartments5Story4/EmptyInterior/Level_02/Apartment_03/GramophoneTable",
+	^"CornerApartments/EmptyInterior/Level_02/Apartment_04/GramophoneTable",
+	^"Apartments5Story3/EmptyInterior/Level_02/Apartment_03/GramophoneTable",
+	^"2_Story/EnterableApartment/GramophoneTable",
+	^"4_Story/EnterableApartment/GramophoneTable",
+]
 const BUILDING_BARRIER := 1 << 17
 const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
@@ -53,10 +73,20 @@ var _refuges: TownRefuges
 func _enter_tree() -> void:
 	if _optimizer:
 		return
+	_remove_spare_gramophones()
 	_optimizer = CityOptimizer.new()
 	_optimizer.name = "CityOptimizer"
 	add_child(_optimizer)
 	_optimizer.batch_scenery(self, [$CharacterBody3D, $CharacterBody3D2])
+
+
+## Runs before the scenery is batched, so nothing of a spare gramophone is left behind.
+func _remove_spare_gramophones() -> void:
+	var friends := maxi(Party.chapter_player_count - 1, 0)
+	for path in GRAMOPHONES.slice(SOLO_GRAMOPHONES + GRAMOPHONES_PER_FRIEND * friends):
+		var spare := get_node(path)
+		spare.get_parent().remove_child(spare)
+		spare.queue_free()
 
 
 func _ready() -> void:

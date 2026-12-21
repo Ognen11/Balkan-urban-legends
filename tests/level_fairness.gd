@@ -45,6 +45,7 @@ func _test_lady() -> void:
 	var lady: CharacterBody3D = city.get_node("CharacterBody3D")
 	_check(not city._checkpoint.resumed and lady.scripted, "a new chapter starts with the opening")
 	_test_notes(city, player)
+	_check(city._gramophone_total == 6 and get_nodes_in_group(&"gramophone").size() == 6, "one player has six gramophones")
 
 	_inventory.take(&"headlamp", "Headlamp", _inventory.source_key(city.get_node("Restaurant/EmptyInterior/DiningRoom/HeadlampPickup")))
 	_inventory.take(&"sledgehammer", "Sledgehammer", _inventory.source_key(city.get_node("Restaurant/SledgehammerPickup")))
@@ -94,9 +95,9 @@ func _test_lady() -> void:
 	lady._end_gaze()
 	lady._resume_patrol()
 
-	# Two gramophones on the east side, then a retry.
+	# Two gramophones, then a retry.
 	var broken: Array[NodePath] = []
-	for path: String in ["Apartments3Story2/EmptyInterior/Level_02/Apartment_04/GramophoneTable", "Apartments3Story3/EmptyInterior/Level_02/Apartment_04/GramophoneTable"]:
+	for path: String in ["Apartments3Story2/EmptyInterior/Level_02/Apartment_04/GramophoneTable", "Apartments5Story/EmptyInterior/Level_02/Apartment_03/GramophoneTable"]:
 		broken.append(NodePath(path))
 		city.get_node(path).break_apart()
 	await _place(player, Vector3(18.0, 4.1, 47.0))
@@ -133,6 +134,16 @@ func _test_lady() -> void:
 	_check(city.can_take_dance_photo() and not city.is_refuge(city.get_node("Restaurant")), "no refuge remains for the last dance")
 	_check(city._refuges._over, "the warm lights go out for the last dance")
 	_inventory.close_campaign()
+
+	# Two more gramophones for every friend.
+	for players: int in [2, 3]:
+		root.get_node("Party").chapter_player_count = players
+		change_scene_to_file(LADY)
+		await scene_changed
+		await _ticks(5)
+		_check(current_scene._gramophone_total == 4 + 2 * players and get_nodes_in_group(&"gramophone").size() == 4 + 2 * players,
+			"%d players have %d gramophones" % [players, current_scene._gramophone_total])
+	root.get_node("Party").chapter_player_count = 0
 	_completed += 1
 
 

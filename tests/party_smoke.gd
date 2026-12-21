@@ -138,6 +138,7 @@ func _check_city_gear() -> void:
 				await _wait(func(): return false, 70)
 				_check(not spare.collected, "guest leaves a spare %s" % item)
 
+	_check(get_nodes_in_group(&"gramophone").size() == 12, "four players have twelve gramophones")
 	var guest := guests[0]
 	var replica: CharacterBody3D = online.replicas[guest.get_unique_id()]
 	var gramophone: StaticBody3D = get_first_node_in_group(&"gramophone")
@@ -150,6 +151,24 @@ func _check_city_gear() -> void:
 	_check(gramophone.broken, "a guest's sledgehammer hit breaks a gramophone on the host")
 	var update := await _packet(guest, "shared", 1500, func(packet: Array): return packet[3] == ["gramophone", path])
 	_check(not update.is_empty(), "the relay shares that the gramophone broke")
+
+	# One survivor keeps the chapter going. When everyone is dead it starts over for the whole party.
+	var epoch: int = party.epoch
+	var fallen: Transform3D = online.local.global_transform
+	for index in 2:
+		Relay.send(guests[index], 1, ["pose", party.epoch, [fallen, 0.0, false, false, false, -1, 0.0, false, 0, false, false]], 1)
+	online.local.take_damage(1000)
+	await _wait(func(): return false, 300)
+	_check(party.epoch == epoch and not online.local.death_screen.visible and not paused, "a dead player gets no retry while a friend is alive")
+	Relay.send(guests[2], 1, ["pose", party.epoch, [fallen, 0.0, false, false, false, -1, 0.0, false, 0, false, false]], 1)
+	await _wait(func(): return party.epoch == epoch + 1 and current_scene != null and current_scene.has_node("OnlineChapter"), 6500)
+	_check(party.epoch == epoch + 1, "the chapter starts over when the whole party is dead")
+	var restarted := await _packet(guest, "load")
+	_check(not restarted.is_empty() and restarted[1] == Relay.Chapter.SERBIAN_DANCING_LADY, "guests start the chapter over too")
+	var city := current_scene
+	_check(city._gramophones_broken == 0 and city._gramophone_total == 12 and not city._checkpoint.resumed, "every gramophone is whole again")
+	_check(city._player.health > 0 and not city._player.has_inventory_item(&"sledgehammer") and not city._player.has_inventory_item(&"headlamp"),
+		"the party loses the gear from the failed attempt")
 
 
 func _look_down(camera: Camera3D, point: Vector3) -> void:
