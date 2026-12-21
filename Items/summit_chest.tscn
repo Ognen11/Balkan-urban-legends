@@ -19,30 +19,8 @@ albedo_color = Color(0.35, 0.235, 0.105, 1)
 metallic = 0.64
 roughness = 0.62
 
-[sub_resource type="StandardMaterial3D" id="Paper"]
-albedo_color = Color(0.71, 0.53, 0.30, 1)
-roughness = 0.83
-
-[sub_resource type="StandardMaterial3D" id="Seal"]
-albedo_color = Color(0.36, 0.068, 0.042, 1)
-roughness = 0.58
-
 [sub_resource type="BoxMesh" id="Cube"]
 size = Vector3(1, 1, 1)
-
-[sub_resource type="CylinderMesh" id="Roll"]
-material = SubResource("Paper")
-top_radius = 0.046
-bottom_radius = 0.050
-height = 0.32
-radial_segments = 14
-
-[sub_resource type="CylinderMesh" id="SealMesh"]
-material = SubResource("Seal")
-top_radius = 0.050
-bottom_radius = 0.051
-height = 0.036
-radial_segments = 14
 
 [sub_resource type="BoxShape3D" id="Collision"]
 size = Vector3(1.30, 0.70, 0.84)
@@ -57,19 +35,8 @@ shape = SubResource("Collision")
 [node name="Lid" type="Node3D" parent="."]
 position = Vector3(0, 0.52, 0.37)
 
-[node name="Scroll" type="Node3D" parent="."]
-position = Vector3(-0.30, 0.235, -0.085)
-rotation = Vector3(0, -0.28, 1.5707963)
-
-[node name="Paper" type="MeshInstance3D" parent="Scroll"]
-mesh = SubResource("Roll")
-
-[node name="WaxSeal" type="MeshInstance3D" parent="Scroll"]
-mesh = SubResource("SealMesh")
-position = Vector3(0, 0.035, 0)
-
 [node name="Flashlight" parent="." instance=ExtResource("Torch")]
-position = Vector3(0.28, 0.20, 0.075)
+position = Vector3(0, 0.20, 0.0)
 rotation = Vector3(0, 1.16, -0.14)
 
 [node name="SummitLight" type="OmniLight3D" parent="."]

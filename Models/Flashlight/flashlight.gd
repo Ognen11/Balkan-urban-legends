@@ -34,6 +34,9 @@ func cycle_mode() -> void:
 	if not player.has_inventory_item(&"flashlight") or (not player.unlimited_flashlight and battery <= 0.0):
 		_set_mode(Mode.OFF)
 		return
+	if mode == Mode.OFF and not player.uses_headlamp:
+		# Only one thing fits in the hands: raising the flashlight puts the rest away.
+		player.free_hands_for(&"flashlight")
 	_set_mode((mode + 1) % 3)
 
 

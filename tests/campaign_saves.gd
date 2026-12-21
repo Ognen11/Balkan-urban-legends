@@ -30,7 +30,7 @@ func _run() -> void:
 		_finish(directory)
 		return
 	var solo_id: String = saves[0]["id"]
-	inventory.take(&"field_scroll", "Buried Scroll")
+	inventory.take(&"house_key", "House Key")
 	inventory.take(&"battery", "Battery")
 	change_scene_to_file(Relay.CHAPTERS[1])
 	if not await _load(Relay.CHAPTERS[1]):
@@ -72,7 +72,7 @@ func _run() -> void:
 	_check(reply.size() == 4 and reply[1] == 1, "guest receives the chosen chapter and checkpoint")
 	if reply.size() == 4:
 		var shared_slots: Array = reply[3]["slots"]
-		_check(shared_slots.any(func(item: Dictionary): return item.get("id") == &"field_scroll"), "guest receives shared quest gear")
+		_check(shared_slots.any(func(item: Dictionary): return item.get("id") == &"house_key"), "guest receives shared quest gear")
 		_check(not shared_slots.any(func(item: Dictionary): return item.get("id") == &"battery"), "host keeps personal gear")
 	_check(inventory.find(&"battery") >= 0, "host resumes personal inventory in the party")
 	party.next_chapter()

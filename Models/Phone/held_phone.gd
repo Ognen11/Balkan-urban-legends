@@ -221,6 +221,8 @@ func take_out() -> void:
 	_yaw_before = owner.rotation.y
 	_pitch_before = owner.head.rotation.x
 	visible = true
+	# Only one thing fits in the hands: taking the phone out puts the flashlight or held item away.
+	owner.free_hands_for(&"phone")
 	owner._end_potion_preview()
 	owner._update_equipped_model()
 	if not ringing:

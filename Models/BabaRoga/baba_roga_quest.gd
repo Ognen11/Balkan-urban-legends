@@ -79,7 +79,7 @@ func _add_cover() -> void:
 
 
 func _on_item_added(item: StringName) -> void:
-	if item in [&"flashlight", &"field_scroll", &"house_key", &"baba_roga_eye"] or AdventureInventory.SCROLL_QUESTS.has(item):
+	if item in [&"flashlight", &"house_key", &"baba_roga_eye"] or AdventureInventory.SCROLL_QUESTS.has(item):
 		_checkpoint.request()
 
 
@@ -137,6 +137,6 @@ func _update_objective() -> void:
 		placed += int(recess.filled)
 	if placed < _recesses.size():
 		_player.set_objective_text("Offerings placed: %d/%d" % [placed, _recesses.size()], float(placed) / _recesses.size(),
-			"Hint: The ritual site is marked on your scroll")
+			"Hint: The ritual hollow glows on the western mountain")
 	else:
 		_player.set_objective_text("Enter the ritual hollow")

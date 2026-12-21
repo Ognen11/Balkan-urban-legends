@@ -82,7 +82,6 @@ const HAMMER_RECOIL := [Vector3(0.07, -0.27, -0.33), Vector3(0.02, -0.30, -0.88)
 
 @onready var inventory_menu = $AdventureHUD/AdventureMenu
 @onready var potion_in_hand: Node3D = $Head/Camera3D/PotionInHand
-@onready var held_scroll = $Head/Camera3D/HeldFieldScroll
 @onready var held_phone = $Head/Camera3D/HeldPhone
 
 @onready var damage_sound: AudioStreamPlayer3D = $DamageSound
@@ -243,6 +242,8 @@ func _ready() -> void:
 	_interaction_probe.exclude(get_rid())
 	health_changed.connect(_update_health_display)
 	flashlight_model.visibility_changed.connect(_update_cross_hand)
+	# A newly equipped item comes up once the flashlight is fully lowered (see _update_equipped_model).
+	flashlight_model.visibility_changed.connect(_update_equipped_model)
 	retry_button.pressed.connect(_retry_level)
 	_update_health_display(health)
 	change_mental_health(0.0)
@@ -1085,9 +1086,9 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
-	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and health > 0
+	# A hotbar item only comes up once the flashlight has finished lowering out of the hand.
+	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and (uses_headlamp or not flashlight_model.visible) and health > 0
 	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
-	held_scroll.set_displayed(can_show_equipment and equipped_item == &"field_scroll")
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 	hammer_pivot.visible = can_show_equipment and equipped_item == &"sledgehammer"
 	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
@@ -1177,9 +1178,38 @@ func _update_peek(delta: float) -> void:
 	camera.rotation.z = -peek_amount * 0.06
 
 
+## What the Caretaker holds right now: &"flashlight", &"camcorder", &"phone", the equipped hotbar
+## item's id, or &"" when both hands are free. Only one of these is ever held (see free_hands_for).
+func item_in_hands() -> StringName:
+	if camcorder.visible:
+		return &"camcorder"
+	if held_phone.is_open:
+		return &"phone"
+	if not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
+		return &"flashlight"
+	return AdventureInventory.item_at(AdventureInventory.equipped_slot)
+
+
+## The player can hold one thing at a time. Call this before raising `item` (&"flashlight",
+## &"camcorder", &"phone" or a hotbar item id): everything else in hand is put away first, so taking
+## out the flashlight lowers an equipped hotbar item, and equipping an item switches the flashlight off.
+## The headlamp is worn, not held, so it stays on.
+func free_hands_for(item: StringName) -> void:
+	if item != &"flashlight" and not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
+		flashlight.switch_off()
+	if item != &"camcorder" and camcorder.visible:
+		camcorder.set_active(false)
+	if item != &"phone" and held_phone.is_raised():
+		held_phone.put_away(true)
+	if AdventureInventory.equipped_slot >= 0 and AdventureInventory.item_at(AdventureInventory.equipped_slot) != item:
+		_end_potion_preview()
+		AdventureInventory.equipped_slot = -1
+	_refresh_inventory()
+
+
 func set_camcorder_active(active: bool) -> void:
 	if active:
-		held_phone.put_away(true)
+		free_hands_for(&"camcorder")
 	camcorder.set_active(active)
 	if active:
 		_end_potion_preview()
@@ -1377,6 +1407,7 @@ func _input(event: InputEvent) -> void:
 			var hotbar_slot: int = event.physical_keycode - KEY_1 if event is InputEventKey else -1
 			var pressed_cross_slot := cross_slot < AdventureInventory.HOTBAR_COUNT and hotbar_slot == cross_slot
 			if cross_slot >= 0 and (event.is_action_pressed("interact") or pressed_cross_slot):
+				free_hands_for(DREKAVAC_CROSS)
 				AdventureInventory.equipped_slot = cross_slot
 				_refresh_inventory()
 		elif not scripted_capture:
@@ -1572,6 +1603,17 @@ func _is_looking_at_baba_roga() -> bool:
 	return not hit.is_empty() and hit.collider.is_in_group("baba_roga")
 
 
+## Equips the hotbar item in `slot`, putting away whatever else is in hand, or lowers it when it is
+## already equipped. Returns true when the item is now held.
+func _toggle_equipped(slot: int) -> bool:
+	if AdventureInventory.equipped_slot == slot:
+		AdventureInventory.equipped_slot = -1
+		return false
+	free_hands_for(AdventureInventory.item_at(slot))
+	AdventureInventory.equipped_slot = slot
+	return true
+
+
 func use_inventory_slot(slot: int) -> void:
 	match AdventureInventory.item_at(slot):
 		&"battery":
@@ -1581,22 +1623,13 @@ func use_inventory_slot(slot: int) -> void:
 			flashlight.recharge()
 			AdventureInventory.consume(slot)
 		&"blinding_despair":
-			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
-			if AdventureInventory.equipped_slot >= 0:
+			if _toggle_equipped(slot):
 				var throw_button := Controller.pick("left-click", "RT")
 				show_interaction_message("Blinding Despair equipped. Hold and release %s to throw." % throw_button if show_potion_arc else "Blinding Despair equipped. %s to throw." % (throw_button.left(1).to_upper() + throw_button.substr(1)))
 		&"sledgehammer":
-			set_camcorder_active(false)
-			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
-		&"field_scroll":
-			set_camcorder_active(false)
-			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
-			if AdventureInventory.equipped_slot == slot:
-				show_interaction_message("Look down to read the scroll.")
+			_toggle_equipped(slot)
 		DREKAVAC_CROSS:
-			set_camcorder_active(false)
-			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
-			if AdventureInventory.equipped_slot == slot:
+			if _toggle_equipped(slot):
 				show_interaction_message("Aim the cross at Drekavac to hold it back.")
 		&"cake_note":
 			set_camcorder_active(false)
