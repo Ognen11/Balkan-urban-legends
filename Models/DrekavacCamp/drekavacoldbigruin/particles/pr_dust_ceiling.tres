@@ -1,0 +1,23 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://cagsukkas6b4i"]
+
+[sub_resource type="Curve" id="fade"]
+_data = [Vector2(0, 0), 0.0, 4.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="fadetex"]
+curve = SubResource("fade")
+
+[resource]
+emission_shape = 3
+emission_box_extents = Vector3(1, 0.03, 1)
+direction = Vector3(0, -1, 0)
+spread = 12.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.55, 0)
+damping_min = 0.2
+damping_max = 0.4
+scale_min = 0.3
+scale_max = 1.2
+color = Color(0.58, 0.55, 0.5, 0.75)
+alpha_curve = SubResource("fadetex")

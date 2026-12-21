@@ -7,17 +7,21 @@ const ICONS := {
 	&"battery": preload("res://Items/battery_icon.png"),
 	&"blinding_despair": preload("res://Items/blinding_despair_icon.png"),
 	&"field_scroll": preload("res://Items/field_scroll_icon.png"),
+	&"drekavac_world_map": preload("res://Items/field_scroll_icon.png"),
+	&"drekavac_cross": preload("res://Items/metal_cross_icon.svg"),
 	&"baba_roga_eye": preload("res://Items/baba_roga_eye_icon.png"),
 	&"house_key": preload("res://Items/house_key_icon.svg"),
 	&"salt_jar": preload("res://Items/salt_jar_icon.svg"),
 	&"lighter": preload("res://Items/lighter_icon.svg"),
 	&"cake_note": preload("res://Items/cake_note_icon.svg"),
+	&"drekavac_blood": preload("res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_icon.png"),
 }
 const PARCHMENT := preload("res://Items/parchment.gdshader")
 const GOTHIC := preload("res://UI/Fonts/UnifrakturMaguntia-Book.ttf")
 const NEWSREADER := preload("res://UI/Fonts/Newsreader.ttf")
 const NOSIFER := preload("res://UI/Fonts/Nosifer-Regular.ttf")
 const TerrainMap := preload("res://Items/scroll_terrain_map.gd")
+const DrekavacMap := preload("res://Items/drekavac_world_map.gd")
 const INK := Color("#3a2316")
 const RED_INK := Color("#941d27")
 const CAKE_NOTE_TEXT := "Happy birthday Lilith!"
@@ -50,7 +54,13 @@ var veil: ColorRect
 var inventory_panel: PanelContainer
 var scroll_panel: Control
 var map_panel: Control
+var world_map_panel: Control
+var world_map_hint: Label
+var world_map: DrekavacMap
 var cake_note_panel: Control
+var note_panel: Control
+var note_title: Label
+var note_body: Label
 var photo_panel: PanelContainer
 var photo_print: TextureRect
 var terrain_map: TerrainMap
@@ -95,7 +105,9 @@ func _ready() -> void:
 	_build_inventory(center)
 	_build_quick_controls(owner.get_node("HealthHUD/QuickControls"))
 	_build_cake_note(center)
+	_build_note(center)
 	_build_photo(center)
+	_build_world_map(center)
 	var scroll_center := CenterContainer.new()
 	owner.get_node("Head/Camera3D/HeldFieldScroll/Page").add_child(scroll_center)
 	scroll_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -178,6 +190,8 @@ func _build_quick_controls(controls: VBoxContainer) -> void:
 
 
 func refresh_control_hints() -> void:
+	if world_map_hint:
+		world_map_hint.text = "Red arrow · You     |     %s or Esc · Close" % owner.control_key_label(&"world_map", "M")
 	flashlight_key.text = owner.control_key_label(&"flashlight_toggle", "F")
 	var move_keys := PackedStringArray([
 		owner.control_key_label(&"move_forward", "W"),
@@ -391,6 +405,40 @@ func _build_cake_note(center: CenterContainer) -> void:
 	_add_parchment_button(_document_actions(content), "Back to inventory", _show_inventory)
 
 
+func _build_note(center: CenterContainer) -> void:
+	note_panel = _parchment_panel(center, Vector2(760, 560))
+	var content := _parchment_content(note_panel, 34)
+	note_title = _scroll_label("", 34, INK, NEWSREADER)
+	content.add_child(note_title)
+	note_body = _scroll_label("", 22, INK, NEWSREADER)
+	note_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_body.custom_minimum_size.x = 640
+	content.add_child(note_body)
+	var actions := _document_actions(content)
+	_add_parchment_button(actions, "Close", close)
+
+
+## Shows a handwritten document (journal pages, research notes) on the parchment panel.
+func open_note(title: String, body: String) -> void:
+	note_title.text = title
+	note_body.text = body
+	_show_document(note_panel)
+
+
+func _build_world_map(center: CenterContainer) -> void:
+	world_map_panel = _parchment_panel(center, Vector2(850, 914))
+	var content := _parchment_content(world_map_panel, 18)
+	content.add_child(_scroll_label("Drekavac Forest", 42, INK, NEWSREADER))
+	world_map = DrekavacMap.new()
+	world_map.custom_minimum_size = Vector2(715, 715)
+	world_map.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	world_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(world_map)
+	world_map_hint = _scroll_label("Red arrow · You     |     M or Esc · Close", 19, INK, NEWSREADER)
+	content.add_child(world_map_hint)
+	_add_parchment_button(_document_actions(content), "Back to inventory", _show_inventory)
+
+
 func _build_photo(center: CenterContainer) -> void:
 	photo_panel = PanelContainer.new()
 	photo_panel.add_theme_stylebox_override("panel", _style(Color("#1c1c1c"), Color("#626262"), 1, 18))
@@ -532,11 +580,14 @@ func refresh() -> void:
 	var item := AdventureInventory.item_at(selected)
 	use_button.disabled = item in [&"", &"salt_jar", &"lighter"]
 	match item:
-		&"blinding_despair", &"field_scroll", &"sledgehammer":
+		&"blinding_despair", &"field_scroll", &"sledgehammer", &"drekavac_cross":
 			use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
 		&"cake_note":
 			use_button.text = "Read"
-		&"baba_roga_eye", &"house_key", AdventureInventory.PHOTO_QUEST:
+		&"drekavac_world_map":
+			use_button.text = "Open map"
+			use_button.disabled = not can_open_world_map()
+		&"baba_roga_eye", &"house_key", AdventureInventory.PHOTO_QUEST, &"drekavac_blood":
 			use_button.text = "Inspect"
 		_:
 			use_button.text = "Use"
@@ -550,6 +601,8 @@ func refresh() -> void:
 		detail_label.text = "Blinding Despair  ·  Equip, then %s to throw." % Controller.pick("left-click", "RT")
 	elif item == &"baba_roga_eye":
 		detail_label.text = "Baba Roga's Eye  ·  A trophy from defeating her."
+	elif item == &"drekavac_blood":
+		detail_label.text = "Blood of a Dead Drekavac  ·  A sealed glass vial containing the preserved blood of a deceased Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh. Its true purpose is unknown."
 	else:
 		detail_label.text = AdventureInventory.slots[selected]["name"]
 
@@ -589,6 +642,17 @@ func open_cake_note() -> void:
 	_show_document(cake_note_panel)
 
 
+func can_open_world_map() -> bool:
+	var level := get_tree().current_scene
+	return level != null and level.scene_file_path == "res://Drekavac.tscn" and AdventureInventory.find(&"drekavac_world_map") >= 0
+
+
+func open_world_map() -> void:
+	if can_open_world_map():
+		world_map.refresh(get_tree().current_scene, owner as Node3D)
+		_show_document(world_map_panel)
+
+
 func open_photo() -> void:
 	photo_print.texture = AdventureInventory.photo_texture()
 	if photo_print.texture:
@@ -599,7 +663,9 @@ func _show_document(panel: Control) -> void:
 	_open_veil()
 	inventory_panel.hide()
 	cake_note_panel.visible = panel == cake_note_panel
+	note_panel.visible = panel == note_panel
 	photo_panel.visible = panel == photo_panel
+	world_map_panel.visible = panel == world_map_panel
 	var buttons := panel.find_children("*", "Button", true, false)
 	if not buttons.is_empty():
 		(buttons[0] as Button).grab_focus()
@@ -616,7 +682,9 @@ func _open_veil() -> void:
 func _show_inventory() -> void:
 	_open_veil()
 	cake_note_panel.hide()
+	note_panel.hide()
 	photo_panel.hide()
+	world_map_panel.hide()
 	inventory_panel.show()
 	close_button.text = Controller.pick("Close  [Tab]", "Close  [B]")
 	refresh()
@@ -699,7 +767,7 @@ func _use() -> void:
 		owner.get_node("Head/Camera3D/Emotes").smoke_from_slot(selected)
 	else:
 		owner.use_inventory_slot(selected)
-		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"field_scroll", &"sledgehammer"]:
+		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"field_scroll", &"sledgehammer", &"drekavac_cross"]:
 			close()
 	owner._refresh_inventory()
 

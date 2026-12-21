@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 signal health_changed(current_health: int)
+signal whistled(origin: Vector3, radius: float)
 
 const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn")
 const StepUp := preload("res://Models/step_up.gd")
@@ -18,10 +19,24 @@ const BREATH_HOLD_LIMIT := 14.0
 const DROWNING_DAMAGE_PER_SECOND := 10
 const SIGHTING_FOCUS_DURATION := 2.0
 const CAPTOR_BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
+const METAL_CROSS := preload("res://Items/metal_cross.tscn")
+const METAL_CROSS_PICKUP := preload("res://Items/metal_cross_pickup.tscn")
+const DREKAVAC_CROSS := &"drekavac_cross"
+const DREKAVAC_KNOCKDOWN_TIME := 1.45
+const WHISTLE_RADIUS := 32.0
+const WHISTLE_COOLDOWN := 1.6
 var health := MAX_HEALTH
 var mental_health := 50.0
 var aimed_door: Node3D
-var aimed_pickup: Area3D
+var aimed_pickup: Area3D:
+	set(value):
+		if aimed_pickup == value:
+			return
+		if is_instance_valid(aimed_pickup) and aimed_pickup.has_method("set_pickup_focus"):
+			aimed_pickup.set_pickup_focus(false)
+		aimed_pickup = value
+		if is_instance_valid(aimed_pickup) and aimed_pickup.has_method("set_pickup_focus"):
+			aimed_pickup.set_pickup_focus(true)
 var aimed_interaction: Node3D
 var hiding_spot: Node3D
 var hiding_collision_layer := 0
@@ -37,6 +52,7 @@ var last_struggle_direction := 0
 const PICKUP_DISTANCE := 2.5
 
 @onready var flashlight: SpotLight3D = get_node(^"Head/Beam" if uses_headlamp else ^"Caretaker/FlashlightMount/Flashlight/Beam")
+@onready var flashlight_model: Node3D = $Caretaker/FlashlightMount/Flashlight
 @onready var caretaker: Node3D = $Caretaker
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var camera_rest := camera.position
@@ -79,6 +95,7 @@ const HAMMER_RECOIL := [Vector3(0.07, -0.27, -0.33), Vector3(0.02, -0.30, -0.88)
 @onready var retry_button: Button = $HealthHUD/DeathScreen/Content/Message/Retry
 
 @export var walk_speed: float = 4.0
+@export var crouch_speed: float = 1.9
 @export var sprint_speed: float = 7.0
 @export var sprint_duration: float = 8.0
 @export var jump_velocity: float = 3.35
@@ -91,6 +108,9 @@ var invert_mouse_y := false
 var unlimited_flashlight: bool:
 	get:
 		return permanent_flashlight or uses_headlamp
+@export var flashlight_intensity_scale := 1.0
+## Terrain slope in degrees at which direct uphill movement starts to slow. Zero disables it.
+@export_range(0.0, 45.0, 1.0, "suffix:°") var uphill_slowdown_start_angle := 0.0
 @export_group("Potion Aim")
 ## Turn off to throw immediately on left-click without a trajectory guide.
 @export var show_potion_arc := true
@@ -126,6 +146,13 @@ var escape_left := 0.0
 var captured_fov := 75.0
 var capture_committed := false
 var scripted_capture := false
+var dragging_captor: Node3D
+var held_cross: Node3D
+var cross_in_left_hand := false
+var cross_aim_pitch := 0.0
+var dropped_cross: Area3D
+var _drekavac_knockdown_left := 0.0
+var _knockdown_start_pitch := 0.0
 var _roof_fall := false
 var _roof_focus: Callable
 var _roof_fall_time := 0.0
@@ -156,6 +183,7 @@ var _turn_blur := Vector2.ZERO
 var _blur_velocity := Vector2.ZERO
 var _stand_probe := SphereShape3D.new()
 var _steps := StepUp.new()
+var _whistle_left := 0.0
 var sprint_energy := 1.0
 var exhausted := false
 var movement_phase := 0.0
@@ -213,6 +241,7 @@ func _ready() -> void:
 		return
 	_interaction_probe.exclude(get_rid())
 	health_changed.connect(_update_health_display)
+	flashlight_model.visibility_changed.connect(_update_cross_hand)
 	retry_button.pressed.connect(_retry_level)
 	_update_health_display(health)
 	change_mental_health(0.0)
@@ -346,6 +375,7 @@ func _setup_input() -> void:
 	_add_key("crouch", KEY_CTRL)
 	_add_key("camera_mode", KEY_C)
 	_add_key("hold_breath", KEY_G)
+	_add_key("world_map", KEY_M)
 
 
 func _add_key(action: String, key: Key) -> void:
@@ -363,6 +393,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_pose_cross_hand(delta)
 	var turn := Controller.look_turn(delta)
 	if turn != Vector2.ZERO:
 		_apply_look(turn, Controller.invert_look_y)
@@ -370,7 +401,7 @@ func _process(delta: float) -> void:
 
 ## Turns the view by `turn` radians (x = yaw, y = pitch) from the mouse or the right stick.
 func _apply_look(turn: Vector2, invert_y: bool) -> void:
-	if is_instance_valid(captor) or _roof_fall or is_sighting_focus_active():
+	if _drekavac_knockdown_left > 0.0 or is_instance_valid(captor) or _roof_fall or is_sighting_focus_active():
 		return
 	var vertical_direction := 1.0 if invert_y else -1.0
 	if is_hiding():
@@ -389,7 +420,11 @@ func _apply_look(turn: Vector2, invert_y: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_mental_health_damage(delta)
+	_whistle_left = maxf(0.0, _whistle_left - delta)
 	if health == 0:
+		return
+	if _drekavac_knockdown_left > 0.0:
+		_update_drekavac_knockdown(delta)
 		return
 	if _roof_fall:
 		_update_roof_fall(delta)
@@ -411,7 +446,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if capture_light.visible:
 		end_capture()
-	if is_gameplay_input_available():
+	var can_control := is_gameplay_input_available()
+	if can_control:
 		_update_crouch(Input.is_action_pressed("crouch"))
 	pickup_check_left -= delta
 	if pickup_check_left <= 0.0:
@@ -435,11 +471,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	# Jump
-	if is_gameplay_input_available() and not is_crouching and Input.is_action_just_pressed("jump") and is_on_floor():
+	if can_control and not is_crouching and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
 	# Movement direction relative to where the player is facing
-	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if is_gameplay_input_available() else Vector2.ZERO
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_control else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Sprint only while moving forward
@@ -452,10 +488,10 @@ func _physics_process(delta: float) -> void:
 		sprint_energy = minf(1.0, sprint_energy + delta * (0.12 if wants_sprint else 0.22))
 		if sprint_energy > 0.28 and not wants_sprint:
 			exhausted = false
-	var target_speed := walk_speed * 0.49 if is_crouching else (sprint_speed if is_sprinting else walk_speed)
+	var target_speed := crouch_speed if is_crouching else (sprint_speed if is_sprinting else walk_speed)
 
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
-	var target_velocity := direction * target_speed
+	var target_velocity := direction * target_speed * _get_uphill_speed_multiplier(direction)
 	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta * target_speed)
 	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta * target_speed)
 	if escape_left > 0.0:
@@ -482,6 +518,35 @@ func _physics_process(delta: float) -> void:
 		_descent_camera_offset = minf(0.16, _descent_camera_offset + drop)
 	_update_camera_feel(delta)
 	_update_sighting_focus(delta)
+
+
+func _whistle() -> void:
+	if _whistle_left > 0.0 or vital_meters.oxygen_visible:
+		return
+	_whistle_left = WHISTLE_COOLDOWN
+	var origin := head.global_position
+	$Whistle.play()
+	whistled.emit(origin, WHISTLE_RADIUS)
+
+
+func _get_uphill_speed_multiplier(direction: Vector3) -> float:
+	if uphill_slowdown_start_angle <= 0.0 or not is_on_floor() or direction.is_zero_approx():
+		return 1.0
+	var floor_normal := get_floor_normal()
+	var start_angle := deg_to_rad(uphill_slowdown_start_angle)
+	var angle := floor_normal.angle_to(Vector3.UP)
+	if angle <= start_angle:
+		return 1.0
+	var downhill := Vector3(floor_normal.x, 0.0, floor_normal.z).normalized()
+	var uphill_alignment := clampf(-direction.dot(downhill), 0.0, 1.0)
+	if is_zero_approx(uphill_alignment):
+		return 1.0
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		if collision.get_collider() is Terrain3D and collision.get_normal().is_equal_approx(floor_normal):
+			var steepness := smoothstep(start_angle, start_angle + deg_to_rad(15.0), angle)
+			return lerpf(1.0, 0.35, steepness * uphill_alignment)
+	return 1.0
 
 
 func _update_camera_feel(delta: float) -> void:
@@ -532,7 +597,11 @@ func _update_crouch(wants_crouch: bool) -> void:
 		var sweep := get_world_3d().direct_space_state.cast_motion(probe)
 		if sweep.size() != 2 or sweep[0] < 1.0:
 			return
-	is_crouching = wants_crouch
+	_set_crouching(wants_crouch)
+
+
+func _set_crouching(crouching: bool) -> void:
+	is_crouching = crouching
 	var drop := CROUCH_DROP if is_crouching else 0.0
 	body_capsule.height = standing_height - drop
 	body_collider.position.y = -drop * 0.5
@@ -584,7 +653,7 @@ func _end_sighting_focus() -> void:
 
 
 func can_be_captured() -> bool:
-	return health > 0 and not is_instance_valid(captor) and not is_hiding()
+	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not is_hiding()
 
 
 func begin_capture(by: Node3D, allow_struggle := true) -> bool:
@@ -711,6 +780,107 @@ func _struggle_hint() -> String:
 
 func follow_capture(feet: Vector3, focus: Vector3, delta: float) -> void:
 	global_position = feet + Vector3.UP
+	_pose_capture(focus, delta)
+
+
+func begin_drekavac_drag(by: Node3D) -> bool:
+	if not begin_capture(by, false):
+		return false
+	dragging_captor = by
+	_update_equipped_model()
+	if has_inventory_item(DREKAVAC_CROSS):
+		pickup_prompt.text = "%s  Raise the cross" % _interact_key_label()
+		pickup_prompt.show()
+	return true
+
+
+func follow_drekavac_drag(feet: Vector3, focus: Vector3, delta: float) -> void:
+	var motion := feet + Vector3.UP - global_position
+	move_and_collide(motion.limit_length(5.5 * delta))
+	struggle_time += delta
+	capture_pressure = 0.65
+	_pose_capture(focus, delta)
+
+
+func hit_by_drekavac_charge(attacker: CharacterBody3D) -> bool:
+	if not can_be_captured():
+		return false
+	_end_sighting_focus()
+	set_camcorder_active(false)
+	_end_potion_preview()
+	inventory_menu.close()
+	_drekavac_knockdown_left = DREKAVAC_KNOCKDOWN_TIME
+	_knockdown_start_pitch = head.rotation.x
+	aimed_pickup = null
+	aimed_door = null
+	aimed_interaction = null
+	pickup_prompt.hide()
+	escape_left = 0.0
+	camera_sway = Vector2.ZERO
+	var away := (global_position - attacker.global_position).slide(Vector3.UP).normalized()
+	velocity = away * 4.0
+	_drop_drekavac_cross(attacker)
+	_update_equipped_model()
+	return true
+
+
+func _update_drekavac_knockdown(delta: float) -> void:
+	_drekavac_knockdown_left = maxf(0.0, _drekavac_knockdown_left - delta)
+	var elapsed := DREKAVAC_KNOCKDOWN_TIME - _drekavac_knockdown_left
+	var fallen := smoothstep(0.0, 0.23, elapsed) * smoothstep(0.0, 0.62, _drekavac_knockdown_left)
+	var recovery_height := standing_head_position.y - (CROUCH_DROP if is_crouching else 0.0)
+	head.position.y = lerpf(recovery_height, standing_head_position.y - 1.12, fallen)
+	head.rotation.x = lerpf(_knockdown_start_pitch, -0.42, fallen)
+	camera.rotation.z = -0.95 * fallen
+	camera.position = camera_rest
+	velocity.x = move_toward(velocity.x, 0.0, 13.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 13.0 * delta)
+	velocity.y -= gravity * delta
+	move_and_slide()
+	if _drekavac_knockdown_left <= 0.0:
+		_update_equipped_model()
+
+
+func _drop_drekavac_cross(attacker: CharacterBody3D) -> void:
+	var slot := AdventureInventory.equipped_slot
+	if AdventureInventory.item_at(slot) != DREKAVAC_CROSS:
+		slot = AdventureInventory.find(DREKAVAC_CROSS)
+	if slot < 0:
+		return
+	if not is_instance_valid(dropped_cross):
+		dropped_cross = METAL_CROSS_PICKUP.instantiate() as Area3D
+		dropped_cross.name = "DroppedMetalCross"
+		dropped_cross.pickup_message = "Metal cross recovered."
+		get_tree().current_scene.add_child(dropped_cross)
+	AdventureInventory.collected.erase(AdventureInventory.source_key(dropped_cross))
+	_position_falling_cross(0.33, attacker)
+	dropped_cross.reset_physics_interpolation()
+	dropped_cross.respawn()
+	dropped_cross.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_method(
+		_position_falling_cross.bind(attacker), 0.33, 0.0, 0.35
+	)
+	AdventureInventory.consume(slot)
+	_refresh_inventory()
+	show_interaction_message("You dropped the cross.")
+
+
+func _position_falling_cross(height: float, attacker: CharacterBody3D) -> void:
+	var exclusions: Array[RID] = [get_rid()]
+	if is_instance_valid(attacker):
+		exclusions.append(attacker.get_rid())
+	var query := PhysicsRayQueryParameters3D.create(global_position, global_position - Vector3.UP * 8.0, collision_mask, exclusions)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var floor_point: Vector3 = hit.get("position", global_position - Vector3.UP)
+	var normal: Vector3 = hit.get("normal", Vector3.UP)
+	if hit.is_empty() and is_instance_valid(attacker):
+		var terrain_height: float = attacker.walking_surface_height(global_position)
+		if is_finite(terrain_height):
+			floor_point.y = terrain_height
+	var along := global_basis.x.slide(normal).normalized().rotated(normal, 0.32)
+	dropped_cross.global_transform = Transform3D(Basis(along, normal.cross(along), normal), floor_point + Vector3.UP * (0.023 + height))
+
+
+func _pose_capture(focus: Vector3, delta: float) -> void:
 	head.position.y = move_toward(head.position.y, -0.28, 3.0 * delta)
 	var direction := camera.global_position.direction_to(focus)
 	if not direction.is_zero_approx():
@@ -732,6 +902,9 @@ func escape_capture(from: Node3D) -> void:
 func end_capture() -> void:
 	if online_replica:
 		Party.send_game("battle", [party_member_id, ["release", global_transform]])
+	if is_instance_valid(dragging_captor):
+		pickup_prompt.hide()
+	dragging_captor = null
 	captor = null
 	scripted_capture = false
 	capture_scream.stop()
@@ -905,16 +1078,51 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
-	var can_show_equipment: bool = not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and health > 0
+	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and health > 0
 	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
 	held_scroll.set_displayed(can_show_equipment and equipped_item == &"field_scroll")
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 	hammer_pivot.visible = can_show_equipment and equipped_item == &"sledgehammer"
 	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
+	var show_cross := equipped_item == DREKAVAC_CROSS and (can_show_equipment or (is_instance_valid(dragging_captor) and health > 0))
+	if show_cross and not held_cross:
+		_create_held_cross()
+	if held_cross:
+		held_cross.visible = show_cross
+
+
+func _create_held_cross() -> void:
+	held_cross = METAL_CROSS.instantiate()
+	held_cross.name = "HeldCross"
+	# Held in the Caretaker's own skinned hand (see player_appearance.hold_cross), like the flashlight.
+	caretaker.cross_mount.add_child(held_cross)
+	for part: MeshInstance3D in held_cross.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_update_cross_hand()
+
+
+func _update_cross_hand() -> void:
+	if not held_cross:
+		return
+	# The flashlight stays visible until the right arm finishes lowering.
+	cross_in_left_hand = flashlight_model.is_visible_in_tree()
+	_pose_cross_hand(0.0)
+
+
+func _pose_cross_hand(delta: float) -> void:
+	if not held_cross:
+		return
+	var pitch: float = get_node("Head").rotation.x
+	cross_aim_pitch = pitch if delta <= 0.0 else lerp_angle(cross_aim_pitch, pitch, 1.0 - exp(-delta * 17.0))
+	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, cross_in_left_hand)
+
+
+func has_raised_drekavac_cross() -> bool:
+	return is_instance_valid(held_cross) and held_cross.visible
 
 
 func is_gameplay_input_available() -> bool:
-	return health > 0 and not is_instance_valid(captor) and not is_hiding() and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not is_hiding() and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func is_hiding() -> bool:
@@ -1002,10 +1210,10 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 
 func exit_hiding_spot(exit_point: Marker3D) -> bool:
 	set_camcorder_active(false)
-	var body_shape: CollisionShape3D = $CollisionShape3D
+	_set_crouching(false)
 	var space := get_world_3d().direct_space_state
 	var clearance := PhysicsShapeQueryParameters3D.new()
-	clearance.shape = body_shape.shape
+	clearance.shape = body_capsule
 	clearance.collision_mask = collision_mask
 	clearance.exclude = [get_rid()]
 	var exits := [exit_point.global_position, exit_point.to_global(Vector3(-0.95, 0, 0)),
@@ -1016,7 +1224,7 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 		if floor_hit.is_empty() or floor_hit.normal.dot(Vector3.UP) < cos(floor_max_angle):
 			continue
 		var standing_position: Vector3 = floor_hit.position + Vector3.UP * 1.05
-		clearance.transform = Transform3D(Basis.IDENTITY, standing_position) * body_shape.transform
+		clearance.transform = Transform3D(Basis.IDENTITY, standing_position) * body_collider.transform
 		if not space.intersect_shape(clearance, 1).is_empty():
 			continue
 		_end_sighting_focus()
@@ -1118,25 +1326,27 @@ func _exit_tree() -> void:
 
 
 func _update_pickup_target() -> void:
-	aimed_pickup = null
 	aimed_door = null
 	aimed_interaction = null
 	pickup_prompt.hide()
 	if not is_gameplay_input_available():
+		aimed_pickup = null
 		return
 	var target := _interaction_probe.target(camera, PICKUP_DISTANCE)
 	if not target:
+		aimed_pickup = null
 		return
 	var key := _interact_key_label()
 	if target.is_in_group("pickup"):
 		aimed_pickup = target
 		var has_space: bool = AdventureInventory.has_space() or target.get("item_id") == &"headlamp"
 		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if has_space else "Inventory full"
-	elif target.is_in_group("interactable"):
-		aimed_interaction = target
-		pickup_prompt.text = target.interaction_prompt(key)
 	else:
-		aimed_door = target
+		aimed_pickup = null
+		if target.is_in_group("interactable"):
+			aimed_interaction = target
+		else:
+			aimed_door = target
 		pickup_prompt.text = target.interaction_prompt(key)
 	pickup_prompt.show()
 
@@ -1150,8 +1360,17 @@ func control_key_label(action: StringName, fallback: String) -> String:
 
 
 func _input(event: InputEvent) -> void:
+	if _drekavac_knockdown_left > 0.0:
+		return
 	if is_instance_valid(captor):
-		if not scripted_capture:
+		if captor == dragging_captor and health > 0 and event.is_pressed() and not event.is_echo():
+			var cross_slot := AdventureInventory.find(DREKAVAC_CROSS)
+			var hotbar_slot: int = event.physical_keycode - KEY_1 if event is InputEventKey else -1
+			var pressed_cross_slot := cross_slot < AdventureInventory.HOTBAR_COUNT and hotbar_slot == cross_slot
+			if cross_slot >= 0 and (event.is_action_pressed("interact") or pressed_cross_slot):
+				AdventureInventory.equipped_slot = cross_slot
+				_refresh_inventory()
+		elif not scripted_capture:
 			_handle_struggle(event)
 		get_viewport().set_input_as_handled()
 		return
@@ -1176,6 +1395,16 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.is_action_pressed(&"world_map") and inventory_menu.can_open_world_map():
+			if inventory_menu.is_open() and inventory_menu.world_map_panel.visible:
+				inventory_menu.close()
+			elif inventory_menu.is_open() or is_gameplay_input_available():
+				set_camcorder_active(false)
+				_end_potion_preview()
+				inventory_menu.open_world_map()
+			_update_equipped_model()
+			get_viewport().set_input_as_handled()
+			return
 		if event.physical_keycode == KEY_TAB or (event.physical_keycode == KEY_ESCAPE and inventory_menu.is_open()):
 			set_camcorder_active(false)
 			_end_potion_preview()
@@ -1185,6 +1414,10 @@ func _input(event: InputEvent) -> void:
 	if not is_gameplay_input_available():
 		return
 	if event is InputEventJoypadButton and _handle_pad_hotbar(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("whistle") and not event.is_echo():
+		_whistle()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("camera_mode") and not event.is_echo() and not is_sighting_focus_active():
@@ -1348,9 +1581,18 @@ func use_inventory_slot(slot: int) -> void:
 			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
 			if AdventureInventory.equipped_slot == slot:
 				show_interaction_message("Look down to read the scroll.")
+		DREKAVAC_CROSS:
+			set_camcorder_active(false)
+			AdventureInventory.equipped_slot = -1 if AdventureInventory.equipped_slot == slot else slot
+			if AdventureInventory.equipped_slot == slot:
+				show_interaction_message("Aim the cross at Drekavac to hold it back.")
 		&"cake_note":
 			set_camcorder_active(false)
 			inventory_menu.open_cake_note()
+			_update_equipped_model()
+		&"drekavac_world_map":
+			set_camcorder_active(false)
+			inventory_menu.open_world_map()
 			_update_equipped_model()
 		AdventureInventory.PHOTO_QUEST:
 			set_camcorder_active(false)
@@ -1360,4 +1602,6 @@ func use_inventory_slot(slot: int) -> void:
 			show_interaction_message("Use this at Baba Roga's front door.")
 		&"baba_roga_eye":
 			show_interaction_message("A trophy from defeating Baba Roga.")
+		&"drekavac_blood":
+			show_interaction_message("Blood of a Dead Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh.")
 	_refresh_inventory()

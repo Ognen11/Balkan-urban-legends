@@ -200,6 +200,9 @@ func _valid_state(state: Dictionary) -> bool:
 	for field in ["has_flashlight", "blinded", "defeated"]:
 		if state.get(field) is not bool:
 			return false
+	var world_flags: Variant = state.get("world_flags", {})
+	if world_flags is not Dictionary or world_flags.size() > 1024:
+		return false
 	if state.get("has_headlamp", false) is not bool:
 		return false
 	var equipped: Variant = state.get("equipped")

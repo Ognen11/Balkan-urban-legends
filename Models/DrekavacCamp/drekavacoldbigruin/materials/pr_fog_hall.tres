@@ -1,0 +1,7 @@
+[gd_resource type="FogMaterial" format=3]
+
+[resource]
+density = 0.01
+albedo = Color(0.62, 0.64, 0.66, 1)
+height_falloff = 0.15
+edge_fade = 0.35

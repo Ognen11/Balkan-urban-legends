@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/polyhaven/shrub_02/textures/shrub_02_diff_1k.jpg" id="1_color"]
+[ext_resource type="Texture2D" path="res://Models/polyhaven/shrub_02/textures/shrub_02_nor_gl_1k.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://Models/polyhaven/shrub_02/textures/shrub_02_arm_1k.jpg" id="3_arm"]
+
+[resource]
+resource_name = "Forest Shrub Leaves"
+cull_mode = 2
+albedo_color = Color(0.77, 0.84, 0.68, 1)
+albedo_texture = ExtResource("1_color")
+roughness_texture = ExtResource("3_arm")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_normal")
+ao_enabled = true
+ao_texture = ExtResource("3_arm")
+ao_texture_channel = 0

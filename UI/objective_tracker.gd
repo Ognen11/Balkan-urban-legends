@@ -9,16 +9,19 @@ const MARKER_GLOW := Color(0.95, 0.74, 0.48)
 @onready var _glass: ColorRect = $Card/Glass
 @onready var _marker: Panel = $Card/Margin/Content/Eyebrow/Marker
 @onready var _caption: Label = $Card/Margin/Content/Caption
+@onready var _checklist: RichTextLabel = $Card/Margin/Content/Checklist
 @onready var _meter: ProgressBar = $Card/Margin/Content/Progress
 @onready var _hint: Label = $Card/Margin/Content/Hint
 
 var _target_text := ""
 var _target_progress := -1.0
 var _target_hint := ""
+var _target_checklist := ""
 var _motion: Tween
 
 
 func _ready() -> void:
+	_card.minimum_size_changed.connect(_card.reset_size, CONNECT_DEFERRED)
 	# The glass shader rounds its own corners, so it needs the card's pixel size.
 	_glass.resized.connect(func(): _glass.material.set_shader_parameter("rect_size", _glass.size))
 	var dot := StyleBoxFlat.new()
@@ -29,22 +32,27 @@ func _ready() -> void:
 	_marker.add_theme_stylebox_override(&"panel", dot)
 
 
-func present(text: String, progress: float = -1.0, hint: String = "") -> void:
-	if text == _target_text and hint == _target_hint and is_equal_approx(progress, _target_progress):
+func present_checklist(bbcode: String) -> void:
+	present("", -1.0, "", bbcode)
+
+
+func present(text: String, progress: float = -1.0, hint: String = "", checklist: String = "") -> void:
+	if text == _target_text and hint == _target_hint and checklist == _target_checklist and is_equal_approx(progress, _target_progress):
 		return
 	var updating_progress := not _target_text.is_empty() and _meter.visible and progress >= 0.0 and hint == _target_hint
 	_target_text = text
 	_target_progress = progress
 	_target_hint = hint
+	_target_checklist = checklist
 	if _motion:
 		_motion.kill()
-	if text.is_empty():
+	if text.is_empty() and checklist.is_empty():
 		_motion = create_tween().set_parallel()
 		_motion.tween_property(_card, "modulate:a", 0.0, 0.16)
 		_motion.tween_property(_card, "position:x", -18.0, 0.16)
 		_motion.chain().tween_callback(hide)
 	elif not visible:
-		_apply_content(text, progress, hint)
+		_apply_content(text, progress, hint, checklist)
 		_card.position.x = -18.0
 		_card.modulate.a = 0.0
 		show()
@@ -62,13 +70,16 @@ func present(text: String, progress: float = -1.0, hint: String = "") -> void:
 		_motion = create_tween()
 		_motion.tween_property(_card, "modulate:a", 0.0, 0.12)
 		_motion.parallel().tween_property(_card, "position:x", -20.0, 0.12)
-		_motion.tween_callback(_apply_content.bind(text, progress, hint))
+		_motion.tween_callback(_apply_content.bind(text, progress, hint, checklist))
 		_animate_reveal()
 
 
-func _apply_content(text: String, progress: float, hint: String) -> void:
+func _apply_content(text: String, progress: float, hint: String, checklist: String) -> void:
 	_caption.text = text
+	_caption.visible = not text.is_empty()
 	_caption.modulate = Color.WHITE
+	_checklist.text = checklist
+	_checklist.visible = not checklist.is_empty()
 	_meter.visible = progress >= 0.0
 	_meter.value = maxf(progress, 0.0)
 	_hint.text = hint

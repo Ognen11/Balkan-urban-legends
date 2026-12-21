@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Models/Player/player_appearance.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Models/Player/Caretaker.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="3_torch"]
+[ext_resource type="Script" uid="uid://s6fpllsgo4ag" path="res://Models/Flashlight/flashlight.gd" id="4_light"]
 
 [node name="Caretaker" type="Node3D"]
 script = ExtResource("1")
@@ -11,3 +13,13 @@ position = Vector3(0, -0.9962, 0)
 rotation = Vector3(0, 3.1415927, 0)
 
 [node name="FlashlightMount" type="Node3D" parent="."]
+
+[node name="Flashlight" parent="FlashlightMount" unique_id=425905249 instance=ExtResource("3_torch")]
+visible = false
+
+[node name="Beam" type="SpotLight3D" parent="FlashlightMount/Flashlight" unique_id=530715515 groups=["player_flashlight"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 0.051, -0.164)
+visible = false
+light_color = Color(1, 0.94, 0.82, 1)
+shadow_enabled = true
+script = ExtResource("4_light")

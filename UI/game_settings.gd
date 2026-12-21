@@ -2,30 +2,32 @@ extends CanvasLayer
 
 const CONFIG_PATH := "user://settings.cfg"
 const FPS_SLIDER_UNCAPPED := 250.0
-const PRESET_VERSION := 2
+const PRESET_VERSION := 4
 const PRESET_NAMES := ["Low","Medium","High","Ultra"]
 # Preserve full texture resolution and native rendering even on the faster presets.
 const QUALITY_PRESETS := [
 	{"msaa":0, "fxaa":true, "render_scale":100, "texture_detail":0, "world_detail":0,
 		"tree_detail":18, "tree_distance":250, "shadows":true, "shadow_resolution":0,
 		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false,
-		"depth_of_field":false, "water_refraction":false, "particles":0},
+		"depth_of_field":false, "water_refraction":false, "particles":0, "detail_distance":0},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
 		"tree_detail":22, "tree_distance":350, "shadows":true, "shadow_resolution":1,
 		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false,
-		"depth_of_field":false, "water_refraction":true, "particles":1},
+		"depth_of_field":false, "water_refraction":true, "particles":1, "detail_distance":1},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":28, "tree_distance":450, "shadows":true, "shadow_resolution":1,
 		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false,
-		"depth_of_field":false, "water_refraction":true, "particles":2},
+		"depth_of_field":false, "water_refraction":true, "particles":2, "detail_distance":1},
 	{"msaa":2, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
-		"tree_detail":32, "tree_distance":600, "shadows":true, "shadow_resolution":2,
-		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":true,
-		"depth_of_field":true, "water_refraction":true, "particles":2},
+		"tree_detail":48, "tree_distance":600, "shadows":true, "shadow_resolution":2,
+		"sdfgi":true, "ssao":true, "ssr":true, "fog":true, "volumetric_fog":true,
+		"depth_of_field":true, "water_refraction":true, "particles":2, "detail_distance":2},
 ]
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
-	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "crouch":KEY_CTRL, "interact":KEY_E, "flashlight_toggle":KEY_F, "camera_mode":KEY_C}
+	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "crouch":KEY_CTRL, "interact":KEY_E, "flashlight_toggle":KEY_F,
+	"camera_mode":KEY_C, "world_map":KEY_M, "whistle":KEY_H, "hold_breath":KEY_G}
+const DETAIL_DISTANCE_SCALES := [0.65, 1.0, 1.6]
 
 var defaults := {}
 var values := {}
@@ -159,7 +161,7 @@ func _initialize() -> void:
 		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
 		"ambience_volume":100, "monster_volume":100, "player_voice_volume":100,
-		"brightness":100, "show_fps":false, "crosshair":true, "hud":true,
+		"brightness":100, "show_fps":false, "crosshair":true, "hud":true, "camera_shake":true, "detail_distance":1,
 		"look_speed":150.0, "invert_look_y":false, "vibration":true, "subtitles":true, "subtitle_size":1}
 	defaults.merge(QUALITY_PRESETS[2],true)
 	defaults.quality_preset = 2
@@ -180,7 +182,8 @@ func _initialize() -> void:
 			var loaded = config.get_value("settings", key, values[key])
 			if typeof(loaded) == typeof(defaults[key]) or (loaded is float and defaults[key] is int) or (loaded is int and defaults[key] is float):
 				values[key] = loaded
-	if loaded_config and int(config.get_value("meta","preset_version",0)) < PRESET_VERSION:
+	var loaded_preset_version := int(config.get_value("meta", "preset_version", 0))
+	if loaded_config and loaded_preset_version < 2:
 		# Upgrade old graphics values while retaining controls, display, audio and accessibility choices.
 		var legacy_detail := int(values.tree_detail)
 		var quality := [15,25,38,60].find(legacy_detail)
@@ -188,6 +191,13 @@ func _initialize() -> void:
 			quality = 2
 		values.merge(QUALITY_PRESETS[quality],true)
 		values.quality_preset = quality
+	if loaded_config and loaded_preset_version < 3 and int(values.quality_preset) == 3:
+		values.merge(QUALITY_PRESETS[3], true)
+	elif loaded_preset_version == 3 and int(values.quality_preset) == 3:
+		var old_ultra := {"msaa":3, "fxaa":true, "tree_detail":100, "tree_distance":1500, "shadow_resolution":3}
+		for key in old_ultra:
+			if values[key] == old_ultra[key]:
+				values[key] = QUALITY_PRESETS[3][key]
 	values.fps_limit = 0 if float(values.fps_limit) <= 0 else clampi(int(values.fps_limit),30,240)
 	draft = values.duplicate()
 	_build_menu()
@@ -556,6 +566,7 @@ func _build_menu() -> void:
 	_toggle(graphics,"Depth of field","depth_of_field")
 	_toggle(graphics,"Water refraction","water_refraction")
 	_choice(graphics,"Particle detail","particles",["Low","Medium","High"])
+	_choice(graphics,"Small detail distance","detail_distance",["Short","Normal","Far"])
 	var controls := _tab("Controls")
 	_slider(controls,"Vertical field of view (degrees)","fov",55,110,1)
 	_slider(controls,"Mouse sensitivity","sensitivity",0.2,6,0.1)
@@ -596,6 +607,7 @@ func _build_menu() -> void:
 	_toggle(accessibility,"Health and inventory HUD","hud")
 	_toggle(accessibility,"Subtitles","subtitles")
 	_choice(accessibility,"Subtitle size","subtitle_size",["Small","Medium","Large"])
+	_toggle(accessibility,"Camera shake","camera_shake")
 	_select_category(0)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -734,6 +746,8 @@ func _choice(parent: Node, label: String, key: String, options: Array) -> void:
 		option.tooltip_text = "Adjusts mipmap sharpness. Lower detail uses coarser texture mipmaps."
 	if key == "world_detail":
 		option.tooltip_text = "Controls how quickly meshes switch to simpler geometry over distance."
+	if key == "detail_distance":
+		option.tooltip_text = "How far away props, rubble, plants and stains stay visible (for example in the palace ruins)."
 	option.custom_minimum_size.x = 240
 	option.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for text in options:
@@ -876,9 +890,10 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	viewport.texture_mipmap_bias = [0.0,0.75,1.5][clampi(int(settings.texture_detail),0,2)]
 	viewport.mesh_lod_threshold = [4.0,2.0,1.0][detail]
 	viewport.positional_shadow_atlas_size = [1024,2048,4096,8192][clampi(int(settings.shadow_resolution),0,3)]
-	# Half-resolution AO and a small filtered fog volume keep the expensive effects bounded.
-	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM,true,0.5,2,30.0,80.0)
-	RenderingServer.environment_set_volumetric_fog_volume_size(64,64)
+	var ultra := int(settings.quality_preset) == 3
+	var ao_quality := RenderingServer.ENV_SSAO_QUALITY_HIGH if ultra else RenderingServer.ENV_SSAO_QUALITY_MEDIUM
+	RenderingServer.environment_set_ssao_quality(ao_quality, true, 0.5, 2, 30.0, 80.0)
+	RenderingServer.environment_set_volumetric_fog_volume_size(96 if ultra else 64, 64)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	Engine.max_fps = 0 if float(settings.fps_limit) <= 0 else clampi(int(settings.fps_limit),30,240)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
@@ -932,6 +947,9 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	player.camera.fov = clampf(float(settings.fov),55,110)
 	player.mouse_sensitivity = clampf(float(settings.sensitivity)/1000,0.0002,0.006)
 	player.invert_mouse_y = settings.invert_y
+	player.set_meta(&"camera_shake", bool(settings.camera_shake))
+	get_tree().call_group(&"detail_distance_listener", &"set_detail_scale",
+		DETAIL_DISTANCE_SCALES[clampi(int(settings.detail_distance), 0, 2)])
 	player.get_node("HealthHUD").visible = settings.hud
 	player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	fps_label.visible = settings.show_fps

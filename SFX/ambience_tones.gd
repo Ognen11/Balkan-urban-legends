@@ -15,6 +15,10 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 	# Small synthesized beds keep the ambience independent of external downloads.
 	var rate := 8000
 	var length := int(rate * 0.32) if kind == &"heartbeat" else rate * 3
+	var wind_overlap := 0
+	if kind == &"wind":
+		length = rate * 6
+		wind_overlap = int(rate * 0.10)
 	if kind in [&"hiss", &"screech", &"rasp", &"crunch", &"crack"]:
 		length = int(rate * 0.72)
 	var samples := PackedByteArray()
@@ -22,13 +26,13 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 313
 	var wind := 0.0
-	for i in length:
+	for i in length + wind_overlap:
 		var t := float(i) / rate
 		var wave := 0.0
 		match kind:
 			&"wind":
 				wind = lerpf(wind, rng.randf_range(-1.0, 1.0), 0.07)
-				wave = wind * (0.5 - 0.5 * cos(t * TAU / 3.0))
+				wave = wind * 0.62
 			&"drone":
 				wave = 0.25 * sin(TAU * 41.0 * t) + 0.18 * sin(TAU * 57.0 * t)
 			&"parlor", &"hall", &"cellar", &"bedroom":
@@ -62,7 +66,14 @@ static func _build(kind: StringName) -> AudioStreamWAV:
 				var starts := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(2.12, 3.0, t))
 				var throat := sin(TAU * line + 0.27 * sin(t * TAU * 4.7))
 				wave = (throat * 0.23 + pow(absf(throat), 5.0) * rng.randf_range(-0.26, 0.26)) * starts
-		samples.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 32767))
+		var sample := int(clampf(wave, -1.0, 1.0) * 32767)
+		if i < length:
+			samples.encode_s16(i * 2, sample)
+		else:
+			# Fold the continuation into the start so wind crosses the loop without a dip.
+			var j := i - length
+			var blend := smoothstep(0.0, float(wind_overlap - 1), float(j))
+			samples.encode_s16(j * 2, roundi(lerpf(sample, samples.decode_s16(j * 2), blend)))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate

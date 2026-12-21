@@ -2,9 +2,10 @@ extends SpotLight3D
 
 enum Mode { OFF, LOW, HIGH }
 
+## Set by the player before this script is ready. Empty when the Caretaker is previewed on its own.
 var player: CharacterBody3D
-@onready var caretaker: Node3D = player.get_node("Caretaker")
-@onready var head: Node3D = player.get_node("Head")
+@onready var caretaker: Node3D = player.get_node("Caretaker") if player else null
+@onready var head: Node3D = player.get_node("Head") if player else null
 var mode := Mode.OFF
 var raised := 0.0
 var battery := 100.0
@@ -13,6 +14,10 @@ var aim_pitch := 0.0
 
 
 func _ready() -> void:
+	if not player:
+		# The Caretaker can also be previewed as a standalone model.
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	battery = 100.0 if player.unlimited_flashlight else AdventureInventory.flashlight_charge
 	_set_mode(Mode.OFF)
 
@@ -50,7 +55,7 @@ func _set_mode(next_mode: int) -> void:
 	visible = mode != Mode.OFF
 	if visible:
 		get_parent().show()
-	light_energy = 4.5 if mode == Mode.HIGH else 1.8
+	light_energy = (4.5 if mode == Mode.HIGH else 1.8) * player.flashlight_intensity_scale
 	spot_range = 28.0 if mode == Mode.HIGH else 12.0
 	spot_angle = 32.0 if mode == Mode.HIGH else 48.0
 	if mode == Mode.OFF and raised == 0.0:

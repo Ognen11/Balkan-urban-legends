@@ -19,6 +19,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
 | [Raw Wooden Floor 01](https://polyhaven.com/a/raw_wooden_floor_01) | CC0 | `Textures/wood` |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | CC0 | `Textures/props` |
+| [Shrub 02](https://polyhaven.com/a/shrub_02) | CC0 | `Models/polyhaven/shrub_02` |
 | [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) | CC0 | `Models/polyhaven` |
 | [Weathered Peeling Timber](https://polyhaven.com/a/weathered_peeling_timber) | CC0 | `Textures/wood` |
 | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | CC0 | `Textures/wood` |

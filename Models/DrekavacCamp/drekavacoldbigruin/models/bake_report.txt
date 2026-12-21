@@ -1,0 +1,139 @@
+pr_architecture.glb PR_Chapel surfaces=1 err=0
+pr_architecture.glb PR_Courtyard surfaces=5 err=0
+pr_architecture.glb PR_Curtain surfaces=2 err=0
+pr_architecture.glb PR_GatePassageFloor surfaces=1 err=0
+pr_architecture.glb PR_Hall surfaces=2 err=0
+pr_architecture.glb PR_KeepFloors surfaces=4 err=0
+pr_architecture.glb PR_KeepInterior surfaces=3 err=0
+pr_architecture.glb PR_KeepShell surfaces=3 err=0
+pr_architecture.glb PR_Menagerie surfaces=4 err=0
+pr_architecture.glb PR_Path surfaces=2 err=0
+pr_architecture.glb PR_Roofs surfaces=2 err=0
+pr_architecture.glb PR_RubbleMounds surfaces=1 err=0
+pr_architecture.glb PR_TowerFill_101 surfaces=1 err=0
+pr_architecture.glb PR_TowerFill_102 surfaces=1 err=0
+pr_architecture.glb PR_TowerFill_103 surfaces=1 err=0
+pr_architecture.glb PR_TowerFill_104 surfaces=1 err=0
+pr_architecture.glb PR_Towers surfaces=2 err=0
+pr_architecture.glb PR_Vault surfaces=4 err=0
+pr_architecture.glb PR_WindowBars surfaces=1 err=0
+pr_props.glb PR_Brazier surfaces=2 err=0
+pr_props.glb PR_CageLarge surfaces=2 err=0
+pr_props.glb PR_CageMedium surfaces=2 err=0
+pr_props.glb PR_CageSmall surfaces=2 err=0
+pr_props.glb PR_Cart surfaces=2 err=0
+pr_props.glb PR_CartWheel surfaces=1 err=0
+pr_props.glb PR_ChainLong surfaces=1 err=0
+pr_props.glb PR_ChainShort surfaces=1 err=0
+pr_props.glb PR_CompartmentPanel surfaces=2 err=0
+pr_props.glb PR_DissectionTable surfaces=2 err=0
+pr_props.glb PR_DoorLeaf surfaces=2 err=0
+pr_props.glb PR_GateLeafFallen surfaces=2 err=0
+pr_props.glb PR_GateLeafHanging surfaces=2 err=0
+pr_props.glb PR_HallDoorFallen surfaces=2 err=0
+pr_props.glb PR_IvySmall surfaces=2 err=0
+pr_props.glb PR_IvyTall surfaces=2 err=0
+pr_props.glb PR_IvyWide surfaces=2 err=0
+pr_props.glb PR_Journal surfaces=2 err=0
+pr_props.glb PR_MechFrame surfaces=2 err=0
+pr_props.glb PR_MechPanel_Eye surfaces=1 err=0
+pr_props.glb PR_MechPanel_Hand surfaces=1 err=0
+pr_props.glb PR_MechPanel_Heart surfaces=1 err=0
+pr_props.glb PR_NicheBox surfaces=1 err=0
+pr_props.glb PR_NichePlug surfaces=1 err=0
+pr_props.glb PR_NoteA surfaces=1 err=0
+pr_props.glb PR_NoteB surfaces=1 err=0
+pr_props.glb PR_NoteC surfaces=1 err=0
+pr_props.glb PR_Portcullis surfaces=1 err=0
+pr_props.glb PR_SecretShelf surfaces=2 err=0
+pr_props.glb PR_SpearFallen surfaces=2 err=0
+pr_props.glb PR_SpecimenJar surfaces=4 err=0
+pr_props.glb PR_SpecimenShelf surfaces=2 err=0
+pr_props.glb PR_WallRing surfaces=1 err=0
+pr_props.glb PR_WeaponRack surfaces=2 err=0
+pr_props.glb PR_WellGrate surfaces=1 err=0
+pr_rubble_chunks.glb PR_Chunk_0 surfaces=1 err=0
+pr_rubble_chunks.glb PR_Chunk_1 surfaces=1 err=0
+pr_rubble_chunks.glb PR_Chunk_2 surfaces=1 err=0
+pr_rubble_chunks.glb PR_Chunk_3 surfaces=1 err=0
+pr_rubble_chunks.glb PR_Chunk_4 surfaces=1 err=0
+pr_rubble_chunks.glb PR_Chunk_5 surfaces=1 err=0
+chem chemistry_set_beaker_large err=0
+chem chemistry_set_beaker_med err=0
+chem chemistry_set_beaker_small err=0
+chem chemistry_set_test_tube_a err=0
+chem chemistry_set_test_tube_b err=0
+chem chemistry_set_test_tube_content_a err=0
+chem chemistry_set_test_tube_content_b err=0
+chem chemistry_set_test_tube_content_c err=0
+chem chemistry_set_test_tube_content_d err=0
+chem chemistry_set_test_tube_content_e err=0
+chem chemistry_set_test_tube_content_f err=0
+chem chemistry_set_clamp err=0
+chem chemistry_set_clamp_stand err=0
+chem chemistry_set_bottle_dark_a err=0
+chem chemistry_set_bottle_dark_a_lid err=0
+chem chemistry_set_bottle_dark_b err=0
+chem chemistry_set_bottle_dark_b_cork err=0
+chem chemistry_set_bottle_dark_c err=0
+chem chemistry_set_bottle_dark_c_lid err=0
+chem chemistry_set_bottle_dark_d err=0
+chem chemistry_set_bottle_dark_d_cork err=0
+chem chemistry_set_bottle_dark_e err=0
+chem chemistry_set_bottle_dark_e_dropper err=0
+chem chemistry_set_bottle_clear_a err=0
+chem chemistry_set_bottle_clear_b err=0
+chem chemistry_set_bottle_clear_b_cork err=0
+chem chemistry_set_bottle_clear_c err=0
+chem chemistry_set_bottle_clear_c_lid err=0
+chem chemistry_set_bottle_clear_d err=0
+chem chemistry_set_bottle_clear_d_cork err=0
+chem chemistry_set_bottle_clear_e err=0
+chem chemistry_set_bottle_clear_e_dropper err=0
+chem chemistry_set_bottle_clear_lid err=0
+chem chemistry_set_bottle_content_a err=0
+chem chemistry_set_bottle_content_b err=0
+chem chemistry_set_bottle_content_c err=0
+chem chemistry_set_bottle_content_d err=0
+chem chemistry_set_bottle_content_e err=0
+chem chemistry_set_bottle_content_f err=0
+chem chemistry_set_bottle_label_a err=0
+chem chemistry_set_bottle_label_b err=0
+chem chemistry_set_bottle_label_c err=0
+chem chemistry_set_bottle_label_d err=0
+chem chemistry_set_bottle_label_e err=0
+chem chemistry_set_bottle_label_f err=0
+chem chemistry_set_bottle_label_g err=0
+chem chemistry_set_clamp_tool err=0
+chem chemistry_set_bunsen_burner err=0
+chem chemistry_set_test_tube_stand_a err=0
+chem chemistry_set_test_tube_stand_b err=0
+split ph_nettle_plant_medium_a_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_nettle_plant_medium_b_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_nettle_plant_small_a_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_nettle_plant_small_b_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_nettle_plant_tall_a_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_nettle_plant_tall_b_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_weed_plant_02_a_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_weed_plant_02_b_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_weed_plant_02_c_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_weed_plant_02_d_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_weed_plant_02_e_lod0 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_01_rock01 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_01_rock02 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_01_rock03 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_01_rock04 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_01_rock05 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_01_rock06 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock08 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock09 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock12 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock13 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock10 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock11 err=0 basis=(1.0, 1.0, 1.0)
+split ph_rock_moss_set_02_rock07 err=0 basis=(0.678986, 0.678986, 0.678986)
+split ph_fern_02_b err=0 basis=(1.0, 1.0, 1.0)
+split ph_fern_02_c err=0 basis=(1.0, 1.0, 1.0)
+split ph_fern_02_a err=0 basis=(1.0, 1.0, 1.0)
+split ph_fern_02_d err=0 basis=(1.0, 1.0, 1.0)
+split ph_mosspatch err=0 basis=(1.0, 1.0, 1.0)

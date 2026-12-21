@@ -1,15 +1,15 @@
 [gd_scene format=4]
 
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png" id="1_f1q5w"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png" id="2_jcjlp"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png" id="3_oi4hr"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_diff_1k.png" id="4_si6kp"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_rough_1k.png" id="5_vtheo"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_nor_gl_1k.png" id="6_aisdb"]
+[ext_resource type="Texture2D" uid="uid://u6duvddpvm2v" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png" id="1_f1q5w"]
+[ext_resource type="Texture2D" uid="uid://cy8eyy4anx18u" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png" id="2_jcjlp"]
+[ext_resource type="Texture2D" uid="uid://ci71kwuurnihu" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png" id="3_oi4hr"]
+[ext_resource type="Texture2D" uid="uid://y3xgtawo8sno" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_diff_1k.png" id="4_si6kp"]
+[ext_resource type="Texture2D" uid="uid://bqtjsl8xhuxmv" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_rough_1k.png" id="5_vtheo"]
+[ext_resource type="Texture2D" uid="uid://bjxkueaxjwoys" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_trim_nor_gl_1k.png" id="6_aisdb"]
 [ext_resource type="Material" path="res://materials/weathered_planks.tres" id="7_sck20"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_albedo.jpg" id="8_degol"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_normal.png" id="9_yj4ac"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_roughness.png" id="10_usf88"]
+[ext_resource type="Texture2D" uid="uid://byq30uwym8uut" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_albedo.jpg" id="8_degol"]
+[ext_resource type="Texture2D" uid="uid://dle2a2n2v54r6" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_normal.png" id="9_yj4ac"]
+[ext_resource type="Texture2D" uid="uid://bd53x184uo1ud" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/planks_roughness.png" id="10_usf88"]
 [ext_resource type="Material" path="res://Models/DrekavacCamp/Ruins/WeatheredPlanks/plank_floor.tres" id="11_prija"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m63fp"]
@@ -21,7 +21,9 @@ roughness = 0.96
 roughness_texture = ExtResource("2_jcjlp")
 roughness_texture_channel = 1
 normal_enabled = true
+normal_scale = 2.5
 normal_texture = ExtResource("3_oi4hr")
+uv1_scale = Vector3(1.5, 1.5, 1.5)
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yr76d"]
@@ -33,7 +35,9 @@ roughness = 0.96
 roughness_texture = ExtResource("5_vtheo")
 roughness_texture_channel = 1
 normal_enabled = true
+normal_scale = 2.7
 normal_texture = ExtResource("6_aisdb")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_vttu5"]

@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/paper_note_b.png" id="a"]
+
+[resource]
+resource_name = "pr_paper_b"
+cull_mode = 2
+albedo_texture = ExtResource("a")
+roughness = 0.94
+texture_filter = 5

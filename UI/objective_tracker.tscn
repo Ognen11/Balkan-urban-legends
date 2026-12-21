@@ -95,6 +95,18 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 
+[node name="Checklist" type="RichTextLabel" parent="Card/Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.97, 0.94, 0.88, 1)
+theme_override_constants/line_separation = 6
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
 [node name="Progress" type="ProgressBar" parent="Card/Margin/Content"]
 visible = false
 custom_minimum_size = Vector2(0, 5)

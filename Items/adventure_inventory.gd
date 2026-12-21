@@ -32,6 +32,8 @@ var flashlight_charge := 100.0
 var baba_roga_blinded := false
 var baba_roga_defeated := false
 var baba_roga_drop_position := Vector3.ZERO
+## Persistent world state for level puzzles (e.g. the Drekavac palace ruins). Saved with checkpoints.
+var world_flags: Dictionary = {}
 var checkpoint: Dictionary
 var _checkpoint_store := CheckpointStore.new()
 var _checkpoint_chapter := ""
@@ -215,6 +217,7 @@ func save_checkpoint(chapter: String = "") -> void:
 		"blinded": baba_roga_blinded,
 		"defeated": baba_roga_defeated,
 		"drop_position": baba_roga_drop_position,
+		"world_flags": world_flags.duplicate(true),
 	}
 	if chapter.is_empty() or chapter != _checkpoint_chapter:
 		return
@@ -245,6 +248,7 @@ func restore_checkpoint() -> void:
 	baba_roga_blinded = checkpoint["blinded"]
 	baba_roga_defeated = checkpoint["defeated"]
 	baba_roga_drop_position = checkpoint["drop_position"]
+	world_flags = checkpoint.get("world_flags", {}).duplicate(true)
 
 
 func is_party_item(item: StringName) -> bool:
@@ -336,6 +340,7 @@ func shared_checkpoint(snapshot: Dictionary) -> Dictionary:
 	var shared := _empty_checkpoint()
 	for field in ["collected", "quests", "unlocked_doors", "blinded", "defeated", "drop_position"]:
 		shared[field] = snapshot[field]
+	shared["world_flags"] = snapshot.get("world_flags", {})
 	for index in SLOT_COUNT:
 		var entry: Dictionary = snapshot["slots"][index]
 		var item: StringName = entry.get("id", &"")
@@ -363,7 +368,7 @@ func _empty_checkpoint() -> Dictionary:
 	return {
 		"slots": empty_slots, "collected": {}, "quests": {}, "unlocked_doors": {}, "equipped": -1,
 		"has_flashlight": false, "has_headlamp": false, "charge": 100.0, "blinded": false,
-		"defeated": false, "drop_position": Vector3.ZERO,
+		"defeated": false, "drop_position": Vector3.ZERO, "world_flags": {},
 	}
 
 

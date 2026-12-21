@@ -1,0 +1,698 @@
+{
+"models\\polyhaven\\book_encyclopedia_set_01\\textures\\book_encyclopedia_set_01_cover_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\book_encyclopedia_set_01\\textures\\book_encyclopedia_set_01_cover_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\book_encyclopedia_set_01\\textures\\book_encyclopedia_set_01_cover_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\book_encyclopedia_set_01\\textures\\book_encyclopedia_set_01_paper_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\book_encyclopedia_set_01\\textures\\book_encyclopedia_set_01_paper_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\book_encyclopedia_set_01\\textures\\book_encyclopedia_set_01_paper_roughness_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_pot\\textures\\ceramic_pot_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_pot\\textures\\ceramic_pot_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_pot\\textures\\ceramic_pot_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_vase_01\\textures\\ceramic_vase_01_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_vase_01\\textures\\ceramic_vase_01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_vase_01\\textures\\ceramic_vase_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_vase_03\\textures\\ceramic_vase_03_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_vase_03\\textures\\ceramic_vase_03_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\ceramic_vase_03\\textures\\ceramic_vase_03_rough_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\gothic_statue\\textures\\gothic_statue_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\gothic_statue\\textures\\gothic_statue_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\gothic_statue\\textures\\gothic_statue_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\hatchet\\textures\\hatchet_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\hatchet\\textures\\hatchet_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\hatchet\\textures\\hatchet_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\metal_jug\\textures\\metal_jug_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\metal_jug\\textures\\metal_jug_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\metal_jug\\textures\\metal_jug_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\nettle_plant\\textures\\nettle_plant_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\nettle_plant\\textures\\nettle_plant_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\nettle_plant\\textures\\nettle_plant_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\painted_wooden_chair_02\\textures\\painted_wooden_chair_02_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\painted_wooden_chair_02\\textures\\painted_wooden_chair_02_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\painted_wooden_chair_02\\textures\\painted_wooden_chair_02_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_07\\textures\\rock_07_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_07\\textures\\rock_07_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_07\\textures\\rock_07_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_moss_set_01\\textures\\rock_moss_set_01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_moss_set_01\\textures\\rock_moss_set_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_moss_set_01\\textures\\rock_moss_set_01_rough_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_moss_set_02\\textures\\rock_moss_set_02_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_moss_set_02\\textures\\rock_moss_set_02_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\rock_moss_set_02\\textures\\rock_moss_set_02_rough_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\stone_01\\textures\\stone_01_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\stone_01\\textures\\stone_01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\stone_01\\textures\\stone_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_flame_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_glass_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_glass_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_glass_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\vintage_oil_lamp\\textures\\vintage_oil_lamp_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\weed_plant_02\\textures\\weed_plant_02_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\weed_plant_02\\textures\\weed_plant_02_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\weed_plant_02\\textures\\weed_plant_02_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wicker_basket_02\\textures\\wicker_basket_02_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wicker_basket_02\\textures\\wicker_basket_02_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wicker_basket_02\\textures\\wicker_basket_02_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\WoodenTable_01\\textures\\WoodenTable_01_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\WoodenTable_01\\textures\\WoodenTable_01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\WoodenTable_01\\textures\\WoodenTable_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\WoodenTable_03\\textures\\WoodenTable_03_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\WoodenTable_03\\textures\\WoodenTable_03_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\WoodenTable_03\\textures\\WoodenTable_03_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_barrel01_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_barrel01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_barrel01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_barrel02_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_barrel02_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_barrel02_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_pieces_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_pieces_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_barrels_01\\textures\\wooden_barrels_01_pieces_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_bookshelf_worn\\textures\\wooden_bookshelf_worn_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_bookshelf_worn\\textures\\wooden_bookshelf_worn_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_bookshelf_worn\\textures\\wooden_bookshelf_worn_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_bowl_02\\textures\\wooden_bowl_02_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_bowl_02\\textures\\wooden_bowl_02_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_bowl_02\\textures\\wooden_bowl_02_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_candlestick\\textures\\wooden_candlestick_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_candlestick\\textures\\wooden_candlestick_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_candlestick\\textures\\wooden_candlestick_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_crate_01\\textures\\wooden_crate_01_arm_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_crate_01\\textures\\wooden_crate_01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_crate_01\\textures\\wooden_crate_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_stool_01\\textures\\wooden_stool_01_diff_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_stool_01\\textures\\wooden_stool_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"models\\polyhaven\\wooden_stool_01\\textures\\wooden_stool_01_rough_1k.jpg": [
+1024,
+1024
+],
+"quest_items\\drekavac_blood_icon.png": [
+128,
+128
+],
+"quest_items\\chemistry_set\\textures\\chemistry_set_arm_1k.png": [
+1024,
+1024
+],
+"quest_items\\chemistry_set\\textures\\chemistry_set_diff_1k.png": [
+1024,
+1024
+],
+"quest_items\\chemistry_set\\textures\\chemistry_set_nor_gl_1k.png": [
+1024,
+1024
+],
+"textures\\broken_wall\\broken_wall_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\broken_wall\\broken_wall_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\broken_wall\\broken_wall_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\castle_brick_01\\castle_brick_01_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\castle_brick_01\\castle_brick_01_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\castle_brick_01\\castle_brick_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\castle_wall_slates\\castle_wall_slates_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\castle_wall_slates\\castle_wall_slates_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\castle_wall_slates\\castle_wall_slates_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\dirt_floor\\dirt_floor_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\dirt_floor\\dirt_floor_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\dirt_floor\\dirt_floor_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\floor_pattern_01\\floor_pattern_01_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\floor_pattern_01\\floor_pattern_01_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\floor_pattern_01\\floor_pattern_01_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\Foliage003\\Foliage003_1K-PNG_Color.png": [
+1024,
+1024
+],
+"textures\\Foliage003\\Foliage003_1K-PNG_NormalGL.png": [
+1024,
+1024
+],
+"textures\\Foliage003\\Foliage003_1K-PNG_Opacity.png": [
+1024,
+1024
+],
+"textures\\Foliage003\\Foliage003_1K-PNG_Roughness.png": [
+1024,
+1024
+],
+"textures\\generated\\decal_alchemy_circle_albedo.png": [
+1024,
+1024
+],
+"textures\\generated\\decal_blood_drag_albedo.png": [
+512,
+512
+],
+"textures\\generated\\decal_blood_drag_normal.png": [
+512,
+512
+],
+"textures\\generated\\decal_blood_dried_a_albedo.png": [
+512,
+512
+],
+"textures\\generated\\decal_blood_dried_a_normal.png": [
+512,
+512
+],
+"textures\\generated\\decal_blood_dried_b_albedo.png": [
+512,
+512
+],
+"textures\\generated\\decal_blood_dried_b_normal.png": [
+512,
+512
+],
+"textures\\generated\\decal_broken_circle_mark_albedo.png": [
+256,
+256
+],
+"textures\\generated\\decal_broken_circle_mark_normal.png": [
+256,
+256
+],
+"textures\\generated\\decal_claws_albedo.png": [
+512,
+512
+],
+"textures\\generated\\decal_claws_normal.png": [
+512,
+512
+],
+"textures\\generated\\decal_dark_oily_albedo.png": [
+512,
+512
+],
+"textures\\generated\\decal_dark_oily_normal.png": [
+512,
+512
+],
+"textures\\generated\\decal_leaking_albedo.png": [
+1024,
+256
+],
+"textures\\generated\\decal_sigils_charcoal_albedo.png": [
+512,
+512
+],
+"textures\\generated\\drekavac_blood_icon.png": [
+128,
+128
+],
+"textures\\generated\\dust_noise.png": [
+256,
+256
+],
+"textures\\generated\\ivy_leaves_albedo.png": [
+1024,
+1024
+],
+"textures\\generated\\leather_cover.png": [
+256,
+256
+],
+"textures\\generated\\paper_note_a.png": [
+512,
+512
+],
+"textures\\generated\\paper_note_b.png": [
+512,
+512
+],
+"textures\\generated\\paper_note_c.png": [
+512,
+512
+],
+"textures\\generated\\ruin_breakup_noise.png": [
+256,
+256
+],
+"textures\\generated\\sym_brokencircle_ao.png": [
+512,
+512
+],
+"textures\\generated\\sym_brokencircle_mask.png": [
+512,
+512
+],
+"textures\\generated\\sym_brokencircle_normal.png": [
+512,
+512
+],
+"textures\\generated\\sym_eye_ao.png": [
+512,
+512
+],
+"textures\\generated\\sym_eye_mask.png": [
+512,
+512
+],
+"textures\\generated\\sym_eye_normal.png": [
+512,
+512
+],
+"textures\\generated\\sym_hand_ao.png": [
+512,
+512
+],
+"textures\\generated\\sym_hand_mask.png": [
+512,
+512
+],
+"textures\\generated\\sym_hand_normal.png": [
+512,
+512
+],
+"textures\\generated\\sym_heart_ao.png": [
+512,
+512
+],
+"textures\\generated\\sym_heart_mask.png": [
+512,
+512
+],
+"textures\\generated\\sym_heart_normal.png": [
+512,
+512
+],
+"textures\\generated\\sym_sigils_ao.png": [
+512,
+512
+],
+"textures\\generated\\sym_sigils_mask.png": [
+512,
+512
+],
+"textures\\generated\\sym_sigils_normal.png": [
+512,
+512
+],
+"textures\\LeafSet017\\LeafSet017_1K-PNG_Color.png": [
+1024,
+1024
+],
+"textures\\LeafSet017\\LeafSet017_1K-PNG_NormalGL.png": [
+1024,
+1024
+],
+"textures\\LeafSet017\\LeafSet017_1K-PNG_Opacity.png": [
+1024,
+1024
+],
+"textures\\LeafSet017\\LeafSet017_1K-PNG_Roughness.png": [
+1024,
+1024
+],
+"textures\\Leaking008\\Leaking008_1K-PNG_Color.png": [
+1024,
+256
+],
+"textures\\Leaking008\\Leaking008_1K-PNG_NormalGL.png": [
+1024,
+256
+],
+"textures\\Leaking008\\Leaking008_1K-PNG_Opacity.png": [
+1024,
+256
+],
+"textures\\Leaking008\\Leaking008_1K-PNG_Roughness.png": [
+1024,
+256
+],
+"textures\\Leaking009\\Leaking009_1K-PNG_Color.png": [
+1024,
+256
+],
+"textures\\Leaking009\\Leaking009_1K-PNG_NormalGL.png": [
+1024,
+256
+],
+"textures\\Leaking009\\Leaking009_1K-PNG_Opacity.png": [
+1024,
+256
+],
+"textures\\Leaking009\\Leaking009_1K-PNG_Roughness.png": [
+1024,
+256
+],
+"textures\\medieval_wood\\medieval_wood_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\medieval_wood\\medieval_wood_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\medieval_wood\\medieval_wood_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\monastery_stone_floor\\monastery_stone_floor_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\monastery_stone_floor\\monastery_stone_floor_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\monastery_stone_floor\\monastery_stone_floor_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\Moss002\\Moss002_1K-JPG_AmbientOcclusion.jpg": [
+1024,
+1024
+],
+"textures\\Moss002\\Moss002_1K-JPG_Color.jpg": [
+1024,
+1024
+],
+"textures\\Moss002\\Moss002_1K-JPG_NormalGL.jpg": [
+1024,
+1024
+],
+"textures\\Moss002\\Moss002_1K-JPG_Roughness.jpg": [
+1024,
+1024
+],
+"textures\\mossy_rock\\mossy_rock_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\mossy_rock\\mossy_rock_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\mossy_rock\\mossy_rock_nor_gl_1k.jpg": [
+1024,
+1024
+],
+"textures\\old_planks_02\\old_planks_02_arm_1k.jpg": [
+1024,
+1024
+],
+"textures\\old_planks_02\\old_planks_02_diff_1k.jpg": [
+1024,
+1024
+],
+"textures\\old_planks_02\\old_planks_02_nor_gl_1k.jpg": [
+1024,
+1024
+]
+}
