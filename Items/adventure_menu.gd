@@ -6,7 +6,6 @@ const ICONS := {
 	&"flashlight": preload("res://Items/flashlight_icon.png"),
 	&"battery": preload("res://Items/battery_icon.png"),
 	&"blinding_despair": preload("res://Items/blinding_despair_icon.png"),
-	&"field_scroll": preload("res://Items/field_scroll_icon.png"),
 	&"drekavac_world_map": preload("res://Items/field_scroll_icon.png"),
 	&"drekavac_cross": preload("res://Items/metal_cross_icon.svg"),
 	&"baba_roga_eye": preload("res://Items/baba_roga_eye_icon.png"),
@@ -20,7 +19,6 @@ const PARCHMENT := preload("res://Items/parchment.gdshader")
 const GOTHIC := preload("res://UI/Fonts/UnifrakturMaguntia-Book.ttf")
 const NEWSREADER := preload("res://UI/Fonts/Newsreader.ttf")
 const NOSIFER := preload("res://UI/Fonts/Nosifer-Regular.ttf")
-const TerrainMap := preload("res://Items/scroll_terrain_map.gd")
 const DrekavacMap := preload("res://Items/drekavac_world_map.gd")
 const INK := Color("#3a2316")
 const RED_INK := Color("#941d27")
@@ -48,12 +46,8 @@ class BatteryBars extends Control:
 			draw_rect(bar, Color("#eeeeee") if index < filled else Color("#242424"))
 			draw_rect(bar, Color("#626262"), false, 1.0)
 
-@export var baba_roga_portrait_texture: Texture2D = preload("res://Items/baba_roga_portrait_placeholder.svg")
-
 var veil: ColorRect
 var inventory_panel: PanelContainer
-var scroll_panel: Control
-var map_panel: Control
 var world_map_panel: Control
 var world_map_hint: Label
 var world_map: DrekavacMap
@@ -63,11 +57,6 @@ var note_title: Label
 var note_body: Label
 var photo_panel: PanelContainer
 var photo_print: TextureRect
-var terrain_map: TerrainMap
-var held_map_ready := false
-var scroll_checkmarks: Dictionary = {}
-var scroll_strikes: Dictionary = {}
-var quest_notice: PanelContainer
 var slots: Array[Button] = []
 var slot_counts: Array[Label] = []
 var slot_equipped_labels: Array[Label] = []
@@ -108,11 +97,6 @@ func _ready() -> void:
 	_build_note(center)
 	_build_photo(center)
 	_build_world_map(center)
-	var scroll_center := CenterContainer.new()
-	owner.get_node("Head/Camera3D/HeldFieldScroll/Page").add_child(scroll_center)
-	scroll_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_build_scroll(scroll_center)
-	_build_map(scroll_center)
 	veil.hide()
 
 	status_label = _label("", 21, Color("#e7d5b8"))
@@ -128,8 +112,6 @@ func _ready() -> void:
 	status_label.offset_top = -192.0
 	status_label.offset_bottom = -160.0
 	status_label.hide()
-	_build_quest_notice()
-	AdventureInventory.scroll_completed.connect(_show_quest_notice)
 
 
 func _build_quick_controls(controls: VBoxContainer) -> void:
@@ -322,83 +304,6 @@ func _slot_grid(content: VBoxContainer, title: String) -> GridContainer:
 	return grid
 
 
-func _build_scroll(center: CenterContainer) -> void:
-	scroll_panel = _parchment_panel(center, Vector2(960, 800))
-	var content := _parchment_content(scroll_panel, 72)
-	content.add_theme_constant_override("separation", 9)
-	var mission := _scroll_label("YOU ARE HERE TO PHOTOGRAPH BABA ROGA WHILE STIRRING HER POT", 27)
-	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mission.custom_minimum_size.x = 800
-	mission.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	content.add_child(mission)
-	content.add_child(_scroll_label("Baba Roga", 63))
-
-	var portrait := TextureRect.new()
-	portrait.name = "BabaRogaPortrait"
-	portrait.texture = baba_roga_portrait_texture
-	portrait.material = _paper_material(true)
-	portrait.custom_minimum_size = Vector2(300, 110)
-	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	content.add_child(portrait)
-	content.add_child(_scroll_label("Weaknesses:", 37))
-	content.add_child(_scroll_label("light", 32))
-	content.add_child(_scroll_label("Objectives:", 37))
-	var checklist := VBoxContainer.new()
-	checklist.custom_minimum_size.x = 265
-	checklist.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	checklist.add_theme_constant_override("separation", 3)
-	content.add_child(checklist)
-	var checkbox_style := _style(Color.TRANSPARENT, INK, 2, 0)
-	checkbox_style.set_corner_radius_all(1)
-	for item_id: StringName in AdventureInventory.SCROLL_QUESTS:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 13)
-		checklist.add_child(row)
-		var checkbox := Panel.new()
-		checkbox.custom_minimum_size = Vector2(20, 20)
-		checkbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		checkbox.add_theme_stylebox_override("panel", checkbox_style)
-		row.add_child(checkbox)
-		var checkmark := Line2D.new()
-		checkmark.default_color = INK
-		checkmark.width = 2.5
-		checkmark.antialiased = true
-		checkmark.points = PackedVector2Array([Vector2(4, 10), Vector2(8, 14), Vector2(16, 5)])
-		checkbox.add_child(checkmark)
-		scroll_checkmarks[item_id] = checkmark
-		var wording := _scroll_label(AdventureInventory.SCROLL_QUESTS[item_id], 32)
-		wording.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.add_child(wording)
-		var strike := ColorRect.new()
-		strike.color = INK
-		strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		wording.add_child(strike)
-		strike.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-		strike.offset_left = -2
-		strike.offset_right = wording.get_minimum_size().x + 2.0
-		strike.offset_top = -1
-		strike.offset_bottom = 2
-		scroll_strikes[item_id] = strike
-	var warning := _scroll_label("NOTE: \"WELL, WELL, WELL, YOU WANNA ENTER MY HOUSE?\"", 25, RED_INK, NOSIFER)
-	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	warning.custom_minimum_size.x = 660
-	warning.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	content.add_child(warning)
-
-
-func _build_map(center: CenterContainer) -> void:
-	map_panel = _parchment_panel(center, Vector2(960, 800))
-	var content := _parchment_content(map_panel)
-	content.add_child(_scroll_label("Baba Roga's land", 51))
-	terrain_map = TerrainMap.new()
-	terrain_map.custom_minimum_size = Vector2(800, 464.3)
-	terrain_map.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	content.add_child(terrain_map)
-	content.add_child(_scroll_label("Place the lighter, salt, birthday card, and photo in the stone recesses.", 24))
-
-
 func _build_cake_note(center: CenterContainer) -> void:
 	cake_note_panel = _parchment_panel(center, Vector2(590, 277))
 	var content := _parchment_content(cake_note_panel)
@@ -501,39 +406,6 @@ func _add_parchment_button(actions: HBoxContainer, title: String, pressed: Calla
 	return button
 
 
-func _refresh_scroll_checklist() -> void:
-	for item_id: StringName in AdventureInventory.SCROLL_QUESTS:
-		var done := AdventureInventory.quest_complete(item_id)
-		scroll_checkmarks[item_id].visible = done
-		scroll_strikes[item_id].visible = done
-
-
-func _build_quest_notice() -> void:
-	quest_notice = PanelContainer.new()
-	quest_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	quest_notice.add_theme_stylebox_override("panel", _style(Color("#0b0b0b"), Color.WHITE, 1, 10))
-	var caption := _label("check the scroll", 23, Color.WHITE)
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quest_notice.add_child(caption)
-	add_child(quest_notice)
-	quest_notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	quest_notice.offset_left = -110
-	quest_notice.offset_right = 110
-	quest_notice.offset_top = 34
-	quest_notice.offset_bottom = 84
-	quest_notice.hide()
-
-
-func _show_quest_notice() -> void:
-	quest_notice.modulate.a = 1.0
-	quest_notice.show()
-	var fade := create_tween()
-	fade.tween_interval(5.0)
-	fade.tween_property(quest_notice, "modulate:a", 0.45, 0.35)
-	fade.tween_callback(quest_notice.hide)
-
-
 func icon_for(item_id: StringName) -> Texture2D:
 	if item_id == AdventureInventory.PHOTO_QUEST:
 		return AdventureInventory.photo_texture()
@@ -581,7 +453,7 @@ func refresh() -> void:
 	var item := AdventureInventory.item_at(selected)
 	use_button.disabled = item in [&"", &"salt_jar", &"lighter"]
 	match item:
-		&"blinding_despair", &"field_scroll", &"sledgehammer", &"drekavac_cross":
+		&"blinding_despair", &"sledgehammer", &"drekavac_cross":
 			use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
 		&"cake_note":
 			use_button.text = "Read"
@@ -628,15 +500,6 @@ func close() -> void:
 		get_viewport().gui_cancel_drag()
 	veil.hide()
 	Input.mouse_mode = previous_mouse_mode
-
-
-func refresh_held_document() -> void:
-	if AdventureInventory.all_scroll_quests_complete() and not held_map_ready:
-		held_map_ready = terrain_map.refresh(get_tree().current_scene)
-	var show_map := held_map_ready and AdventureInventory.all_scroll_quests_complete()
-	_refresh_scroll_checklist()
-	scroll_panel.visible = not show_map
-	map_panel.visible = show_map
 
 
 func open_cake_note() -> void:
@@ -768,7 +631,7 @@ func _use() -> void:
 		owner.get_node("Head/Camera3D/Emotes").smoke_from_slot(selected)
 	else:
 		owner.use_inventory_slot(selected)
-		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"field_scroll", &"sledgehammer", &"drekavac_cross"]:
+		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"sledgehammer", &"drekavac_cross"]:
 			close()
 	owner._refresh_inventory()
 

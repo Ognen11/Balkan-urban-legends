@@ -278,7 +278,7 @@ func _test_baba() -> void:
 	await _ticks(3)
 
 	# Offerings, a photo among them, survive a retry.
-	for item: Array in [[&"field_scroll", "Buried Scroll"], [&"flashlight", "Flashlight"], [&"salt_jar", "Salt"], [&"lighter", "Lighter"], [&"cake_note", "Birthday Card"]]:
+	for item: Array in [[&"flashlight", "Flashlight"], [&"salt_jar", "Salt"], [&"lighter", "Lighter"], [&"cake_note", "Birthday Card"]]:
 		_inventory.take(item[0], item[1])
 	var image := Image.create(900, 600, false, Image.FORMAT_RGB8)
 	image.fill(Color.DARK_OLIVE_GREEN)

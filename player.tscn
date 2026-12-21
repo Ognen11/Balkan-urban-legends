@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/first_person_hand.tscn" id="EmoteHand"]
 [ext_resource type="Script" uid="uid://cwpxae5buevtw" path="res://Models/Player/Emotes/player_emotes.gd" id="Emotes"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/exhale_smoke.tscn" id="Exhale"]
-[ext_resource type="Script" uid="uid://qvqqnfaxo4lp" path="res://Items/held_field_scroll.gd" id="HeldScroll"]
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="MentalHealthBlur"]
 [ext_resource type="Script" uid="uid://ca820aa0w64og" path="res://character_body_3d.gd" id="Movement"]
 [ext_resource type="PackedScene" path="res://UI/objective_tracker.tscn" id="ObjectiveTracker"]
@@ -144,10 +143,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.115, -0.17)
 [node name="PotionInHand" parent="Head/Camera3D" unique_id=1558802784 instance=ExtResource("DespairBottle")]
 transform = Transform3D(0.5160431, 0.120828085, 0, -0.120677084, 0.5153982, -0.026488958, -0.006038887, 0.025791407, 0.5293376, -0.27, -0.28, -0.5)
 visible = false
-
-[node name="HeldFieldScroll" type="Node3D" parent="Head/Camera3D" unique_id=35817133]
-visible = false
-script = ExtResource("HeldScroll")
 
 [node name="HeldPhone" type="Node3D" parent="Head/Camera3D"]
 visible = false

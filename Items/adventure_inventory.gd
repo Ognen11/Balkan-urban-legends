@@ -293,6 +293,10 @@ func restore_checkpoint() -> void:
 	if old_flashlight_slot >= 0:
 		has_flashlight = true
 		consume(old_flashlight_slot)
+	# The task scroll was removed (objectives live on the phone); drop it from older saves.
+	var old_scroll_slot := find(&"field_scroll")
+	if old_scroll_slot >= 0:
+		consume(old_scroll_slot)
 	flashlight_charge = checkpoint["charge"]
 	baba_roga_blinded = checkpoint["blinded"]
 	baba_roga_defeated = checkpoint["defeated"]
@@ -301,7 +305,7 @@ func restore_checkpoint() -> void:
 
 
 func is_party_item(item: StringName) -> bool:
-	return item in [&"house_key", &"field_scroll", &"baba_roga_eye"] or SCROLL_QUESTS.has(item) or CITY_QUESTS.has(item)
+	return item in [&"house_key", &"baba_roga_eye"] or SCROLL_QUESTS.has(item) or CITY_QUESTS.has(item)
 
 
 func list_campaigns() -> Array[Dictionary]:
