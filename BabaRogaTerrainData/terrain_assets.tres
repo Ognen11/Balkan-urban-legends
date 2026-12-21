@@ -15,12 +15,14 @@
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_b6wx3"]
 name = "tree"
-scene_file = ExtResource("2_jeg0d")
+scene_file = ExtResource("1_0slla")
 density = 0.040091965
-last_lod = 1
+last_lod = 2
 last_shadow_lod = 1
-lod0_range = 12.0
-lod1_range = 128.0
+shadow_impostor = 1
+lod0_range = 22.0
+lod1_range = 55.0
+lod2_range = 128.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_72att"]
 transparency = 4
