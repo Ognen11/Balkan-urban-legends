@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/SerbianDancingLady/Textures/obituary_notices.png" id="1_14jri"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_14jri")
+roughness = 0.95

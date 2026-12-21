@@ -265,6 +265,16 @@ func _visual_mount(wall: Vector3, normal: Vector3, facing: Basis, half: Vector2)
 	return centre if misses <= 1 else Vector3.INF
 
 
+## True when `node` is part of a door that opens (its leaf moves away from the wall).
+func _on_door(node: Object) -> bool:
+	var n := node as Node
+	while n:
+		if n.is_in_group(&"interactable_door"):
+			return true
+		n = n.get_parent()
+	return false
+
+
 func _take(center: Vector3, radius: float) -> void:
 	_taken.append(Vector3(center.x, center.z, radius))
 
@@ -827,6 +837,9 @@ func _build_death_notices() -> void:
 			# stick the sheet to the visible wall or fence, not to its collision box
 			var seen := _visual_mount(at - normal * (0.012 + k * 0.001), normal, facing, Vector2(0.1, 0.15))
 			if seen == Vector3.INF:
+				continue
+			# never on a door leaf: the sheet would stay hanging in the air once the door opens
+			if _on_door(check.collider):
 				continue
 			at = seen + normal * (0.006 + k * 0.001)
 			wall_ts[variant].append(Transform3D(tilt * facing, at))

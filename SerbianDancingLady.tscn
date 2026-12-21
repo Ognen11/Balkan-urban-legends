@@ -45,6 +45,9 @@
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/BusStationLot.tscn" id="Town_BusStationLot"]
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/RoadMarkings.tscn" id="Town_RoadMarkings"]
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/StreetDetail.tscn" id="Town_StreetDetail"]
+[ext_resource type="Material" path="res://Models/SerbianDancingLady/Landmarks/DoorNoticeMaterial.tres" id="door_notice_mat"]
+[ext_resource type="ArrayMesh" path="res://Models/SerbianDancingLady/Landmarks/DoorNoticeMesh0.tres" id="door_notice_mesh_0"]
+[ext_resource type="ArrayMesh" path="res://Models/SerbianDancingLady/Landmarks/DoorNoticeMesh1.tres" id="door_notice_mesh_1"]
 
 [sub_resource type="Gradient" id="Gradient_ahpwy"]
 offsets = PackedFloat32Array(0.2, 1)
@@ -1518,3 +1521,69 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -74.
 [node name="RoadMarkings" parent="." instance=ExtResource("Town_RoadMarkings")]
 
 [node name="StreetDetail" parent="." instance=ExtResource("Town_StreetDetail")]
+
+[node name="DeathNotice1" type="MeshInstance3D" parent="Apartments5Story4/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.99998695, 0.0051150545, 7.549789e-08, -0.0051150545, 0.99998695, 0, -7.54969e-08, -3.861758e-10, 1, 1.0645294, 1.7726029, -0.01839447)
+mesh = ExtResource("door_notice_mesh_0")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice2" type="MeshInstance3D" parent="2_Story/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.99990654, -0.013671408, 0, 0.013671408, 0.99990654, 0, 0, 0, 1, 0.45944977, 1.7952083, -0.043100357)
+mesh = ExtResource("door_notice_mesh_0")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice3" type="MeshInstance3D" parent="2_Story/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.9998977, -0.014300675, 0, 0.014300675, 0.9998977, 0, 0, 0, 1, 0.73944855, 1.8579556, -0.042100906)
+mesh = ExtResource("door_notice_mesh_0")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice4" type="MeshInstance3D" parent="2_Story_Double2/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.9999942, 0.003401042, 0, -0.003401042, 0.9999942, 0, 0, 0, 1, 0.1767044, 1.80173, -0.044101715)
+mesh = ExtResource("door_notice_mesh_0")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice5" type="MeshInstance3D" parent="2_Story_Double2/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.9999356, 0.011347694, 0, -0.011347694, 0.9999356, 0, 0, 0, 1, 0.4567032, 1.7904006, -0.043102264)
+mesh = ExtResource("door_notice_mesh_0")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice6" type="MeshInstance3D" parent="2_Story_Double2/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.99988925, 0.014882928, 0, -0.014882928, 0.99988925, 0, 0, 0, 1, 1.0167007, 1.7933407, -0.041103363)
+mesh = ExtResource("door_notice_mesh_0")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice7" type="MeshInstance3D" parent="Apartments5Story4/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.99997157, -0.0075426763, 7.549789e-08, 0.0075426763, 0.99997157, 0, -7.549574e-08, 5.6945615e-10, 1, 0.50453186, 1.7720181, -0.020401001)
+mesh = ExtResource("door_notice_mesh_1")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice8" type="MeshInstance3D" parent="Apartments5Story4/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.99966997, -0.025689201, 7.549789e-08, 0.025689201, 0.99966997, 0, -7.547297e-08, 1.9394804e-09, 1, 0.78453064, 1.8117315, -0.0289917)
+mesh = ExtResource("door_notice_mesh_1")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice9" type="MeshInstance3D" parent="2_Story/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.9999996, -0.0009136199, 0, 0.0009136199, 0.9999996, 0, 0, 0, 1, 0.17944908, 1.7929008, -0.044099808)
+mesh = ExtResource("door_notice_mesh_1")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice10" type="MeshInstance3D" parent="2_Story/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.99955857, 0.029710174, 0, -0.029710174, 0.99955857, 0, 0, 0, 1, 1.0194492, 1.8352741, -0.04109955)
+mesh = ExtResource("door_notice_mesh_1")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
+
+[node name="DeathNotice11" type="MeshInstance3D" parent="2_Story_Double2/Doors/FrontEntrance/Pivot"]
+transform = Transform3D(0.9999099, -0.013427327, 0, 0.013427327, 0.9999099, 0, 0, 0, 1, 0.73670197, 1.86105, -0.042102814)
+mesh = ExtResource("door_notice_mesh_1")
+material_override = ExtResource("door_notice_mat")
+cast_shadow = 0
