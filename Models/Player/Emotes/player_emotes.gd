@@ -78,7 +78,7 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not owner.is_gameplay_input_available():
+	if not owner.can_use_items():
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return

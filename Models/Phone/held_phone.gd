@@ -1,6 +1,6 @@
 extends Node3D
 ## The flip phone in the player's left hand. T flips it open low at the side; looking down, or slowly
-## to the left, brings the display up. While it is up, the mouse moves the cursor on the display, and
+## to the left, brings the display up, and in a hiding spot it comes up by itself. While it is up, the mouse moves the cursor on the display, and
 ## pushing the cursor past an edge turns the view away again.
 
 ## The player closed the phone, or lost hold of it. That ends a call.
@@ -204,7 +204,7 @@ func is_focused() -> bool:
 ## True while the arm is free and nothing else needs the player's hands or eyes.
 func can_hold() -> bool:
 	return owner.health > 0 and owner._drekavac_knockdown_left <= 0.0 and not is_instance_valid(owner.captor) \
-		and not owner.is_hiding() and not owner.camcorder.visible and not owner.is_sighting_focus_active() and not owner._roof_fall
+		and not owner.camcorder.visible and not owner.is_sighting_focus_active() and not owner._roof_fall
 
 
 func toggle() -> void:
@@ -229,6 +229,9 @@ func take_out() -> void:
 		notify_player("")
 	if not _taught:
 		_taught = true
+		if owner.is_hiding():
+			owner.show_interaction_message(Controller.pick("Move the mouse to point, click to choose.", "The right stick points, RT chooses."))
+			return
 		owner.show_interaction_message(Controller.pick("Look down to use the phone. Move the mouse to point, click to choose.",
 			"Look down to use the phone. The right stick points, RT chooses."))
 
@@ -380,7 +383,11 @@ func _update_focus(delta: float, in_reach: bool) -> void:
 			_glance = move_toward(_glance, 0.0, delta * 0.07)
 	var wanted := 0.0
 	if in_reach and _lid_open and not owner.is_sprinting:
-		wanted = maxf(smoothstep(LOOK_DOWN_START, LOOK_DOWN_FULL, -pitch), smoothstep(GLANCE_START, GLANCE_FULL, _glance))
+		if owner.is_hiding():
+			# The view is fixed in there, so the phone comes straight up, and goes down to peek out.
+			wanted = 0.0 if owner.peek_held else 1.0
+		else:
+			wanted = maxf(smoothstep(LOOK_DOWN_START, LOOK_DOWN_FULL, -pitch), smoothstep(GLANCE_START, GLANCE_FULL, _glance))
 	reading = lerpf(reading, wanted, 1.0 - exp(-11.0 * delta))
 	if wanted == 0.0 and reading < 0.002:
 		reading = 0.0
