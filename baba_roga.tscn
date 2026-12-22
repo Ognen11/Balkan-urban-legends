@@ -72,6 +72,12 @@
 [ext_resource type="NavigationMesh" uid="uid://bmspa27i2w0bk" path="res://Models/BabaRoga/woods_navigation.res" id="WoodsNavigation"]
 [ext_resource type="Terrain3DAssets" path="res://BabaRogaTerrainData/terrain_assets.tres" id="LevelTerrainAssets"]
 [ext_resource type="Environment" path="res://materials/baba_roga_night_environment.tres" id="NightEnvironment"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/StoneWell.glb" id="yard_StoneWell"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/OverturnedCart.glb" id="yard_OverturnedCart"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/LeftBrokenFence.glb" id="yard_LeftBrokenFence"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/RightBrokenFence.glb" id="yard_RightBrokenFence"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/BrokenGate.glb" id="yard_BrokenGate"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/FenceSkull.glb" id="yard_FenceSkull"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_6w4q7"]
 _shader_parameters = {
@@ -3152,207 +3158,28 @@ mesh = SubResource("Dressing_BoxMesh_tktem")
 [node name="LeftBrokenFence" type="Node3D" parent="BabaRogasHouse/YardDressing" unique_id=1346042241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0.016044647, 18.62)
 
-[node name="Part01" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=384619580 groups=["yard_static_source"]]
-transform = Transform3D(0.9910136, -0.13361649, 0.0062213745, 0.13361649, 0.9867065, -0.09250388, 0.0062213745, 0.09250388, 0.9956929, -0.044999987, 0.48000002, 0.125)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_eakqw")
-
-[node name="Part02" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=687776144 groups=["yard_static_source"]]
-transform = Transform3D(0.99476117, -0.10211743, 0.004714947, 0.10211743, 0.99051774, -0.091905825, 0.004714947, 0.091905825, 0.99575657, 0.51, 0.48498973, 0.2512207)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_quwto")
-
-[node name="Part03" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=1239067397 groups=["yard_static_source"]]
-transform = Transform3D(0.9972578, -0.07392177, 0.003525675, 0.07392177, 0.9927248, -0.09504236, 0.003525675, 0.09504236, 0.995467, 1.065, 0.4709104, 0.2613945)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_c57c3")
-
-[node name="Part04" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=1257177052 groups=["yard_static_source"]]
-transform = Transform3D(0.99918956, -0.040210802, 0.0018235067, 0.040210802, 0.99508667, -0.09047454, 0.0018235067, 0.09047454, 0.9958971, 1.6199999, 0.49581566, 0.14616776)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_ck073")
-
-[node name="Part05" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=247878929 groups=["yard_static_source"]]
-transform = Transform3D(0.9999414, -0.010814313, 0.0005275413, 0.010814313, 0.9951935, -0.09732907, 0.0005275413, 0.09732907, 0.99525213, 2.1750002, 0.46200392, 0.011478424)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_2kxv6")
-
-[node name="Part06" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=1551592137 groups=["yard_static_source"]]
-transform = Transform3D(0.999805, 0.019728651, -0.0008775648, -0.019728651, 0.9958559, -0.08877916, -0.0008775648, 0.08877916, 0.99605095, 2.73, 0.5066525, -0.018838882)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_eun70")
-
-[node name="Part07" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=217912037 groups=["yard_static_source"]]
-transform = Transform3D(0.99236447, 0.12318176, -0.006247261, -0.12318176, 0.98725307, -0.10078512, -0.006247261, 0.10078512, 0.9948886, 4.395, 0.44143763, 0.27340317)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_p6lye")
-
-[node name="Part08" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" unique_id=1632618712 groups=["yard_static_source"]]
-transform = Transform3D(0.024508774, 0.99925584, -0.029785963, -0.99925584, 0.023599267, -0.030511599, -0.029785963, 0.030511599, 0.9990905, 1.31, 0.5809382, 0.03999901)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_i1q3q")
+[node name="Model" parent="BabaRogasHouse/YardDressing/LeftBrokenFence" instance=ExtResource("yard_LeftBrokenFence")]
 
 [node name="RightBrokenFence" type="Node3D" parent="BabaRogasHouse/YardDressing" unique_id=899372885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5338745, 0.00050545624, 17.7)
 
-[node name="Part01" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=610615019 groups=["yard_static_source"]]
-transform = Transform3D(0.9936544, 0.11233161, -0.0057110614, -0.11233161, 0.9885144, -0.10109823, -0.0057110614, 0.10109823, 0.99486005, -0.05000019, 0.44, 0.045000076)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_2fdek")
-
-[node name="Part02" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=1698284900 groups=["yard_static_source"]]
-transform = Transform3D(0.99537724, 0.0959234, -0.0047821896, -0.0959234, 0.9904301, -0.09923141, -0.0047821896, 0.09923141, 0.9950529, 0.56349945, 0.44914645, 0.21500015)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_lt4td")
-
-[node name="Part03" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=131858058 groups=["yard_static_source"]]
-transform = Transform3D(0.9962065, 0.086898096, -0.0046136747, -0.086898096, 0.99059534, -0.10568654, -0.0046136747, 0.10568654, 0.9943888, 1.1769991, 0.42174405, 0.38500023)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_ifcsd")
-
-[node name="Part04" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=452126535 groups=["yard_static_source"]]
-transform = Transform3D(0.9978899, 0.06485405, -0.0031132682, -0.06485405, 0.99329656, -0.09568666, -0.0031132682, 0.09568666, 0.9954066, 1.7904997, 0.46802345, 0.5549984)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_0kvxy")
-
-[node name="Part05" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=379094990 groups=["yard_static_source"]]
-transform = Transform3D(0.99825776, 0.058913175, -0.0032666721, -0.058913175, 0.9921328, -0.110461615, -0.0032666721, 0.110461615, 0.993875, 2.4040003, 0.4050672, 0.7249985)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_x607s")
-
-[node name="Part06" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=757323489 groups=["yard_static_source"]]
-transform = Transform3D(0.99935174, 0.03596268, -0.0016669556, -0.03596268, 0.9950653, -0.09247601, -0.0016669556, 0.09247601, 0.99571353, 3.0175, 0.4821669, 0.89499855)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_x5rjo")
-
-[node name="Part07" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=280182202 groups=["yard_static_source"]]
-transform = Transform3D(0.9996019, 0.028167505, -0.00162861, -0.028167505, 0.9929395, -0.115229264, -0.00162861, 0.115229264, 0.9933376, 3.6309996, 0.3857238, 1.0649986)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_fw34y")
-
-[node name="Part08" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/RightBrokenFence" unique_id=933773428 groups=["yard_static_source"]]
-transform = Transform3D(0.092199326, 0.96649426, -0.23955826, -0.96649426, 0.02898264, -0.25504684, -0.23955826, 0.25504684, 0.9367833, 1.8000002, 0.58397734, 0.47499847)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_uwxqv")
+[node name="Model" parent="BabaRogasHouse/YardDressing/RightBrokenFence" instance=ExtResource("yard_RightBrokenFence")]
 
 [node name="BrokenGate" type="Node3D" parent="BabaRogasHouse/YardDressing" unique_id=1582822200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.0035605645, 17.93)
 
-[node name="Part01" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/BrokenGate" unique_id=2071597451 groups=["yard_static_source"]]
-transform = Transform3D(0.8894665, -0.4562675, 0.025869688, 0.4562675, 0.8834119, -0.10678665, 0.025869688, 0.10678665, 0.99394536, -0.23499966, 0.455, 0.055000305)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_uw2qf")
-
-[node name="Part02" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/BrokenGate" unique_id=1660879087 groups=["yard_static_source"]]
-transform = Transform3D(-0.20093346, 0.9188358, -0.33965656, -0.9188358, -0.29699755, -0.2598717, -0.33965656, 0.2598717, 0.9039359, 0.4449997, 0.28, 0.17000008)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_3yq5p")
-
-[node name="Part03" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/BrokenGate" unique_id=1592713724 groups=["yard_static_source"]]
-transform = Transform3D(-0.16359937, 0.96945935, -0.18271261, -0.96945935, -0.19228959, -0.15222804, -0.18271261, 0.15222804, 0.9713098, 0.31500053, 0.62, 0.20499992)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_lgqks")
+[node name="Model" parent="BabaRogasHouse/YardDressing/BrokenGate" instance=ExtResource("yard_BrokenGate")]
 
 [node name="FenceSkull" type="Node3D" parent="BabaRogasHouse/YardDressing" unique_id=835357409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 0.89050543, 17.800001)
 
-[node name="Part01" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=1863189690 groups=["yard_static_source"]]
-transform = Transform3D(1.34, 0, 0, 0, 0.82, 0, 0, 0, 0.93, 0, 0, 0)
-material_override = SubResource("Dressing_StandardMaterial3D_n3f1k")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_SphereMesh_dj0qk")
-
-[node name="Part02" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=470164599 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 0.97589743, -0.21822962, 0, 0.21822962, 0.97589743, 0, -0.086000025, 0.077999115)
-material_override = SubResource("Dressing_StandardMaterial3D_n3f1k")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_0mhcc")
-
-[node name="Part03" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=2062642847 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06799984, -0.018999994, 0.07600021)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_kp44u")
-
-[node name="Part04" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=2120116725 groups=["yard_static_source"]]
-transform = Transform3D(0.6925945, -0.7208591, -0.02598014, 0.7208591, 0.6903988, 0.060922857, -0.02598014, -0.060922857, 0.9978043, -0.13449955, 0.074, -0.0030002594)
-material_override = SubResource("Dressing_StandardMaterial3D_n3f1k")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_tiw4w")
-
-[node name="Part05" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=732038737 groups=["yard_static_source"]]
-transform = Transform3D(0.9878629, -0.14956214, -0.041929547, 0.14956214, 0.8430108, 0.5166856, -0.041929547, -0.5166856, 0.85514784, -0.17549992, 0.13899994, -0.024999619)
-material_override = SubResource("Dressing_StandardMaterial3D_n3f1k")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_klxsi")
-
-[node name="Part06" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=1342660905 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06799984, -0.018999994, 0.07600021)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_mcs0d")
-
-[node name="Part07" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=951286097 groups=["yard_static_source"]]
-transform = Transform3D(0.6925945, 0.7208591, 0.02598014, -0.7208591, 0.6903988, 0.060922857, 0.02598014, -0.060922857, 0.9978043, 0.13449955, 0.074, -0.0030002594)
-material_override = SubResource("Dressing_StandardMaterial3D_n3f1k")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_ys27k")
-
-[node name="Part08" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/FenceSkull" unique_id=1221930314 groups=["yard_static_source"]]
-transform = Transform3D(0.9878629, 0.14956214, 0.041929547, -0.14956214, 0.8430108, 0.5166856, 0.041929547, -0.5166856, 0.85514784, 0.17549992, 0.13899994, -0.024999619)
-material_override = SubResource("Dressing_StandardMaterial3D_n3f1k")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_tpx47")
+[node name="Model" parent="BabaRogasHouse/YardDressing/FenceSkull" instance=ExtResource("yard_FenceSkull")]
 
 [node name="StoneWell" type="Node3D" parent="BabaRogasHouse/YardDressing" unique_id=94637652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.31698242, 12.9)
 script = ExtResource("WellWinch")
+
+[node name="Model" parent="BabaRogasHouse/YardDressing/StoneWell" instance=ExtResource("yard_StoneWell")]
 
 [node name="RopeAnchor" type="Marker3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=467417105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.06)
@@ -3375,258 +3202,6 @@ monitoring = false
 
 [node name="Reach" type="CollisionShape3D" parent="BabaRogasHouse/YardDressing/StoneWell/RopeInteraction" unique_id=44099106]
 shape = SubResource("WellRopeReach")
-
-[node name="Part01" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1155085254 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84000015, 0.35999998, 0)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_x65vi")
-
-[node name="Part02" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1591009037 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8500004, 0.76, 0)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_0oaay")
-
-[node name="Part03" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1969034628 groups=["yard_static_source"]]
-transform = Transform3D(0.9238795, 0, -0.38268346, 0, 1, 0, 0.38268346, 0, 0.9238795, 0.77605915, 0.35999998, 0.32145405)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_b7dja")
-
-[node name="Part04" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1661216616 groups=["yard_static_source"]]
-transform = Transform3D(0.9238795, 0, -0.38268346, 0, 1, 0, 0.38268346, 0, 0.9238795, 0.7852974, 0.76, 0.32528114)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_6jeq3")
-
-[node name="Part05" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=609068744 groups=["yard_static_source"]]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0.59396935, 0.35999998, 0.59396935)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_kqesm")
-
-[node name="Part06" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=2114399134 groups=["yard_static_source"]]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0.60104084, 0.76, 0.60104084)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_itp6f")
-
-[node name="Part07" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1673472526 groups=["yard_static_source"]]
-transform = Transform3D(0.38268343, 0, -0.9238795, 0, 1, 0, 0.9238795, 0, 0.38268343, 0.32145405, 0.35999998, 0.77605915)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_gw5ud")
-
-[node name="Part08" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1407155362 groups=["yard_static_source"]]
-transform = Transform3D(0.38268343, 0, -0.9238795, 0, 1, 0, 0.9238795, 0, 0.38268343, 0.32528114, 0.76, 0.7852974)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_cwais")
-
-[node name="Part09" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=889196374 groups=["yard_static_source"]]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.35999998, 0.84000015)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_p4oer")
-
-[node name="Part10" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1157364728 groups=["yard_static_source"]]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.76, 0.8500004)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_lpjeu")
-
-[node name="Part11" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=415346479 groups=["yard_static_source"]]
-transform = Transform3D(-0.3826834, 0, -0.92387956, 0, 1, 0, 0.92387956, 0, -0.3826834, -0.32145405, 0.35999998, 0.77605915)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_vbm87")
-
-[node name="Part12" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=482901050 groups=["yard_static_source"]]
-transform = Transform3D(-0.3826834, 0, -0.92387956, 0, 1, 0, 0.92387956, 0, -0.3826834, -0.32528114, 0.76, 0.7852974)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_2fj1s")
-
-[node name="Part13" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=380361950 groups=["yard_static_source"]]
-transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -0.59396935, 0.35999998, 0.59396935)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_lvgb2")
-
-[node name="Part14" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1816824489 groups=["yard_static_source"]]
-transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -0.60104084, 0.76, 0.60104084)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_a7f06")
-
-[node name="Part15" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1600938452 groups=["yard_static_source"]]
-transform = Transform3D(-0.9238795, 0, -0.3826835, 0, 1, 0, 0.3826835, 0, -0.9238795, -0.77605915, 0.35999998, 0.32145405)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_mep0h")
-
-[node name="Part16" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1241239987 groups=["yard_static_source"]]
-transform = Transform3D(-0.9238795, 0, -0.3826835, 0, 1, 0, 0.3826835, 0, -0.9238795, -0.7852974, 0.76, 0.32528114)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_j8ihn")
-
-[node name="Part17" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=942655471 groups=["yard_static_source"]]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.84000015, 0.35999998, 0)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_nbngj")
-
-[node name="Part18" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1873036567 groups=["yard_static_source"]]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.8500004, 0.76, 0)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_srcsj")
-
-[node name="Part19" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=101579503 groups=["yard_static_source"]]
-transform = Transform3D(-0.9238795, 0, 0.38268343, 0, 1, 0, -0.38268343, 0, -0.9238795, -0.77605915, 0.35999998, -0.32145405)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_uciqh")
-
-[node name="Part20" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=568074043 groups=["yard_static_source"]]
-transform = Transform3D(-0.9238795, 0, 0.38268343, 0, 1, 0, -0.38268343, 0, -0.9238795, -0.7852974, 0.76, -0.32528114)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_sbosf")
-
-[node name="Part21" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1352660530 groups=["yard_static_source"]]
-transform = Transform3D(-0.7071068, 0, 0.7071067, 0, 1, 0, -0.7071067, 0, -0.7071068, -0.59396935, 0.35999998, -0.59396935)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_ota42")
-
-[node name="Part22" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1140195176 groups=["yard_static_source"]]
-transform = Transform3D(-0.7071068, 0, 0.7071067, 0, 1, 0, -0.7071067, 0, -0.7071068, -0.60104084, 0.76, -0.60104084)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_5d6eb")
-
-[node name="Part23" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1202633737 groups=["yard_static_source"]]
-transform = Transform3D(-0.38268358, 0, 0.9238795, 0, 1, 0, -0.9238795, 0, -0.38268358, -0.32145405, 0.35999998, -0.77605915)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_tk1ot")
-
-[node name="Part24" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=314834787 groups=["yard_static_source"]]
-transform = Transform3D(-0.38268358, 0, 0.9238795, 0, 1, 0, -0.9238795, 0, -0.38268358, -0.32528114, 0.76, -0.7852974)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_sh765")
-
-[node name="Part25" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=531459538 groups=["yard_static_source"]]
-transform = Transform3D(1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 0, 0.35999998, -0.84000015)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_o1gmh")
-
-[node name="Part26" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1192855680 groups=["yard_static_source"]]
-transform = Transform3D(1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 0, 0.76, -0.8500004)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_yij5o")
-
-[node name="Part27" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=824294456 groups=["yard_static_source"]]
-transform = Transform3D(0.3826836, 0, 0.92387944, 0, 1, 0, -0.92387944, 0, 0.3826836, 0.32145405, 0.35999998, -0.77605915)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_qdbvb")
-
-[node name="Part28" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=2016428779 groups=["yard_static_source"]]
-transform = Transform3D(0.3826836, 0, 0.92387944, 0, 1, 0, -0.92387944, 0, 0.3826836, 0.32528114, 0.76, -0.7852974)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_6rd55")
-
-[node name="Part29" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=828694559 groups=["yard_static_source"]]
-transform = Transform3D(0.70710665, 0, 0.7071069, 0, 1, 0, -0.7071069, 0, 0.70710665, 0.59396935, 0.35999998, -0.59396935)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_unujs")
-
-[node name="Part30" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1975869290 groups=["yard_static_source"]]
-transform = Transform3D(0.70710665, 0, 0.7071069, 0, 1, 0, -0.7071069, 0, 0.70710665, 0.60104084, 0.76, -0.60104084)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_1swox")
-
-[node name="Part31" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=408070789 groups=["yard_static_source"]]
-transform = Transform3D(0.92387956, 0, 0.38268343, 0, 1, 0, -0.38268343, 0, 0.92387956, 0.77605915, 0.35999998, -0.32145405)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_132xw")
-
-[node name="Part32" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=24494752 groups=["yard_static_source"]]
-transform = Transform3D(0.92387956, 0, 0.38268343, 0, 1, 0, -0.38268343, 0, 0.92387956, 0.7852974, 0.76, -0.32528114)
-material_override = ExtResource("Dressing_1_bydhw")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_j4fph")
-
-[node name="Part33" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1089104348 groups=["yard_static_source"]]
-transform = Transform3D(0.999635, 0.027016254, -0.00012166715, -0.027016254, 0.99959445, -0.009005133, -0.00012166715, 0.009005133, 0.99995947, -1.0200005, 1.11, 0.030000687)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_2ntjh")
-
-[node name="Part34" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1173624900 groups=["yard_static_source"]]
-transform = Transform3D(0.999635, 0.027015824, -0.00012166521, -0.027015824, 0.99959445, -0.009005133, -0.00012166521, 0.009005133, 0.99995947, 1.0799999, 1.11, 0.030000687)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_0mby5")
-
-[node name="Part35" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1779936052 groups=["yard_static_source"]]
-transform = Transform3D(0.026531994, 0.9994239, -0.021162428, -0.9994239, 0.026071966, -0.021726688, -0.021162428, 0.021726688, 0.99954, 0.030000687, 2.19, 0.065000534)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_sa5q0")
-
-[node name="Part36" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=1997435317 groups=["yard_static_source"]]
-transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 1.5650002, 0.06000042)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_s00d3")
 
 [node name="SolidParts" type="StaticBody3D" parent="BabaRogasHouse/YardDressing/StoneWell" unique_id=2133662626]
 
@@ -3753,54 +3328,7 @@ visibility_range_end_margin = 7.0
 [node name="OverturnedCart" type="Node3D" parent="BabaRogasHouse/YardDressing" unique_id=62184766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.5274768, 13.1)
 
-[node name="Part01" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=1772824541 groups=["yard_static_source"]]
-transform = Transform3D(0.79981446, -0.5443572, 0.2529271, 0.51424253, 0.83875084, 0.17902958, -0.30959883, -0.013124585, 0.95077664, 0, 0.46000004, 0)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_m1f4w")
-
-[node name="Part02" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=145919865 groups=["yard_static_source"]]
-transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -0.76, 0.53, 0.18999958)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_TorusMesh_gjmqi")
-
-[node name="Part03" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=1072997144 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 0.9962865, -0.086099625, 0, 0.086099625, 0.9962865, -0.76, 0.5250001, 0.18499947)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_6pcxl")
-
-[node name="Part04" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=1579157663 groups=["yard_static_source"]]
-transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.7599999, 0.53, 0.18999958)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_TorusMesh_6pv5d")
-
-[node name="Part05" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=880449575 groups=["yard_static_source"]]
-transform = Transform3D(1, 0, 0, 0, 0.9962865, -0.086099625, 0, 0.086099625, 0.9962865, 0.7599999, 0.5250001, 0.18499947)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_cqd44")
-
-[node name="Part06" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=1926979185 groups=["yard_static_source"]]
-transform = Transform3D(0.97711074, -0.14543866, 0.15524884, 0.14543866, -0.075880885, -0.98645306, 0.15524884, 0.98645306, -0.05299163, -0.635, 0.33999997, 1.6199999)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_ut0sa")
-
-[node name="Part07" type="MeshInstance3D" parent="BabaRogasHouse/YardDressing/OverturnedCart" unique_id=1949256086 groups=["yard_static_source"]]
-transform = Transform3D(0.9224708, 0.25973213, -0.2856341, -0.25973213, -0.12986612, -0.9569085, -0.2856341, 0.9569085, -0.05233693, 0.77999985, 0.385, 1.5200005)
-material_override = ExtResource("Dressing_4_yyx0s")
-cast_shadow = 0
-visibility_range_end = 96.0
-mesh = SubResource("Dressing_BoxMesh_o481n")
+[node name="Model" parent="BabaRogasHouse/YardDressing/OverturnedCart" instance=ExtResource("yard_OverturnedCart")]
 
 [node name="LeftWallDamp" type="Decal" parent="BabaRogasHouse/YardDressing" unique_id=806480713]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 8.16, 1.94, 8.013)
