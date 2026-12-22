@@ -1,5 +1,5 @@
 extends SceneTree
-## Records the hospital roof throw from the player's eyes.
+## Records the hospital roof throw: the cutscene when played alone (it takes over at 0.35 s).
 ## Godot --path . --fixed-fps 60 --resolution 1280x720 --write-movie roof_throw.avi --script res://tests/roof_throw_movie.gd
 
 
@@ -25,11 +25,14 @@ func _run() -> void:
 	await _ticks(60)
 	lady.scripted = false
 	lady._begin_roof_capture()
-	for step in 34:
+	for step in 52:
 		await _ticks(12)
 		if OS.has_environment("ROOF_DEBUG"):
 			print("t=%.2f lady=%s hands=%s player=%s cam=%s fov=%.1f" % [lady._capture_time, lady.global_position,
 				lady._hands_center(), player.global_position, player.camera.global_position, player.camera.fov])
+			var cut: Node = lady._roof_cutscene
+			if is_instance_valid(cut):
+				print("cutscene t=%.2f shot=%d camera=%s" % [cut.elapsed, cut.shot, root.get_viewport().get_camera_3d().name])
 	quit()
 
 

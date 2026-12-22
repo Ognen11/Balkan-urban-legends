@@ -52,16 +52,18 @@ func _run() -> void:
 	lady._begin_roof_capture()
 	lady.set_physics_process(true)
 	await _ticks(24)
-	_check(_roof_aim(player, lady) > 0.98, "Camera faces the Lady on teleport")
+	# Played alone, the rest of the throw is the cutscene (the first-person throw is for online play).
+	var cutscene: Node = lady._roof_cutscene
+	_check(is_instance_valid(cutscene) and root.get_camera_3d() in cutscene.cameras, "Solo roof throw plays the cutscene")
+	_check(is_instance_valid(cutscene) and cutscene.find_children("Teeth_*", "BoneAttachment3D", true, false).size() == 2,
+		"The Lady bares her teeth in the cutscene")
+	_check(not player.visible, "The cutscene hides the first-person player")
 	await _ticks(57)
-	_check(lady._roof_grin.visible and player.camera.fov < player.captured_fov - 5.0, "Smile plays with camera zoom")
 	var grin_meshes: Array[Node] = lady._roof_grin.find_children("*", "MeshInstance3D", true, false)
 	_check(grin_meshes.size() == 2 and grin_meshes.all(func(part: MeshInstance3D): return part.mesh is SphereMesh),
 		"Rooftop effects contain only the glowing eyes")
-	await _ticks(119)
-	_check(player._roof_fall and _roof_aim(player, lady) > 0.98, "Airborne camera tracks the Lady")
-	await _ticks(180)
-	_check(player.health == 0, "Rooftop capture finishes on landing")
+	await _ticks(500)
+	_check(player.health == 0, "The roof cutscene ends in death")
 	paused = false
 	change_scene_to_file("res://baba_roga.tscn")
 	await scene_changed

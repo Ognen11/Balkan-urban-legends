@@ -12,6 +12,7 @@ const HURRY: StringName = &"Locomotion/StreetRun"
 const RUN: StringName = &"StreetRun"
 const ROOF_THROW: StringName = &"RoofThrow"
 const RoofGrin = preload("res://Models/SerbianDancingLady/roof_grin.gd")
+const RoofCutscene = preload("res://Models/SerbianDancingLady/roof_throw_cutscene.gd")
 const Aura = preload("res://Models/SerbianDancingLady/lady_aura.gdshader")
 const StepUp := preload("res://Models/step_up.gd")
 const Stride := preload("res://Models/Player/sprint_stride.gd")
@@ -84,6 +85,7 @@ var _cooldown_left := 0.0
 var _dance_was_watched := false
 var _indoor_witness: Node3D
 var _roof_grin: Node3D
+var _roof_cutscene: Node3D
 var _city: Node3D
 var _route_point: Vector3
 var _route_refresh_left := 0.0
@@ -781,10 +783,19 @@ func _update_roof_capture(delta: float) -> void:
 	# ledge (the clip's follow-through) and holds its last pose.
 	animation_player.seek(minf(_capture_time, animation_player.get_animation(ROOF_THROW).length), true)
 	_update_roof_grin()
+	if is_instance_valid(_roof_cutscene):
+		if _roof_cutscene.is_finished():
+			_player.finish_capture("The Serbian Dancing Lady threw you from the hospital.")
+		return
 	if last >= ROOF_RELEASE_TIME:
 		return
 	var forward: Vector3 = _city.roof_throw_direction()
 	var teleported := last < ROOF_TELEPORT_TIME and _capture_time >= ROOF_TELEPORT_TIME
+	if teleported and not Party.in_game():
+		# Played alone, the rest is a cutscene shot from outside. Online it stays first person, so
+		# the others watch her throw the real player.
+		_play_roof_cutscene(forward)
+		return
 	if teleported:
 		global_position = _city.roof_throw_origin()
 		_face(forward, 1.0)
@@ -810,6 +821,19 @@ func _update_roof_capture(delta: float) -> void:
 	if _capture_time >= ROOF_RELEASE_TIME:
 		stomp()
 		_player.launch_roof_fall(forward, _roof_face)
+
+
+func _play_roof_cutscene(forward: Vector3) -> void:
+	global_position = _city.roof_throw_origin()
+	_face(forward, 1.0)
+	reset_physics_interpolation()
+	_roof_cutscene = RoofCutscene.new()
+	get_tree().current_scene.add_child(_roof_cutscene)
+	_player.begin_pot_cutscene(_roof_cutscene)
+	_roof_cutscene.skipped.connect(func():
+		if is_instance_valid(_player) and _player.captor == self:
+			_player.finish_capture("The Serbian Dancing Lady threw you from the hospital."))
+	_roof_cutscene.play(_player, self, global_position, forward)
 
 
 func _hands_center() -> Vector3:
