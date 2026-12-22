@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqiw04mw7ed07"
-path="res://.godot/imported/RightBrokenFence_RightBrokenFence_ORM.jpg-3b91f44ae4a63df104a6b8149f1ecdbf.ctex"
+path.s3tc="res://.godot/imported/RightBrokenFence_RightBrokenFence_ORM.jpg-3b91f44ae4a63df104a6b8149f1ecdbf.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9b8ef0cc5b37ccad63a77f9da1139413"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Models/BabaRoga/Props/RightBrokenFence_RightBrokenFence_ORM.jpg"
-dest_files=["res://.godot/imported/RightBrokenFence_RightBrokenFence_ORM.jpg-3b91f44ae4a63df104a6b8149f1ecdbf.ctex"]
+dest_files=["res://.godot/imported/RightBrokenFence_RightBrokenFence_ORM.jpg-3b91f44ae4a63df104a6b8149f1ecdbf.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

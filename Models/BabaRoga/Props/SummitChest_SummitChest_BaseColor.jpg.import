@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgcc0blf0i6bs"
-path="res://.godot/imported/SummitChest_SummitChest_BaseColor.jpg-72a9bf95661fac187c4f50ec5a98d19f.ctex"
+path.s3tc="res://.godot/imported/SummitChest_SummitChest_BaseColor.jpg-72a9bf95661fac187c4f50ec5a98d19f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f85abae095dc5047bf4fe398b8398f9a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Models/BabaRoga/Props/SummitChest_SummitChest_BaseColor.jpg"
-dest_files=["res://.godot/imported/SummitChest_SummitChest_BaseColor.jpg-72a9bf95661fac187c4f50ec5a98d19f.ctex"]
+dest_files=["res://.godot/imported/SummitChest_SummitChest_BaseColor.jpg-72a9bf95661fac187c4f50ec5a98d19f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
