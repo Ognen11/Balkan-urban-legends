@@ -26,7 +26,7 @@ PLANK_COLUMNS = [0.115, 0.224, 0.337, 0.449, 0.560, 0.672, 0.785, 0.896]
 PLANK_SPAN = 0.082  # U width one board takes inside a column
 GODOT_TO_BLENDER = Matrix.Rotation(math.radians(90.0), 4, "X")
 
-WOOD, IRON = 0, 1
+WOOD, IRON, STONE, BARK, BONE, ROPE, DARK = "wood", "iron", "stone", "bark", "bone", "rope", "dark"
 
 
 def basis(length_dir, width_dir, origin):
@@ -75,7 +75,23 @@ class Kit:
         self.wood_tint = wood_tint
         self.wood_dark = wood_dark
         self._clear_scene()
-        self.materials = [self._wood_material(), self._iron_material()]
+        self.materials = []
+        self._index = {}
+        self.builders = {
+            WOOD: self._wood_material,
+            IRON: self._iron_material,
+            STONE: lambda: self._textured_material("Stone", "lichen_rock", (0.78, 0.76, 0.72), 1.0),
+            BARK: lambda: self._textured_material("Bark", "bark_willow_02", (0.62, 0.55, 0.48), 1.0),
+            BONE: self._bone_material,
+            ROPE: self._rope_material,
+            DARK: self._dark_material,
+        }
+
+    def kind_index(self, kind):
+        if kind not in self._index:
+            self._index[kind] = len(self.materials)
+            self.materials.append(self.builders[kind]())
+        return self._index[kind]
 
     # ------------------------------------------------------------------ scene
     def _clear_scene(self):
@@ -217,6 +233,79 @@ class Kit:
         nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
         return mat
 
+
+    def _textured_material(self, name, tset, tint, nstrength=1.0):
+        mat, nt, bsdf, uv, tintn = self._base_material(name)
+        col = self._tex_node(nt.nodes, nt.links, uv, f"{tset}_diff_2k.jpg")
+        nor = self._tex_node(nt.nodes, nt.links, uv, f"{tset}_nor_gl_2k.jpg", True)
+        arm = self._tex_node(nt.nodes, nt.links, uv, f"{tset}_arm_2k.jpg", True)
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(arm.outputs["Color"], sep.inputs["Color"])
+        a = self._named_math(nt, "MULTIPLY", col.outputs["Color"], tintn.outputs["Color"], "tinted", True)
+        b = self._named_math(nt, "MULTIPLY", a.outputs[0], tuple(tint), "ALBEDO_SRC", True)
+        nt.links.new(b.outputs[0], bsdf.inputs["Base Color"])
+        r = self._named_math(nt, "MULTIPLY_ADD", sep.outputs["Green"], 0.9, "ROUGH_SRC")
+        r.inputs[2].default_value = 0.1
+        nt.links.new(r.outputs[0], bsdf.inputs["Roughness"])
+        m = nt.nodes.new("ShaderNodeValue")
+        m.name = "METAL_SRC"
+        m.outputs[0].default_value = 0.0
+        nt.links.new(m.outputs[0], bsdf.inputs["Metallic"])
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nm.uv_map = "tile"
+        nm.inputs["Strength"].default_value = nstrength
+        nt.links.new(nor.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+        return mat
+
+    def _procedural(self, name, c0, c1, scale, rough, bump=0.3, stripes=None):
+        """Noise-mixed two-colour material; optional twisted stripes (rope)."""
+        mat, nt, bsdf, uv, tintn = self._base_material(name)
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = scale
+        noise.inputs["Detail"].default_value = 8.0
+        nt.links.new(uv.outputs["UV"], noise.inputs["Vector"])
+        fac = noise.outputs["Fac"]
+        if stripes:
+            wave = nt.nodes.new("ShaderNodeTexWave")
+            wave.wave_type = "BANDS"
+            wave.bands_direction = "DIAGONAL"
+            wave.inputs["Scale"].default_value = stripes
+            wave.inputs["Distortion"].default_value = 1.5
+            nt.links.new(uv.outputs["UV"], wave.inputs["Vector"])
+            mixf = self._named_math(nt, "MULTIPLY", wave.outputs["Fac"], noise.outputs["Fac"], "wavefac")
+            fac = mixf.outputs[0]
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position = 0.3
+        ramp.color_ramp.elements[0].color = (*c0, 1.0)
+        ramp.color_ramp.elements[1].position = 0.75
+        ramp.color_ramp.elements[1].color = (*c1, 1.0)
+        nt.links.new(fac, ramp.inputs["Fac"])
+        out = self._named_math(nt, "MULTIPLY", ramp.outputs["Color"], tintn.outputs["Color"], "ALBEDO_SRC", True)
+        nt.links.new(out.outputs[0], bsdf.inputs["Base Color"])
+        r = nt.nodes.new("ShaderNodeValue")
+        r.name = "ROUGH_SRC"
+        r.outputs[0].default_value = rough
+        nt.links.new(r.outputs[0], bsdf.inputs["Roughness"])
+        m = nt.nodes.new("ShaderNodeValue")
+        m.name = "METAL_SRC"
+        m.outputs[0].default_value = 0.0
+        nt.links.new(m.outputs[0], bsdf.inputs["Metallic"])
+        bmp = nt.nodes.new("ShaderNodeBump")
+        bmp.inputs["Strength"].default_value = bump
+        nt.links.new(fac, bmp.inputs["Height"])
+        nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+        return mat
+
+    def _bone_material(self):
+        return self._procedural("Bone", (0.2, 0.17, 0.12), (0.52, 0.46, 0.35), 18.0, 0.62, 0.25)
+
+    def _rope_material(self):
+        return self._procedural("Rope", (0.22, 0.17, 0.11), (0.48, 0.39, 0.26), 30.0, 0.9, 0.6, stripes=60.0)
+
+    def _dark_material(self):
+        return self._procedural("Dark", (0.012, 0.011, 0.01), (0.03, 0.028, 0.025), 6.0, 0.85, 0.8)
+
     # ------------------------------------------------------------------ geometry
     def new_part(self, name):
         return Part(name)
@@ -233,26 +322,34 @@ class Kit:
         if kind == WOOD:
             k = rng.uniform(0.72, 1.12)
             return (k * rng.uniform(0.96, 1.06), k, k * rng.uniform(0.88, 1.0), 1.0)
+        if kind == STONE:
+            k = rng.uniform(0.7, 1.1)
+            return (k * rng.uniform(0.95, 1.05), k, k * rng.uniform(0.9, 1.02), 1.0)
         k = rng.uniform(0.8, 1.1)
         return (k, k, k, 1.0)
 
     def _add_local(self, part, tmp, matrix, kind, uv_fn):
-        """Copy temp bmesh `tmp` (local space) into part with UVs, tint and material."""
-        tint = self._tint(kind)
+        """Copy temp bmesh `tmp` (local space) into part with UVs, tint and material.
+        `kind` is a material kind or a function(face) -> kind."""
+        tints = {}
         bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
         vmap = {}
         for v in tmp.verts:
             vmap[v] = part.bm.verts.new(matrix @ v.co)
         for f in tmp.faces:
             n = f.normal.copy()
+            k = kind(f) if callable(kind) else kind
+            if k not in tints:
+                tints[k] = self._tint(k)
             try:
                 nf = part.bm.faces.new([vmap[v] for v in f.verts])
             except ValueError:
                 continue
-            nf.material_index = kind
+            nf.material_index = self.kind_index(k)
+            nf.smooth = f.smooth
             for loop, src in zip(nf.loops, f.loops):
                 loop[part.uv].uv = uv_fn(src.vert.co, n)
-                loop[part.tint] = tint
+                loop[part.tint] = tints[k]
         tmp.free()
 
     def plank(self, part, L, W, T, matrix, bevel=0.005, rng_jitter=True, end_tint=True):
@@ -358,6 +455,135 @@ class Kit:
         tmp.faces.new([rows[-1][i] for i in ring])
         bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
         self.iron_mesh(part, tmp, Matrix.Identity(4))
+
+
+    # ------------------------------------------------------------------ organic shapes
+    def _noise3(self, p, freq, seed):
+        from mathutils import noise
+        return noise.noise(p * freq + Vector((seed, seed * 1.7, seed * 2.3)))
+
+    def stone(self, part, size, matrix, round_=0.35, rough=0.08, subdiv=3):
+        """Rounded irregular block (local centred box of `size`), stone material."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=2.0)
+        bmesh.ops.subdivide_edges(tmp, edges=tmp.edges, cuts=subdiv, use_grid_fill=True)
+        seed = self.rng.random() * 100
+        sx, sy, sz = size
+        for v in tmp.verts:
+            c = v.co.copy()
+            sph = c.normalized()
+            # blend cube -> sphere for rounded corners
+            c = c.lerp(sph * 1.25, round_)
+            c.x = max(-1.0, min(1.0, c.x))
+            c.y = max(-1.0, min(1.0, c.y))
+            c.z = max(-1.0, min(1.0, c.z))
+            n = self._noise3(v.co, 1.3, seed) * rough + self._noise3(v.co, 3.1, seed + 5) * rough * 0.35
+            c = c + sph * n
+            v.co = Vector((c.x * sx / 2, c.y * sy / 2, c.z * sz / 2))
+        for f in tmp.faces:
+            f.smooth = True
+        u0, v0 = self.rng.random(), self.rng.random()
+
+        def uv_fn(p, n):
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            a, b = [(1, 2), (0, 2), (0, 1)][ax]
+            return (u0 + p[a] * 1.7, v0 + p[b] * 1.7)
+
+        self._add_local(part, tmp, jitter(matrix, self.rng, 5.0, 0.0), STONE, uv_fn)
+
+    def log(self, part, length, radius, matrix, segments=12, bark=True, hewn=0, top="flat", taper=0.92, wobble=0.12):
+        """Round post/log along local x from 0 to length. Ends are end grain.
+        hewn: number of flat axe faces (0 = round). top: 'flat' | 'point' | 'rot'."""
+        tmp = bmesh.new()
+        rings = max(4, int(length / 0.12))
+        seed = self.rng.random() * 100
+        verts = []
+        for i in range(rings + 1):
+            t = i / rings
+            x = t * length
+            r_t = radius * (1.0 - (1.0 - taper) * t)
+            row = []
+            for j in range(segments):
+                a = 2 * math.pi * j / segments
+                rr = r_t * (1.0 + wobble * 0.5 * self._noise3(Vector((x * 1.5, math.cos(a), math.sin(a))), 1.6, seed))
+                if hewn:
+                    k = 2 * math.pi / hewn
+                    da = (a % k) - k / 2
+                    rr = min(rr, r_t * 0.9 / max(0.2, math.cos(da)))
+                row.append(tmp.verts.new((x, rr * math.cos(a), rr * math.sin(a))))
+            verts.append(row)
+        for i in range(rings):
+            for j in range(segments):
+                f = tmp.faces.new((verts[i][j], verts[i][(j + 1) % segments], verts[i + 1][(j + 1) % segments], verts[i + 1][j]))
+                f.smooth = True
+        cap0 = tmp.faces.new(list(reversed(verts[0])))
+        if top == "flat":
+            tmp.faces.new(verts[-1])
+        else:
+            tip_len = radius * (1.4 if top == "point" else 0.6)
+            tip = tmp.verts.new((length + tip_len, self.rng.uniform(-0.3, 0.3) * radius, self.rng.uniform(-0.3, 0.3) * radius))
+            for j in range(segments):
+                tmp.faces.new((verts[-1][j], verts[-1][(j + 1) % segments], tip))
+            if top == "rot":
+                for j, v in enumerate(verts[-1]):
+                    v.co.x += self.rng.uniform(-0.6, 0.25) * radius
+        col = self.rng.choice(PLANK_COLUMNS)
+        v0 = self.rng.random()
+        circ = 2 * math.pi * radius
+
+        def uv_fn(p, n):
+            if abs(n.x) > 0.75:
+                return (col + p.y * 0.4, v0 + p.z * 0.4)
+            a = math.atan2(p.z, p.y) / (2 * math.pi)
+            return (u0b + a * circ * 0.8, v0 + p.x * 0.8)
+
+        u0b = self.rng.random()
+
+        def kind(f):
+            if abs(f.normal.x) > 0.75 or (top != "flat" and f.calc_center_median().x > length):
+                return WOOD
+            return BARK if bark else WOOD
+
+        self._add_local(part, tmp, matrix, kind, uv_fn)
+
+    def tube(self, part, points, radius, kind=ROPE, segments=8, radii=None, close_ends=True):
+        """Tube along a polyline (godot space)."""
+        tmp = bmesh.new()
+        pts = [Vector(p) for p in points]
+        rows = []
+        prev_side = None
+        for i, p in enumerate(pts):
+            t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            helper = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
+            side = prev_side if prev_side is not None else t.cross(helper).normalized()
+            side = (side - t * side.dot(t)).normalized()
+            prev_side = side
+            up = t.cross(side)
+            r = radii[i] if radii else radius
+            rows.append([tmp.verts.new(p + (side * math.cos(2 * math.pi * j / segments) + up * math.sin(2 * math.pi * j / segments)) * r) for j in range(segments)])
+        for a, b in zip(rows, rows[1:]):
+            for j in range(segments):
+                f = tmp.faces.new((a[j], a[(j + 1) % segments], b[(j + 1) % segments], b[j]))
+                f.smooth = True
+        if close_ends:
+            tmp.faces.new(list(reversed(rows[0])))
+            tmp.faces.new(rows[-1])
+        lengths = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            lengths.append(lengths[-1] + (b - a).length)
+        lookup = {}
+        for i, row in enumerate(rows):
+            for j, v in enumerate(row):
+                lookup[tuple(round(c, 6) for c in v.co)] = (j / segments * 2 * math.pi * radius * 4, lengths[i] * 4)
+
+        def uv_fn(p, n):
+            return lookup.get(tuple(round(c, 6) for c in p), (0.0, 0.0))
+
+        self._add_local(part, tmp, Matrix.Identity(4), kind, uv_fn)
+
+    def ring_points(self, centre, radius, axis_u, axis_v, count, start=0.0, end=2 * math.pi):
+        c, u, v = Vector(centre), Vector(axis_u), Vector(axis_v)
+        return [c + (u * math.cos(start + (end - start) * i / count) + v * math.sin(start + (end - start) * i / count)) * radius for i in range(count + 1)]
 
     def finish_part(self, part, origin=(0.0, 0.0, 0.0)):
         bm = part.bm
@@ -533,6 +759,8 @@ class Kit:
     # ------------------------------------------------------------------ preview
     def preview(self, objs, path, cam_from, cam_to, size=(1400, 1000), samples=48):
         """Quick Cycles still of the props (godot-space camera positions)."""
+        if os.environ.get("PROPKIT_FAST") == "1":
+            size, samples = (1000, 720), 24
         scene = bpy.context.scene
         world = bpy.data.worlds.new("w")
         world.color = (0.03, 0.03, 0.035)
@@ -560,6 +788,7 @@ class Kit:
         bm.to_mesh(plane)
         bm.free()
         fo = bpy.data.objects.new("floor", plane)
+        fo.location.z = min(min((o.matrix_world @ Vector(c)).z for c in o.bound_box) for o in objs)
         scene.collection.objects.link(fo)
         fm = bpy.data.materials.new("floor")
         fo.data.materials.append(fm)
