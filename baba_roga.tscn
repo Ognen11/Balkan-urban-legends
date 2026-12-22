@@ -1208,7 +1208,7 @@ offset_right = 280.0
 offset_bottom = 106.0
 
 [node name="SummitChest" parent="." unique_id=1834640685 instance=ExtResource("SummitChest")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 44.8, 32.54, 28.05)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 42.8, 32.88, 29)
 
 [node name="MountainEyeSocket" parent="." unique_id=1468052400 instance=ExtResource("EyeSocket")]
 transform = Transform3D(2.07, 0, 0, 0, 2, 0, 0, 0, 2, -108.2, 15.91, -22.35)
