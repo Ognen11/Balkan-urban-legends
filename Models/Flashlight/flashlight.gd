@@ -94,6 +94,7 @@ func _process(delta: float) -> void:
 	raised = move_toward(raised, 0.0 if mode == Mode.OFF else 1.0, delta * 3.0)
 	var blend := smoothstep(0.0, 1.0, raised)
 	aim_pitch = lerp_angle(aim_pitch, head.rotation.x, 1.0 - exp(-delta * 17.0))
-	caretaker.aim_flashlight(blend, aim_pitch)
+	# While the Drekavac cross is up in the right hand, the flashlight is held in the left.
+	caretaker.aim_flashlight(blend, aim_pitch, player.has_raised_drekavac_cross())
 	if mode == Mode.OFF and raised == 0.0:
 		get_parent().hide()

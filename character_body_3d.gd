@@ -149,7 +149,6 @@ var capture_committed := false
 var scripted_capture := false
 var dragging_captor: Node3D
 var held_cross: Node3D
-var cross_in_left_hand := false
 var cross_aim_pitch := 0.0
 var dropped_cross: Area3D
 var _drekavac_knockdown_left := 0.0
@@ -1104,13 +1103,15 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
-	# A hotbar item only comes up once the flashlight has finished lowering out of the hand.
-	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and (uses_headlamp or not flashlight_model.visible) and health > 0
+	var hands_free: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and health > 0
+	# A hotbar item only comes up once the flashlight has finished lowering out of the hand,
+	# except the cross, which shares the hands with the flashlight.
+	var can_show_equipment: bool = hands_free and (uses_headlamp or not flashlight_model.visible)
 	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 	hammer_pivot.visible = can_show_equipment and equipped_item == &"sledgehammer"
 	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
-	var show_cross := equipped_item == DREKAVAC_CROSS and (can_show_equipment or (is_instance_valid(dragging_captor) and health > 0))
+	var show_cross := equipped_item == DREKAVAC_CROSS and (hands_free or (is_instance_valid(dragging_captor) and health > 0))
 	if show_cross and not held_cross:
 		_create_held_cross()
 	if held_cross:
@@ -1130,8 +1131,6 @@ func _create_held_cross() -> void:
 func _update_cross_hand() -> void:
 	if not held_cross:
 		return
-	# The flashlight stays visible until the right arm finishes lowering.
-	cross_in_left_hand = flashlight_model.is_visible_in_tree()
 	_pose_cross_hand(0.0)
 
 
@@ -1140,7 +1139,8 @@ func _pose_cross_hand(delta: float) -> void:
 		return
 	var pitch: float = get_node("Head").rotation.x
 	cross_aim_pitch = pitch if delta <= 0.0 else lerp_angle(cross_aim_pitch, pitch, 1.0 - exp(-delta * 17.0))
-	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, cross_in_left_hand)
+	# The cross is always in the right hand; the flashlight moves to the left (flashlight.gd).
+	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, false)
 
 
 func has_raised_drekavac_cross() -> bool:
@@ -1212,14 +1212,16 @@ func item_in_hands() -> StringName:
 ## &"camcorder", &"phone" or a hotbar item id): everything else in hand is put away first, so taking
 ## out the flashlight lowers an equipped hotbar item, and equipping an item switches the flashlight off.
 ## The headlamp is worn, not held, so it stays on.
+## One exception: on Drekavac the cross (right hand) and the flashlight (left hand) go together.
 func free_hands_for(item: StringName) -> void:
-	if item != &"flashlight" and not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
+	if item not in [&"flashlight", DREKAVAC_CROSS] and not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
 		flashlight.switch_off()
 	if item != &"camcorder" and camcorder.visible:
 		camcorder.set_active(false)
 	if item != &"phone" and held_phone.is_raised():
 		held_phone.put_away(true)
-	if AdventureInventory.equipped_slot >= 0 and AdventureInventory.item_at(AdventureInventory.equipped_slot) != item:
+	var equipped := AdventureInventory.item_at(AdventureInventory.equipped_slot)
+	if AdventureInventory.equipped_slot >= 0 and equipped != item and not (item == &"flashlight" and equipped == DREKAVAC_CROSS):
 		_end_potion_preview()
 		AdventureInventory.equipped_slot = -1
 	_refresh_inventory()
