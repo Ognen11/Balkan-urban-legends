@@ -20,7 +20,7 @@ font_size = 38
 shaded = true
 
 [node name="BusStopName" type="Label3D" parent="."]
-position = Vector3(-29.4, 2.45, 28.848)
+position = Vector3(-23.0, 2.45, 28.848)
 pixel_size = 0.0041
 modulate = Color(0.64, 0.65, 0.57, 1)
 outline_size = 1
@@ -29,7 +29,7 @@ font_size = 31
 shaded = true
 
 [node name="Timetable" type="Label3D" parent="."]
-position = Vector3(-30.28, 1.63, 27.691)
+position = Vector3(-23.88, 1.63, 27.691)
 pixel_size = 0.00122
 modulate = Color(0.16, 0.16, 0.13, 1)
 outline_size = 0

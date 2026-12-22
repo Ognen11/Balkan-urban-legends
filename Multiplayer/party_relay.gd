@@ -13,7 +13,7 @@ const CHAPTERS := [
 	"res://Karakundzula.tscn", "res://SerbianDancingLady.tscn",
 ]
 const EXITS := {
-	Chapter.BABA_ROGA: Chapter.SERBIAN_DANCING_LADY,
+	Chapter.BABA_ROGA: Chapter.DREKAVAC,
 	Chapter.DREKAVAC: Chapter.KARAKUNDZULA,
 	Chapter.KARAKUNDZULA: Chapter.SERBIAN_DANCING_LADY,
 }

@@ -272,7 +272,7 @@ def hatchback(x, z):
 
 
 kiosk(-48.0, 39.73)
-bus_stop(-29.4, 28.11)
+bus_stop(-23.0, 28.11)  # moved off the 2_Story front door
 hatchback(-36.65, 36.46)
 for x, y, z, front in [(-51.23, 2.72, 40.99, -1), (-45.26, 5.41, 40.99, -1),
                         (-36.65, 2.73, 40.99, -1), (-46.03, 3.15, 26.38, 1),

@@ -1,47 +1,26 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://CityAssets/Buildings/Components/dancing_lady_carving.svg" id="1_carving"]
+[ext_resource type="PackedScene" path="res://Models/CityProps/MusicNotePlaque.glb" id="Plaque"]
 
-[sub_resource type="StandardMaterial3D" id="CarvedStone"]
-transparency = 1
-albedo_texture = ExtResource("1_carving")
-roughness = 0.95
+[sub_resource type="StandardMaterial3D" id="DimNote"]
+albedo_color = Color(0.2, 0.018, 0.012, 1)
+roughness = 0.6
 emission_enabled = true
-emission = Color(0.04, 0, 0, 1)
-emission_energy_multiplier = 1.65
-emission_texture = ExtResource("1_carving")
-
-[sub_resource type="QuadMesh" id="Plaque"]
-material = SubResource("CarvedStone")
-size = Vector2(0.6, 0.42)
-
-[sub_resource type="StandardMaterial3D" id="BackingWood"]
-albedo_color = Color(0.16, 0.1, 0.07, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="BackingBoard"]
-material = SubResource("BackingWood")
-size = Vector3(0.7, 0.77, 0.52)
+emission = Color(0.55, 0.045, 0.02, 1)
+emission_energy_multiplier = 0.3
 
 [node name="DancingLadyCarving" type="Node3D"]
 
-[node name="Backing" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.165, -0.055)
-mesh = SubResource("BackingBoard")
+[node name="MusicNote" parent="." instance=ExtResource("Plaque")]
 
-[node name="Outside" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0, 0.21)
+[node name="NoteGlow" parent="MusicNote" index="1"]
 cast_shadow = 0
-mesh = SubResource("Plaque")
-
-[node name="Inside" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0, -0.32)
-rotation = Vector3(0, 3.14159265, 0)
-cast_shadow = 0
-mesh = SubResource("Plaque")
+material_override = SubResource("DimNote")
 
 [node name="RedGlow" type="OmniLight3D" parent="."]
 position = Vector3(0, 0, 0.3)
 light_color = Color(1, 0.047, 0.017, 1)
-light_energy = 0.24
-omni_range = 0.9
+light_energy = 0.07
+omni_range = 0.7
+
+[editable path="MusicNote"]

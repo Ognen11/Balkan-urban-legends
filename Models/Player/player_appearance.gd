@@ -64,14 +64,16 @@ var _headlamp_beam: SpotLight3D
 		if _headlamp_beam:
 			_headlamp_beam.rotation.x = value
 
-# The metal cross is held by the Caretaker's own skinned hands (left while the flashlight
-# is raised, right otherwise), posed the same way as the flashlight arm.
+# The metal cross is held by the Caretaker's own skinned right hand (the flashlight moves to the
+# left hand while it is up), posed the same way as the flashlight arm.
 const CROSS_STEM_GRIP := Vector3(0.0, -0.095, 0.0)
 const CROSS_FINGER_BENDS := Vector3(0.98, 1.12, 0.82)
 const CROSS_THUMB_BENDS := Vector3(0.30, -0.22, -0.42)
 var cross_rigs := {}
 var cross_mount: Node3D
 var cross_side := ""
+## The hand the flashlight is in: ".R", or ".L" while the right hand holds the cross.
+var flashlight_side := ".R"
 var cross_weight := 0.0
 
 
@@ -231,7 +233,8 @@ func _update_pose(delta: float) -> void:
 		_pose_pitch(bones[0], leg.x * factor - 47.0 * _crouch_weight)
 		_pose_pitch(bones[1], leg.y * factor + 76.0 * _crouch_weight)
 		_pose_pitch(bones[2], leg.z * factor - 29.0 * _crouch_weight)
-		if side == 0 or raise_weight <= 0.0:
+		# side 0 is the left arm. Leave alone whichever arm holds a raised flashlight.
+		if raise_weight <= 0.0 or (side == 0) != (flashlight_side == ".L"):
 			var upper := bones[3]
 			var swing := Quaternion(Vector3.RIGHT, deg_to_rad(arm.x * factor))
 			var rest := skeleton.get_bone_global_rest(upper).basis.get_rotation_quaternion()
@@ -317,30 +320,41 @@ func set_emote_arm_hidden(is_right: bool, hidden: bool) -> void:
 		flashlight_mount.visible = not hidden
 
 
-func aim_flashlight(weight: float, pitch: float) -> void:
+## Raises the flashlight in the right hand, or in the left with `left` (on Drekavac, while the right
+## hand holds the cross). weight 0 lowers it.
+func aim_flashlight(weight: float, pitch: float, left := false) -> void:
 	if hammer_equipped:
 		raise_weight = -1.0
 		return
-	if weight <= 0.0 and cross_side == ".R" and cross_weight > 0.0:
-		raise_weight = -1.0  # the right hand is busy with the cross; re-pose when it is free again
+	var side := ".L" if left else ".R"
+	if side != flashlight_side:
+		# Switching hands: free the hand that held it, unless the cross has taken it.
+		if not (cross_side == flashlight_side and cross_weight > 0.0):
+			_release_arm(flashlight_side)
+		flashlight_side = side
+		raise_weight = -1.0
+	if weight <= 0.0 and cross_side == side and cross_weight > 0.0:
+		raise_weight = -1.0  # this hand is busy with the cross; re-pose when it is free again
 		return
 	if is_equal_approx(weight, raise_weight) and (is_zero_approx(weight) or is_equal_approx(pitch, aim_pitch)):
 		return
 	raise_weight = weight
 	aim_pitch = pitch
 
+	var rig: Dictionary = cross_rigs[side]
+	var mirror := Vector3(-1, 1, 1) if left else Vector3.ONE
 	var character_to_skeleton := skeleton.global_basis.inverse() * global_basis
 	var arm_tilt := Basis(Vector3.RIGHT, pitch * 0.75)
-	var raised_upper := character_to_skeleton * (arm_tilt * Vector3(0.43, -0.32, -0.85)).normalized()
-	var raised_forearm := character_to_skeleton * (arm_tilt * Vector3(-0.50, 0.36, -0.80)).normalized()
-	var upper_turn := Quaternion(rest_upper_direction, raised_upper)
-	var forearm_turn := Quaternion(rest_forearm_direction, raised_forearm)
+	var raised_upper := character_to_skeleton * (arm_tilt * (Vector3(0.43, -0.32, -0.85) * mirror)).normalized()
+	var raised_forearm := character_to_skeleton * (arm_tilt * (Vector3(-0.50, 0.36, -0.80) * mirror)).normalized()
+	var upper_turn := Quaternion(rig.upper_direction, raised_upper)
+	var forearm_turn := Quaternion(rig.forearm_direction, raised_forearm)
 	var flashlight_basis := Basis(Vector3.RIGHT, pitch)
 	var hand_frame := _hand_frame(
-		character_to_skeleton * (flashlight_basis * Vector3(-0.90, -0.42, 0.0)),
+		character_to_skeleton * (flashlight_basis * (Vector3(-0.90, -0.42, 0.0) * mirror)),
 		character_to_skeleton * (flashlight_basis * Vector3.FORWARD)
 	)
-	var wrist_turn := (hand_frame * rest_hand_frame.transposed()).get_rotation_quaternion()
+	var wrist_turn := (hand_frame * Basis(rig.hand_frame).transposed()).get_rotation_quaternion()
 
 	# Distribute wrist roll along the two forearm bones.
 	var wrist_difference := wrist_turn * forearm_turn.inverse()
@@ -348,24 +362,26 @@ func aim_flashlight(weight: float, pitch: float) -> void:
 	var hand_roll := Quaternion(raised_forearm, wrapf(2.0 * atan2(roll, wrist_difference.w), -PI, PI))
 	var forearm_base_turn := Quaternion.IDENTITY.slerp(hand_roll, 0.25) * forearm_turn
 	var forearm_tip_turn := Quaternion.IDENTITY.slerp(hand_roll, 0.55) * forearm_turn
-	_set_bone_turn(upper_arm, Quaternion.IDENTITY.slerp(upper_turn, weight) * rest_upper_rotation)
-	_set_bone_turn(forearm, Quaternion.IDENTITY.slerp(forearm_base_turn, weight) * rest_forearm_rotation)
-	_set_bone_turn(forearm_tip, Quaternion.IDENTITY.slerp(forearm_tip_turn, weight) * rest_forearm_tip_rotation)
-	_set_bone_turn(wrist, Quaternion.IDENTITY.slerp(wrist_turn, weight) * rest_wrist_rotation)
+	_set_bone_turn(rig.upper, Quaternion.IDENTITY.slerp(upper_turn, weight) * rig.upper_rotation)
+	_set_bone_turn(rig.forearm, Quaternion.IDENTITY.slerp(forearm_base_turn, weight) * rig.forearm_rotation)
+	_set_bone_turn(rig.forearm_tip, Quaternion.IDENTITY.slerp(forearm_tip_turn, weight) * rig.forearm_tip_rotation)
+	_set_bone_turn(rig.wrist, Quaternion.IDENTITY.slerp(wrist_turn, weight) * rig.wrist_rotation)
 
-	for i in finger_joints.size():
-		var bone := finger_joints[i]
+	var joints: Array = rig.joints
+	var axes: Array = rig.axes
+	for i in joints.size():
+		var bone: int = joints[i]
 		var rest := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
-		skeleton.set_bone_pose_rotation(bone, rest * Quaternion(finger_axes[i], finger_bends[i] * weight))
+		skeleton.set_bone_pose_rotation(bone, rest * Quaternion(axes[i], finger_bends[i] * weight))
 
-	var hand := skeleton.get_bone_global_pose(wrist)
-	var knuckle := skeleton.get_bone_global_pose(middle_knuckle)
-	var palm := (hand.basis * Basis(rest_wrist_rotation.inverse()) * -rest_hand_frame.z).normalized()
+	var hand := skeleton.get_bone_global_pose(rig.wrist)
+	var knuckle := skeleton.get_bone_global_pose(rig.knuckle)
+	var palm := (hand.basis * Basis(Quaternion(rig.wrist_rotation).inverse()) * Vector3(rig.palm_normal)).normalized()
 	var grip := hand.origin.lerp(knuckle.origin, 0.73) + palm * 0.022
 	flashlight_mount.basis = flashlight_basis
 	# Center the existing torch handle on the grip point.
 	var torch_handle_center := Vector3(-0.019, 0.051, 0.009)
-	var finger_contact := Vector3(-0.011, -0.004, 0.0)
+	var finger_contact := Vector3(-0.011, -0.004, 0.0) * mirror
 	flashlight_mount.position = to_local(skeleton.to_global(grip)) + flashlight_basis * (finger_contact - torch_handle_center)
 
 
@@ -500,7 +516,7 @@ func hold_cross(weight: float, pitch: float, left: bool) -> Node3D:
 
 
 func _release_arm(side: String) -> void:
-	if side == ".R":
+	if side == flashlight_side:
 		raise_weight = -1.0  # let the flashlight arm re-pose (or rest) on its next update
 	var rig: Dictionary = cross_rigs[side]
 	for bone: int in [rig.upper, rig.forearm, rig.forearm_tip, rig.wrist]:

@@ -12,6 +12,9 @@ var _bush := SphereMesh.new()
 var _litter := BoxMesh.new()
 var _vehicle_bounds: Array[AABB] = []
 var _paving_footprints: Array[Rect2] = []
+## Street-level entrances: nothing is planted or set down within DOOR_CLEARANCE of one.
+var _door_points: Array[Vector2] = []
+const DOOR_CLEARANCE := 3.2
 
 
 func populate(city: Node3D) -> void:
@@ -26,6 +29,7 @@ func populate(city: Node3D) -> void:
 	var terrain: Terrain3D = city.get_node("Terrain3D")
 	for vehicle: Node3D in city.get_node("ParkedVehicles").get_children():
 		_vehicle_bounds.append(_walk_bounds(vehicle.get_node("BodyCollision")))
+	_collect_doors(city)
 	for paving: CollisionShape3D in get_tree().get_nodes_in_group(&"paving_footprint"):
 		if city.is_ancestor_of(paving):
 			var bounds := _walk_bounds(paving)
@@ -259,7 +263,26 @@ func _available(point: Vector3, city: Node3D, border: float) -> bool:
 	for bounds in _vehicle_bounds:
 		if bounds.grow(border).has_point(ground):
 			return false
+	for door in _door_points:
+		if door.distance_to(Vector2(point.x, point.z)) < DOOR_CLEARANCE + border * 0.5:
+			return false
 	return true
+
+
+func _collect_doors(city: Node3D) -> void:
+	for doors: Node in city.find_children("Doors", "", true, false):
+		for door: Node in doors.get_children():
+			if not door is Node3D:
+				continue
+			var bounds := AABB()
+			var first := true
+			for mesh: VisualInstance3D in door.find_children("*", "VisualInstance3D", true, false):
+				var box := mesh.global_transform * mesh.get_aabb()
+				bounds = box if first else bounds.merge(box)
+				first = false
+			var centre := bounds.get_center() if not first else (door as Node3D).global_position
+			if centre.y < 2.5:
+				_door_points.append(Vector2(centre.x, centre.z))
 
 
 func _plant_tree(parent: Node3D, ground: Vector3, city: Node3D) -> void:

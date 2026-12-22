@@ -11,8 +11,6 @@ extends Node3D
 const POSTER := preload("res://CityAssets/Props/dancing_lady_caution_poster.png")
 const NOTICES := preload("res://Models/SerbianDancingLady/Textures/obituary_notices.png")
 const SEDAN := preload("res://CityAssets/Props/sedan.tscn")
-const RUST := preload("res://materials/rusty_metal.tres")
-const PLANKS := preload("res://materials/weathered_planks.tres")
 const Flicker = preload("res://Models/SerbianDancingLady/light_flicker.gd")
 
 const BARREL := preload("res://Models/polyhaven/wine_barrel_01/wine_barrel_01_1k.gltf")
@@ -24,6 +22,8 @@ const TV := preload("res://Models/Buildings/ApartmentProps/television_01.glb")
 const CHAIR := preload("res://Models/House/gallinera_chair.glb")
 const STOOL := preload("res://Models/House/wooden_stool_02.glb")
 const CART := preload("res://Models/House/industrial_storage_cart.glb")
+# street props modelled in Blender (Models/CityProps/BlenderSource/build_city_props.py)
+const PROP_DIR := "res://Models/CityProps/"
 
 const ROAD_X := [-62.0, 0.0, 43.3]
 const ROAD_Z := [-64.5, 0.0, 34.0]
@@ -47,9 +47,13 @@ var _random := RandomNumberGenerator.new()
 var _space: PhysicsDirectSpaceState3D
 var _taken: Array[Vector3] = []  # x, z and radius of every prop placed so far
 var _keep_clear: Array[Vector3] = []  # gameplay spots: gramophones, doors, pickups
+## Street entrances: the whole pavement in front of one stays clear, out to the kerb.
+var _door_clear: Array[Vector2] = []
+const DOOR_CLEAR := 4.3
 var _walks: Array[Dictionary] = []
 var _bounds_cache: Dictionary = {}
 var _pole_tops: Array[Vector3] = []
+var _pole_arms: Array[Vector3] = []  # world direction of each pole's cross-arm
 var _wire_points: Array[Vector3] = []
 var _body: StaticBody3D
 var _props: Node3D
@@ -176,6 +180,17 @@ func _collect_keep_clear(city: Node3D) -> void:
 		for node in city.get_tree().get_nodes_in_group(group):
 			if node is Node3D and city.is_ancestor_of(node):
 				_keep_clear.append((node as Node3D).global_position)
+	# every street-level entrance, opening or not: centre of its door leaves
+	for doors: Node in city.find_children("Doors", "", true, false):
+		for door: Node in doors.get_children():
+			var bounds := AABB()
+			var first := true
+			for mesh: VisualInstance3D in door.find_children("*", "MeshInstance3D", true, false):
+				var box := mesh.global_transform * mesh.get_aabb()
+				bounds = box if first else bounds.merge(box)
+				first = false
+			if not first and bounds.get_center().y < 2.5:
+				_door_clear.append(Vector2(bounds.get_center().x, bounds.get_center().z))
 	for name in ["CharacterBody3D", "CharacterBody3D2"]:
 		var spawn := city.get_node_or_null(name) as Node3D
 		if spawn:
@@ -230,6 +245,10 @@ func _is_free(center: Vector3, half: Vector3, yaw: float, clearance := 0.08) -> 
 	for spot in _keep_clear:
 		if flat.distance_to(Vector2(spot.x, spot.z)) < radius + 2.4:
 			return false
+	if center.y < 1.5:
+		for door in _door_clear:
+			if flat.distance_to(door) < radius + DOOR_CLEAR:
+				return false
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(half.x * 2.0 + clearance * 2.0, half.y * 2.0, half.z * 2.0 + clearance * 2.0)
 	var query := PhysicsShapeQueryParameters3D.new()
@@ -331,6 +350,52 @@ func _add_box_collision(center: Vector3, size: Vector3, yaw: float) -> void:
 
 
 ## Local-space bounds of an imported model (meshes only, at the model's own scale).
+## The mesh of a single-object prop .glb from Models/CityProps, with its baked material.
+## The first mesh of a Blender prop, placed as it sits in its glb: a prop whose mesh node is
+## offset (the pole stands on its foot, the candle on its base) keeps that offset. Pass
+## centred = true to get the bare mesh around its own centre instead.
+func _prop_mesh(prop: String, centred := false) -> Mesh:
+	var root := (load(PROP_DIR + prop + ".glb") as PackedScene).instantiate()
+	var found := root.find_children("*", "MeshInstance3D", true, false)
+	var mesh: Mesh = (found[0] as MeshInstance3D).mesh if not found.is_empty() else null
+	if mesh and not centred:
+		var offset := Transform3D.IDENTITY
+		var node: Node = found[0]
+		while node != root:
+			if node is Node3D:
+				offset = (node as Node3D).transform * offset
+			node = node.get_parent()
+		if not offset.is_equal_approx(Transform3D.IDENTITY):
+			mesh = _moved_mesh(mesh as ArrayMesh, offset)
+	root.free()
+	return mesh
+
+
+func _moved_mesh(source: ArrayMesh, offset: Transform3D) -> ArrayMesh:
+	var moved := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			points[i] = offset * points[i]
+		arrays[Mesh.ARRAY_VERTEX] = points
+		if arrays[Mesh.ARRAY_NORMAL] != null:
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for i in normals.size():
+				normals[i] = (offset.basis * normals[i]).normalized()
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		moved.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays)
+		moved.surface_set_material(surface, source.surface_get_material(surface))
+	return moved
+
+
+## A copy of a prop's own material that also multiplies in the per-instance colour.
+func _prop_tint_material(mesh: Mesh) -> Material:
+	var mat := (mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+	mat.vertex_color_use_as_albedo = true
+	return mat
+
+
 func _model_bounds(scene: PackedScene) -> AABB:
 	if _bounds_cache.has(scene):
 		return _bounds_cache[scene]
@@ -411,34 +476,21 @@ func _build_power_lines() -> void:
 				run.append(p)
 			x += 20.0
 		runs.append({"poles": run, "along_x": true})
-	var pole_mesh := CylinderMesh.new()
-	pole_mesh.top_radius = 0.09
-	pole_mesh.bottom_radius = 0.14
-	pole_mesh.height = 8.0
-	pole_mesh.radial_segments = 8
-	var arm_mesh := BoxMesh.new()
-	arm_mesh.size = Vector3(1.8, 0.1, 0.1)
-	var insulator := CylinderMesh.new()
-	insulator.top_radius = 0.03
-	insulator.bottom_radius = 0.05
-	insulator.height = 0.14
-	insulator.radial_segments = 6
 	var wire_mesh := BoxMesh.new()
 	wire_mesh.size = Vector3(0.02, 0.02, 1.0)
 	var pole_t: Array[Transform3D] = []
-	var arm_t: Array[Transform3D] = []
-	var insulator_t: Array[Transform3D] = []
 	var wire_t: Array[Transform3D] = []
 	for run: Dictionary in runs:
 		var poles: Array[Vector3] = run.poles
 		var arm_basis := Basis(Vector3.UP, PI * 0.5) if run.along_x else Basis.IDENTITY
 		for k in poles.size():
 			var p := poles[k]
-			pole_t.append(Transform3D(Basis(Vector3.UP, _random.randf() * TAU), p + Vector3(0, 4.0, 0)))
-			arm_t.append(Transform3D(arm_basis, p + Vector3(0, 7.4, 0)))
+			# the Blender pole carries its own cross-arm, so it turns with the line; the old random
+			# twist is still drawn so the rest of the street keeps its baked layout
+			_random.randf()
+			pole_t.append(Transform3D(arm_basis, p))
 			_pole_tops.append(p + Vector3(0, 7.45, 0))
-			for w in 3:
-				insulator_t.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 7.52, 0) + arm_basis * Vector3(-0.8 + w * 0.8, 0, 0)))
+			_pole_arms.append(arm_basis.x)
 			_add_cylinder_collision(p + Vector3(0, 1.5, 0), 0.14, 3.0)
 			if k + 1 < poles.size():
 				var q := poles[k + 1]
@@ -458,9 +510,7 @@ func _build_power_lines() -> void:
 						wire_t.append(Transform3D(basis, (p0 + p1) * 0.5))
 						if wire == 1 and s in [2, 5]:
 							_wire_points.append(p0)
-	_multimesh(pole_mesh, _tint(PLANKS, Color(0.22, 0.17, 0.12)), pole_t, "PowerPoles", true)
-	_multimesh(arm_mesh, _tint(PLANKS, Color(0.2, 0.15, 0.1)), arm_t, "CrossArms")
-	_multimesh(insulator, _flat(Color(0.32, 0.36, 0.3), 0.4), insulator_t, "Insulators")
+	_multimesh(_prop_mesh("PowerPole"), null, pole_t, "PowerPoles", true)
 	_multimesh(wire_mesh, _flat(Color(0.02, 0.02, 0.02), 0.5), wire_t, "PowerWires")
 
 
@@ -491,106 +541,14 @@ func _add_cylinder_collision(center: Vector3, radius: float, height: float) -> v
 
 # ------------------------------------------------------------ rubbish
 
-func _bag_mesh(seed_value: int) -> ArrayMesh:
-	# A lumpy, knotted bin bag: a squashed noisy sphere with a flat bottom and a twisted neck.
-	var noise := FastNoiseLite.new()
-	noise.seed = seed_value
-	noise.frequency = 2.2
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := 10
-	var segments := 14
-	var verts: Array[Vector3] = []
-	for r in rings + 1:
-		var v := float(r) / rings
-		var phi := v * PI
-		for s in segments + 1:
-			var u := float(s) / segments
-			var theta := u * TAU
-			var dir := Vector3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta))
-			var radius := 1.0 + noise.get_noise_3dv(dir * 1.3) * 0.28
-			var p := dir * radius
-			p.y *= 0.82
-			if p.y < -0.62:
-				p.y = -0.62 + (p.y + 0.62) * 0.15
-			if v < 0.22:
-				# pinch the top into a neck
-				var pinch := 1.0 - (0.22 - v) / 0.22 * 0.85
-				p.x *= pinch
-				p.z *= pinch
-				p.y += (0.22 - v) * 1.4
-			verts.append(p * Vector3(0.3, 0.28, 0.26))
-	for r in rings:
-		for s in segments:
-			var a := r * (segments + 1) + s
-			var b := a + segments + 1
-			tool.add_vertex(verts[a])
-			tool.add_vertex(verts[a + 1])
-			tool.add_vertex(verts[b])
-			tool.add_vertex(verts[a + 1])
-			tool.add_vertex(verts[b + 1])
-			tool.add_vertex(verts[b])
-	tool.generate_normals()
-	var bag := tool.commit()
-	# little knot ears on top, as a second surface: append_from() into the body tool would
-	# drop the body (its vertex format differs from BoxMesh) and leave only the ears floating.
-	var ear := BoxMesh.new()
-	ear.size = Vector3(0.09, 0.05, 0.02)
-	var knot := SurfaceTool.new()
-	knot.begin(Mesh.PRIMITIVE_TRIANGLES)
-	knot.append_from(ear, 0, Transform3D(Basis(Vector3.FORWARD, 0.5), Vector3(0.03, 0.3, 0)))
-	knot.append_from(ear, 0, Transform3D(Basis(Vector3.FORWARD, -0.6).rotated(Vector3.UP, 1.2), Vector3(-0.02, 0.3, 0.02)))
-	return knot.commit(bag)
-
-
-func _dumpster_mesh() -> ArrayMesh:
-	# Municipal steel bin: tapered body, lid hinged at the back and propped half open, wheels.
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var body := BoxMesh.new()
-	body.size = Vector3(1.7, 1.05, 1.0)
-	tool.append_from(body, 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.68, 0)))
-	var rim := BoxMesh.new()
-	rim.size = Vector3(1.82, 0.08, 1.1)
-	tool.append_from(rim, 0, Transform3D(Basis.IDENTITY, Vector3(0, 1.2, 0)))
-	var lid := BoxMesh.new()
-	lid.size = Vector3(1.8, 0.05, 1.08)
-	var hinge := Vector3(0, 1.25, -0.54)
-	var lid_basis := Basis(Vector3.RIGHT, -0.5)
-	tool.append_from(lid, 0, Transform3D(lid_basis, hinge + lid_basis * Vector3(0, 0, 0.54)))
-	var rib := BoxMesh.new()
-	rib.size = Vector3(0.06, 0.9, 0.04)
-	for x in [-0.6, -0.2, 0.2, 0.6]:
-		tool.append_from(rib, 0, Transform3D(Basis.IDENTITY, Vector3(x, 0.68, 0.52)))
-		tool.append_from(rib, 0, Transform3D(Basis.IDENTITY, Vector3(x, 0.68, -0.52)))
-	var handle := BoxMesh.new()
-	handle.size = Vector3(0.05, 0.05, 0.7)
-	for side in [-1.0, 1.0]:
-		tool.append_from(handle, 0, Transform3D(Basis.IDENTITY, Vector3(side * 0.9, 0.95, 0)))
-	var wheel := CylinderMesh.new()
-	wheel.top_radius = 0.08
-	wheel.bottom_radius = 0.08
-	wheel.height = 0.06
-	wheel.radial_segments = 10
-	for wx in [-0.7, 0.7]:
-		for wz in [-0.38, 0.38]:
-			tool.append_from(wheel, 0, Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(wx, 0.08, wz)))
-	tool.generate_normals()
-	return tool.commit()
-
-
 func _build_rubbish() -> void:
-	var bag_meshes: Array[ArrayMesh] = [_bag_mesh(11), _bag_mesh(23), _bag_mesh(37)]
+	var bag_meshes: Array[Mesh] = [_prop_mesh("TrashBag_A"), _prop_mesh("TrashBag_B"), _prop_mesh("TrashBag_C")]
 	var bag_ts: Array = [[], [], []]
 	var bag_colors: Array = [[], [], []]
 	var dumpster_t: Array[Transform3D] = []
-	var tire := TorusMesh.new()
-	tire.inner_radius = 0.2
-	tire.outer_radius = 0.36
-	tire.rings = 16
-	tire.ring_segments = 8
+	var tire := _prop_mesh("Tyre")
 	var tire_t: Array[Transform3D] = []
-	var box := BoxMesh.new()
+	var box := _prop_mesh("CardboardBox")
 	var box_t: Array[Transform3D] = []
 	var box_colors: Array[Color] = []
 	for spot in _sidewalk_spots(10.0, 0.6, 2.4):
@@ -639,23 +597,20 @@ func _build_rubbish() -> void:
 			for k in count:
 				var off := Vector3(_random.randf_range(-0.04, 0.04), 0.08 + k * 0.15, _random.randf_range(-0.04, 0.04))
 				tire_t.append(Transform3D(Basis(Vector3.UP, _random.randf() * TAU), p + off))
-	var plastic := StandardMaterial3D.new()
-	plastic.albedo_color = Color(1, 1, 1)
-	plastic.vertex_color_use_as_albedo = true
-	plastic.roughness = 0.38
-	plastic.specular = 0.4
 	for i in 3:
 		var ts: Array[Transform3D] = []
 		ts.assign(bag_ts[i])
 		var cs: Array[Color] = []
 		cs.assign(bag_colors[i])
-		_multimesh(bag_meshes[i], plastic, ts, "BinBags%d" % i, true, cs)
-	_multimesh(_dumpster_mesh(), _tint(RUST, Color(0.2, 0.3, 0.24)), dumpster_t, "Dumpsters", true)
-	_multimesh(tire, _flat(Color(0.03, 0.03, 0.03), 0.85), tire_t, "Tyres", true)
-	var cardboard := StandardMaterial3D.new()
-	cardboard.vertex_color_use_as_albedo = true
-	cardboard.roughness = 1.0
-	_multimesh(box, cardboard, box_t, "Cardboard", true, box_colors)
+		_multimesh(bag_meshes[i], _prop_tint_material(bag_meshes[i]), ts, "BinBags%d" % i, true, cs)
+	_multimesh(_prop_mesh("Dumpster"), null, dumpster_t, "Dumpsters", true)
+	_multimesh(tire, null, tire_t, "Tyres", true)
+	# the box texture is already brown, so the old cardboard colours only shade it lighter or darker
+	var box_shades: Array[Color] = []
+	for c in box_colors:
+		var f := c.r / 0.42
+		box_shades.append(Color(f, f, f))
+	_multimesh(box, _prop_tint_material(box), box_t, "Cardboard", true, box_shades)
 
 
 func _along_of(walk: Dictionary, p: Vector3) -> float:
@@ -680,15 +635,18 @@ func _heap_bags(center: Vector3, yaw: float, count: int, bag_ts: Array, bag_colo
 		if not stacked and not _is_free(at, Vector3(0.28, 0.25, 0.28), 0.0, 0.0):
 			continue
 		var s := _random.randf_range(0.85, 1.25)
-		var lean := Basis(Vector3.UP, _random.randf() * TAU).rotated(Vector3.RIGHT, _random.randf_range(-0.25, 0.25))
-		var origin := at + Vector3(0, 0.17 * s, 0)
+		var spin := _random.randf() * TAU
+		var tilt := _random.randf_range(-0.25, 0.25)
+		# the Blender bag stands on its flat base: lean it less and sink it a touch so no edge floats
+		var lean := Basis(Vector3.UP, spin).rotated(Vector3.RIGHT, tilt * 0.35)
+		var origin := at - Vector3(0, 0.025 * s, 0)
 		if stacked:
 			# rest on top of a bag already on the ground, sunk a little into its soft top
 			# (no extra _random calls here, so the rest of the street keeps its baked layout)
 			var base: Vector4 = floor_bags[k % floor_bags.size()]
-			origin = Vector3(base.x + local.x * 0.15, base.y + 0.3 * base.w, base.z + local.z * 0.15)
+			origin = Vector3(base.x + local.x * 0.15, base.y + 0.34 * base.w, base.z + local.z * 0.15)
 		var i := _random.randi() % 3
-		bag_ts[i].append(Transform3D(lean * Basis.from_scale(Vector3.ONE * s), origin))
+		bag_ts[i].append(Transform3D(lean * Basis.from_scale(Vector3.ONE * s * 0.8), origin))
 		if not stacked:
 			floor_bags.append(Vector4(origin.x, origin.y, origin.z, s))
 		var shade := _random.randf()
@@ -854,40 +812,12 @@ func _build_death_notices() -> void:
 
 func _build_memorials() -> void:
 	# Roadside shrines at a few poles: grave candles in red glass, plastic flowers, a framed photo.
-	var candle := CylinderMesh.new()
-	candle.top_radius = 0.038
-	candle.bottom_radius = 0.042
-	candle.height = 0.14
-	candle.radial_segments = 8
-	var cap := CylinderMesh.new()
-	cap.top_radius = 0.02
-	cap.bottom_radius = 0.04
-	cap.height = 0.03
-	cap.radial_segments = 8
-	var flower := SphereMesh.new()
-	flower.radius = 0.045
-	flower.height = 0.07
-	flower.radial_segments = 6
-	flower.rings = 3
-	var stem := CylinderMesh.new()
-	stem.top_radius = 0.004
-	stem.bottom_radius = 0.004
-	stem.height = 0.35
-	stem.radial_segments = 4
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.45, 0.02, 0.02, 0.9)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.emission_enabled = true
-	glass.emission = Color(1.0, 0.25, 0.08)
-	glass.emission_energy_multiplier = 0.7
-	glass.roughness = 0.2
+	var candle := _prop_mesh("GraveCandle")
+	var flower := _prop_mesh("PlasticFlower")
 	var candle_t: Array[Transform3D] = []
-	var cap_t: Array[Transform3D] = []
 	var flower_t: Array[Transform3D] = []
 	var flower_c: Array[Color] = []
-	var stem_t: Array[Transform3D] = []
-	var frame := BoxMesh.new()
-	frame.size = Vector3(0.26, 0.34, 0.025)
+	var frame := _prop_mesh("PhotoFrame", true)  # centred: the photo sits on its middle
 	var photo_mesh := _notice_mesh(0.22, 0.3, 0.0, 1)
 	var frame_t: Array[Transform3D] = []
 	var photo_t: Array[Transform3D] = []
@@ -922,22 +852,22 @@ func _build_memorials() -> void:
 		for k in _random.randi_range(5, 9):
 			var at := centre + side * _random.randf_range(-0.32, 0.32) + front * _random.randf_range(-0.2, 0.2)
 			at.y = base.y + 0.07
+			# the Blender candle's origin is its base; a fallen one lies on its side, centred where it fell
 			if _random.randf() < 0.15:
-				candle_t.append(Transform3D(Basis(side, PI * 0.5), at + Vector3(0, -0.03, 0)))
+				var fallen := Basis(side, PI * 0.5)
+				candle_t.append(Transform3D(fallen, at + Vector3(0, -0.028, 0) - fallen * Vector3(0, 0.0875, 0)))
 			else:
-				candle_t.append(Transform3D(Basis.IDENTITY, at))
-				cap_t.append(Transform3D(Basis.IDENTITY, at + Vector3(0, 0.085, 0)))
+				candle_t.append(Transform3D(Basis.IDENTITY, at - Vector3(0, 0.07, 0)))
 		for k in _random.randi_range(4, 7):
 			var at := base + side * _random.randf_range(-0.12, 0.12) + front * 0.16 + Vector3(0, 0.17, 0)
 			var lean := Basis(side, _random.randf_range(-0.35, 0.1)).rotated(front, _random.randf_range(-0.3, 0.3))
-			stem_t.append(Transform3D(lean, at))
-			flower_t.append(Transform3D(lean, at + lean * Vector3(0, 0.18, 0)))
+			flower_t.append(Transform3D(lean, at))  # the Blender flower is centred on its stem
 			flower_c.append([Color(0.7, 0.05, 0.08), Color(0.85, 0.8, 0.7), Color(0.6, 0.1, 0.35)][_random.randi() % 3])
 		var facing := Basis.looking_at(-front, Vector3.UP).rotated(Vector3.UP, 0.0)
 		var lean := Basis(side, -0.18)
 		var photo_at := base + front * 0.21 + Vector3(0, 0.2, 0)
 		frame_t.append(Transform3D(lean * facing, photo_at))
-		photo_t.append(Transform3D(lean * facing, photo_at + lean * front * 0.014))
+		photo_t.append(Transform3D(lean * facing, photo_at))  # sits behind the frame's border
 		var glow := OmniLight3D.new()
 		glow.name = "MemorialGlow%d" % shrines
 		glow.light_color = Color(1.0, 0.35, 0.15)
@@ -948,14 +878,14 @@ func _build_memorials() -> void:
 		glow.set_script(Flicker)
 		glow.set(&"base_energy", 0.9)
 		add_child(glow)
-	_multimesh(candle, glass, candle_t, "GraveCandles")
-	_multimesh(cap, _flat(Color(0.55, 0.45, 0.2), 0.4), cap_t, "CandleCaps")
-	var petals := StandardMaterial3D.new()
-	petals.vertex_color_use_as_albedo = true
-	petals.roughness = 0.6
-	_multimesh(flower, petals, flower_t, "PlasticFlowers", false, flower_c)
-	_multimesh(stem, _flat(Color(0.12, 0.3, 0.1), 0.6), stem_t, "FlowerStems")
-	_multimesh(frame, _flat(Color(0.08, 0.06, 0.05), 0.5), frame_t, "PhotoFrames")
+	# red candle glass keeps a faint glow of the flame inside
+	var candle_mat := (candle.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+	candle_mat.emission_enabled = true
+	candle_mat.emission = Color(1.0, 0.25, 0.08)
+	candle_mat.emission_energy_multiplier = 0.35
+	_multimesh(candle, candle_mat, candle_t, "GraveCandles")
+	_multimesh(flower, _prop_tint_material(flower), flower_t, "PlasticFlowers", false, flower_c)
+	_multimesh(frame, null, frame_t, "PhotoFrames")
 	_multimesh(photo_mesh, _notice_material(), photo_t, "MemorialPhotos")
 
 
@@ -963,30 +893,8 @@ func _build_memorials() -> void:
 
 func _build_wall_units() -> void:
 	# Air-conditioner boxes and satellite dishes bolted to the facades, found by ray against real walls.
-	var ac := BoxMesh.new()
-	ac.size = Vector3(0.8, 0.55, 0.28)
-	var grille := CylinderMesh.new()
-	grille.top_radius = 0.19
-	grille.bottom_radius = 0.19
-	grille.height = 0.01
-	grille.radial_segments = 14
-	var dish := CylinderMesh.new()
-	dish.top_radius = 0.36
-	dish.bottom_radius = 0.08
-	dish.height = 0.12
-	dish.radial_segments = 14
-	var arm := BoxMesh.new()
-	arm.size = Vector3(0.03, 0.03, 0.45)
-	var lnb := BoxMesh.new()
-	lnb.size = Vector3(0.06, 0.06, 0.1)
-	var feed := BoxMesh.new()
-	feed.size = Vector3(0.02, 0.02, 1.0)
-	var feed_t: Array[Transform3D] = []
 	var ac_t: Array[Transform3D] = []
-	var grille_t: Array[Transform3D] = []
 	var dish_t: Array[Transform3D] = []
-	var arm_t: Array[Transform3D] = []
-	var lnb_t: Array[Transform3D] = []
 	var stain_t: Array[Transform3D] = []
 	var stain := QuadMesh.new()
 	stain.size = Vector2(0.18, 1.0)
@@ -1028,29 +936,16 @@ func _build_wall_units() -> void:
 				continue
 			var centre := wall + normal * 0.15
 			ac_t.append(Transform3D(facing, centre))
-			grille_t.append(Transform3D(facing * Basis(Vector3.RIGHT, PI * 0.5), centre + normal * 0.142 + facing.x * 0.15))
 			stain_t.append(Transform3D(facing, wall + normal * 0.01 - Vector3(0, 0.75, 0) + facing.x * 0.25))
 		else:
-			var aim := (facing * Basis(Vector3.UP, _random.randf_range(-0.5, 0.5)) * Basis(Vector3.RIGHT, -0.35))
+			# the old random aim is still drawn so the layout stays put; the Blender dish (arm,
+			# feed and LNB in one piece) is bolted flat to the wall by its plate
+			var turn := _random.randf_range(-0.5, 0.5)
 			if not mounted:
 				continue
-			var centre := wall + normal * 0.32
-			dish_t.append(Transform3D(aim * Basis(Vector3.RIGHT, PI * 0.5), centre))
-			arm_t.append(Transform3D(facing, wall + normal * 0.18 + Vector3(0, -0.06, 0)))
-			var head := centre + aim * Vector3(0, 0, 0.42)
-			lnb_t.append(Transform3D(aim, head))
-			# feed arm from the dish's lower rim up to the LNB, so the head is held, not floating
-			var rim := centre + aim * Vector3(0, -0.3, 0.05)
-			var span := head - rim
-			feed_t.append(Transform3D(Basis.looking_at(span, aim.y) * Basis.from_scale(Vector3(1, 1, span.length())), (rim + head) * 0.5))
-	var metal := _flat(Color(0.62, 0.62, 0.58), 0.55)
-	var dark := _flat(Color(0.08, 0.08, 0.08), 0.6)
-	_multimesh(ac, metal, ac_t, "AirConditioners", true)
-	_multimesh(grille, dark, grille_t, "AirConditionerFans")
-	_multimesh(dish, _flat(Color(0.72, 0.72, 0.7), 0.4), dish_t, "SatelliteDishes", true)
-	_multimesh(arm, dark, arm_t, "DishArms")
-	_multimesh(lnb, dark, lnb_t, "DishHeads")
-	_multimesh(feed, dark, feed_t, "DishFeeds")
+			dish_t.append(Transform3D(facing * Basis(Vector3.UP, turn * 0.25), wall + normal * 0.005))
+	_multimesh(_prop_mesh("AirConditioner"), null, ac_t, "AirConditioners", true)
+	_multimesh(_prop_mesh("SatelliteDish"), null, dish_t, "SatelliteDishes", true)
 	var rust_streak := StandardMaterial3D.new()
 	rust_streak.albedo_color = Color(0.18, 0.12, 0.07, 0.55)
 	rust_streak.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1060,40 +955,17 @@ func _build_wall_units() -> void:
 
 # ------------------------------------------------------------ crows
 
-func _crow_mesh() -> ArrayMesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var body := SphereMesh.new()
-	body.radius = 0.09
-	body.height = 0.18
-	body.radial_segments = 8
-	body.rings = 5
-	tool.append_from(body, 0, Transform3D(Basis.from_scale(Vector3(0.85, 0.85, 1.5)).rotated(Vector3.RIGHT, 0.45), Vector3(0, 0.12, 0)))
-	var head := SphereMesh.new()
-	head.radius = 0.055
-	head.height = 0.11
-	head.radial_segments = 8
-	head.rings = 4
-	tool.append_from(head, 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.24, 0.1)))
-	var beak := PrismMesh.new()
-	beak.size = Vector3(0.03, 0.07, 0.025)
-	tool.append_from(beak, 0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0.23, 0.18)))
-	var tail := BoxMesh.new()
-	tail.size = Vector3(0.07, 0.015, 0.16)
-	tool.append_from(tail, 0, Transform3D(Basis(Vector3.RIGHT, -0.5), Vector3(0, 0.07, -0.17)))
-	var leg := BoxMesh.new()
-	leg.size = Vector3(0.012, 0.06, 0.012)
-	tool.append_from(leg, 0, Transform3D(Basis.IDENTITY, Vector3(0.03, 0.02, 0.01)))
-	tool.append_from(leg, 0, Transform3D(Basis.IDENTITY, Vector3(-0.03, 0.02, 0.01)))
-	tool.generate_normals()
-	return tool.commit()
-
-
 func _build_crows() -> void:
 	var spots: Array[Vector3] = []
-	for top in _pole_tops:
+	for k in _pole_tops.size():
+		var top := _pole_tops[k]
 		if _random.randf() < 0.3:
-			spots.append(top + Vector3(_random.randf_range(-0.7, 0.7), 0.05, 0) * (1.0 if _random.randf() < 0.5 else 0.0))
+			# perched on the cross-arm (which turns with the line), or on the pole's cap
+			var along := _random.randf_range(-0.7, 0.7)
+			if _random.randf() < 0.5:
+				spots.append(top + _pole_arms[k] * along)
+			else:
+				spots.append(top + Vector3(0, 0.55, 0))
 	for point in _wire_points:
 		if _random.randf() < 0.18:
 			spots.append(point + Vector3(0, 0.01, 0))
@@ -1101,8 +973,7 @@ func _build_crows() -> void:
 	for p in spots:
 		var s := _random.randf_range(0.9, 1.15)
 		crows.append(Transform3D(Basis(Vector3.UP, _random.randf() * TAU) * Basis.from_scale(Vector3.ONE * s), p))
-	var feathers := _flat(Color(0.02, 0.02, 0.025), 0.45)
-	_multimesh(_crow_mesh(), feathers, crows, "Crows", true)
+	_multimesh(_prop_mesh("Crow"), null, crows, "Crows", true)
 
 
 # ------------------------------------------------------------ leaves, paper, puddles
@@ -1248,14 +1119,8 @@ func _build_columns() -> void:
 		add_child(column_root)
 		_take(base, 0.7)
 		var column := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.55
-		cyl.bottom_radius = 0.55
-		cyl.height = 2.8
-		cyl.radial_segments = 20
-		column.mesh = cyl
-		column.material_override = _flat(Color(0.1, 0.13, 0.11), 0.7)
-		column.position = Vector3(0, 1.4, 0)
+		column.name = "Column"
+		column.mesh = _prop_mesh("PosterColumn")
 		column_root.add_child(column)
 		for k in 3:
 			var sheet := MeshInstance3D.new()
@@ -1270,16 +1135,6 @@ func _build_columns() -> void:
 			obit.position = Vector3(0, 0.75 + 0.05 * k, 0)
 			obit.rotation.y = k * TAU / 3.0 + i + 1.05
 			column_root.add_child(obit)
-		var cap := MeshInstance3D.new()
-		var cap_mesh := CylinderMesh.new()
-		cap_mesh.top_radius = 0.0
-		cap_mesh.bottom_radius = 0.65
-		cap_mesh.height = 0.5
-		cap_mesh.radial_segments = 20
-		cap.mesh = cap_mesh
-		cap.material_override = _flat(Color(0.06, 0.06, 0.06), 0.6)
-		cap.position = Vector3(0, 3.05, 0)
-		column_root.add_child(cap)
 		_add_cylinder_collision(base + Vector3(0, 1.4, 0), 0.55, 2.8)
 
 
@@ -1339,25 +1194,15 @@ func _wreck_car() -> void:
 
 func _add_sashes(city: Node3D) -> void:
 	# red folk sashes knotted around some lamp posts
-	var sash_mesh := CylinderMesh.new()
-	sash_mesh.top_radius = 0.09
-	sash_mesh.bottom_radius = 0.09
-	sash_mesh.height = 0.2
-	sash_mesh.radial_segments = 10
-	var tail_mesh := BoxMesh.new()
-	tail_mesh.size = Vector3(0.05, 0.7, 0.01)
 	var sash_t: Array[Transform3D] = []
-	var tail_t: Array[Transform3D] = []
 	var index := 0
 	for pole: Node3D in city.get_node("Streetlights").get_children():
 		if index % 3 == 0:
 			var p := pole.global_position
-			sash_t.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 1.5, 0)))
-			tail_t.append(Transform3D(Basis.from_euler(Vector3(0, 0.6, 0.15)), p + Vector3(0.09, 1.15, 0.06)))
+			# the knot faces a different way on each pole
+			sash_t.append(Transform3D(Basis(Vector3.UP, index * 2.4) * Basis.from_scale(Vector3(0.72, 1.0, 0.72)), p + Vector3(0, 1.5, 0)))
 		index += 1
-	var sash_mat := _flat(Color(0.45, 0.03, 0.04), 1.0)
-	_multimesh(sash_mesh, sash_mat, sash_t, "LampSashes")
-	_multimesh(tail_mesh, sash_mat, tail_t, "LampSashTails")
+	_multimesh(_prop_mesh("LampSash"), null, sash_t, "LampSashes")
 
 
 func _add_ground_fog() -> void:

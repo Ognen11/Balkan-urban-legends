@@ -5,6 +5,7 @@ signal message_changed(message: String)
 signal game_packet(command: String, sender: int, payload: Variant)
 
 const Relay := preload("res://Multiplayer/party_relay.gd")
+const LastLook := preload("res://Models/BabaRoga/last_look_cutscene.gd")
 const PHOTO_CHUNK := 1200
 const MAX_PHOTO_CHUNKS := 64
 
@@ -282,6 +283,12 @@ func _receive(data: Array) -> void:
 				starting = false
 			elif chapter == next:
 				AdventureInventory.restore_checkpoint()
+			elif chapter == Relay.Chapter.BABA_ROGA and get_tree().current_scene.scene_file_path == Relay.CHAPTERS[chapter]:
+				# Everyone watches it on their own screen. The new epoch starts afterwards, so nothing
+				# sent from the next chapter reaches this one.
+				var cutscene := LastLook.new()
+				cutscene.play(get_tree().current_scene)
+				await cutscene.finished
 			chapter = next
 			chapter_player_count = members.size()
 			epoch = data[2]

@@ -51,6 +51,11 @@ var struggle_time := 0.0
 var struggle_drain_delay := 0.0
 var last_struggle_direction := 0
 const PICKUP_DISTANCE := 2.5
+## How far the flashlight is drawn back in a hiding spot, so its lens is not against the wall in front.
+const HIDING_LIGHT_PULL := 0.45
+const HEADLAMP_BEAM_POSITION := Vector3(0, 0.12, -0.11)
+## Hotbar items that need more room than a hiding spot has.
+const TOO_BIG_TO_HIDE_WITH: Array[StringName] = [&"sledgehammer", &"blinding_despair", DREKAVAC_CROSS]
 
 @onready var flashlight: SpotLight3D = get_node(^"Head/Beam" if uses_headlamp else ^"Caretaker/FlashlightMount/Flashlight/Beam")
 @onready var flashlight_model: Node3D = $Caretaker/FlashlightMount/Flashlight
@@ -149,7 +154,6 @@ var capture_committed := false
 var scripted_capture := false
 var dragging_captor: Node3D
 var held_cross: Node3D
-var cross_in_left_hand := false
 var cross_aim_pitch := 0.0
 var dropped_cross: Area3D
 var _drekavac_knockdown_left := 0.0
@@ -218,7 +222,7 @@ func _enter_tree() -> void:
 	if uses_headlamp:
 		beam.owner = null
 		beam.reparent($Head, false)
-		beam.position = Vector3(0, 0.12, -0.11)
+		beam.position = HEADLAMP_BEAM_POSITION
 		beam.shadow_caster_mask &= ~2
 	beam.add_to_group("player_flashlight")
 
@@ -412,6 +416,8 @@ func _apply_look(turn: Vector2, invert_y: bool) -> void:
 		if _wants_to_peek():
 			head.rotation.y = clampf(head.rotation.y - turn.x, -0.65, 0.65)
 			head.rotation.x = clampf(head.rotation.x + turn.y * vertical_direction, -0.38, 0.38)
+		elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			held_phone.take_look(turn)
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
@@ -446,6 +452,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_end_sighting_focus()
 			_update_peek(delta)
+		_carry_light_in_hiding()
+		# The camcorder has its own controls line, and the phone is read in the same place.
+		pickup_prompt.visible = not camcorder.visible and not held_phone.is_focused()
 		return
 	if potion_held:
 		_update_potion_preview(delta)
@@ -1104,13 +1113,15 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
-	# A hotbar item only comes up once the flashlight has finished lowering out of the hand.
-	var can_show_equipment: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and (uses_headlamp or not flashlight_model.visible) and health > 0
+	var hands_free: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and health > 0
+	# A hotbar item only comes up once the flashlight has finished lowering out of the hand,
+	# except the cross, which shares the hands with the flashlight.
+	var can_show_equipment: bool = hands_free and (uses_headlamp or not flashlight_model.visible)
 	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 	hammer_pivot.visible = can_show_equipment and equipped_item == &"sledgehammer"
 	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
-	var show_cross := equipped_item == DREKAVAC_CROSS and (can_show_equipment or (is_instance_valid(dragging_captor) and health > 0))
+	var show_cross := equipped_item == DREKAVAC_CROSS and (hands_free or (is_instance_valid(dragging_captor) and health > 0))
 	if show_cross and not held_cross:
 		_create_held_cross()
 	if held_cross:
@@ -1130,8 +1141,6 @@ func _create_held_cross() -> void:
 func _update_cross_hand() -> void:
 	if not held_cross:
 		return
-	# The flashlight stays visible until the right arm finishes lowering.
-	cross_in_left_hand = flashlight_model.is_visible_in_tree()
 	_pose_cross_hand(0.0)
 
 
@@ -1140,7 +1149,8 @@ func _pose_cross_hand(delta: float) -> void:
 		return
 	var pitch: float = get_node("Head").rotation.x
 	cross_aim_pitch = pitch if delta <= 0.0 else lerp_angle(cross_aim_pitch, pitch, 1.0 - exp(-delta * 17.0))
-	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, cross_in_left_hand)
+	# The cross is always in the right hand; the flashlight moves to the left (flashlight.gd).
+	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, false)
 
 
 func has_raised_drekavac_cross() -> bool:
@@ -1148,7 +1158,13 @@ func has_raised_drekavac_cross() -> bool:
 
 
 func is_gameplay_input_available() -> bool:
-	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not is_hiding() and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return can_use_items() and not is_hiding()
+
+
+## True while the player can use the flashlight, phone and other small items. Unlike
+## is_gameplay_input_available, this also holds inside a hiding spot.
+func can_use_items() -> bool:
+	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func is_hiding() -> bool:
@@ -1196,6 +1212,28 @@ func _update_peek(delta: float) -> void:
 	camera.rotation.z = -peek_amount * 0.06
 
 
+## The seat puts the eyes at the player's origin, so the unseen body moves down to keep the flashlight
+## at its usual place in view. The light also leans out and turns with the head while peeking.
+func _carry_light_in_hiding() -> void:
+	var lean := camera.position - camera_rest
+	if uses_headlamp:
+		flashlight.position = HEADLAMP_BEAM_POSITION + lean
+	caretaker.rotation.y = head.rotation.y
+	lean.z += HIDING_LIGHT_PULL * (1.0 - peek_amount)
+	caretaker.position = head.position + head.basis * lean - caretaker.basis * standing_head_position
+
+
+func _set_body_in_hiding(hidden: bool) -> void:
+	for part: MeshInstance3D in caretaker.get_node(^"Model").find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if hidden else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if hidden:
+		_carry_light_in_hiding()
+		return
+	caretaker.transform = Transform3D.IDENTITY
+	if uses_headlamp:
+		flashlight.position = HEADLAMP_BEAM_POSITION
+
+
 ## What the Caretaker holds right now: &"flashlight", &"camcorder", &"phone", the equipped hotbar
 ## item's id, or &"" when both hands are free. Only one of these is ever held (see free_hands_for).
 func item_in_hands() -> StringName:
@@ -1212,14 +1250,16 @@ func item_in_hands() -> StringName:
 ## &"camcorder", &"phone" or a hotbar item id): everything else in hand is put away first, so taking
 ## out the flashlight lowers an equipped hotbar item, and equipping an item switches the flashlight off.
 ## The headlamp is worn, not held, so it stays on.
+## One exception: on Drekavac the cross (right hand) and the flashlight (left hand) go together.
 func free_hands_for(item: StringName) -> void:
-	if item != &"flashlight" and not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
+	if item not in [&"flashlight", DREKAVAC_CROSS] and not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
 		flashlight.switch_off()
 	if item != &"camcorder" and camcorder.visible:
 		camcorder.set_active(false)
 	if item != &"phone" and held_phone.is_raised():
 		held_phone.put_away(true)
-	if AdventureInventory.equipped_slot >= 0 and AdventureInventory.item_at(AdventureInventory.equipped_slot) != item:
+	var equipped := AdventureInventory.item_at(AdventureInventory.equipped_slot)
+	if AdventureInventory.equipped_slot >= 0 and equipped != item and not (item == &"flashlight" and equipped == DREKAVAC_CROSS):
 		_end_potion_preview()
 		AdventureInventory.equipped_slot = -1
 	_refresh_inventory()
@@ -1245,9 +1285,7 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	velocity = Vector3.ZERO
 	watching_witch = false
 	_end_potion_preview()
-	flashlight.switch_off()
-	caretaker.hide()
-	emotes.hide()
+	_set_crouching(false)
 	_update_equipped_model()
 	global_position = seat.global_position
 	global_rotation = Vector3(0.0, seat.global_rotation.y, 0.0)
@@ -1258,9 +1296,12 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	cancel_peek()
 	peek_amount = 0.0
 	peek_exposed = false
+	_set_body_in_hiding(true)
 	reset_physics_interpolation()
+	var light_hint := "    %s  Light" % control_key_label(&"flashlight_toggle", "F") if has_inventory_item(&"flashlight") else ""
+	var phone_hint := "    %s  Phone" % Controller.pick(control_key_label(&"phone", "T"), "Tap %s" % control_key_label(&"push_to_talk", "D-pad ↑"))
 	var photo_hint := "    %s  Camcorder" % control_key_label(&"camera_mode", "C") if hiding_spot.allows_photography else ""
-	pickup_prompt.text = "Hold %s  Peek%s    %s  Leave the %s" % [Controller.pick("RMB", "LT"), photo_hint, _interact_key_label(), hiding_spot.spot_name]
+	pickup_prompt.text = "Hold %s  Peek%s%s%s    %s  Leave the %s" % [Controller.pick("RMB", "LT"), light_hint, phone_hint, photo_hint, _interact_key_label(), hiding_spot.spot_name]
 	pickup_prompt.show()
 	return true
 
@@ -1295,8 +1336,7 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 		cancel_peek()
 		peek_amount = 0.0
 		peek_exposed = false
-		caretaker.show()
-		emotes.show()
+		_set_body_in_hiding(false)
 		_update_equipped_model()
 		pickup_prompt.hide()
 		reset_physics_interpolation()
@@ -1310,6 +1350,7 @@ func _release_hiding_spot() -> void:
 		cancel_peek()
 		hiding_spot.release(self)
 		hiding_spot = null
+		_set_body_in_hiding(false)
 		if is_instance_valid(pickup_prompt):
 			pickup_prompt.hide()
 
@@ -1432,31 +1473,11 @@ func _input(event: InputEvent) -> void:
 			_handle_struggle(event)
 		get_viewport().set_input_as_handled()
 		return
-	if is_hiding():
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-			peek_held = event.pressed
-			if not peek_held:
-				set_camcorder_active(false)
-			get_viewport().set_input_as_handled()
-			return
-		if hiding_spot.allows_photography and is_peeking():
-			if event.is_action_pressed("camera_mode") and not event.is_echo():
-				set_camcorder_active(not camcorder.visible)
-				get_viewport().set_input_as_handled()
-				return
-			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and camcorder.visible:
-				camcorder.take_photo()
-				get_viewport().set_input_as_handled()
-				return
-		if event.is_action_pressed("interact") and not event.is_echo():
-			hiding_spot.leave(self)
-			get_viewport().set_input_as_handled()
-		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action_pressed(&"world_map") and inventory_menu.can_open_world_map():
 			if inventory_menu.is_open() and inventory_menu.world_map_panel.visible:
 				inventory_menu.close()
-			elif inventory_menu.is_open() or is_gameplay_input_available():
+			elif inventory_menu.is_open() or can_use_items():
 				set_camcorder_active(false)
 				_end_potion_preview()
 				inventory_menu.open_world_map()
@@ -1469,6 +1490,10 @@ func _input(event: InputEvent) -> void:
 			inventory_menu.toggle()
 			get_viewport().set_input_as_handled()
 			return
+	if is_hiding():
+		if _handle_hiding_input(event):
+			get_viewport().set_input_as_handled()
+		return
 	if not is_gameplay_input_available():
 		return
 	if not held_phone.is_focused() and event is InputEventJoypadButton and _handle_pad_hotbar(event):
@@ -1538,6 +1563,40 @@ func _input(event: InputEvent) -> void:
 			return
 		pickup_prompt.hide()
 		get_viewport().set_input_as_handled()
+
+
+## Peeking, leaving, and the small items that fit in a hiding spot. The flashlight and cigarettes read
+## their own keys. Returns true when the event was used.
+func _handle_hiding_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		peek_held = event.pressed
+		if not peek_held:
+			set_camcorder_active(false)
+		return true
+	if not can_use_items():
+		return false
+	if event.is_action_pressed("camera_mode") and not event.is_echo() and hiding_spot.allows_photography:
+		if is_peeking():
+			set_camcorder_active(not camcorder.visible)
+		else:
+			show_interaction_message("Peek out to use the camcorder.")
+		return true
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and camcorder.visible:
+		camcorder.take_photo()
+		return true
+	if event.is_action_pressed("interact") and not event.is_echo():
+		hiding_spot.leave(self)
+		return true
+	if not held_phone.is_focused() and event is InputEventJoypadButton and _handle_pad_hotbar(event):
+		return true
+	if held_phone.handle_input(event):
+		return true
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_5:
+		var slot: int = event.physical_keycode - KEY_1
+		if AdventureInventory.item_at(slot) not in [&"", &"cigarette_box"]:
+			use_inventory_slot(slot)
+			return true
+	return false
 
 
 ## D-pad left / right picks a hotbar slot; the use button (RB) uses it like its number key.
@@ -1633,6 +1692,9 @@ func _toggle_equipped(slot: int) -> bool:
 
 
 func use_inventory_slot(slot: int) -> void:
+	if is_hiding() and AdventureInventory.item_at(slot) in TOO_BIG_TO_HIDE_WITH:
+		show_interaction_message("There is no room to use that in here.")
+		return
 	match AdventureInventory.item_at(slot):
 		&"battery":
 			if unlimited_flashlight or not has_inventory_item(&"flashlight") or flashlight.battery >= 100.0:
