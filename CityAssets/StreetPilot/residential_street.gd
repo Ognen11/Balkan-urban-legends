@@ -132,7 +132,7 @@ func _set_streetlights(streetlights: Node) -> void:
 			continue
 		var values: Array = FIXTURES[lamp_name]
 		var lamp := fixture.get_node("WhiteLight") as SpotLight3D
-		var lens := fixture.get_node("WhiteLens") as MeshInstance3D
+		var lens := fixture.find_child("WhiteLens", true, false) as MeshInstance3D
 		var bulb := StandardMaterial3D.new()
 		bulb.albedo_color = Color(0.17, 0.16, 0.13)
 		bulb.roughness = 0.55
@@ -155,7 +155,7 @@ func _set_streetlights(streetlights: Node) -> void:
 func _add_residential_lights() -> void:
 	_add_omni(Vector3(-47.45, 2.35, 38.78), Color(1.0, 0.69, 0.36), 0.75, 5.0)
 	_window_light = _add_omni(Vector3(-39.67, 4.52, 40.57), Color(0.45, 0.70, 0.91), 0.29, 4.1)
-	_add_omni(Vector3(-29.35, 2.45, 28.45), Color(0.81, 0.72, 0.52), 0.27, 4.1)
+	_add_omni(Vector3(-22.95, 2.45, 28.45), Color(0.81, 0.72, 0.52), 0.27, 4.1)
 
 
 func _add_omni(point: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
@@ -175,8 +175,8 @@ func _add_omni(point: Vector3, color: Color, energy: float, reach: float) -> Omn
 func _add_static_blockers(vehicles: Node) -> void:
 	_obstacle(vehicles, &"ClosedHatchback", Vector3(-36.65, 0.66, 36.46), Vector3(3.85, 1.30, 1.61))
 	_obstacle(self, &"KioskWalls", Vector3(-48.0, 1.31, 39.73), Vector3(2.51, 2.19, 1.29))
-	_obstacle(self, &"ShelterBacking", Vector3(-29.4, 1.45, 27.57), Vector3(2.78, 2.31, 0.17))
-	_obstacle(self, &"ShelterBench", Vector3(-29.4, 0.53, 28.12), Vector3(2.32, 0.58, 0.46))
+	_obstacle(self, &"ShelterBacking", Vector3(-23.0, 1.45, 27.57), Vector3(2.78, 2.31, 0.17))
+	_obstacle(self, &"ShelterBench", Vector3(-23.0, 0.53, 28.12), Vector3(2.32, 0.58, 0.46))
 
 
 func _obstacle(parent: Node, label: StringName, position_in_parent: Vector3, dimensions: Vector3) -> void:

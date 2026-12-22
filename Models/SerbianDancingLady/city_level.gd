@@ -81,12 +81,24 @@ func _enter_tree() -> void:
 
 
 ## Runs before the scenery is batched, so nothing of a spare gramophone is left behind.
+## The music-note plaques by the doors stay only on the buildings that still hold one.
 func _remove_spare_gramophones() -> void:
 	var friends := maxi(Party.chapter_player_count - 1, 0)
-	for path in GRAMOPHONES.slice(SOLO_GRAMOPHONES + GRAMOPHONES_PER_FRIEND * friends):
+	var count := SOLO_GRAMOPHONES + GRAMOPHONES_PER_FRIEND * friends
+	var marked := {}
+	for path in GRAMOPHONES.slice(0, count):
+		marked[path.get_name(0)] = true
+	for path in GRAMOPHONES.slice(count):
 		var spare := get_node(path)
 		spare.get_parent().remove_child(spare)
 		spare.queue_free()
+	for plaque: Node in find_children("DancingLadyCarving*", "", true, false):
+		var building := plaque
+		while building.get_parent() != self:
+			building = building.get_parent()
+		if not marked.has(StringName(building.name)):
+			plaque.get_parent().remove_child(plaque)
+			plaque.queue_free()
 
 
 func _ready() -> void:
