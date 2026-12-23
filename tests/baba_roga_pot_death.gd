@@ -54,30 +54,34 @@ func _run() -> void:
 	var rig := scene.find_child("BabaRogaRoot", true, false).get_node("BabaRogaRig/Skeleton3D") as Skeleton3D
 	var first := rig.get_bone_pose_rotation(rig.find_bone("Forearm_L"))
 	var victim := scene.find_child("CaretakerRoot", true, false).get_node("Caretaker_Rig/Skeleton3D") as Skeleton3D
-	var head := victim.find_bone("head")
-	var highest := -INF
-	var lowest_after := INF
+	var hips := victim.find_bone("root")
+	var left := {}
+	var order: Array[String] = []
 	var witch_start := rig.global_position
 	var witch_walk := 0.0
-	while player.health > 0 and scene.elapsed < 15.0:
+	var torn_shown := false
+	while player.health > 0 and scene.elapsed < 22.0:
 		var camera := get_viewport().get_camera_3d()
 		if camera:
 			cameras[camera.name] = true
 		bones_moved = bones_moved or first.angle_to(rig.get_bone_pose_rotation(rig.find_bone("Forearm_L"))) > 0.3
 		witch_walk = maxf(witch_walk, witch_start.distance_to(rig.global_position))
-		var head_height := scene.to_local(victim.to_global(victim.get_bone_global_pose(head).origin)).y
-		if scene.elapsed < 4.0:
-			highest = maxf(highest, head_height)
-		else:
-			lowest_after = minf(lowest_after, head_height)
+		for tear: Array in scene.Gore.TEARS:
+			var bone: int = scene.gore._bone(tear[1])
+			var gap := (victim.get_bone_global_pose(bone).origin - victim.get_bone_global_pose(hips).origin).length()
+			if gap > 0.95 and not left.has(tear[0]):
+				left[tear[0]] = true
+				order.append(tear[0])
+		torn_shown = torn_shown or victim.find_child("Torn_LegL", true, false).visible
 		await tree.process_frame
 	print("CUTSCENE_ENDS_AT_FRAME ", Engine.get_process_frames())
-	_check(cameras.size() == 3 and cameras.has(&"Cam_Corner"), "all three hidden cameras were used: %s" % [cameras.keys()])
+	_check(cameras.size() == 7 and cameras.has(&"Cam_Corner"), "all seven hidden cameras were used: %s" % [cameras.keys()])
 	_check(bones_moved, "the Blender animation drives her skeleton")
 	_check(witch_walk > 0.5, "she drags him across to the pot (%.2f m)" % witch_walk)
-	_check(highest > 1.5 and lowest_after < 1.24, "he goes over the rim and under the stew (%.2f m, then %.2f m)" % [highest, lowest_after])
+	_check(order == ["LegL", "ArmR", "LegR", "ArmL", "Head"], "left leg, right arm, right leg, left arm and head come off in that order: %s" % [order])
+	_check(torn_shown and not victim.find_child("Whole_Head", true, false).visible, "the torn joints replace the whole ones")
 	_check(player.health == 0 and player.death_screen.visible and tree.paused, "it ends on the game over screen")
-	_check(player.death_subtitle.text == "Baba Roga threw you in her pot.", "the game over screen says why")
+	_check(player.death_subtitle.text == "Baba Roga tore you apart for her pot.", "the game over screen says why")
 	for i in 30:
 		await tree.process_frame
 	# Online, a finished capture hands the screen back.

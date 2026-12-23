@@ -1,36 +1,50 @@
 extends Node3D
-## The struggle timer ran out: hidden basement cameras watch Baba Roga throw the player in the pot.
-## Movement and cameras are keyed in Blender by tools/blender/pot_cutscene.py. The meshes are the
-## ones the game already uses, so only bones and cameras come from the cutscene file.
+## The struggle timer ran out: hidden basement cameras watch Baba Roga tear the player apart and
+## throw every piece in the pot. Movement, cameras and the player's body in pieces come from Blender
+## (tools/blender/pot_cutscene.py). Her meshes are the ones the game already uses.
 
 signal skipped
 
 const Player := preload("res://character_body_3d.gd")
 const STAGE := preload("res://Models/BabaRoga/BabaRoga_PotDeath.glb")
 const WITCH := preload("res://Models/BabaRoga/BabaRoga_RefMatch.glb")
-const VICTIM := preload("res://Models/Player/Caretaker.glb")
+const Gore := preload("res://Models/BabaRoga/pot_gore.gd")
 const Appearance := preload("res://Models/BabaRoga/baba_roga_appearance.gd")
 const TapeShader := preload("res://Models/BabaRoga/hidden_camera.gdshader")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const Tones := preload("res://SFX/ambience_tones.gd")
 const CACKLE := preload("res://SFX/BabaRogaSFX/baba_roga_cackle.mp3")
+const VOICE := preload("res://SFX/BabaRogaSFX/PotCutscene/victim_voice.wav")
+const RIPS := [preload("res://SFX/BabaRogaSFX/PotCutscene/limb_rip_1.wav"), preload("res://SFX/BabaRogaSFX/PotCutscene/limb_rip_2.wav")]
+const SQUELCH := preload("res://SFX/BabaRogaSFX/PotCutscene/squelch.wav")
+const SPURT := preload("res://SFX/BabaRogaSFX/PotCutscene/blood_spurt.wav")
 const WITCH_SCALE := 1.45
 
 const FPS := 24.0
-const CUT_TO_BLACK := 222.0 / FPS
-const LENGTH := 230.0 / FPS
+const CUT_TO_BLACK := 364.0 / FPS
+const LENGTH := 372.0 / FPS
 const SKIP_AFTER := 0.8
 ## [start time, camera, label]
 const SHOTS := [
 	[0.0, "Cam_Corner", "CAM 1   BASEMENT"],
-	[88.0 / FPS, "Cam_Shelf", "CAM 2   SHELF"],
-	[170.0 / FPS, "Cam_Ceiling", "CAM 3   CEILING"],
+	[46.0 / FPS, "Cam_Front", "CAM 2   WALL"],
+	[94.0 / FPS, "Cam_Beam", "CAM 3   BEAM"],
+	[134.0 / FPS, "Cam_Floor", "CAM 4   FLOOR"],
+	[176.0 / FPS, "Cam_Front", "CAM 2   WALL"],
+	[216.0 / FPS, "Cam_Hook", "CAM 5   HOOK"],
+	[276.0 / FPS, "Cam_Shelf", "CAM 6   SHELF"],
+	[308.0 / FPS, "Cam_Ceiling", "CAM 7   CEILING"],
 ]
+## When a piece hits the stew: both legs, both arms, the head, and what is left of him.
+const SPLASHES := [97, 138, 181, 218, 281, 301]
+## The joint gives this far into the ripping sound.
+const RIP_LEAD := 0.42
 const STEW_SURFACE := 1.24
 
 var player: Player
 var cauldron: Node3D
 var witch_model: Node3D
+var gore: Gore
 var cameras: Array[Camera3D] = []
 var elapsed := 0.0
 var shot := -1
@@ -41,6 +55,7 @@ var _label: Label
 var _clock: Label
 var _record: Label
 var _black: ColorRect
+var _lens_blood := 0.0
 var _clock_start := 0
 var _hidden_layers: Array[CanvasLayer] = []
 
@@ -63,19 +78,27 @@ func play(for_player: Player, at_cauldron: Node3D, real_witch: Node3D) -> void:
 	_clock_start = int(Time.get_time_dict_from_system()["hour"]) * 3600 + int(Time.get_time_dict_from_system()["minute"]) * 60
 	get_tree().call_group("world_audio", "bite_silence")
 	Subtitles.clear()
+	# The cackle from when she caught him would drown out the start.
+	real_witch.scream_sound.stop()
 	_loop(&"boil", -13.0)
 	_cues = [
+		[0.0, _gore_sound.bind(VOICE, -7.0)],
 		[0.15, _sound.bind(Tones.stream(&"rasp"), -12.0)],
-		[18.0 / FPS, _sound.bind(Tones.stream(&"staff_tap"), -19.0)],
-		[34.0 / FPS, _sound.bind(Tones.stream(&"staff_tap"), -20.0)],
-		[62.0 / FPS, _sound.bind(Tones.stream(&"rasp"), -7.0, 0.8)],
-		[84.0 / FPS, _scream],
-		[94.0 / FPS, _splash.bind(1.0)],
-		[131.0 / FPS, _splash.bind(0.45)],
-		[153.0 / FPS, _sound.bind(Tones.stream(&"crunch"), -8.0)],
-		[155.0 / FPS, _splash.bind(0.6)],
-		[196.0 / FPS, _sound.bind(CACKLE, -5.0)],
+		[54.0 / FPS, _sound.bind(Tones.stream(&"rasp"), -8.0, 0.8)],
+		[230.0 / FPS, _sound.bind(Tones.stream(&"rasp"), -6.0, 0.7)],
+		[254.0 / FPS, _gore_sound.bind(SQUELCH, -11.0, 0.8)],
+		[330.0 / FPS, _gore_sound.bind(CACKLE, -7.0)],
 	]
+	for i in Gore.TEARS.size():
+		var at: float = Gore.TEARS[i][2] / FPS
+		_cues.append([at - RIP_LEAD, _gore_sound.bind(RIPS[i % 2], -5.0)])
+		if i < 4:
+			_cues.append([at, _scream.bind(1.0 + 0.05 * i)])
+		_cues.append([at + 0.05, _gore_sound.bind(SPURT, -11.0, 1.0 + 0.04 * i)])
+		_cues.append([at + 0.22, _gore_sound.bind(SQUELCH, -11.0, 0.9 + 0.07 * i)])
+	for i in SPLASHES.size():
+		_cues.append([SPLASHES[i] / FPS, _splash.bind(1.0 if i == 5 else 0.55)])
+	_cues.sort_custom(func(a, b): return a[0] < b[0])
 	_show_shot(0)
 
 
@@ -95,16 +118,19 @@ func _build_stage() -> void:
 	var stage := STAGE.instantiate()
 	var witch := _cast(stage, "BabaRogaRoot", WITCH)
 	witch.scale = Vector3.ONE * WITCH_SCALE
-	_cast(stage, "CaretakerRoot", VICTIM)
+	_drop_staff(stage, witch)
 	for camera: Camera3D in stage.find_children("*", "Camera3D", true, false):
 		cameras.append(camera)
 	add_child(stage)
 	var appearance := Appearance.new()
 	add_child(appearance)
 	appearance.configure(witch)
+	gore = Gore.new()
+	add_child(gore)
+	gore.setup(stage, witch, STEW_SURFACE)
 	var animation := stage.get_node("AnimationPlayer") as AnimationPlayer
 	animation.play(animation.get_animation_list()[0])
-	_lamp(Vector3(-2.1, 2.3, -1.9), Color(0.72, 0.84, 1.0), 3.2, 7.5, true)
+	_lamp(Vector3(-2.1, 2.3, -1.9), Color(0.72, 0.84, 1.0), 4.4, 7.5, true)
 	_lamp(Vector3(0.5, 2.2, 0.5), Color(1.0, 0.60, 0.30), 1.9, 3.8, false)
 
 
@@ -119,6 +145,18 @@ func _lamp(at: Vector3, color: Color, energy: float, reach: float, shadows: bool
 	lamp.light_volumetric_fog_energy = 0.0
 	lamp.position = at
 	add_child(lamp)
+
+
+## She needs both hands, so her staff lies on the boards beside her.
+func _drop_staff(stage: Node, witch: Node3D) -> void:
+	var held := witch.find_child("BabaRoga_Staff", true, false) as MeshInstance3D
+	held.hide()
+	var staff := MeshInstance3D.new()
+	staff.mesh = held.mesh
+	stage.add_child(staff)
+	var middle := staff.get_aabb().get_center()
+	var lying := Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3.ONE * WITCH_SCALE)
+	staff.transform = Transform3D(lying, Vector3(1.15, 0.06, -1.95) - lying * middle)
 
 
 ## Puts the real model where the bare skeleton stood, under the same name so its tracks still fit.
@@ -181,7 +219,12 @@ func _process(delta: float) -> void:
 		cue[1].call()
 	if shot + 1 < SHOTS.size() and elapsed >= SHOTS[shot + 1][0]:
 		_show_shot(shot + 1)
+	var limb := gore.advance(elapsed, delta)
+	if not limb.is_empty():
+		_lens_blood = 1.0 if limb == "Head" else 0.55
+		static_left = maxf(static_left, 0.07)
 	static_left = maxf(0.0, static_left - delta)
+	_tape.set_shader_parameter("blood", _lens_blood)
 	var closing := smoothstep(CUT_TO_BLACK - 0.35, CUT_TO_BLACK, elapsed)
 	_tape.set_shader_parameter("interference", maxf(static_left / 0.22, closing))
 	_record.visible = fmod(elapsed, 1.0) < 0.6
@@ -207,10 +250,12 @@ func _show_shot(index: int) -> void:
 			camera.make_current()
 	_label.text = SHOTS[index][2]
 	static_left = 0.22
+	_lens_blood = 0.0
+	_tape.set_shader_parameter("drop_seed", float(index) * 7.3)
 	_sound(Tones.stream(&"hiss"), -20.0, 1.4)
 
 
-func _sound(clip: AudioStream, volume: float, pitch := 1.0) -> void:
+func _sound(clip: AudioStream, volume: float, pitch := 1.0) -> AudioStreamPlayer:
 	# The camera's own microphone: the same loudness wherever the shot is taken from.
 	var source := AudioStreamPlayer.new()
 	source.stream = clip
@@ -220,21 +265,30 @@ func _sound(clip: AudioStream, volume: float, pitch := 1.0) -> void:
 	add_child(source)
 	source.finished.connect(source.queue_free)
 	source.play()
+	return source
+
+
+## Screams, her voice and the tearing follow the monster volume, so quiet effects don't mute them.
+func _gore_sound(clip: AudioStream, volume: float, pitch := 1.0) -> void:
+	_sound(clip, volume, pitch).bus = &"Voice/Monster"
 
 
 func _loop(tone: StringName, volume: float) -> void:
-	_sound(Tones.stream(tone), volume)
+	var source := _sound(Tones.stream(tone), volume)
+	source.finished.disconnect(source.queue_free)
+	source.finished.connect(source.play)
 
 
-func _scream() -> void:
-	player.capture_scream.volume_db = -5.0
-	player.capture_scream.play()
+## The old capture scream, laid under his own voice at every tear.
+func _scream(pitch: float) -> void:
+	_gore_sound(player.capture_scream.stream, -16.0, pitch)
 
 
 func _splash(strength: float) -> void:
+	gore.stain_broth()
 	if strength == 1.0:
-		player.capture_scream.stop()
-	_sound(Tones.stream(&"splash"), linear_to_db(strength) - 2.0, lerpf(1.25, 0.9, strength))
+		gore.stop_bleeding()
+	_gore_sound(Tones.stream(&"splash"), linear_to_db(strength) - 9.0, lerpf(1.25, 0.9, strength))
 	var drops := CPUParticles3D.new()
 	var drop := SphereMesh.new()
 	drop.radius = 0.022
@@ -242,7 +296,7 @@ func _splash(strength: float) -> void:
 	drop.radial_segments = 8
 	drop.rings = 4
 	var broth := StandardMaterial3D.new()
-	broth.albedo_color = Color(0.50, 0.31, 0.11)
+	broth.albedo_color = Color(0.50, 0.31, 0.11).lerp(Gore.BLOOD, minf(1.0, 0.3 + 0.2 * gore.torn))
 	broth.roughness = 0.2
 	drop.material = broth
 	drops.mesh = drop

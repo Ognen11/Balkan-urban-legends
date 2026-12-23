@@ -1261,7 +1261,7 @@ func _finish_in_pot(delta: float) -> void:
 		stir_time -= STIR_TURN
 	_stir_cauldron(delta)
 	if pot_time_left <= 0.0:
-		target.finish_capture("Baba Roga threw you in her pot.")
+		target.finish_capture("Baba Roga tore you apart for her pot.")
 
 
 func _head_position() -> Vector3:

@@ -54,7 +54,7 @@ func run() -> void:
 		_check(not is_instance_valid(player.pot_cutscene) and player.camera.current, "the host keeps their own view")
 		_check(witch.get_node("Model").visible and witch.cauldron.spoon.visible, "the host can find her stirring the pot")
 		_check(not friend.visible, "the guest is not standing around")
-		await _wait(func(): return witch.state != witch.State.POT, 12.0)
+		await _wait(func(): return witch.state != witch.State.POT, 20.0)
 		_check(witch.state != witch.State.POT, "she goes back to hunting")
 		_check(not witch.cauldron.spoon.visible, "she lets go of the ladle")
 		_check(player.health > 0, "the host is still alive")
@@ -71,7 +71,7 @@ func run() -> void:
 				if is_instance_valid(player.pot_cutscene):
 					last[0] = player.pot_cutscene.elapsed
 					last[1] = player.pot_cutscene.shot
-				return player.health <= 0, 15.0)
+				return player.health <= 0, 24.0)
 			_check(last[0] > ending, "all of it plays before I die (%.1f s, shot %d)" % [last[0], last[1] + 1])
 		_check(player.health <= 0, "then I am dead")
 		await create_timer(0.5).timeout
