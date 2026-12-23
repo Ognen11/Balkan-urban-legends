@@ -143,6 +143,7 @@ func _lamp(at: Vector3, color: Color, energy: float, reach: float) -> void:
 	lamp.light_energy = energy
 	lamp.omni_range = reach
 	lamp.shadow_enabled = true
+	lamp.shadow_caster_mask &= ~Cauldron.WOODS_LAYER
 	lamp.position = at
 	add_child(lamp)
 

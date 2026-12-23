@@ -6,6 +6,9 @@ extends Node
 ## 2. Pieces modelled with tiny bevels get a real distance LOD; the importer could not make one.
 ## 3. Small props stop drawing once the night fog has swallowed them.
 ## 4. The moon skips room interiors, which it never lights, when drawing its shadow map.
+## 5. Streets and rooms hidden behind a building are not drawn.
+
+const WallOccluder := preload("res://Models/SerbianDancingLady/wall_occluder.gd")
 
 const CHUNK := 20.0
 const MIN_REPEATS := 24
@@ -28,6 +31,7 @@ const MOON_SHADOW_MAP := 2048
 
 var _ranges: Dictionary[GeometryInstance3D, float] = {}
 var _emissive: Dictionary[Material, bool] = {}
+var _culled_before := false
 
 
 ## Call from the city's _enter_tree(), before its pieces reach the renderer: the renderer loses
@@ -67,9 +71,20 @@ func trim_distant_detail(city: Node3D, actors: Array[Node], interior_layers: int
 	terrain.cast_shadows = RenderingServer.SHADOW_CASTING_SETTING_OFF
 	terrain.mesh_size = 32
 	_set_moon_shadow_map(MOON_SHADOW_MAP)
+	var outer_walls: Array[Node] = []
+	for root in scenery:
+		if root.has_node(^"Exterior"):
+			outer_walls.append(root.get_node(^"Exterior"))
+	var walls := WallOccluder.new()
+	walls.name = "WallOccluder"
+	add_child(walls)
+	walls.build(outer_walls)
+	_culled_before = get_viewport().use_occlusion_culling
+	get_viewport().use_occlusion_culling = true
 
 
 func _exit_tree() -> void:
+	get_viewport().use_occlusion_culling = _culled_before
 	_set_moon_shadow_map(int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size", 4096)))
 
 

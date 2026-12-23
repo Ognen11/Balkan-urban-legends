@@ -145,7 +145,7 @@ func _initialize() -> void:
 			environment.set_meta("settings_lighting_baseline",[
 				environment.ambient_light_source,environment.ambient_light_color,
 				environment.ambient_light_energy,environment.ambient_light_sky_contribution,
-				environment.fog_density,environment.volumetric_fog_density])
+				environment.fog_density,environment.volumetric_fog_density,environment.ssil_enabled])
 		environment_baselines[environment] = environment.get_meta("settings_lighting_baseline")
 	var sky := scene.get_node_or_null("Sky3D") as WorldEnvironment
 	if sky and sky.environment and sky.environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR:
@@ -913,6 +913,8 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		environment.sdfgi_enabled = settings.sdfgi
 		environment.ssao_enabled = settings.ssao
 		environment.ssr_enabled = settings.ssr
+		# Bounce light costs several milliseconds, so it comes with the other Ultra effects.
+		environment.ssil_enabled = baseline[6] and settings.ssao and settings.volumetric_fog
 		environment.fog_enabled = settings.fog
 		environment.volumetric_fog_enabled = settings.volumetric_fog
 		environment.fog_density = baseline[4]

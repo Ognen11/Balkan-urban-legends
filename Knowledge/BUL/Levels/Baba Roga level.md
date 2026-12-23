@@ -18,6 +18,7 @@ The house is locked. Hold E at the well to raise the key.
 - Goals and checkpoints: `Models/BabaRoga/baba_roga_quest.gd`
 - Yard and fog: `Models/BabaRoga/baba_roga_exterior.gd`
 - Inside the house: `Models/BabaRoga/house_dread.gd`
+- Performance: planted trees and grass are on their own render layer, which indoor lamps leave out of their shadows. A new indoor lamp with shadows should do the same (`WOODS_LAYER` in `cauldron.gd`)
 - Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`
 
 Related: [[Items]], [[Hiding]]

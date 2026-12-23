@@ -4,6 +4,10 @@ extends StaticBody3D
 const BUBBLE_COUNT := 12
 const STEW_SURFACE := 1.24
 
+## The level puts the woods on this layer, so that lamps indoors can leave them out of their shadows.
+## Such a lamp would otherwise redraw every tree near the house each time something moves beside it.
+const WOODS_LAYER := 1 << 15
+
 @onready var hearth_light: OmniLight3D = $HearthLight
 @onready var spoon: Node3D = $StirringSpoon
 @onready var spoon_handle: MeshInstance3D = $StirringSpoon/Handle
@@ -16,6 +20,7 @@ var stir_strength := 0.0
 
 
 func _ready() -> void:
+	hearth_light.shadow_caster_mask &= ~WOODS_LAYER
 	for mesh in $Model.find_children("*", "MeshInstance3D", true, false):
 		for surface in mesh.mesh.get_surface_count():
 			var material := mesh.get_active_material(surface) as StandardMaterial3D

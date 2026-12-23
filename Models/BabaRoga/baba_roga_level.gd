@@ -5,6 +5,7 @@ const LAMP_TRIANGLES := 9000
 const Slimmer := preload("res://Models/mesh_slimmer.gd")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const Quest := preload("res://Models/BabaRoga/baba_roga_quest.gd")
+const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const INTRO_DELAY := 1.5
 const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 
@@ -75,6 +76,8 @@ func _ready() -> void:
 	indoor_environment.adjustment_saturation = 0.94
 	_update_house_environment()
 	_batch_lamps()
+	for plant: Terrain3DMeshAsset in ($Terrain3D as Terrain3D).assets.mesh_list:
+		plant.visibility_layers = Cauldron.WOODS_LAYER
 	_setup_atmosphere()
 	var quest := Quest.new()
 	quest.name = "Quest"
@@ -191,6 +194,13 @@ func _update_house_environment() -> void:
 	var inside := point.x > 4.1 and point.x < 16.0 and point.z > -4.0 and point.z < 8.4 and point.y < 8.4
 	if inside and not player_was_inside and player.health > 0 and not player.is_hiding():
 		witch.notice_house_entry(player.get_sneak_approach())
+	if inside != player_was_inside:
+		# The walls already stop the flashlight, so the woods outside need no shadows from it.
+		var beam: SpotLight3D = player.find_child("Beam", true, false)
+		if inside:
+			beam.shadow_caster_mask &= ~Cauldron.WOODS_LAYER
+		else:
+			beam.shadow_caster_mask |= Cauldron.WOODS_LAYER
 	player_was_inside = inside
 	var next_environment := indoor_environment if inside else outdoor_camera_environment
 	if player_camera.environment != next_environment:

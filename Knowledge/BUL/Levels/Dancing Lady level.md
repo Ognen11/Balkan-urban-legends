@@ -27,6 +27,6 @@ All in `Models/SerbianDancingLady/`:
 - Goals and gramophones: `city_level.gd`
 - Safe places: `town_refuges.gd`
 - Opening: `chapter_opening.gd`
-- Performance: `city_optimizer.gd` runs on load, so props added in the editor are covered too
+- Performance: `city_optimizer.gd` runs on load, so props added in the editor are covered too. `wall_occluder.gd` stops the game drawing what is behind a building
 
 Related: [[Cutscenes]], [[Items]], [[Hiding]]

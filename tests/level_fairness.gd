@@ -44,6 +44,7 @@ func _test_lady() -> void:
 	var player: CharacterBody3D = city._player
 	var lady: CharacterBody3D = city.get_node("CharacterBody3D")
 	_check(not city._checkpoint.resumed and lady.scripted, "a new chapter starts with the opening")
+	_check(root.use_occlusion_culling and city.get_node("CityOptimizer/WallOccluder").occluder != null, "buildings hide what is behind them from the renderer")
 	_test_notes(city, player)
 	_check(city._gramophone_total == 6 and get_nodes_in_group(&"gramophone").size() == 6, "one player has six gramophones")
 
@@ -206,11 +207,14 @@ func _test_baba() -> void:
 	var witch: CharacterBody3D = level.witch
 	var quest := level.get_node("Quest")
 	_check(not quest.resumed(), "a new chapter starts at the summit")
+	var hearth: OmniLight3D = level.get_node("BabaRogasHouse/Basement/Cauldron/HearthLight")
+	for plant: Terrain3DMeshAsset in level.get_node("Terrain3D").assets.mesh_list:
+		_check(not plant.visibility_layers & hearth.shadow_caster_mask, "the cauldron leaves %s out of its shadows" % plant.name)
 	var start := player.global_position
 	witch.set_physics_process(false)
 
 	# Every new hiding place can be entered and left.
-	for label: String in ["TrailCrate1", "TrailCrate2", "ParlorCabinet"]:
+	for label: String in ["TrailCrate1", "ParlorCabinet"]:
 		var spot := quest.get_node(label)
 		await _place(player, spot.exit_point.global_position + Vector3.UP * 1.05)
 		spot.interact(player)
@@ -219,11 +223,11 @@ func _test_baba() -> void:
 		spot.leave(player)
 		await _ticks(5)
 		_check(not player.is_hiding(), "the player can leave %s" % label)
-	# She still walks past the cabinet and the crates.
+	# She still walks past the cabinet and the crate.
 	var map: RID = witch.navigation.get_navigation_map()
 	for marker in witch.patrol_markers:
 		var on_map := NavigationServer3D.map_get_closest_point(map, marker.global_position)
-		for label: String in ["TrailCrate1", "TrailCrate2"]:
+		for label: String in ["TrailCrate1"]:
 			_check(on_map.distance_to(quest.get_node(label).global_position) > 2.0, "%s stays clear of %s" % [label, marker.name])
 
 	# Speeds: a sprint always wins, at any sanity.

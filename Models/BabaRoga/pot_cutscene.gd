@@ -11,6 +11,7 @@ const WITCH := preload("res://Models/BabaRoga/BabaRoga_RefMatch.glb")
 const VICTIM := preload("res://Models/Player/Caretaker.glb")
 const Appearance := preload("res://Models/BabaRoga/baba_roga_appearance.gd")
 const TapeShader := preload("res://Models/BabaRoga/hidden_camera.gdshader")
+const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const Tones := preload("res://SFX/ambience_tones.gd")
 const CACKLE := preload("res://SFX/BabaRogaSFX/baba_roga_cackle.mp3")
 const WITCH_SCALE := 1.45
@@ -114,6 +115,7 @@ func _lamp(at: Vector3, color: Color, energy: float, reach: float, shadows: bool
 	lamp.light_energy = energy
 	lamp.omni_range = reach
 	lamp.shadow_enabled = shadows
+	lamp.shadow_caster_mask &= ~Cauldron.WOODS_LAYER
 	lamp.light_volumetric_fog_energy = 0.0
 	lamp.position = at
 	add_child(lamp)
