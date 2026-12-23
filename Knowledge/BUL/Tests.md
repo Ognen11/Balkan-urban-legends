@@ -14,6 +14,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `level_fairness.gd` | Checkpoints, safe places, notes | `lady` or `baba` |
 | `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
 | `hands_one_item.gd` | One item in the hands | |
+| `held_quest_items.gd` | Every quest item in the hand | |
 | `hiding_items.gd` | [[Hiding]] | picture folder, optional |
 | `baba_roga_pot_death.gd` | Pot death, alone | |
 | `party_smoke.gd` | [[Co-op]] rooms, voice and calls | |

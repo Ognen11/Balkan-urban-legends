@@ -18,7 +18,14 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 | Sledgehammer | Dancing Lady | Breaks gramophones |
 | Patient list | Dancing Lady | Needed for the last dance |
 
+| Rakija | Dancing Lady | A bottle to carry. No goal uses it yet. |
+
 The camcorder and the [[Flip phone]] are always with you.
+
+## In the hand
+- The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.
+- Left click with the birthday card, the photo or the world map in the hand opens it full screen.
+- How each item is held (hand pose, place, size) is one table: `Models/Player/held_items.gd`. The models are in `Models/QuestItems/`.
 
 Code: `Items/adventure_inventory.gd` for the slots, `character_body_3d.gd` for using them.
 

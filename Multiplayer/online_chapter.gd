@@ -108,10 +108,13 @@ func _physics_process(delta: float) -> void:
 	if _waiting_photo:
 		_take_shared_photo()
 	var avatar: Node3D = local.caretaker
-	Party.send_game("pose", [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
+	var pose := [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
 		avatar.observed_crouch, avatar.hammer_equipped, avatar.headlamp_mode,
 		local.head.rotation.x, local.health > 0, local.flashlight.mode,
-		local.is_hiding() or is_instance_valid(local.pot_cutscene), local.is_peeking()], 1)
+		local.is_hiding() or is_instance_valid(local.pot_cutscene), local.is_peeking()]
+	if avatar.held_item != &"":
+		pose.append(avatar.held_item)
+	Party.send_game("pose", pose, 1)
 	if Party.is_leader():
 		if is_instance_valid(monster):
 			Party.send_game("world", [monster.global_transform, monster.visible, _monster_animation()], 1)
@@ -287,6 +290,7 @@ func _update_replica(sender: int, pose: Array) -> void:
 	else:
 		player.flashlight._set_mode(pose[8])
 		player.caretaker.aim_flashlight(0.0 if pose[8] == 0 else 1.0, player.head.rotation.x)
+	player.caretaker.hold_item(pose[11] if pose.size() > 11 else &"", player.head.rotation.x)
 
 
 func _remove_departed() -> void:

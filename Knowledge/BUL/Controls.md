@@ -9,7 +9,7 @@
 | Interact, enter or leave a hiding spot | E | X |
 | Flashlight: off, low, high | F | Y |
 | Camcorder | C | LB |
-| Use, throw, swing, take photo | Left mouse | RT |
+| Use, throw, swing, take photo, read a held paper | Left mouse | RT |
 | Peek while hiding, leave the camcorder | Hold right mouse | LT |
 | Hotbar | 1–5 | D-pad left/right, then RB |
 | Inventory | Tab | View |

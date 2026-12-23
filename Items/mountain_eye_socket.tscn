@@ -7,6 +7,9 @@
 [ext_resource type="Texture2D" path="res://Models/Player/Emotes/smoke_puff.png" id="Wisp"]
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/creepyswhispers.mp3" id="RitualWhispers"]
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/SaltJar.glb" id="SaltJar"]
+[ext_resource type="PackedScene" path="res://Models/QuestItems/Lighter.glb" id="Lighter"]
+[ext_resource type="PackedScene" path="res://Models/QuestItems/BirthdayCard.glb" id="BirthdayCard"]
+[ext_resource type="PackedScene" path="res://Models/QuestItems/PhotoPrint.glb" id="PhotoPrint"]
 
 [sub_resource type="StandardMaterial3D" id="WeatheredStone"]
 albedo_color = Color(0.56, 0.59, 0.65, 1)
@@ -82,43 +85,6 @@ size = Vector3(0.37, 0.34, 0.37)
 
 [sub_resource type="BoxShape3D" id="PaperReach"]
 size = Vector3(0.49, 0.34, 0.34)
-
-[sub_resource type="StandardMaterial3D" id="LighterEnamel"]
-albedo_color = Color(0.55, 0.14, 0.09, 1)
-metallic = 0.36
-roughness = 0.4
-
-[sub_resource type="StandardMaterial3D" id="LighterMetal"]
-albedo_color = Color(0.71, 0.64, 0.50, 1)
-metallic = 0.63
-roughness = 0.37
-
-[sub_resource type="StandardMaterial3D" id="CardStock"]
-albedo_color = Color(0.82, 0.69, 0.47, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="PhotoStock"]
-albedo_color = Color(0.92, 0.91, 0.87, 1)
-roughness = 0.72
-
-[sub_resource type="BoxMesh" id="LighterBody"]
-material = SubResource("LighterEnamel")
-size = Vector3(0.17, 0.057, 0.125)
-
-[sub_resource type="BoxMesh" id="LighterCap"]
-material = SubResource("LighterMetal")
-size = Vector3(0.069, 0.06, 0.123)
-
-[sub_resource type="BoxMesh" id="CardPaper"]
-material = SubResource("CardStock")
-size = Vector3(0.39, 0.012, 0.20)
-
-[sub_resource type="BoxMesh" id="PhotoPaper"]
-material = SubResource("PhotoStock")
-size = Vector3(0.40, 0.012, 0.21)
-
-[sub_resource type="QuadMesh" id="PhotoImage"]
-size = Vector2(0.372, 0.172)
 
 [node name="MountainEyeSocket" type="Area3D" groups=["interactable"]]
 collision_layer = 128
@@ -215,13 +181,10 @@ text = "LIGHTER"
 [node name="Offering" type="Node3D" parent="Offerings/Lighter"]
 visible = false
 
-[node name="Case" type="MeshInstance3D" parent="Offerings/Lighter/Offering"]
-position = Vector3(-0.034, 0.455, 0)
-mesh = SubResource("LighterBody")
-
-[node name="Cap" type="MeshInstance3D" parent="Offerings/Lighter/Offering"]
-position = Vector3(0.085, 0.455, 0)
-mesh = SubResource("LighterCap")
+[node name="Model" parent="Offerings/Lighter/Offering" instance=ExtResource("Lighter")]
+position = Vector3(0.02, 0.4525, 0.055)
+rotation = Vector3(1.570796, 2.85, 0)
+scale = Vector3(2.6, 2.6, 2.6)
 
 [node name="Salt" type="Area3D" parent="Offerings" groups=["interactable"]]
 position = Vector3(0, 0, -1.05)
@@ -282,18 +245,10 @@ text = "BIRTHDAY CARD"
 [node name="Offering" type="Node3D" parent="Offerings/Card"]
 visible = false
 
-[node name="Paper" type="MeshInstance3D" parent="Offerings/Card/Offering"]
-position = Vector3(0, 0.429, 0)
-mesh = SubResource("CardPaper")
-
-[node name="Inscription" type="Label3D" parent="Offerings/Card/Offering"]
-position = Vector3(0, 0.438, 0)
+[node name="Model" parent="Offerings/Card/Offering" instance=ExtResource("BirthdayCard")]
+position = Vector3(0, 0.434, 0)
 rotation = Vector3(-1.570796, 0, 0)
-pixel_size = 0.0014
-font_size = 25
-outline_size = 0
-modulate = Color(0.22, 0.11, 0.08, 1)
-text = "Happy birthday Lilith!"
+scale = Vector3(1.55, 1.55, 1.55)
 
 [node name="Photo" type="Area3D" parent="Offerings" groups=["interactable"]]
 position = Vector3(0, 0, 1.05)
@@ -322,15 +277,10 @@ text = "PHOTO"
 [node name="Offering" type="Node3D" parent="Offerings/Photo"]
 visible = false
 
-[node name="Paper" type="MeshInstance3D" parent="Offerings/Photo/Offering"]
+[node name="Model" parent="Offerings/Photo/Offering" instance=ExtResource("PhotoPrint")]
 position = Vector3(0, 0.429, 0)
-mesh = SubResource("PhotoPaper")
-
-[node name="Image" type="MeshInstance3D" parent="Offerings/Photo/Offering"]
-position = Vector3(0, 0.437, 0)
 rotation = Vector3(-1.570796, 0, 0)
-mesh = SubResource("PhotoImage")
-cast_shadow = 0
+scale = Vector3(2.35, 2.35, 2.35)
 
 [node name="CarvedLip" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.54, 0)

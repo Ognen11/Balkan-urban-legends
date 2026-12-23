@@ -16,6 +16,8 @@ Up to four players join with a six-digit code.
 - Dead players watch the others. When everyone is dead, the chapter starts over. Co-op has no mid-chapter retry, by Ogi's decision.
 - A hosted relay must run the same version of the game as the players.
 
+- A player's position packet has 11 values, and a 12th, the held item, only while something is held. A hosted relay from before 2026-12-23 drops those packets, so update it.
+
 ## Playing with friends
 - Over Tailscale or the same Wi-Fi: `scripts/Start-FriendsPlaytest.ps1`
 - On a cloud server: `scripts/Build-CloudRelay.ps1`, `Install-CloudRelay.sh`, then `Package-HostedPlaytest.ps1`

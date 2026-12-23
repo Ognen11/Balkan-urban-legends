@@ -339,7 +339,7 @@ def build_patient_list():
     kit.soft = True
     for k, (dx, dz, turn, kind) in enumerate(((0.004, 0.007, 0.022, "blank"), (-0.003, 0.004, -0.012, "blank"), (0.0, 0.0, 0.003, "sheet"))):
         pw, ph = 0.260 * s, 0.329 * s
-        up = 0.0048 * s + k * 0.0007 * s
+        up = 0.0050 * s + k * 0.0015 * s
 
         def lift(x, y, k=k):
             corner = max(0.0, (x / pw + 0.5) * 0.9 + (0.5 - y / ph) * 0.9 - 1.10)
@@ -354,13 +354,14 @@ def build_patient_list():
     kit.soft, kit.texel = False, 1.0
     # spring clip: base plate, rolled lever, rivets
     cz = -0.156 * s
+    lift_clip = 0.0016 * s
     prism(kit, part, [(-0.058 * s, -0.016 * s), (0.058 * s, -0.016 * s), (0.058 * s, 0.013 * s), (0.030 * s, 0.018 * s), (-0.030 * s, 0.018 * s), (-0.058 * s, 0.013 * s)], 0.0016 * s,
-          Matrix.Translation((0, 0.0084 * s, cz)) @ lie, "steel", bevel=0.0005 * s)
+          Matrix.Translation((0, 0.0084 * s + lift_clip, cz)) @ lie, "steel", bevel=0.0005 * s)
     roll = [(-0.0145, 0.0100), (-0.0135, 0.0150), (-0.0090, 0.0190), (-0.0030, 0.0195), (0.0025, 0.0165), (0.0060, 0.0125), (0.0110, 0.0098), (0.0165, 0.0100)]
     sh = Sheet()
     for side in (0,):
         xs = [-0.050, -0.046, -0.02, 0.0, 0.02, 0.046, 0.050]
-        rows = [[sh.v((x * s, y * s, cz - z * s)) for x in xs] for z, y in roll]
+        rows = [[sh.v((x * s, y * s + lift_clip, cz - z * s)) for x in xs] for z, y in roll]
         uvs = [[(x * s, i * 0.006 * s) for x in xs] for i in range(len(roll))]
         sh.grid(rows, uvs, "steel", flip=False)
     sh.bm.normal_update()
@@ -370,9 +371,9 @@ def build_patient_list():
     sh.lining(0.0012 * s)
     sh.commit(kit, part)
     for x in (-0.036, 0.036):
-        dome(kit, part, (x * s, 0.0092 * s, cz - 0.0050 * s + 0.018 * s), (0, 1, 0), 0.0035 * s, 0.0018 * s, "brass", 14)
+        dome(kit, part, (x * s, 0.0092 * s + lift_clip, cz - 0.0050 * s + 0.018 * s), (0, 1, 0), 0.0035 * s, 0.0018 * s, "brass", 14)
     # red pencil pushed under the clip along the right edge
-    at, along = Vector((0.119, 0.0118, -0.150)) * s, Vector((0.012, -0.0010, 1.0)).normalized()
+    at, along = Vector((0.119, 0.0136, -0.150)) * s, Vector((0.012, -0.0010, 1.0)).normalized()
     across = along.cross(Y).normalized()
     up = across.cross(along)
     turnm = Matrix((across, along, up)).transposed().to_4x4()

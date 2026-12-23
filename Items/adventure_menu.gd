@@ -13,8 +13,11 @@ const ICONS := {
 	&"salt_jar": preload("res://Items/salt_jar_icon.svg"),
 	&"lighter": preload("res://Items/lighter_icon.svg"),
 	&"cake_note": preload("res://Items/cake_note_icon.svg"),
+	&"patient_list": preload("res://Items/patient_list_icon.png"),
+	&"rakija": preload("res://Items/rakija_icon.png"),
 	&"drekavac_blood": preload("res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_icon.png"),
 }
+const HeldItems := preload("res://Models/Player/held_items.gd")
 const PARCHMENT := preload("res://Items/parchment.gdshader")
 const GOTHIC := preload("res://UI/Fonts/UnifrakturMaguntia-Book.ttf")
 const NEWSREADER := preload("res://UI/Fonts/Newsreader.ttf")
@@ -451,7 +454,7 @@ func refresh() -> void:
 		used += int(not entry.is_empty())
 	count_label.text = "%d / %d slots" % [used, AdventureInventory.SLOT_COUNT]
 	var item := AdventureInventory.item_at(selected)
-	use_button.disabled = item in [&"", &"salt_jar", &"lighter"]
+	use_button.disabled = item == &""
 	match item:
 		&"blinding_despair", &"sledgehammer", &"drekavac_cross":
 			use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
@@ -460,10 +463,12 @@ func refresh() -> void:
 		&"drekavac_world_map":
 			use_button.text = "Open map"
 			use_button.disabled = not can_open_world_map()
-		&"baba_roga_eye", &"house_key", AdventureInventory.PHOTO_QUEST, &"drekavac_blood":
+		AdventureInventory.PHOTO_QUEST:
 			use_button.text = "Inspect"
 		_:
 			use_button.text = "Use"
+			if HeldItems.can_hold(item):
+				use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
 	if pad_moving_slot >= 0:
 		detail_label.text = "Moving %s  ·  Pick a slot and press Y. B cancels." % AdventureInventory.slots[pad_moving_slot].get("name", "item")
 	elif item == &"" and Controller.using_gamepad:
@@ -629,9 +634,12 @@ func _use() -> void:
 		# Close the overlay so the existing first-person smoking animation is visible.
 		close()
 		owner.get_node("Head/Camera3D/Emotes").smoke_from_slot(selected)
+	elif HeldItems.can_read(AdventureInventory.item_at(selected)):
+		owner.read_document(AdventureInventory.item_at(selected))
 	else:
 		owner.use_inventory_slot(selected)
-		if AdventureInventory.item_at(selected) in [&"blinding_despair", &"baba_roga_eye", &"sledgehammer", &"drekavac_cross"]:
+		var item := AdventureInventory.item_at(selected)
+		if item in [&"blinding_despair", &"sledgehammer", &"drekavac_cross"] or HeldItems.can_hold(item):
 			close()
 	owner._refresh_inventory()
 

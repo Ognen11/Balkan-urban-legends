@@ -12,6 +12,7 @@ Models are built or animated by Python scripts in Blender 5.3 and exported as `.
 
 ## Props
 - Baba Roga's yard, chest and photo crate: `Models/BabaRoga/Props/`
+- Quest items you can hold (lighter, key, card, photo, map, clipboard, rakija): `Models/QuestItems/`, built by `build_quest_items.py` in `Models/BabaRoga/Props/BlenderSource/scripts/`
 - City cars, bins, benches and lamps: `Models/CityProps/`
 - [[Flip phone]]: `Models/Phone/flip_phone.glb`
 

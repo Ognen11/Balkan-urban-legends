@@ -55,6 +55,12 @@ const PICKUP_DISTANCE := 2.5
 const HIDING_LIGHT_PULL := 0.45
 const HEADLAMP_BEAM_POSITION := Vector3(0, 0.12, -0.11)
 ## Hotbar items that need more room than a hiding spot has.
+const HeldItems := preload("res://Models/Player/held_items.gd")
+const HELD_ITEM_HINTS := {
+	&"house_key": "Use this at Baba Roga's front door.",
+	&"baba_roga_eye": "A trophy from defeating Baba Roga.",
+	&"drekavac_blood": "Blood of a Dead Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh.",
+}
 const TOO_BIG_TO_HIDE_WITH: Array[StringName] = [&"sledgehammer", &"blinding_despair", DREKAVAC_CROSS]
 
 @onready var flashlight: SpotLight3D = get_node(^"Head/Beam" if uses_headlamp else ^"Caretaker/FlashlightMount/Flashlight/Beam")
@@ -402,6 +408,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_pose_cross_hand(delta)
+	if caretaker.held_item != &"" and not online_replica:
+		caretaker.hold_item(caretaker.held_item, head.rotation.x)
 	var turn := Controller.look_turn(delta)
 	if turn != Vector2.ZERO:
 		_apply_look(turn, Controller.invert_look_y)
@@ -1126,6 +1134,13 @@ func _update_equipped_model() -> void:
 		_create_held_cross()
 	if held_cross:
 		held_cross.visible = show_cross
+	_pose_held_item(can_show_equipment)
+
+
+## Quest items are held in the Caretaker's own hand (see held_items.gd).
+func _pose_held_item(can_show: bool) -> void:
+	var item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
+	caretaker.hold_item(item if can_show and HeldItems.can_hold(item) else &"", head.rotation.x)
 
 
 func _create_held_cross() -> void:
@@ -1525,6 +1540,9 @@ func _input(event: InputEvent) -> void:
 			_swing_sledgehammer()
 			get_viewport().set_input_as_handled()
 			return
+		if event.pressed and use_held_item():
+			get_viewport().set_input_as_handled()
+			return
 		if AdventureInventory.item_at(AdventureInventory.equipped_slot) == &"blinding_despair":
 			if show_potion_arc and event.pressed:
 				potion_held = true
@@ -1691,6 +1709,26 @@ func _toggle_equipped(slot: int) -> bool:
 	return true
 
 
+## Left click with a paper in the hand opens it full screen. False when there is nothing to open.
+func use_held_item() -> bool:
+	if not HeldItems.can_read(caretaker.held_item):
+		return false
+	read_document(caretaker.held_item)
+	return true
+
+
+func read_document(item: StringName) -> void:
+	set_camcorder_active(false)
+	match item:
+		&"cake_note":
+			inventory_menu.open_cake_note()
+		&"drekavac_world_map":
+			inventory_menu.open_world_map()
+		AdventureInventory.PHOTO_QUEST:
+			inventory_menu.open_photo()
+	_update_equipped_model()
+
+
 func use_inventory_slot(slot: int) -> void:
 	if is_hiding() and AdventureInventory.item_at(slot) in TOO_BIG_TO_HIDE_WITH:
 		show_interaction_message("There is no room to use that in here.")
@@ -1711,22 +1749,14 @@ func use_inventory_slot(slot: int) -> void:
 		DREKAVAC_CROSS:
 			if _toggle_equipped(slot):
 				show_interaction_message("Aim the cross at Drekavac to hold it back.")
-		&"cake_note":
-			set_camcorder_active(false)
-			inventory_menu.open_cake_note()
-			_update_equipped_model()
-		&"drekavac_world_map":
-			set_camcorder_active(false)
-			inventory_menu.open_world_map()
-			_update_equipped_model()
-		AdventureInventory.PHOTO_QUEST:
-			set_camcorder_active(false)
-			inventory_menu.open_photo()
-			_update_equipped_model()
-		&"house_key":
-			show_interaction_message("Use this at Baba Roga's front door.")
-		&"baba_roga_eye":
-			show_interaction_message("A trophy from defeating Baba Roga.")
-		&"drekavac_blood":
-			show_interaction_message("Blood of a Dead Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh.")
+		var item when HeldItems.can_read(item):
+			if is_hiding():
+				read_document(item)
+			elif _toggle_equipped(slot):
+				show_interaction_message("%s to look at it closely." % Controller.pick("Left-click", "RT"))
+		var item when HeldItems.can_hold(item):
+			if is_hiding():
+				show_interaction_message("There is no room to take that out in here.")
+			elif _toggle_equipped(slot):
+				show_interaction_message(HELD_ITEM_HINTS.get(item, ""))
 	_refresh_inventory()

@@ -217,6 +217,16 @@ func _check_city_gear() -> void:
 		if not await _report_position(guests[index], online, spawn):
 			_check(false, "city guest reports a position")
 			return
+	# What a guest holds is seen in their hand, and only while they hold it.
+	var holder: CharacterBody3D = online.replicas[guests[0].get_unique_id()]
+	var stand: Transform3D = holder.global_transform
+	for item: StringName in [&"rakija", &""]:
+		var said: Array = [stand, 0.0, false, false, false, -1, 0.0, true, 0, false, false]
+		if item != &"":
+			said.append(item)
+		Relay.send(guests[0], 1, ["pose", party.epoch, said], 1)
+		await _wait(func(): return holder.caretaker.held_item == item)
+		_check(holder.caretaker.held_item == item, "a guest's hand shows '%s'" % item)
 	for item: StringName in [&"headlamp", &"sledgehammer"]:
 		var pickups := get_nodes_in_group(&"pickup").filter(func(pickup: Area3D): return pickup.item_id == item)
 		_check(pickups.size() == 4, "four players spawn four %s pickups" % item)

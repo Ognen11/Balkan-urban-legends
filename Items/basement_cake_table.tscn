@@ -2,18 +2,10 @@
 
 [ext_resource type="Script" path="res://Items/pickup.gd" id="Pickup"]
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/CakeTable.glb" id="Model"]
-[ext_resource type="FontFile" path="res://UI/Fonts/UnifrakturMaguntia-Book.ttf" id="Gothic"]
+[ext_resource type="PackedScene" path="res://Models/QuestItems/BirthdayCard.glb" id="BirthdayCard"]
 
 [sub_resource type="BoxShape3D" id="TableCollision"]
 size = Vector3(1.35, 0.78, 0.75)
-
-[sub_resource type="StandardMaterial3D" id="PaperMaterial"]
-albedo_color = Color(0.82, 0.69, 0.47, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="Paper"]
-material = SubResource("PaperMaterial")
-size = Vector3(0.25, 0.12, 0.005)
 
 [sub_resource type="BoxShape3D" id="NoteReach"]
 size = Vector3(0.32, 0.16, 0.06)
@@ -39,17 +31,7 @@ script = ExtResource("Pickup")
 item_id = &"cake_note"
 display_name = "Birthday Card"
 
-[node name="Paper" type="MeshInstance3D" parent="Cake/CakeNote"]
-mesh = SubResource("Paper")
-
-[node name="Inscription" type="Label3D" parent="Cake/CakeNote"]
-position = Vector3(0, 0, 0.003)
-pixel_size = 0.001
-modulate = Color(0.19, 0.08, 0.05, 1)
-outline_size = 0
-font = ExtResource("Gothic")
-font_size = 20
-text = "Happy birthday Lilith!"
+[node name="Model" parent="Cake/CakeNote" instance=ExtResource("BirthdayCard")]
 
 [node name="Reach" type="CollisionShape3D" parent="Cake/CakeNote"]
 shape = SubResource("NoteReach")

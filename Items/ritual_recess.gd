@@ -2,6 +2,8 @@ extends Area3D
 
 signal placed
 
+const HeldItems := preload("res://Models/Player/held_items.gd")
+
 @export var item_id: StringName
 @export var item_label: String
 
@@ -52,21 +54,13 @@ func restore(photo: Texture2D = null) -> void:
 
 
 func placed_photo() -> Texture2D:
-	var print_mesh := get_node_or_null(^"Offering/Image") as MeshInstance3D
-	var material := print_mesh.material_override as StandardMaterial3D if print_mesh else null
+	var paper := offering.find_child("Image", true, false) as MeshInstance3D
+	var material := paper.material_override as StandardMaterial3D if paper else null
 	return material.albedo_texture if material else null
 
 
 func _show_photo(photo: Texture2D) -> void:
-	var print_mesh: MeshInstance3D = $Offering/Image
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_texture = photo
-	print_mesh.material_override = material
-	var print_size := (print_mesh.mesh as QuadMesh).size
-	var photo_size := photo.get_size()
-	var fit := minf(print_size.x / photo_size.x, print_size.y / photo_size.y)
-	print_mesh.scale = Vector3(photo_size.x * fit / print_size.x, photo_size.y * fit / print_size.y, 1.0)
+	HeldItems.show_picture(offering.find_child("Image", true, false), photo, 0.8)
 
 
 func party_state() -> Array:

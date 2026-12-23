@@ -108,17 +108,9 @@ func _receive(sender: int, data: Array) -> void:
 	var payload: Variant = data[2]
 	match command:
 		"pose":
-			if not payload is Array or payload.size() != 11 or not payload[0] is Transform3D:
+			if not is_pose(payload):
 				return
 			var pose: Transform3D = payload[0]
-			if not pose.is_finite() or pose.origin.length_squared() > 100000000.0 or not payload[1] is float:
-				return
-			if not payload[2] is bool or not payload[3] is bool or not payload[4] is bool or not payload[5] is int or not payload[6] is float or not payload[7] is bool:
-				return
-			if not is_finite(payload[1]) or not is_finite(payload[6]) or payload[5] not in range(-1, 3):
-				return
-			if not payload[8] is int or payload[8] not in [0, 1, 2] or not payload[9] is bool or not payload[10] is bool:
-				return
 			room.positions[sender] = pose.origin if payload[7] else Vector3.INF
 			if not payload[7]:
 				_end_call(room, sender, true)
@@ -260,3 +252,21 @@ static func send(target: ENetMultiplayerPeer, recipient: int, data: Array, chann
 	target.transfer_channel = channel
 	target.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if channel == 0 else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
 	target.put_packet(bytes)
+
+
+## Checks what a player says about where they stand and what they hold. The held item came last,
+## so games without it still send eleven values. Whether the item exists is for the receiving
+## game to say, because the public relay is built from this file alone (Build-CloudRelay.ps1).
+static func is_pose(payload: Variant) -> bool:
+	if not payload is Array or payload.size() not in [11, 12] or not payload[0] is Transform3D:
+		return false
+	var pose: Transform3D = payload[0]
+	if not pose.is_finite() or pose.origin.length_squared() > 100000000.0 or not payload[1] is float:
+		return false
+	if not payload[2] is bool or not payload[3] is bool or not payload[4] is bool or not payload[5] is int or not payload[6] is float or not payload[7] is bool:
+		return false
+	if not is_finite(payload[1]) or not is_finite(payload[6]) or payload[5] not in range(-1, 3):
+		return false
+	if not payload[8] is int or payload[8] not in [0, 1, 2] or not payload[9] is bool or not payload[10] is bool:
+		return false
+	return payload.size() == 11 or (payload[11] is StringName and payload[11].length() <= 32)
