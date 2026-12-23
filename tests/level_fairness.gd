@@ -214,7 +214,7 @@ func _test_baba() -> void:
 	witch.set_physics_process(false)
 
 	# Every new hiding place can be entered and left.
-	for label: String in ["TrailCrate1", "ParlorCabinet"]:
+	for label: String in ["CampCrate", "ParlorCabinet"]:
 		var spot := quest.get_node(label)
 		await _place(player, spot.exit_point.global_position + Vector3.UP * 1.05)
 		spot.interact(player)
@@ -227,7 +227,7 @@ func _test_baba() -> void:
 	var map: RID = witch.navigation.get_navigation_map()
 	for marker in witch.patrol_markers:
 		var on_map := NavigationServer3D.map_get_closest_point(map, marker.global_position)
-		for label: String in ["TrailCrate1"]:
+		for label: String in ["CampCrate"]:
 			_check(on_map.distance_to(quest.get_node(label).global_position) > 2.0, "%s stays clear of %s" % [label, marker.name])
 
 	# Speeds: a sprint always wins, at any sanity.
@@ -250,17 +250,17 @@ func _test_baba() -> void:
 	audio.staff_taps.stop()
 	audio._update_staff_taps(0.1)
 	_check(not audio.staff_taps.playing, "her staff is silent while she creeps")
-	# On patrol she walks the trail past a player hidden in a crate, knocking as she goes.
-	var crate := quest.get_node("TrailCrate1")
+	# On patrol she walks past a player hidden in the campsite crate, knocking as she goes.
+	var crate := quest.get_node("CampCrate")
 	await _place(player, crate.exit_point.global_position + Vector3.UP * 1.05)
 	crate.interact(player)
 	witch.velocity = Vector3.ZERO
-	witch.global_position = NavigationServer3D.map_get_closest_point(map, Vector3(-38, 0, -29))
+	witch.global_position = NavigationServer3D.map_get_closest_point(map, Vector3(-35, 0, 9))
 	witch.reset_physics_interpolation()
 	witch.roam_stage = 2
 	witch.leaving_cauldron = false
 	witch.cauldron_time = 60.0
-	witch.patrol_marker_index = 2
+	witch.patrol_marker_index = 4
 	witch._start_patrol()
 	witch.patrol_left = 60.0
 	witch.set_physics_process(true)

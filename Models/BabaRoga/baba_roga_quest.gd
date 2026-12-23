@@ -1,6 +1,6 @@
 extends Node3D
 ## Keeps the Baba Roga chapter readable and fair: the objective on screen, checkpoints, and cover in
-## the two places that had none (the ground floor and the long trail to the campsite).
+## the two places that had none (the ground floor and the campsite).
 
 const ChapterCheckpoint = preload("res://Items/chapter_checkpoint.gd")
 const Crate := preload("res://Models/Hiding/photo_crate.tscn")
@@ -13,9 +13,8 @@ const ANCHORS := [
 	[Vector3(-38.0, 0.0, -29.0), 0.0],
 	[Vector3(-106.5, 0.0, -17.6), 0.45],
 ]
-const TRAIL_CRATES := [
-	[Vector3(-41.2, 0.0, -20.5), 1.2],
-]
+## Beside the fire, its lid opening toward it.
+const CAMP_CRATE := Vector3(-33.3, 0.0, 27.4)
 ## In the house's own space, against the front wall of the parlor.
 const PARLOR_CABINET := Vector3(7.75, 0.75, 7.18)
 const HINTS := {
@@ -64,12 +63,11 @@ func _on_terrain(point: Vector3) -> Vector3:
 
 
 func _add_cover() -> void:
-	for index in TRAIL_CRATES.size():
-		var crate := Crate.instantiate() as Node3D
-		crate.name = "TrailCrate%d" % (index + 1)
-		add_child(crate)
-		crate.global_position = _on_terrain(TRAIL_CRATES[index][0]) - Vector3.UP * 0.04
-		crate.rotation.y = TRAIL_CRATES[index][1]
+	var crate := Crate.instantiate() as Node3D
+	crate.name = "CampCrate"
+	add_child(crate)
+	crate.global_position = _on_terrain(CAMP_CRATE) - Vector3.UP * 0.04
+	crate.rotation.y = PI
 	var cabinet := Cabinet.instantiate() as Node3D
 	cabinet.name = "ParlorCabinet"
 	add_child(cabinet)

@@ -14,6 +14,8 @@ A forest at night, with her house, a campsite and a western mountain. The monste
 
 The house is locked. Hold E at the well to raise the key.
 
+The campsite has a crate to hide in. The trail from the summit to the house has none, by Ogi's decision.
+
 ## Where it lives
 - Goals and checkpoints: `Models/BabaRoga/baba_roga_quest.gd`
 - Yard and fog: `Models/BabaRoga/baba_roga_exterior.gd`
