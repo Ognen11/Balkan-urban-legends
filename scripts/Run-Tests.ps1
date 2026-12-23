@@ -28,6 +28,7 @@ $tests = @(
     @('phone_call_monsters', 'baba', '--fixed-fps 60'), @('phone_call_monsters', 'lady', '--fixed-fps 60'),
     @('phone_call_monsters', 'drekavac', '--fixed-fps 60'),
     @('party_smoke'), @('party_tasks'), @('party_last_dance'),
+    @('party_hiding', 'baba'), @('party_hiding', 'lady'),
     @('party_monsters', 'relay'), @('party_monsters', 'drekavac'), @('party_monsters', 'lady'),
     @('party_two_games', 'pair'), @('party_pot_death', 'pair')
 )

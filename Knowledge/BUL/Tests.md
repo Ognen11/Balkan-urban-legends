@@ -25,6 +25,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `party_smoke.gd` | [[Co-op]] rooms, voice and calls | |
 | `party_tasks.gd` | Shared goals | |
 | `party_last_dance.gd` | Co-op ending | |
+| `party_hiding.gd` | How many players fit in each [[Hiding]] spot | `baba` or `lady` |
 | `party_monsters.gd` | Monsters against a guest, a guest's cross, whistle and bag, and the relay's limits | `relay`, `drekavac` or `lady` |
 | `party_two_games.gd`, `party_pot_death.gd` | Two real games talking | `host` or `guest`, folder, port |
 | `phone_call_monsters.gd` | Monsters going to a caller | `baba`, `lady` or `drekavac` |

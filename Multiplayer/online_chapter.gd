@@ -238,6 +238,11 @@ func _apply_progress(sender: int, data: Array) -> void:
 			var node := scene.get_node_or_null(NodePath(data[1])) if data.size() == 2 and data[1] is String else null
 			if node and node.has_method(&"apply_party_use"):
 				node.apply_party_use()
+		"hide":
+			if data.size() == 3 and data[1] is String and data[2] is int and Party.members.has(sender):
+				var spot := scene.get_node_or_null(NodePath(data[1]))
+				if spot and spot.is_in_group(&"hiding_spot"):
+					spot.seat_friend(sender, data[2])
 		"whistle":
 			if Party.is_leader() and Party.chapter == 1 and is_instance_valid(monster) and replicas.has(sender):
 				monster._hear_whistle(replicas[sender].head.global_position, local.WHISTLE_RADIUS)
@@ -299,6 +304,8 @@ func _update_replica(sender: int, pose: Array) -> void:
 		scene.add_child(player)
 		replicas[sender] = player
 		player.reset_physics_interpolation()
+		if is_instance_valid(local.hiding_spot):
+			local.hiding_spot.tell_friends(local)  # they were still loading when this player got in
 		if Party.is_leader():
 			_door_states.clear()
 			_quest_states.clear()
@@ -328,6 +335,8 @@ func _update_replica(sender: int, pose: Array) -> void:
 
 
 func _remove_departed() -> void:
+	if is_inside_tree():  # not when this player is the one leaving
+		get_tree().call_group(&"hiding_spot", &"forget_departed")
 	for member: int in replicas.keys():
 		if not Party.members.has(member):
 			var player: CharacterBody3D = replicas[member]
