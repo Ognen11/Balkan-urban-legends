@@ -7,6 +7,8 @@ extends StaticBody3D
 @export var peek_distance := 0.44
 @export var peek_rise := 0.08
 @export var allows_photography := true
+## The Dancing Lady comes for players in a car trunk, but not in a vehicle with this on.
+@export var hides_from_dancing_lady := false
 
 @onready var seats: Node3D = $Seats
 @onready var exit_point: Marker3D = $Exit

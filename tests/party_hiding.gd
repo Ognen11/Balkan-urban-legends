@@ -58,7 +58,9 @@ func run() -> void:
 	for path: String in spots:
 		await _test_limit(path, spots[path])
 	if lady:
-		await _test_leaving_every_seat(current_scene.get_node("ParkedVehicles/CurbTruck2"))
+		var truck: Node3D = current_scene.get_node("ParkedVehicles/CurbTruck2")
+		await _test_leaving_every_seat(truck)
+		await _test_friend_is_safe(truck)
 	else:
 		await _test_same_moment()
 		await _test_news()
@@ -198,6 +200,22 @@ func _test_leaving_every_seat(truck: Node3D) -> void:
 		await _wait(func(): return false, 200)
 		truck.leave(player)
 		_check(not player.is_hiding(), "truck: place %d can be left" % (index + 1))
+
+
+## The Dancing Lady stops chasing a friend in any of the truck's places.
+func _test_friend_is_safe(truck: Node3D) -> void:
+	var lady: Node3D = online.monster
+	var id := guests[0].get_unique_id()
+	for seat: Node3D in truck.seats.get_children():
+		Relay.send(guests[0], 1, ["pose", party.epoch, [seat.global_transform, 0.0, false, false, false, -1, 0.0, true, 0, true, false]])
+		await _wait(func(): return online.replicas.has(id) and online.replicas[id].global_position.distance_to(seat.global_position) < 0.05)
+		lady.scripted = false
+		lady._hunt(online.replicas[id])
+		lady.global_position = truck.exit_point.to_global(Vector3(0, 0, -10))
+		lady._cooldown_left = 0.0
+		lady._state = lady.State.CHASING
+		lady._update_city_encounter(0.016)
+		_check(lady._player.is_hiding() and lady._state == lady.State.PATROL, "truck: she stops chasing a friend in place %d" % (seat.get_index() + 1))
 
 
 func _stand_at(spot: Node3D) -> void:

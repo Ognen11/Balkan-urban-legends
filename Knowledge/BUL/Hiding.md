@@ -24,7 +24,7 @@ Decided by Ogi on 2026-12-23, except the trashcan, which already had one place.
 ## Is it safe?
 - [[Baba Roga]] can spot you while you peek at close range.
 - [[Drekavac]] cannot see you.
-- The [[Dancing Lady]] gives up, except when you hide in a car.
+- The [[Dancing Lady]] gives up, except when you hide in a car trunk. In a truck you are hidden from her (Ogi, 2026-12-23).
 
 Light inside a spot does not give you away. This was a default choice that Ogi has not confirmed.
 

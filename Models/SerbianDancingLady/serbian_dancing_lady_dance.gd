@@ -231,7 +231,7 @@ func _update_city_encounter(delta: float) -> void:
 		return
 	if _player.is_hiding():
 		var spot := _hiding_spot()
-		if spot and spot.is_in_group("city_vehicle"):
+		if spot and spot.is_in_group("city_vehicle") and not spot.hides_from_dancing_lady:
 			if _state == State.CHASING:
 				_pursue(delta, spot.exit_point.global_position, true)
 			elif _state == State.DANCING and _in_view(global_position):
