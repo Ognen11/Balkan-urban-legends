@@ -64,6 +64,19 @@ func _test_lady() -> void:
 		car.leave(player)
 		await _ticks(5)
 		_check(hid and not player.is_hiding() and player.is_on_floor(), "the player can hide in %s and get out" % entry[0])
+	# She runs up to a car trunk, but someone inside a truck is hidden from her.
+	for entry: Array in [["Truck3", false], ["CurbTruck2", false], ["CurbSedan3", true], ["CurbHatchback4", true]]:
+		var car: StaticBody3D = city.get_node("ParkedVehicles").get_node(entry[0])
+		await _place(player, car.exit_point.global_position + Vector3.UP * 1.05)
+		car.interact(player)
+		lady.global_position = car.exit_point.to_global(Vector3(0, 0, -10))
+		lady._cooldown_left = 0.0
+		lady._state = lady.State.CHASING
+		lady._update_city_encounter(0.016)
+		_check(player.is_hiding() and (lady._state == lady.State.CHASING) == entry[1], "she %s someone in %s" % ["comes for" if entry[1] else "stops chasing", entry[0]])
+		lady._resume_patrol()
+		car.leave(player)
+		await _ticks(5)
 	await _place(player, Vector3(-26.3, 1.12, 48.6))
 	player.change_mental_health(40.0 - player.mental_health)
 	await _ticks(120)

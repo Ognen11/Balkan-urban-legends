@@ -2,7 +2,7 @@ extends Node3D
 
 @export var hoist_seconds := 2.8
 @onready var key = $HouseKey
-@onready var rope: MeshInstance3D = $Rope
+@onready var rope: Node3D = $Rope
 @onready var anchor: Marker3D = $RopeAnchor
 @onready var top: Marker3D = $KeyPickupPoint
 @onready var bottom: Vector3 = key.position
