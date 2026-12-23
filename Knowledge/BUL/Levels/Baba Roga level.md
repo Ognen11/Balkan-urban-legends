@@ -1,0 +1,23 @@
+# Baba Roga level
+
+A forest at night, with her house, a campsite and a western mountain. The monster is [[Baba Roga]].
+
+## Goals, in order
+1. **Open the chest** on the summit for the flashlight.
+2. **Find four offerings:**
+   - lighter: the campsite crate
+   - jar of salt: the basement
+   - birthday card: the cake upstairs
+   - photo of Baba Roga: take it while she stirs her pot
+3. **Place the offerings** in the recesses at the ritual hollow on the western mountain.
+4. **Enter the ritual hollow.** This plays the last look scene from [[Cutscenes]] and opens the [[Drekavac level]].
+
+The house is locked. Hold E at the well to raise the key.
+
+## Where it lives
+- Goals and checkpoints: `Models/BabaRoga/baba_roga_quest.gd`
+- Yard and fog: `Models/BabaRoga/baba_roga_exterior.gd`
+- Inside the house: `Models/BabaRoga/house_dread.gd`
+- Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`
+
+Related: [[Items]], [[Hiding]]

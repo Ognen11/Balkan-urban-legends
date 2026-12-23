@@ -1,0 +1,31 @@
+# Blender models
+
+Models are built or animated by Python scripts in Blender 5.3 and exported as `.glb`.
+
+## Monsters
+| Monster | File the game uses |
+| --- | --- |
+| [[Baba Roga]] | `Models/BabaRoga/BabaRoga_RefMatch.glb`, `baba_roga_walks.glb` |
+| [[Drekavac]] | `Models/Drekavac/drekavac.glb` |
+| [[Karakundzula]] | `Models/Karakundzula/Karakundzula.glb` |
+| [[Dancing Lady]] | `Models/SerbianDancingLady/serbian_dancing_lady_animated.glb` |
+
+## Props
+- Baba Roga's yard, chest and photo crate: `Models/BabaRoga/Props/`
+- City cars, bins, benches and lamps: `Models/CityProps/`
+- [[Flip phone]]: `Models/Phone/flip_phone.glb`
+
+The build scripts are in the `BlenderSource` folder beside each set of models.
+
+## Shared scripts in `tools/blender/`
+- `walk_cycles.py`: the monsters' walks
+- `pot_cutscene.py`, `last_look_cutscene.py`, `roof_throw_cutscene.py`: the [[Cutscenes]]
+- `glb_replace_anims.py`: swaps the animations in a finished `.glb`
+- `rig_only.py`: copies a rig out of a heavy file so scripts run faster
+
+## Watch out
+- A rig saved in rest position exports every clip frozen.
+- Keep Baba Roga's bone and material names. Her code looks them up by name.
+- Many `BlenderSource` folders are not in Git, so they exist only on Ogi's laptop.
+
+Related: [[Tests]], [[What is left]]
