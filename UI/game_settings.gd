@@ -952,7 +952,7 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	player.set_meta(&"camera_shake", bool(settings.camera_shake))
 	get_tree().call_group(&"detail_distance_listener", &"set_detail_scale",
 		DETAIL_DISTANCE_SCALES[clampi(int(settings.detail_distance), 0, 2)])
-	player.get_node("HealthHUD").visible = settings.hud
+	player.get_node("HealthHUD").visible = settings.hud and not player.held_phone.presenting
 	player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	fps_label.visible = settings.show_fps
 	var volume_buses := {"master_volume":"Master", "music_volume":"Music", "effects_volume":"SFX",

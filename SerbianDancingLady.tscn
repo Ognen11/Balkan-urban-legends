@@ -38,7 +38,6 @@
 [ext_resource type="PackedScene" path="res://CityAssets/StreetPilot/residential_street.tscn" id="StreetPilot"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/truck.tscn" id="Truck"]
 [ext_resource type="PackedScene" uid="uid://64g8rjmjufjt" path="res://Models/Buildings/ApartmentProps/television_01.glb" id="TV"]
-[ext_resource type="PackedScene" path="res://CityAssets/Props/electrical_warning_box.tscn" id="WarningBox"]
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/ChurchLot.tscn" id="Town_ChurchLot"]
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/DanceSquareLot.tscn" id="Town_DanceSquareLot"]
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/MarketLot.tscn" id="Town_MarketLot"]
@@ -292,9 +291,6 @@ patrol_waypoints = PackedVector3Array(-62.5, 0, 34, -62.5, 0, 0, -62.5, 0, -64.5
 [node name="CharacterBody3D2" parent="." unique_id=1147698803 instance=ExtResource("2_o6ney")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.817833, 0.98440164, 99.62239)
 uses_headlamp = true
-
-[node name="ElectricalWarningBox" parent="." unique_id=1012522370 instance=ExtResource("WarningBox")]
-transform = Transform3D(0.95233357, 0, -0.30505863, 0, 1, 0, 0.30505863, 0, 0.95233357, -57.467293, 0, 89.69481)
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=714384211]
 data_directory = "res://SerbianDancingLadyTerrainData"

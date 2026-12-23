@@ -1212,7 +1212,7 @@ func is_gameplay_input_available() -> bool:
 ## True while the player can use the flashlight, phone and other small items. Unlike
 ## is_gameplay_input_available, this also holds inside a hiding spot.
 func can_use_items() -> bool:
-	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not inventory_menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not inventory_menu.is_open() and not held_phone.presenting and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func is_hiding() -> bool:
@@ -1521,6 +1521,8 @@ func _input(event: InputEvent) -> void:
 			_handle_struggle(event)
 		get_viewport().set_input_as_handled()
 		return
+	if held_phone.presenting:
+		return  # only the menu's keys work until the cutscene is over
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action_pressed(&"world_map") and inventory_menu.can_open_world_map():
 			if inventory_menu.is_open() and inventory_menu.world_map_panel.visible:

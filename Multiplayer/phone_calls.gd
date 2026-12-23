@@ -66,6 +66,9 @@ func hang_up() -> void:
 func receive(sender: int, action: String) -> void:
 	match action:
 		"ring":
+			if _phone.presenting:
+				Party.send_game("call", ["end", sender])  # a cutscene has the phone
+				return
 			_enter(Phase.INCOMING, sender, Screen.Page.INCOMING)
 			_play(RINGTONE, -9.0)
 			_phone.ringing = true

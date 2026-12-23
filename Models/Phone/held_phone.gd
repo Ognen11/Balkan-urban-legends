@@ -27,6 +27,9 @@ const SCREEN_HEIGHT := 0.0533
 ## Share of the view's height that the display fills while reading, and how far the view zooms in.
 const READING_SHARE := 0.50
 const READING_FOV := 50.0
+## The same two while a cutscene has the phone and closes in on the display.
+const ZOOMED_SHARE := 0.93
+const ZOOMED_FOV := 32.0
 const LOOK_DOWN_START := deg_to_rad(14.0)
 const LOOK_DOWN_FULL := deg_to_rad(33.0)
 const GLANCE_START := deg_to_rad(18.0)
@@ -50,6 +53,12 @@ var lift := 0.0
 ## 0 held low at the side, 1 up in front of the eyes.
 var reading := 0.0
 var ringing := false
+## A cutscene has the phone: the player can only watch. `presented_reading` brings the display up in
+## front of the eyes and `presented_zoom` closes in on it.
+var presenting := false
+var presented_reading := 0.0
+var presented_zoom := 0.0
+var _zoom := 0.0
 var _focused := false
 var _lid_open := false
 var _close_left := 0.0
@@ -183,8 +192,26 @@ func _on_task_finished(text: String) -> void:
 	_announce("Task done")
 
 
+## Takes the phone away from the player's own controls until end_presentation().
+func begin_presentation() -> void:
+	put_away(true)
+	presenting = true
+	presented_reading = 0.0
+	presented_zoom = 0.0
+	_sound.stop()
+	notify_player("")
+
+
+func end_presentation() -> void:
+	presenting = false
+	presented_zoom = 0.0
+	screen.show_page(PhoneScreen.Page.HOME)
+	if not screen.task_text.is_empty():
+		_announce("New task")
+
+
 func _announce(message: String) -> void:
-	if ringing or _focused:
+	if ringing or _focused or presenting:
 		return
 	if not _sound.playing:
 		play_sound(&"buzz")
@@ -225,7 +252,7 @@ func take_out() -> void:
 	owner._update_equipped_model()
 	if not ringing:
 		notify_player("")
-	if not _taught:
+	if not _taught and not presenting:
 		_taught = true
 		if owner.is_hiding():
 			owner.show_interaction_message(Controller.pick("Move the mouse to point, click to choose.", "The right stick points, RT chooses."))
@@ -268,6 +295,8 @@ func _on_key_clicked() -> void:
 
 ## Events while the player is in control. Returns true when the phone used the event.
 func handle_input(event: InputEvent) -> bool:
+	if presenting:
+		return false
 	if event.is_action_pressed(&"phone") and not event.is_echo():
 		if event is InputEventAction and is_open and screen.page == PhoneScreen.Page.TALKING:
 			return true  # a short push-to-talk press on a controller, not a wish to hang up
@@ -317,6 +346,8 @@ func handle_input(event: InputEvent) -> bool:
 
 ## Takes the part of a look motion that moves the cursor, and returns what is left for the view.
 func take_look(turn: Vector2) -> Vector2:
+	if presenting:
+		return Vector2.ZERO
 	if not _focused:
 		return turn
 	var scale_to_pixels := (150.0 if Controller.using_gamepad else 420.0)
@@ -388,10 +419,15 @@ func _update_focus(delta: float, in_reach: bool) -> void:
 			wanted = 0.0 if owner.peek_held else 1.0
 		else:
 			wanted = maxf(smoothstep(LOOK_DOWN_START, LOOK_DOWN_FULL, -pitch), smoothstep(GLANCE_START, GLANCE_FULL, _glance))
-	reading = lerpf(reading, wanted, 1.0 - exp(-11.0 * delta))
+	if presenting:
+		wanted = presented_reading if _lid_open else 0.0
+	reading = lerpf(reading, wanted, 1.0 - exp((-4.5 if presenting else -11.0) * delta))
+	_zoom = lerpf(_zoom, presented_zoom, 1.0 - exp((-2.4 if presenting else -9.0) * delta))
 	if wanted == 0.0 and reading < 0.002:
 		reading = 0.0
-	if _focused:
+	if presenting:
+		_focused = false
+	elif _focused:
 		_focused = in_reach and wanted > 0.55
 	elif wanted > 0.92 and reading > 0.7:
 		_focused = true
@@ -405,7 +441,7 @@ func _zoom_view() -> void:
 	if not is_equal_approx(camera.fov, _last_fov):
 		_base_fov = camera.fov  # the settings menu or a level changed it
 	if reading > 0.0:
-		camera.fov = lerpf(_base_fov, minf(_base_fov, READING_FOV), smoothstep(0.0, 1.0, reading))
+		camera.fov = lerpf(_base_fov, minf(_base_fov, lerpf(READING_FOV, ZOOMED_FOV, _zoom)), smoothstep(0.0, 1.0, reading))
 	else:
 		camera.fov = _base_fov
 	_last_fov = camera.fov
@@ -417,6 +453,7 @@ func _restore_view() -> void:
 		owner.camera.fov = _base_fov
 	_last_fov = -1.0
 	reading = 0.0
+	_zoom = 0.0
 	_crosshair.modulate.a = 1.0
 
 
@@ -425,9 +462,9 @@ func _pose(delta: float) -> void:
 	# In the pocket, low at the left side, and up in front of the eyes.
 	var stowed := Transform3D(Basis.from_euler(Vector3(0.35, 0.5, 0.35)), Vector3(-0.20, -0.42, -0.26))
 	var ready := Transform3D(Basis.from_euler(Vector3(0.92, 0.42, 0.10)), Vector3(-0.150, -0.150, -0.300))
-	var distance := SCREEN_HEIGHT / (READING_SHARE * 2.0 * tan(deg_to_rad(fov) * 0.5))
+	var distance := SCREEN_HEIGHT / (lerpf(READING_SHARE, ZOOMED_SHARE, _zoom) * 2.0 * tan(deg_to_rad(fov) * 0.5))
 	var facing := Basis(Vector3.RIGHT, PI * 0.5 - LID_ANGLE)
-	var center := Vector3(0.0, 0.004, -distance)
+	var center := Vector3(0.0, lerpf(0.004, 0.0, _zoom), -distance)
 	var held := Transform3D(facing, center - facing * Basis(Vector3.RIGHT, LID_ANGLE) * Vector3(0, 0, -SCREEN_FROM_HINGE))
 	var up := smoothstep(0.0, 1.0, lift)
 	var pose := stowed.interpolate_with(ready, up).interpolate_with(held, smoothstep(0.0, 1.0, reading))

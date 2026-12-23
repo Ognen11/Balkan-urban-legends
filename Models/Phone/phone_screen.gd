@@ -8,11 +8,12 @@ signal call_ended
 signal close_requested
 signal key_clicked
 
-enum Page { HOME, TASKS, CALLS, DIALING, INCOMING, TALKING }
+enum Page { HOME, TASKS, CALLS, DIALING, INCOMING, TALKING, MESSAGE, VIDEO }
 
 const SIZE := Vector2(360, 480)
 const STATUS_HEIGHT := 30.0
 const SOFTKEY_TOP := 440.0
+const PLAY_BUTTON := Rect2(90, 360, 180, 58)
 const BACKDROP_TOP := Color("#0b1a22")
 const BACKDROP_BOTTOM := Color("#1d3b44")
 const PANEL := Color(0.02, 0.05, 0.07, 0.62)
@@ -41,6 +42,8 @@ var unseen_tasks := 0
 var contacts: Array[Dictionary] = []
 var sanity := 50.0
 var other_name := ""
+## Who sent the video message on the MESSAGE page.
+var message_sender := ""
 var call_seconds := 0.0
 var notice := ""
 var _regions: Array[Array] = []
@@ -203,6 +206,12 @@ func _draw() -> void:
 			_draw_tasks()
 		Page.CALLS:
 			_draw_calls()
+		Page.MESSAGE:
+			_draw_message()
+		Page.VIDEO:
+			# phone_video.gd lies over the whole display.
+			draw_rect(Rect2(Vector2.ZERO, SIZE), Color.BLACK)
+			return
 		_:
 			_draw_call()
 	_draw_status()
@@ -372,6 +381,22 @@ func _draw_call() -> void:
 		_round_button(Rect2(188, 360, 144, 58), "hang_up", "Decline", Color("#93362c"))
 	else:
 		_round_button(Rect2(90, 360, 180, 58), "hang_up", "Hang up", Color("#93362c"))
+	_draw_softkeys("", "", "", "")
+
+
+## A video message that has not been opened: an envelope, who it is from, and Play.
+func _draw_message() -> void:
+	_scroll_limit = 0.0
+	var envelope := Rect2(SIZE.x * 0.5 - 62, 104, 124, 84)
+	_card(envelope, Color("#d9cfae"), Color("#6d5f3d"))
+	draw_polyline(PackedVector2Array([envelope.position + Vector2(4, 5), envelope.position + Vector2(62, 50),
+		envelope.position + Vector2(120, 5)]), Color("#6d5f3d"), 3.0, true)
+	draw_circle(envelope.position + Vector2(118, 4), 15, BAD)
+	_write_center("1", envelope.position.x + 118, envelope.position.y + 11, 19, Color.WHITE, _bold)
+	_write_center("New video message", SIZE.x * 0.5, 240, 24, INK, _bold)
+	_write_center("From", SIZE.x * 0.5, 280, 16, FAINT)
+	_write_center(message_sender, SIZE.x * 0.5, 308, 24, AMBER, _bold)
+	_round_button(PLAY_BUTTON, "play", "Play", Color("#2f7a3c"))
 	_draw_softkeys("", "", "", "")
 
 

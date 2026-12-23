@@ -68,7 +68,7 @@ Each recording was edited into individual footsteps for the game under the [Pixa
 
 ## Flip phone
 
-The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and textured for this project in Blender. It uses no third-party assets. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`.
+The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and textured for this project in Blender. It uses no third-party assets. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`. The video message that opens the Dancing Lady chapter was filmed in the game itself; apart from her song and scream, which the chapter already used, its sounds and `SFX/Phone/static.wav` are synthesized by `tools/video/lady_phone_video.py`.
 
 ## Fonts on the Baba Roga props and quest items
 

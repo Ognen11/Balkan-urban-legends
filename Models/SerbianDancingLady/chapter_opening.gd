@@ -1,6 +1,8 @@
 extends Node3D
 ## The first minutes of the Serbian Dancing Lady chapter.
 ##
+## 0. The player's phone brings a video from an unknown number: she dances, turns
+##    to whoever is filming and runs them down (Models/Phone/phone_video_cutscene.gd).
 ## 1. The restaurant is the one lit, readable place in town: a blade sign over
 ##    the pavement, warm light spilling out of the door and windows, and a road
 ##    sign at the end of the entry road that names it.
@@ -12,6 +14,7 @@ extends Node3D
 ## She is handed back to her normal AI once the player has the hammer, or after
 ## a while if they wander off instead.
 
+const PhoneVideoCutscene := preload("res://Models/Phone/phone_video_cutscene.gd")
 const CITY_INTERIOR_LAYER := 1 << 17
 const OUTDOOR_LIGHT_MASK := ~((1 << 17) | (1 << 18) | (1 << 13))
 const WARM := Color(1.0, 0.74, 0.46)
@@ -44,6 +47,10 @@ var _hint_shown := false
 var _hint_left := 0.0
 var _music_reach := 40.0
 var _fill: OmniLight3D
+var _video: PhoneVideoCutscene
+
+## The campaign or party that has already had the video, so that a retry does not play it again.
+static var _video_shown_to := ""
 
 
 func setup(city: Node3D, player: CharacterBody3D) -> void:
@@ -56,8 +63,29 @@ func setup(city: Node3D, player: CharacterBody3D) -> void:
 		_explain_hammer(restaurant)
 	_add_road_sign()
 	_add_crossing_lamp()
+	if _should_play_video():
+		_play_video()
 	if _should_stage_glimpse():
 		_start_glimpse()
+
+
+# ---------------------------------------------------------------- the video message
+
+## Everyone in a party gets the video, on their own phone.
+func _should_play_video() -> bool:
+	return _nothing_done_yet() and _video_shown_to != _playthrough()
+
+
+func _playthrough() -> String:
+	return "party %s" % Party.code if Party.in_game() else "solo %s" % AdventureInventory._campaign_id
+
+
+func _play_video() -> void:
+	_video_shown_to = _playthrough()
+	_video = PhoneVideoCutscene.new()
+	_video.name = "PhoneVideoCutscene"
+	add_child(_video)
+	_video.play(_player)
 
 
 # ---------------------------------------------------------------- restaurant
@@ -480,6 +508,11 @@ func _should_stage_glimpse() -> bool:
 		return false
 	if Party.in_game() and not Party.is_leader():
 		return false
+	return _nothing_done_yet()
+
+
+## False after a retry or a reopened save from further into the chapter.
+func _nothing_done_yet() -> bool:
 	if _player.has_inventory_item(&"sledgehammer"):
 		return false
 	for gramophone in get_tree().get_nodes_in_group(&"gramophone"):
@@ -532,6 +565,8 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		return
 	_update_hammer_hint(delta)
+	if is_instance_valid(_video):
+		return  # she keeps dancing at the crossing until the player can walk there
 	if _glimpse == Glimpse.OFF or _glimpse == Glimpse.RELEASED:
 		return
 	_glimpse_time += delta
