@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://Textures/gray_rocks_diff_1k.jpg" id="Stone"]
 [ext_resource type="Texture2D" path="res://Models/Player/Emotes/smoke_puff.png" id="Wisp"]
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/creepyswhispers.mp3" id="RitualWhispers"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/SaltJar.glb" id="SaltJar"]
 
 [sub_resource type="StandardMaterial3D" id="WeatheredStone"]
 albedo_color = Color(0.56, 0.59, 0.65, 1)
@@ -92,14 +93,6 @@ albedo_color = Color(0.71, 0.64, 0.50, 1)
 metallic = 0.63
 roughness = 0.37
 
-[sub_resource type="StandardMaterial3D" id="Ceramic"]
-albedo_color = Color(0.81, 0.78, 0.68, 1)
-roughness = 0.42
-
-[sub_resource type="StandardMaterial3D" id="JarLid"]
-albedo_color = Color(0.24, 0.14, 0.09, 1)
-roughness = 0.86
-
 [sub_resource type="StandardMaterial3D" id="CardStock"]
 albedo_color = Color(0.82, 0.69, 0.47, 1)
 roughness = 1.0
@@ -115,20 +108,6 @@ size = Vector3(0.17, 0.057, 0.125)
 [sub_resource type="BoxMesh" id="LighterCap"]
 material = SubResource("LighterMetal")
 size = Vector3(0.069, 0.06, 0.123)
-
-[sub_resource type="CylinderMesh" id="SaltJar"]
-material = SubResource("Ceramic")
-top_radius = 0.120
-bottom_radius = 0.109
-height = 0.21
-radial_segments = 20
-
-[sub_resource type="CylinderMesh" id="SaltCap"]
-material = SubResource("JarLid")
-top_radius = 0.122
-bottom_radius = 0.126
-height = 0.035
-radial_segments = 20
 
 [sub_resource type="BoxMesh" id="CardPaper"]
 material = SubResource("CardStock")
@@ -271,13 +250,10 @@ text = "SALT"
 [node name="Offering" type="Node3D" parent="Offerings/Salt"]
 visible = false
 
-[node name="Jar" type="MeshInstance3D" parent="Offerings/Salt/Offering"]
-position = Vector3(0, 0.53, 0)
-mesh = SubResource("SaltJar")
-
-[node name="Cap" type="MeshInstance3D" parent="Offerings/Salt/Offering"]
-position = Vector3(0, 0.641, 0)
-mesh = SubResource("SaltCap")
+[node name="Jar" parent="Offerings/Salt/Offering" instance=ExtResource("SaltJar")]
+position = Vector3(0, 0.425, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(1.25, 1.25, 1.25)
 
 [node name="Card" type="Area3D" parent="Offerings" groups=["interactable"]]
 position = Vector3(1.05, 0, 0)
