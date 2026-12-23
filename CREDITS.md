@@ -57,3 +57,13 @@ Each recording was edited into individual footsteps for the game under the [Pixa
 ## Flip phone
 
 The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and textured for this project in Blender. It uses no third-party assets. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`.
+
+## Fonts on the Baba Roga props and quest items
+
+The writing painted on labels, papers and cards uses these fonts under the [SIL Open Font License 1.1](https://openfontlicense.org/). The font files and their license texts are in `Models/BabaRoga/Props/BlenderSource/scripts/art/`.
+
+- [Courier Prime](https://fonts.google.com/specimen/Courier+Prime)
+- [UnifrakturMaguntia](https://fonts.google.com/specimen/UnifrakturMaguntia)
+- [Caveat](https://fonts.google.com/specimen/Caveat)
+- [Kurale](https://fonts.google.com/specimen/Kurale)
+- [Marck Script](https://fonts.google.com/specimen/Marck+Script)
