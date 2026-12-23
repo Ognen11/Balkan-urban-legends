@@ -20,6 +20,7 @@ The campsite has a crate to hide in. The trail from the summit to the house has 
 - Goals and checkpoints: `Models/BabaRoga/baba_roga_quest.gd`
 - Yard and fog: `Models/BabaRoga/baba_roga_exterior.gd`
 - Inside the house: `Models/BabaRoga/house_dread.gd`
+- House shell: the models in `Exterior` and `YardDressing/Masonry` are all built in the house's own space, so they sit at zero. `Exterior/SolidParts` is what the player bumps into. No cross on the porch, by Ogi's decision
 - Bedroom wall: two family photos, a child's drawing and a broken painting of the house. Nothing religious hangs in the house, by Ogi's decision
 - Performance: planted trees and grass are on their own render layer, which indoor lamps leave out of their shadows. A new indoor lamp with shadows should do the same (`WOODS_LAYER` in `cauldron.gd`)
 - Trees: painted with the first "tree" in Terrain3D. `terrain_tree_collision.gd` shares them out between three firs when the level loads
