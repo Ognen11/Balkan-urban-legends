@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/RoundWindow.glb" id="RoundWindow"]
+
 [sub_resource type="StandardMaterial3D" id="Glass"]
 transparency = 1
 albedo_color = Color(0.54, 0.74, 0.77, 0.19)
@@ -18,18 +20,6 @@ rings = 0
 radius = 0.75
 height = 0.025
 
-[sub_resource type="StandardMaterial3D" id="WindowIron"]
-albedo_color = Color(0.16, 0.095, 0.048, 1)
-metallic = 0.65
-roughness = 0.48
-
-[sub_resource type="TorusMesh" id="Rim"]
-material = SubResource("WindowIron")
-inner_radius = 0.735
-outer_radius = 0.815
-rings = 64
-ring_segments = 8
-
 [node name="WindowGlass" type="StaticBody3D" groups=["flashlight_transparent"]]
 
 [node name="Pane" type="MeshInstance3D" parent="."]
@@ -39,10 +29,5 @@ mesh = SubResource("Pane")
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("PaneCollision")
 
-[node name="OuterRim" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.052, 0)
-mesh = SubResource("Rim")
-
-[node name="InnerRim" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.052, 0)
-mesh = SubResource("Rim")
+[node name="Frame" parent="." instance=ExtResource("RoundWindow")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
