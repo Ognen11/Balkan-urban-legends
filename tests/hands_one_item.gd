@@ -85,6 +85,15 @@ func _run() -> void:
 	player.use_inventory_slot(hammer)
 	_check(light.mode == 0, "other items still put the flashlight away")
 
+	# The thumbs up keeps the wrist straight.
+	light.switch_off()
+	var emotes: Node3D = player.emotes
+	emotes.play_gesture(&"like")
+	await _ticks(45)
+	var forearm: int = emotes.skeleton.find_bone("Forearm")
+	var bend: float = emotes.skeleton.get_bone_pose_rotation(forearm).angle_to(emotes.skeleton.get_bone_rest(forearm).basis.get_rotation_quaternion())
+	_check(emotes.hand.visible and bend < 0.02, "the thumbs up arm has no bend at the wrist")
+
 	# Old saves that still carry the scroll lose it on load.
 	var snapshot: Dictionary = _inventory.checkpoint.duplicate(true)
 	snapshot["slots"][4] = {"id": &"field_scroll", "name": "Buried Scroll", "key": "", "count": 1}

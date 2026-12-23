@@ -68,7 +68,6 @@ var _model: Node3D
 var _player: AnimationPlayer
 var _hand: Node3D
 var _rig: Skeleton3D
-var _sleeve: MeshInstance3D
 var _glow: OmniLight3D
 var _sound: AudioStreamPlayer
 var _toast: Label
@@ -116,7 +115,6 @@ func _ready() -> void:
 	_hand.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis(Vector3.BACK, -0.8)
 	_hand.position = Vector3(-0.070, -0.032, 0.135)
 	Arm.bend_fingers(_rig, GRIP, THUMB_SWING)
-	_sleeve = Arm.add_sleeve(self)
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(0.62, 0.88, 0.95)
 	_glow.light_energy = 0.0
@@ -456,5 +454,5 @@ func _pose(delta: float) -> void:
 	var grip := grip_curls.duplicate()
 	grip[4] = grip_curls[4] + Vector3(-pointer.y * 0.10, sin(_tap * PI) * 0.30 - pointer.y * 0.10, sin(_tap * PI) * 0.22) * reading
 	Arm.bend_fingers(_rig, grip, grip_swing - pointer.x * 0.16 * reading)
-	Arm.aim_sleeve(_sleeve, _hand.position, to_local(get_parent().to_global(ELBOW)), _hand.basis.x)
+	Arm.aim_forearm(_rig, get_parent().to_global(ELBOW))
 	_glow.light_energy = move_toward(_glow.light_energy, 0.22 if _lid_open else 0.0, delta * 1.4)

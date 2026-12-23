@@ -5,24 +5,42 @@ const DOOR_REACH_TIME := 0.16
 const REST := Vector3(-0.30, -0.56, -0.44)
 const RELAXED := [Vector3(0.18, 0.28, 0.16), Vector3(0.14, 0.24, 0.15), Vector3(0.10, 0.18, 0.10), Vector3(0.08, 0.16, 0.10), Vector3(0.16, 0.12, 0.08)]
 # Little, ring, middle, index, thumb. Each entry contains the three joint bends.
+const FIST := [Vector3(1.70, 1.93, 1.15), Vector3(1.70, 1.95, 1.15), Vector3(1.68, 1.95, 1.15), Vector3(1.64, 1.95, 1.15), Vector3(0.16, 0.12, 0.08)]
 # Tight fist with the thumb straight up beside the index knuckle.
-const LIKE := [Vector3(1.62, 1.75, 1.15), Vector3(1.56, 1.74, 1.12), Vector3(1.50, 1.72, 1.08), Vector3(1.42, 1.66, 1.02), Vector3(0.22, -0.05, -0.12)]
-# Fist with the middle finger straight and the thumb folded over the curled index and middle knuckles.
-const MIDDLE := [Vector3(1.62, 1.75, 1.15), Vector3(1.56, 1.74, 1.12), Vector3(0.02, 0.03, 0.02), Vector3(1.48, 1.70, 1.10), Vector3(0.55, 0.60, 0.50)]
+const LIKE := [FIST[0], FIST[1], FIST[2], FIST[3], Vector3(0.10, -0.08, -0.22)]
+# Fist with the middle finger straight and the thumb folded over the curled index and ring fingers.
+const MIDDLE := [FIST[0], FIST[1], Vector3(0.02, 0.05, 0.04), FIST[3], Vector3(0.65, 0.45, 0.80)]
 # Final hand placement for each gesture, relative to the camera.
 const GESTURES := {
 	# Knuckles forward, palm turned toward the camera, thumb pointing straight up.
-	&"like": {pose = LIKE, swing = 0.95, reach = Vector3(-0.17, -0.22, -0.46), turn = Vector3(0.0, 1.0208, -1.4508)},
+	&"like": {pose = LIKE, swing = 0.30, reach = Vector3(-0.17, -0.21, -0.46), turn = Vector3(-0.25, 0.75, -0.80), wrist = 0.0},
 	# Palm toward the camera so the back of the hand faces whoever is in front.
-	&"middle": {pose = MIDDLE, swing = -1.30, reach = Vector3(-0.17, -0.22, -0.46), turn = Vector3(0.15, -0.25, -0.12)},
+	&"middle": {pose = MIDDLE, swing = -0.30, reach = Vector3(-0.17, -0.22, -0.46), turn = Vector3(-0.22, 0.22, -0.10)},
 }
 const SMOKE := [Vector3(0.73, 0.91, 0.58), Vector3(0.64, 0.86, 0.46), Vector3(0.17, 0.26, 0.14), Vector3(0.12, 0.23, 0.11), Vector3(0.30, 0.37, 0.16)]
-const PACK_GRIP := [Vector3(0.54, 0.79, 0.42), Vector3(0.49, 0.75, 0.40), Vector3(0.44, 0.72, 0.37), Vector3(0.38, 0.61, 0.35), Vector3(0.43, 0.35, 0.17)]
+# The cigarette rests between the index and middle fingers, so only the others move with each drag.
+const DRAG := [Vector3(1.05, 1.20, 0.70), Vector3(0.92, 1.10, 0.60), SMOKE[2], SMOKE[3], Vector3(0.42, 0.55, 0.40)]
+const ASH_FLICK := [Vector3(0.80, 0.95, 0.60), Vector3(0.70, 0.90, 0.50), SMOKE[2], SMOKE[3], Vector3(0.10, 0.75, 0.70)]
+# Measured against the pack: the fingers wrap its far edge, the little finger carries it from below.
+const PACK_GRIP := [Vector3(0.05, 1.60, 0.65), Vector3(0.34, 1.14, 0.90), Vector3(0.46, 1.16, 1.10), Vector3(0.16, 1.48, 0.45), Vector3(0.34, 0.95, 0.95)]
+const PACK_TAP := [Vector3(0.05, 1.60, 0.65), Vector3(0.34, 1.14, 0.90), Vector3(0.46, 1.16, 1.10), Vector3(0.10, 1.40, 0.40), Vector3(0.20, 0.55, 0.45)]
+# The lighter stands out of the thumb side of a loose fist; the thumb swings over to its wheel.
+const LIGHTER_GRIP := [Vector3(1.10, 1.80, 0.95), Vector3(1.00, 1.80, 0.90), Vector3(0.86, 1.80, 0.77), Vector3(0.56, 1.80, 0.94), Vector3(0.15, 0.95, 1.15)]
+const LIGHTER_STRIKE := [LIGHTER_GRIP[0], LIGHTER_GRIP[1], LIGHTER_GRIP[2], LIGHTER_GRIP[3], Vector3(-0.33, 0.92, 0.79)]
+const LIGHTER_TURN := Vector3(0.0, -0.98, 1.40)
+# Thumb side up and the front of the pack toward the camera.
+const PACK_TURN := Vector3(-0.25, 0.10, -0.85)
+const LID_OPEN := 2.06
+const TREMOR := 0.007
 # Both hands wrap the sledgehammer shaft; the upper hand sits a little looser so it can slide.
 const SHAFT_GRIP := [Vector3(1.42, 1.58, 1.05), Vector3(1.38, 1.56, 1.02), Vector3(1.32, 1.52, 0.98), Vector3(1.24, 1.46, 0.92), Vector3(0.70, 0.50, 0.35)]
 # Points along the shaft (in sledgehammer space) where each hand holds it.
 const UPPER_GRIP := 0.175
 const LOWER_GRIP := 0.035
+# The hammer hands sit at the edge of the view, where a flared elbow would show the end of the arm.
+const HAMMER_WRIST_LIMIT := 1.15
+# Turned in to light the cigarette; any straighter and the forearm lies across the view.
+const LIGHTER_WRIST_LIMIT := 0.58
 const RIGHT_SHOULDER := Vector3(0.32, -0.60, -0.14)
 const LEFT_SHOULDER := Vector3(-0.32, -0.60, -0.14)
 const HANDLE_GRIP := [Vector3(0.72, 0.92, 0.48), Vector3(0.66, 0.90, 0.52), Vector3(0.60, 0.84, 0.53), Vector3(0.49, 0.78, 0.46), Vector3(0.47, 0.36, 0.20)]
@@ -37,21 +55,22 @@ const HANDLE_GRIP := [Vector3(0.72, 0.92, 0.48), Vector3(0.66, 0.90, 0.52), Vect
 @onready var lit_tip: Node3D = $Hand/Cigarette/LitTip
 @onready var tip_smoke: CPUParticles3D = $Hand/Cigarette/TipSmoke
 @onready var lighter: Node3D = $Hand/Lighter
+@onready var lid: Node3D = $Hand/Lighter/Model.find_child("Lid")
 @onready var flame: Node3D = $Hand/Lighter/Flame
 @onready var exhale_smoke: CPUParticles3D = $Exhale
 
 var sequence: Tween
 var right_hand: Node3D
 var hammer_left: Node3D
-var hammer_left_sleeve: MeshInstance3D
 var right_skeleton: Skeleton3D
-var left_sleeve: MeshInstance3D
-var right_sleeve: MeshInstance3D
+var hammer_skeleton: Skeleton3D
 var pose: Array = RELAXED.duplicate()
 var thumb_swing := 0.0
+var wrist_limit := Arm.WRIST_LIMIT
 var right_borrowed := false
 var is_gripping_hammer := false
 var flame_time := 0.0
+var tremor_time := 0.0
 var mental_health_reward := 0.0
 
 
@@ -64,17 +83,16 @@ func _ready() -> void:
 	hammer_left = Node3D.new()
 	hammer_left.name = "HammerLeftHand"
 	add_child(hammer_left)
-	Arm.bend_fingers(Arm.add_anatomy(hammer_left, false), SHAFT_GRIP, -0.35)
+	hammer_skeleton = Arm.add_anatomy(hammer_left, false)
+	Arm.bend_fingers(hammer_skeleton, SHAFT_GRIP, -0.35)
 	hammer_left.hide()
 	for part in find_children("*", "MeshInstance3D", true, false):
 		part.layers = Arm.VIEWMODEL_LAYER
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	left_sleeve = Arm.add_sleeve(self)
-	hammer_left_sleeve = Arm.add_sleeve(self)
-	right_sleeve = Arm.add_sleeve(self)
-	left_sleeve.hide()
-	right_sleeve.hide()
 	right_hand.hide()
+	# The pack's relief map is broken: with it on, the front takes no light and goes black at night.
+	for face: MeshInstance3D in pack.find_children("*", "MeshInstance3D", true, false):
+		(face.get_active_material(0) as BaseMaterial3D).normal_enabled = false
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -150,15 +168,14 @@ func _process(delta: float) -> void:
 		var shaft := global_transform.affine_inverse() * hammer.global_transform
 		right_hand.transform = _shaft_hold(shaft, UPPER_GRIP, RIGHT_SHOULDER)
 		hammer_left.transform = _shaft_hold(shaft, LOWER_GRIP, LEFT_SHOULDER)
-	left_sleeve.visible = hand.visible
-	right_sleeve.visible = right_hand.visible
-	hammer_left_sleeve.visible = hammer_left.visible
 	if hammer_left.visible:
-		Arm.aim_sleeve(hammer_left_sleeve, hammer_left.position, LEFT_SHOULDER, hammer_left.basis.x)
+		Arm.aim_forearm(hammer_skeleton, to_global(LEFT_SHOULDER), HAMMER_WRIST_LIMIT)
 	if hand.visible:
-		Arm.aim_sleeve(left_sleeve, hand.position, Vector3(-0.32, -0.60, -0.14), hand.basis.x)
+		tremor_time += delta
+		_apply_pose(pose, thumb_swing)
+		Arm.aim_forearm(skeleton, to_global(LEFT_SHOULDER), wrist_limit)
 	if right_hand.visible:
-		Arm.aim_sleeve(right_sleeve, right_hand.position, Vector3(0.32, -0.60, -0.14), right_hand.basis.x)
+		Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), HAMMER_WRIST_LIMIT if is_gripping_hammer else LIGHTER_WRIST_LIMIT)
 	if flame.is_visible_in_tree():
 		flame_time += delta
 		flame.scale = Vector3(1, 0.95 + 0.13 * sin(flame_time * 41), 1)
@@ -186,6 +203,7 @@ func _begin() -> void:
 	caretaker.set_emote_arm_hidden(false, true)
 	hand.show()
 	fill.show()
+	wrist_limit = Arm.WRIST_LIMIT
 	hand.position = REST
 	hand.rotation = Vector3(0.1, -0.3, -0.15)
 	_apply_pose(RELAXED, 0.0)
@@ -196,19 +214,22 @@ func _begin() -> void:
 
 func _gesture(spec: Dictionary) -> void:
 	_begin()
+	wrist_limit = spec.get("wrist", Arm.WRIST_LIMIT)
 	var held := Basis.from_euler(spec.turn)
 	var lowered := Basis.from_euler(Vector3(0.10, -0.3, -0.15))
-	# Raise with a soft settle while the fingers close, then a short push toward the target.
+	# Raise with a soft settle while the fingers roll shut from the little finger, then the
+	# finger that carries the gesture springs up and the hand pushes toward the target.
 	_turn(hand.basis, held, 0.34)
 	sequence.parallel().tween_property(hand, "position", spec.reach, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_animate_pose(spec.pose, spec.swing, 0.24)
+	_animate_pose(FIST, 0.0, 0.24, [], NAN, 0.45)
+	_animate_pose(spec.pose, spec.swing, 0.26, FIST, 0.0, 0.35, 0.24)
 	var jab: Vector3 = spec.reach + Vector3(0.012, 0.018, -0.035)
 	sequence.tween_property(hand, "position", jab, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	sequence.tween_property(hand, "position", spec.reach, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	sequence.tween_interval(0.52)
 	_turn(held, lowered, 0.38)
 	sequence.parallel().tween_property(hand, "position", REST, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_animate_pose(RELAXED, 0.0, 0.30, spec.pose, spec.swing)
+	_animate_pose(RELAXED, 0.0, 0.34, spec.pose, spec.swing, 0.35)
 
 
 ## Turns the hand along the shortest arc, so large wrist rolls never swing through odd angles.
@@ -221,26 +242,53 @@ func _turn(from: Basis, to: Basis, duration: float) -> void:
 func _smoke_cigarette() -> void:
 	_begin()
 	pack.show()
-	_apply_pose(PACK_GRIP, -0.63)
-	_move(hand, Vector3(-0.20, -0.25, -0.46), Vector3(0.08, -0.35, -0.18), 0.42)
-	sequence.tween_interval(0.6)
-	_move(hand, Vector3(-0.27, -0.43, -0.40), Vector3(0.12, -0.25, -0.25), 0.30)
+	_apply_pose(PACK_GRIP, 0.52)
+	_move(hand, Vector3(-0.17, -0.17, -0.42), PACK_TURN, 0.42)
+	# The thumb taps the lid while the pack is looked at.
+	for tap in 2:
+		sequence.tween_interval(0.06)
+		_animate_pose(PACK_TAP, 0.62, 0.14, PACK_GRIP, 0.52)
+		_animate_pose(PACK_GRIP, 0.52, 0.10, PACK_TAP, 0.62, 0.0, 0.14)
+		sequence.parallel().tween_interval(0.24)
+	_move(hand, Vector3(-0.27, -0.46, -0.40), PACK_TURN, 0.30)
 	sequence.tween_callback(_prepare_lighting)
-	_move(hand, Vector3(-0.19, -0.20, -0.43), Vector3(0.02, 0.08, -1.10), 0.48)
+	_move(hand, Vector3(-0.19, -0.20, -0.43), Vector3(-0.22, 0.05, -0.75), 0.48)
 	sequence.parallel().tween_method(_raise_lighter, 0.0, 1.0, 0.48)
+	sequence.parallel().tween_property(lid, "rotation:z", LID_OPEN, 0.14).set_delay(0.30)
+	sequence.tween_method(_strike, 0.0, 1.0, 0.12)
 	sequence.tween_callback(flame.show)
-	sequence.tween_interval(0.65)
+	sequence.tween_method(_strike, 1.0, 0.0, 0.25)
+	sequence.tween_interval(0.40)
 	sequence.tween_callback(_ignite)
+	sequence.tween_property(lid, "rotation:z", 0.0, 0.10)
 	sequence.tween_property(right_hand, "position", Vector3(0.30, -0.55, -0.38), 0.38)
 	sequence.tween_callback(_hide_right)
 	for drag in 2:
-		_move(hand, Vector3(-0.12, -0.17, -0.22), Vector3(-0.18, 0.16, -1.0), 0.48)
+		_move(hand, Vector3(-0.12, -0.17, -0.22), Vector3(-0.28, 0.10, -0.75), 0.48)
+		_animate_pose(DRAG, -0.10, 0.48, SMOKE, -0.18, 0.3)
 		sequence.tween_callback(_draw_ember)
 		sequence.tween_interval(0.65)
-		_move(hand, Vector3(-0.23, -0.26, -0.43), Vector3(0.08, -0.12, -0.92), 0.50)
+		_move(hand, Vector3(-0.23, -0.26, -0.43), Vector3(-0.20, -0.02, -0.66), 0.50)
+		_animate_pose(SMOKE, -0.18, 0.50, DRAG, -0.10, 0.3)
 		sequence.tween_callback(_exhale)
-		sequence.tween_interval(1.05)
+		sequence.tween_interval(0.45)
+		_flick_ash()
+		sequence.tween_interval(0.30)
 	_lower()
+
+
+## A thumb flick against the filter, with the wrist answering it.
+func _flick_ash() -> void:
+	var held := Vector3(-0.20, -0.02, -0.66)
+	sequence.tween_property(hand, "rotation", held + Vector3(-0.05, 0.0, 0.06), 0.14)
+	_animate_pose(ASH_FLICK, -0.05, 0.14, SMOKE, -0.18)
+	sequence.tween_property(hand, "rotation", held + Vector3(0.07, 0.0, -0.05), 0.06)
+	_animate_pose(SMOKE, -0.18, 0.06, ASH_FLICK, -0.05)
+	sequence.tween_property(hand, "rotation", held, 0.10)
+
+
+func _strike(weight: float) -> void:
+	Arm.bend_fingers(right_skeleton, _blend(LIGHTER_GRIP, LIGHTER_STRIKE, weight), lerpf(0.18, 0.40, weight))
 
 
 func _prepare_lighting() -> void:
@@ -254,13 +302,14 @@ func _prepare_lighting() -> void:
 	right_borrowed = true
 	caretaker.set_emote_arm_hidden(true, true)
 	right_hand.position = Vector3(0.30, -0.55, -0.38)
-	right_hand.rotation = Vector3(0.05, -0.25, 0.18)
+	right_hand.rotation = LIGHTER_TURN
 	right_hand.show()
 	lighter.reparent(right_hand, false)
-	lighter.position = Vector3(0.024, 0.103, 0.041)
-	lighter.rotation = Vector3(-0.15, 0.04, 0.23)
+	# Upright along the thumb side, front away from the palm.
+	lighter.transform = Transform3D(Vector3.UP, Vector3.RIGHT, Vector3.FORWARD, Vector3(0.0295, 0.089, 0.0275))
 	lighter.show()
-	Arm.bend_fingers(right_skeleton, HANDLE_GRIP, -0.57)
+	lid.rotation.z = 0.0
+	_strike(0.0)
 
 
 func _smoking_finger_midpoint(joint: int) -> Vector3:
@@ -270,7 +319,7 @@ func _smoking_finger_midpoint(joint: int) -> Vector3:
 
 
 func _raise_lighter(weight: float) -> void:
-	var lighter_tip := right_hand.to_local(flame.global_position) + Vector3.UP * 0.018
+	var lighter_tip := right_hand.to_local(lighter.to_global(flame.position + Vector3.UP * 0.014))
 	var target := to_local(lit_tip.global_position) - right_hand.basis * lighter_tip
 	right_hand.position = Vector3(0.30, -0.55, -0.38).lerp(target, weight)
 
@@ -280,21 +329,36 @@ func _move(node: Node3D, target: Vector3, turn: Vector3, duration: float) -> voi
 	sequence.parallel().tween_property(node, "rotation", turn, duration)
 
 
-func _animate_pose(target: Array, swing: float, duration: float, from: Array = [], from_swing := NAN) -> void:
+## Bends the fingers from one pose to another alongside the current step. `stagger` is the share of
+## the time by which the thumb trails the little finger; `delay` holds the whole move back.
+func _animate_pose(target: Array, swing: float, duration: float, from: Array = [], from_swing := NAN, stagger := 0.0, delay := 0.0) -> void:
 	var source := from.duplicate() if not from.is_empty() else pose.duplicate()
 	var source_swing := thumb_swing if is_nan(from_swing) else from_swing
 	sequence.parallel().tween_method(func(weight: float):
 		var blended: Array = []
+		var eased := 0.0
 		for i in 5:
-			blended.append(source[i].lerp(target[i], weight))
-		_apply_pose(blended, lerpf(source_swing, swing, weight))
-	, 0.0, 1.0, duration)
+			eased = smoothstep(0.0, 1.0, (weight - stagger * i / 4.0) / (1.0 - stagger))
+			blended.append(source[i].lerp(target[i], eased))
+		_apply_pose(blended, lerpf(source_swing, swing, eased))
+	, 0.0, 1.0, duration).set_trans(Tween.TRANS_LINEAR).set_delay(delay)
+
+
+func _blend(from: Array, to: Array, weight: float) -> Array:
+	var blended: Array = []
+	for i in 5:
+		blended.append(from[i].lerp(to[i], weight))
+	return blended
 
 
 func _apply_pose(target: Array, swing: float) -> void:
 	pose = target.duplicate()
 	thumb_swing = swing
-	Arm.bend_fingers(skeleton, target, swing)
+	# A held hand is never perfectly still.
+	var alive: Array = []
+	for i in 5:
+		alive.append(target[i] + Vector3.ONE * TREMOR * sin(tremor_time * (5.3 + i * 1.7) + i * 2.1))
+	Arm.bend_fingers(skeleton, alive, swing)
 
 
 func _ignite() -> void:
