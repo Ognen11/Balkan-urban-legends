@@ -14,6 +14,8 @@ Models are built or animated by Python scripts in Blender 5.3 and exported as `.
 - Baba Roga's yard, chest, photo crate and furniture: `Models/BabaRoga/Props/`
 - Small things in her house (front door, rocking chair, plates, salt line, herbs, bedroom pictures) and the battery: `Models/BabaRoga/Props/`, built by `build_house_small.py` and `build_house_keepsakes.py`
 - Outside of her house (roof, porch, timbers, bedroom ceiling, stone footing, chimney, window boards, shutter, dead ivy, well rope, weeds): `Models/BabaRoga/Props/`, built by `build_house_outside.py`
+- Stairs, railings and round windows of her house: `Models/BabaRoga/Props/`, built by `build_house_inside.py`
+- Stone of the ritual hollow: `Models/BabaRoga/Props/RitualHollow.glb`, built by `build_ritual_hollow.py`
 - Quest items you can hold (lighter, key, card, photo, map, clipboard, rakija): `Models/QuestItems/`, built by `build_quest_items.py` in `Models/BabaRoga/Props/BlenderSource/scripts/`
 - City cars, bins, benches and lamps: `Models/CityProps/`
 - [[Flip phone]]: `Models/Phone/flip_phone.glb`

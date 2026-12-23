@@ -17,7 +17,6 @@
 [ext_resource type="PackedScene" uid="uid://d2cep2iawi16m" path="res://Models/House/gothic_coffee_table.glb" id="CoffeeTable"]
 [ext_resource type="AudioStream" uid="uid://clipgyovhri42" path="res://SFX/BabaRogaSFX/door_close.wav" id="DoorClose"]
 [ext_resource type="AudioStream" uid="uid://kqptkilsconb" path="res://SFX/BabaRogaSFX/door_open.wav" id="DoorOpen"]
-[ext_resource type="Material" path="res://materials/weathered_planks.tres" id="Dressing_4_yyx0s"]
 [ext_resource type="Material" path="res://materials/weathered_peeling_timber.tres" id="Dressing_5_iyle7"]
 [ext_resource type="PackedScene" uid="uid://d1ryhfgpmfys5" path="res://Models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf" id="Dressing_6_rb1mv"]
 [ext_resource type="PackedScene" uid="uid://bis7i5ws0jwss" path="res://Models/polyhaven/wine_barrel_01/wine_barrel_01_1k.gltf" id="Dressing_10_6017p"]
@@ -81,6 +80,19 @@
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/PorchRoof.glb" id="house_PorchRoof"]
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/WellRope.glb" id="house_WellRope"]
 [ext_resource type="ArrayMesh" path="res://Models/BabaRoga/Props/WeedTuft.res" id="yard_WeedTuft"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/HouseStairs.glb" id="house_HouseStairs"]
+
+[sub_resource type="BoxShape3D" id="LongRailShape"]
+size = Vector3(5.1, 0.12, 0.1)
+
+[sub_resource type="BoxShape3D" id="ShortRailShape"]
+size = Vector3(0.1, 0.12, 1.64)
+
+[sub_resource type="BoxShape3D" id="RailPostShape"]
+size = Vector3(0.1, 0.88, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="UpstairsRailShape"]
+points = PackedVector3Array(12.5, 0.7858, -0.035, 12.5, 0.7858, 0.035, 12.5, 1.696, -0.035, 12.5, 1.696, 0.035, 8.38, 4.807, -0.035, 8.38, 4.807, 0.035, 8.38, 5.717, -0.035, 8.38, 5.717, 0.035)
 
 [sub_resource type="ConvexPolygonShape3D" id="HouseRoofShape"]
 points = PackedVector3Array(6.2000, -1.5, 0.0000, 4.3841, -1.5, 4.3841, 0.0000, -1.5, 6.2000, -4.3841, -1.5, 4.3841, -6.2000, -1.5, 0.0000, -4.3841, -1.5, -4.3841, -0.0000, -1.5, -6.2000, 4.3841, -1.5, -4.3841, 0, 1.5, 0)
@@ -161,10 +173,6 @@ uv1_scale = Vector3(3, 1, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1moy6"]
 albedo_texture = ExtResource("17_3ylhk")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qa2fx"]
-albedo_texture = ExtResource("20_d6qgy")
-metallic = 1.0
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hs5o0"]
 albedo_texture = ExtResource("20_d6qgy")
 
@@ -189,37 +197,7 @@ size = Vector3(2.3, 0.05, 0.7)
 [sub_resource type="BoxShape3D" id="BedsideStoolShape"]
 size = Vector3(0.26, 0.18, 0.18)
 
-[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_48xcq"]
-albedo_texture = ExtResource("17_3ylhk")
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_urcp0"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x1bk5"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bt2b4"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tvekc"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3kkw4"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_783cb"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fvldp"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_36du4"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wm07m"]
-albedo_texture = ExtResource("17_3ylhk")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y3mac"]
 albedo_texture = ExtResource("17_3ylhk")
 
 [sub_resource type="BoxMesh" id="Dressing_BoxMesh_eakqw"]
@@ -1644,14 +1622,6 @@ material = ExtResource("Dressing_40_8klqc")
 
 [node name="Glass" parent="BabaRogasHouse/FrontWall/Window1" unique_id=1271058971 instance=ExtResource("WindowGlass")]
 
-[node name="VerticalBar1" type="CSGBox3D" parent="BabaRogasHouse/FrontWall" unique_id=1668172758]
-size = Vector3(0.04, 1.52, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
-[node name="HorizontalBar1" type="CSGBox3D" parent="BabaRogasHouse/FrontWall" unique_id=300113510]
-size = Vector3(1.52, 0.04, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
 [node name="Window2" type="CSGCylinder3D" parent="BabaRogasHouse/FrontWall" unique_id=1548447138]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 3.5, 0, 0)
 operation = 2
@@ -1661,16 +1631,6 @@ sides = 64
 material = ExtResource("Dressing_40_8klqc")
 
 [node name="Glass" parent="BabaRogasHouse/FrontWall/Window2" unique_id=1097093064 instance=ExtResource("WindowGlass")]
-
-[node name="VerticalBar2" type="CSGBox3D" parent="BabaRogasHouse/FrontWall" unique_id=1655899757]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0)
-size = Vector3(0.04, 1.52, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
-[node name="HorizontalBar2" type="CSGBox3D" parent="BabaRogasHouse/FrontWall" unique_id=1051937182]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0)
-size = Vector3(1.52, 0.04, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
 
 [node name="LeftWall" type="CSGBox3D" parent="BabaRogasHouse" unique_id=984116229]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.05, 2.75, 2)
@@ -1688,16 +1648,6 @@ material = ExtResource("Dressing_40_8klqc")
 
 [node name="Glass" parent="BabaRogasHouse/LeftWall/Window1" unique_id=1681722755 instance=ExtResource("WindowGlass")]
 
-[node name="VerticalBar1" type="CSGBox3D" parent="BabaRogasHouse/LeftWall" unique_id=1170967958]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
-size = Vector3(0.04, 1.52, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
-[node name="HorizontalBar1" type="CSGBox3D" parent="BabaRogasHouse/LeftWall" unique_id=1334525354]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
-size = Vector3(1.52, 0.04, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
 [node name="Window2" type="CSGCylinder3D" parent="BabaRogasHouse/LeftWall" unique_id=150471218]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 2.5, 0, 0)
 operation = 2
@@ -1707,16 +1657,6 @@ sides = 64
 material = ExtResource("Dressing_40_8klqc")
 
 [node name="Glass" parent="BabaRogasHouse/LeftWall/Window2" unique_id=56377942 instance=ExtResource("WindowGlass")]
-
-[node name="VerticalBar2" type="CSGBox3D" parent="BabaRogasHouse/LeftWall" unique_id=1622129885]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
-size = Vector3(0.04, 1.52, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
-[node name="HorizontalBar2" type="CSGBox3D" parent="BabaRogasHouse/LeftWall" unique_id=1095641452]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
-size = Vector3(1.52, 0.04, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
 
 [node name="RightWall" type="CSGBox3D" parent="BabaRogasHouse" unique_id=1683846038]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15.95, 2.75, 2)
@@ -1734,16 +1674,6 @@ material = ExtResource("Dressing_40_8klqc")
 
 [node name="Glass" parent="BabaRogasHouse/RightWall/Window1" unique_id=1993321710 instance=ExtResource("WindowGlass")]
 
-[node name="VerticalBar1" type="CSGBox3D" parent="BabaRogasHouse/RightWall" unique_id=412497188]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
-size = Vector3(0.04, 1.52, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
-[node name="HorizontalBar1" type="CSGBox3D" parent="BabaRogasHouse/RightWall" unique_id=1591291957]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
-size = Vector3(1.52, 0.04, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
 [node name="Window2" type="CSGCylinder3D" parent="BabaRogasHouse/RightWall" unique_id=1011267649]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 2.5, 0, 0)
 operation = 2
@@ -1753,16 +1683,6 @@ sides = 64
 material = ExtResource("Dressing_40_8klqc")
 
 [node name="Glass" parent="BabaRogasHouse/RightWall/Window2" unique_id=1947317066 instance=ExtResource("WindowGlass")]
-
-[node name="VerticalBar2" type="CSGBox3D" parent="BabaRogasHouse/RightWall" unique_id=607268235]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
-size = Vector3(0.04, 1.52, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
-
-[node name="HorizontalBar2" type="CSGBox3D" parent="BabaRogasHouse/RightWall" unique_id=1542166829]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
-size = Vector3(1.52, 0.04, 0.06)
-material = ExtResource("Dressing_4_yyx0s")
 
 [node name="BackWall" type="CSGBox3D" parent="BabaRogasHouse" unique_id=1965879329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.75, -3.95)
@@ -1793,14 +1713,6 @@ sides = 64
 material = SubResource("StandardMaterial3D_1moy6")
 
 [node name="Glass" parent="BabaRogasHouse/2nd Floor/UpperWall1/Window1" unique_id=1097182244 instance=ExtResource("WindowGlass")]
-
-[node name="VerticalBar1" type="CSGBox3D" parent="BabaRogasHouse/2nd Floor/UpperWall1" unique_id=334378460]
-size = Vector3(0.04, 1.52, 0.06)
-material = SubResource("StandardMaterial3D_qa2fx")
-
-[node name="HorizontalBar1" type="CSGBox3D" parent="BabaRogasHouse/2nd Floor/UpperWall1" unique_id=904327766]
-size = Vector3(1.52, 0.04, 0.06)
-material = SubResource("StandardMaterial3D_qa2fx")
 
 [node name="UpperWall2" type="CSGBox3D" parent="BabaRogasHouse/2nd Floor" unique_id=1299795019]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 3.805635, 2.1, 3.805635)
@@ -2000,8 +1912,7 @@ shape = SubResource("LeftPorchPostShape")
 transform = Transform3D(0.99280864, 0.119712204, 0, -0.119712204, 0.99280864, 0, 0, 0, 1, 8.35, 1.26, 10.22)
 shape = SubResource("RightPorchPostShape")
 
-[node name="Stairs" type="CSGCombiner3D" parent="BabaRogasHouse" unique_id=172952343]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3541336, 1.2659491, 0.4824295)
+[node name="StairsAndRailings" parent="BabaRogasHouse" unique_id=1870000607 instance=ExtResource("house_HouseStairs")]
 
 [node name="StairCollision" type="StaticBody3D" parent="BabaRogasHouse"]
 collision_mask = 0
@@ -2019,71 +1930,6 @@ shape = SubResource("StairRailCollision")
 [node name="LowerRail" type="CollisionShape3D" parent="BabaRogasHouse/StairCollision"]
 transform = Transform3D(0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 0, 0, 0, 1, 9.932988, 2.285743, -1.577553)
 shape = SubResource("StairRailCollision")
-
-[node name="CSGBox3D" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=2062447236]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.440216, -0.3980713, -1.011795)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("ORMMaterial3D_48xcq")
-
-[node name="CSGBox3D3" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=354294005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2269287, 0.7598411, -1.0258179)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="CSGBox3D5" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=871052434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.615944, 2.3160067, -1.0426521)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_x1bk5")
-
-[node name="CSGBox3D7" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=1061983992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0136414, 1.9177533, -1.0398407)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_bt2b4")
-
-[node name="CSGBox3D6" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=1608622701]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2052155, 2.6933942, -1.0874405)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_tvekc")
-
-[node name="CSGBox3D4" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=125065855]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8292313, 1.1580945, -1.0286293)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_3kkw4")
-
-[node name="CSGBox3D8" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=1371750618]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4185028, 1.535482, -1.0734177)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_783cb")
-
-[node name="CSGBox3D2" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=870908428]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0425186, 0.000182271, -1.0146065)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_fvldp")
-
-[node name="CSGBox3D9" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=220911703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.63179, 0.3775699, -1.020359)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_36du4")
-
-[node name="CSGBox3D10" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=1799898809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8198586, 3.0049767, -1.0753288)
-size = Vector3(0.4, 0.4, 2.012)
-material = SubResource("StandardMaterial3D_wm07m")
-
-[node name="CSGBox3D11" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=2067875837]
-transform = Transform3D(0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0, 1, 3.6098328, 1.1191779, -0.028644562)
-size = Vector3(1, 5.8142395, 0.06323242)
-material = SubResource("StandardMaterial3D_y3mac")
-
-[node name="CSGBox3D11" type="CSGBox3D" parent="BabaRogasHouse/Stairs/CSGBox3D11" unique_id=841522662]
-transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0.048362732, -0.092178345, -2.0313377)
-size = Vector3(1, 5.8142395, 0.06323242)
-material = SubResource("StandardMaterial3D_y3mac")
-
-[node name="TrimBelowGroundFloor" type="CSGBox3D" parent="BabaRogasHouse/Stairs" unique_id=1957695427]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -1.305949, -1)
-operation = 2
-size = Vector3(3, 1, 3)
 
 [node name="Basement" type="Node3D" parent="BabaRogasHouse" unique_id=69010475]
 
@@ -2144,67 +1990,52 @@ use_collision = true
 size = Vector3(0.2, 2.9, 7.25)
 material = SubResource("StandardMaterial3D_urcp0")
 
-[node name="Stairs" type="CSGPolygon3D" parent="BabaRogasHouse/Basement" unique_id=338806088]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.52, -2.4, -1.72)
-polygon = PackedVector2Array(0, 0, 0, 0.225, 0.36, 0.225, 0.36, 0.45, 0.72, 0.45, 0.72, 0.675, 1.08, 0.675, 1.08, 0.9, 1.44, 0.9, 1.44, 1.125, 1.8, 1.125, 1.8, 1.35, 2.16, 1.35, 2.16, 1.575, 2.52, 1.575, 2.52, 1.8, 2.88, 1.8, 2.88, 2.025, 3.24, 2.025, 3.24, 2.25, 3.6, 2.25, 3.6, 2.475, 3.96, 2.475, 3.96, 2.7, 4.32, 2.7, 4.32, 2.925, 4.68, 2.925, 4.68, 2.58)
-depth = 1.6
-material = SubResource("StandardMaterial3D_urcp0")
+[node name="RailingCollision" type="StaticBody3D" parent="BabaRogasHouse" unique_id=1870000614]
+collision_mask = 0
 
-[node name="BasementStairRail" type="Node3D" parent="BabaRogasHouse" unique_id=446280381]
-
-[node name="BackRail" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=1460728460]
+[node name="BackRail" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 1.62, -3.34)
-use_collision = true
-size = Vector3(5.1, 0.12, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
+shape = SubResource("LongRailShape")
 
-[node name="BackEndPost" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=407659133]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.18, 1.19, -3.34)
-use_collision = true
-size = Vector3(0.1, 0.88, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="BackMiddlePost" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=1420167963]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.68, 1.19, -3.34)
-use_collision = true
-size = Vector3(0.1, 0.88, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="BackEntryPost" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=298148685]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.12, 1.19, -3.34)
-use_collision = true
-size = Vector3(0.1, 0.88, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="FrontRail" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=2117134804]
+[node name="FrontRail" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 1.62, -1.7)
-use_collision = true
-size = Vector3(5.1, 0.12, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
+shape = SubResource("LongRailShape")
 
-[node name="FrontEndPost" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=900933657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.18, 1.19, -1.7)
-use_collision = true
-size = Vector3(0.1, 0.88, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="FrontMiddlePost" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=737389808]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.68, 1.19, -1.7)
-use_collision = true
-size = Vector3(0.1, 0.88, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="FrontEntryPost" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=572471332]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.12, 1.19, -1.7)
-use_collision = true
-size = Vector3(0.1, 0.88, 0.1)
-material = SubResource("StandardMaterial3D_urcp0")
-
-[node name="EndRail" type="CSGBox3D" parent="BabaRogasHouse/BasementStairRail" unique_id=465283853]
+[node name="EndRail" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.14, 1.62, -2.52)
-use_collision = true
-size = Vector3(0.1, 0.12, 1.64)
-material = SubResource("StandardMaterial3D_urcp0")
+shape = SubResource("ShortRailShape")
+
+[node name="BackEndPost" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.18, 1.19, -3.34)
+shape = SubResource("RailPostShape")
+
+[node name="BackMiddlePost" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.68, 1.19, -3.34)
+shape = SubResource("RailPostShape")
+
+[node name="BackEntryPost" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.12, 1.19, -3.34)
+shape = SubResource("RailPostShape")
+
+[node name="FrontEndPost" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.18, 1.19, -1.7)
+shape = SubResource("RailPostShape")
+
+[node name="FrontMiddlePost" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.68, 1.19, -1.7)
+shape = SubResource("RailPostShape")
+
+[node name="FrontEntryPost" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.12, 1.19, -1.7)
+shape = SubResource("RailPostShape")
+
+[node name="UpstairsNear" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4538)
+shape = SubResource("UpstairsRailShape")
+
+[node name="UpstairsFar" type="CollisionShape3D" parent="BabaRogasHouse/RailingCollision" unique_id=1870000691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5776)
+shape = SubResource("UpstairsRailShape")
 
 [node name="HouseDread" type="Node3D" parent="BabaRogasHouse" unique_id=1813026794 node_paths=PackedStringArray("rocking")]
 script = ExtResource("HouseDread")
