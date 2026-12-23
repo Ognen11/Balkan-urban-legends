@@ -238,6 +238,8 @@ func take_out() -> void:
 
 ## Folds the phone and lowers it. With `at_once` it is gone this frame, as when something grabs the player.
 func put_away(at_once := false) -> void:
+	if owner.online_replica:
+		return
 	if at_once:
 		_restore_view()
 	if not is_raised():

@@ -287,6 +287,8 @@ func _on_input_device_changed(_using_gamepad: bool) -> void:
 
 func take_damage(amount: int) -> void:
 	var remaining := clampi(health - amount, 0, MAX_HEALTH)
+	if online_replica and remaining > 0 and amount > 0:
+		Party.send_game("battle", [party_member_id, ["hurt", amount]])
 	if remaining != health:
 		health = remaining
 		health_changed.emit(health)
@@ -632,6 +634,9 @@ func _set_crouching(crouching: bool) -> void:
 
 
 func begin_sighting_focus(focus_point: Callable) -> void:
+	if online_replica:
+		Party.send_game("battle", [party_member_id, ["sighting"]])
+		return
 	if is_sighting_focus_active() or inventory_menu.is_open():
 		return
 	held_phone.put_away(true)
@@ -714,6 +719,8 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 	struggle_time = 0.0
 	capture_pressure = 0.0
 	if scripted_capture:
+		if online_replica:
+			Party.send_game("battle", [party_member_id, ["seize"]])
 		return true
 	var count := personal_catch_count + 1 if Party.in_game() else AdventureInventory.catch_count + 1
 	if OS.is_debug_build() and debug_catch_count_override > 0:
@@ -813,6 +820,9 @@ func begin_drekavac_drag(by: Node3D) -> bool:
 	if not begin_capture(by, false):
 		return false
 	dragging_captor = by
+	if online_replica:
+		collision_mask = 1  # walls stop the drag; end_capture clears it
+		return true
 	_update_equipped_model()
 	if has_inventory_item(DREKAVAC_CROSS):
 		pickup_prompt.text = "%s  Raise the cross" % _interact_key_label()
@@ -831,6 +841,9 @@ func follow_drekavac_drag(feet: Vector3, focus: Vector3, delta: float) -> void:
 func hit_by_drekavac_charge(attacker: CharacterBody3D) -> bool:
 	if not can_be_captured():
 		return false
+	if online_replica:
+		Party.send_game("battle", [party_member_id, ["knockdown"]])
+		return true
 	_end_sighting_focus()
 	set_camcorder_active(false)
 	_end_potion_preview()
@@ -938,6 +951,8 @@ func end_capture() -> void:
 	pot_cutscene = null
 	if online_replica:
 		Party.send_game("battle", [party_member_id, ["release", global_transform]])
+		collision_mask = 0
+		_roof_fall = false
 	if is_instance_valid(dragging_captor):
 		pickup_prompt.hide()
 	dragging_captor = null
@@ -974,6 +989,9 @@ func follow_bite_capture(feet: Vector3, mouth: Vector3, lunge: float, delta: flo
 
 
 func cut_to_bite_impact(play_player_scream := true) -> void:
+	if online_replica:
+		Party.send_game("battle", [party_member_id, ["bite"]])
+		return
 	struggle_hud.hide()
 	bite_curtain.show()
 	capture_pressure = 1.0
@@ -1001,6 +1019,8 @@ func launch_roof_fall(direction: Vector3, focus: Callable) -> void:
 	_roof_fall = true
 	_roof_fall_time = 0.0
 	_roof_focus = focus
+	if online_replica:
+		collision_mask = 1  # to land on the ground; end_capture clears it
 	velocity = direction * 6.2 + Vector3.UP * 3.4
 
 
@@ -1035,6 +1055,9 @@ func finish_capture(message: String) -> void:
 
 
 func change_mental_health(amount: float) -> void:
+	if online_replica:
+		Party.send_game("battle", [party_member_id, ["sanity", amount]])
+		return
 	mental_health = clampf(mental_health + amount, 0.0, 100.0)
 	vital_meters.set_sanity(mental_health)
 	var effect := clampf(1.0 - mental_health / LOW_MENTAL_HEALTH, 0.0, 1.0)
@@ -1121,6 +1144,8 @@ func _refresh_inventory() -> void:
 
 
 func _update_equipped_model() -> void:
+	if online_replica:
+		return  # this game's bag is not theirs; their hands come with their pose
 	var hands_free: bool = _drekavac_knockdown_left <= 0.0 and not inventory_menu.is_open() and not is_instance_valid(captor) and not is_hiding() and not camcorder.visible and not emotes.hand.visible and not held_phone.is_raised() and health > 0
 	# A hotbar item only comes up once the flashlight has finished lowering out of the hand,
 	# except the cross, which shares the hands with the flashlight.
@@ -1166,6 +1191,14 @@ func _pose_cross_hand(delta: float) -> void:
 	cross_aim_pitch = pitch if delta <= 0.0 else lerp_angle(cross_aim_pitch, pitch, 1.0 - exp(-delta * 17.0))
 	# The cross is always in the right hand; the flashlight moves to the left (flashlight.gd).
 	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, false)
+
+
+func show_replica_cross(raised: bool) -> void:
+	if raised and not held_cross:
+		_create_held_cross()
+	if held_cross and (raised or held_cross.visible):
+		held_cross.visible = raised
+		_pose_cross_hand(0.0)
 
 
 func has_raised_drekavac_cross() -> bool:

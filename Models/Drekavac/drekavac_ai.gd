@@ -252,6 +252,12 @@ func _update_head_look(delta: float) -> void:
 
 
 func _update_cross_encounter(delta: float) -> bool:
+	if Party.in_game() and cross_state in [CrossState.NORMAL, CrossState.ENRAGED]:
+		# Whoever aims a cross at it has its attention.
+		for candidate: CharacterBody3D in get_tree().get_nodes_in_group(&"player"):
+			if candidate.health > 0 and _cross_is_aimed_at_me(candidate):
+				player = candidate
+				break
 	if player.health <= 0:
 		if cross_state != CrossState.NORMAL:
 			if player.captor == self:
@@ -328,15 +334,15 @@ func _player_in_grab_range() -> bool:
 	return global_position.distance_to(player.global_position - Vector3.UP) <= GRAB_RANGE
 
 
-func _cross_is_aimed_at_me() -> bool:
-	if not player.has_raised_drekavac_cross():
+func _cross_is_aimed_at_me(holder := player) -> bool:
+	if not holder.has_raised_drekavac_cross():
 		return false
-	var from: Vector3 = player.camera.global_position
+	var from: Vector3 = holder.camera.global_position
 	var target := global_position + Vector3.UP * (0.82 if cross_state == CrossState.RECOILING else 1.1)
 	var offset := target - from
-	if offset.length_squared() > CROSS_RANGE * CROSS_RANGE or (-player.camera.global_basis.z).dot(offset.normalized()) < CROSS_AIM_DOT:
+	if offset.length_squared() > CROSS_RANGE * CROSS_RANGE or (-holder.camera.global_basis.z).dot(offset.normalized()) < CROSS_AIM_DOT:
 		return false
-	var hit := _ray(from, target, [player.get_rid()])
+	var hit := _ray(from, target, [holder.get_rid()])
 	return hit.is_empty() or hit.get("collider") == self
 
 

@@ -87,6 +87,7 @@ var _indoor_witness: Node3D
 var _roof_grin: Node3D
 var _roof_cutscene: Node3D
 var _city: Node3D
+var _prey_check_left := 0.0
 var _route_point: Vector3
 var _route_refresh_left := 0.0
 var _last_seen_feet: Vector3
@@ -138,10 +139,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as CharacterBody3D
 		if _player:
-			var player_body: CapsuleShape3D = _player.get_node(^"CollisionShape3D").shape
-			_catch_center_distance = CHASE_CATCH_DISTANCE + player_body.radius + body_shape.shape.radius
-			_camera = _player.get_node_or_null(^"Head/Camera3D") as Camera3D
-			_excluded.assign([get_rid(), _player.get_rid()])
+			_hunt(_player)
 	if scripted:
 		return
 	if _state == State.ROOF_CAPTURE:
@@ -151,7 +149,9 @@ func _physics_process(delta: float) -> void:
 		_update_indoor_capture(delta)
 		return
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
-	if is_instance_valid(_camera) and _camera.current:
+	if Party.in_game() and _state == State.PATROL:
+		_choose_prey(delta)
+	if is_instance_valid(_camera) and (_camera.current or _player.online_replica):
 		_update_city_encounter(delta)
 	if _state == State.PATROL:
 		_follow_street(delta)
@@ -168,6 +168,59 @@ func _physics_process(delta: float) -> void:
 		_street_step_rise = 0.0
 
 
+func _hunt(prey: CharacterBody3D) -> void:
+	_player = prey
+	var player_body: CapsuleShape3D = _player.get_node(^"CollisionShape3D").shape
+	_catch_center_distance = CHASE_CATCH_DISTANCE + player_body.radius + body_shape.shape.radius
+	_camera = _player.get_node_or_null(^"Head/Camera3D") as Camera3D
+	_excluded.assign([get_rid()])
+	for player: CharacterBody3D in get_tree().get_nodes_in_group(&"player"):
+		_excluded.append(player.get_rid())
+
+
+## In co-op she goes for the nearest living friend. Anyone safe from her counts as far away.
+func _choose_prey(delta: float) -> void:
+	_prey_check_left -= delta
+	if _prey_check_left > 0.0:
+		return
+	_prey_check_left = 0.4
+	var best := _player
+	var shortest := INF
+	for candidate: CharacterBody3D in get_tree().get_nodes_in_group(&"player"):
+		if candidate.health <= 0:
+			continue
+		var distance := global_position.distance_to(candidate.global_position)
+		if candidate == _player:
+			distance -= 4.0  # so she does not dither between two friends side by side
+		if candidate.is_hiding() or _city.is_refuge(_city.building_at(candidate.global_position - Vector3.UP)):
+			distance += 1000.0
+		if distance < shortest:
+			shortest = distance
+			best = candidate
+	if best != _player:
+		_hunt(best)
+
+
+## The car or other cover the player is in. A friend's game does not say which, so it is the nearest car.
+func _hiding_spot() -> Node3D:
+	if not _player.online_replica:
+		return _player.hiding_spot
+	for car: Node3D in get_tree().get_nodes_in_group(&"city_vehicle"):
+		if car.is_in_group(&"interactable") and car.global_position.distance_squared_to(_player.global_position) < 6.25:
+			return car
+	return null
+
+
+## Online the others play on after a kill, so she has to let go of the body.
+func _capture_is_over() -> bool:
+	if is_instance_valid(_player) and _player.captor == self:
+		if not Party.in_game() or _player.health > 0:
+			return false
+		_player.end_capture()
+	_resume_patrol()
+	return true
+
+
 func _update_city_encounter(delta: float) -> void:
 	if _state == State.NOTICING:
 		_update_noticing(delta)
@@ -177,8 +230,8 @@ func _update_city_encounter(delta: float) -> void:
 	if _cooldown_left > 0.0001:
 		return
 	if _player.is_hiding():
-		var spot: Node3D = _player.hiding_spot
-		if spot.is_in_group("city_vehicle"):
+		var spot := _hiding_spot()
+		if spot and spot.is_in_group("city_vehicle"):
 			if _state == State.CHASING:
 				_pursue(delta, spot.exit_point.global_position, true)
 			elif _state == State.DANCING and _in_view(global_position):
@@ -731,8 +784,7 @@ func _find_floor(space: PhysicsDirectSpaceState3D, start: Vector3) -> Dictionary
 
 
 func _update_indoor_capture(delta: float) -> void:
-	if not is_instance_valid(_player) or _player.captor != self:
-		_resume_patrol()
+	if _capture_is_over():
 		return
 	_capture_time += delta
 	var grip := smoothstep(0.0, 0.35, _capture_time)
@@ -774,8 +826,7 @@ func _begin_roof_capture() -> void:
 
 
 func _update_roof_capture(delta: float) -> void:
-	if not is_instance_valid(_player) or _player.captor != self:
-		_resume_patrol()
+	if _capture_is_over():
 		return
 	var last := _capture_time
 	_capture_time += delta
@@ -788,6 +839,8 @@ func _update_roof_capture(delta: float) -> void:
 			_player.finish_capture("The Serbian Dancing Lady threw you from the hospital.")
 		return
 	if last >= ROOF_RELEASE_TIME:
+		if _player.online_replica:
+			_player._update_roof_fall(delta)  # a friend's body here has no physics of its own
 		return
 	var forward: Vector3 = _city.roof_throw_direction()
 	var teleported := last < ROOF_TELEPORT_TIME and _capture_time >= ROOF_TELEPORT_TIME

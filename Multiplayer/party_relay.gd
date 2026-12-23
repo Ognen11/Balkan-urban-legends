@@ -5,6 +5,10 @@ const LIMIT := 4
 const MAX_PACKET := 1600
 const MAX_START_PACKET := 48 * 1024
 const VOICE_BYTES := 640
+## A connection that joins no room is dropped, so nobody can hold all the places.
+const IDLE_LIMIT := 10000
+## High enough for everything that piles up while a leader's PC loads a chapter.
+const PACKETS_PER_SECOND := 5000
 const VOICE_RANGE := 15.0
 const MENU := "res://UI/main_menu.tscn"
 enum Chapter { BABA_ROGA, DREKAVAC, KARAKUNDZULA, SERBIAN_DANCING_LADY }
@@ -22,6 +26,10 @@ var peer := ENetMultiplayerPeer.new()
 var rooms: Dictionary = {}
 var membership: Dictionary = {}
 var request_at: Dictionary = {}
+## When each connection without a room last had one, or connected.
+var idle_since: Dictionary = {}
+var packet_count: Dictionary = {}
+var count_until := 0
 var random := Crypto.new()
 
 
@@ -37,6 +45,7 @@ func listen(address: String, port: int) -> Error:
 func _configure_realtime_peer(id: int) -> void:
 	# Chapter loading can delay acknowledgements. Restore the send rate quickly once peers respond again.
 	peer.get_peer(id).throttle_configure(2000, 8, 1)
+	idle_since[id] = Time.get_ticks_msec()
 
 
 func _process(_delta: float) -> void:
@@ -44,12 +53,33 @@ func _process(_delta: float) -> void:
 	for _packet in mini(peer.get_available_packet_count(), 512):
 		var sender := peer.get_packet_peer()
 		var bytes := peer.get_packet()
+		packet_count[sender] = int(packet_count.get(sender, 0)) + 1
+		if packet_count[sender] > PACKETS_PER_SECOND:
+			if packet_count[sender] == PACKETS_PER_SECOND + 1:
+				_drop(sender)
+			continue
 		if bytes.size() > MAX_START_PACKET:
 			continue
 		var data: Variant = bytes_to_var(bytes)
 		if data is Array and not data.is_empty() and data[0] is String:
 			if bytes.size() <= MAX_PACKET or data[0] == "start":
 				_receive(sender, data)
+	_drop_idle()
+
+
+func _drop_idle() -> void:
+	var now := Time.get_ticks_msec()
+	if now >= count_until:
+		count_until = now + 1000
+		packet_count.clear()
+		for id: int in idle_since.keys():
+			if now - int(idle_since[id]) > IDLE_LIMIT:
+				_drop(id)
+
+
+func _drop(id: int) -> void:
+	_depart(id)
+	peer.disconnect_peer(id)
 
 
 func _receive(sender: int, data: Array) -> void:
@@ -81,18 +111,23 @@ func _receive(sender: int, data: Array) -> void:
 			return
 		room.members.append(sender)
 		membership[sender] = code
+		idle_since.erase(sender)
 		_broadcast(room, ["party", code, room.members])
 		return
 	if code.is_empty():
 		return
 	if command == "leave":
 		_depart(sender)
+		idle_since[sender] = now
 		send(peer, sender, ["closed", "You left the party."])
 		return
 	var room: Dictionary = rooms[code]
 	var leader: int = room.members[0]
 	if sender == leader and command in ["start", "advance", "retry"]:
 		var chapter: int = room.chapter
+		# A second press at the exit still names the chapter that was left, so it counts once.
+		if command != "start" and (data.size() != 2 or data[1] != room.epoch):
+			return
 		if command == "start" and chapter == -1:
 			if data.size() == 1:
 				_load(room, 0)
@@ -217,6 +252,7 @@ func _load(room: Dictionary, chapter: int, shared: Dictionary = {}) -> void:
 
 func _depart(sender: int) -> void:
 	request_at.erase(sender)
+	idle_since.erase(sender)
 	var code: String = membership.get(sender, "")
 	if code.is_empty():
 		return
@@ -231,6 +267,7 @@ func _depart(sender: int) -> void:
 	if leader_left:
 		for recipient: int in room.members:
 			membership.erase(recipient)
+			idle_since[recipient] = Time.get_ticks_msec()
 			send(peer, recipient, ["closed", "The party leader left the game."])
 		rooms.erase(code)
 	else:

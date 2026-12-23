@@ -18,6 +18,8 @@ var _world_pose := Transform3D.IDENTITY
 var _has_world_pose := false
 var _received_pause := false
 var _photo_parts: Dictionary = {}
+## Items given to this player while the bag was full: [id, name, key, message].
+var _waiting_items: Array[Array] = []
 ## A friend's photo of Baba Roga, until there is room for it in the inventory.
 var _waiting_photo: Texture2D
 var _door_states: Dictionary = {}
@@ -37,6 +39,8 @@ func _ready() -> void:
 		return
 	local.camera.make_current()
 	local.caretaker.action_played.connect(func(action: StringName): Party.send_game("observe", str(action)))
+	if not Party.is_leader():
+		local.whistled.connect(func(_origin: Vector3, _radius: float): Party.share_progress("whistle"))
 	var party_index := Party.members.find(Party.player_id())
 	var offset := local.global_transform.basis.x * 0.85 * float(party_index)
 	var spawn: Vector3 = local.global_position + offset
@@ -107,12 +111,16 @@ func _physics_process(delta: float) -> void:
 	_timer = 0.05
 	if _waiting_photo:
 		_take_shared_photo()
+	while not _waiting_items.is_empty() and AdventureInventory.has_space():
+		_receive_item(_waiting_items.pop_front())
 	var avatar: Node3D = local.caretaker
 	var pose := [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
 		avatar.observed_crouch, avatar.hammer_equipped, avatar.headlamp_mode,
 		local.head.rotation.x, local.health > 0, local.flashlight.mode,
 		local.is_hiding() or is_instance_valid(local.pot_cutscene), local.is_peeking()]
-	if avatar.held_item != &"":
+	if local.has_raised_drekavac_cross():
+		pose.append(local.DREKAVAC_CROSS)
+	elif avatar.held_item != &"":
 		pose.append(avatar.held_item)
 	Party.send_game("pose", pose, 1)
 	if Party.is_leader():
@@ -187,6 +195,25 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 				"grab":
 					if is_instance_valid(monster):
 						local.begin_capture(monster)
+				"seize":
+					# No struggling out of this one: Drekavac's drag, or the Dancing Lady.
+					if is_instance_valid(monster) and Party.chapter == 1:
+						local.begin_drekavac_drag(monster)
+					elif is_instance_valid(monster):
+						local.begin_capture(monster, false)
+				"knockdown":
+					if is_instance_valid(monster):
+						local.hit_by_drekavac_charge(monster)
+				"hurt":
+					local.take_damage(payload[1])
+				"sanity":
+					local.change_mental_health(payload[1])
+				"sighting":
+					if is_instance_valid(monster):
+						local.begin_sighting_focus(monster._sighting_focus_position)
+				"bite":
+					if is_instance_valid(local.captor):
+						local.cut_to_bite_impact(false)
 				"pot":
 					if is_instance_valid(monster) and is_instance_valid(local.captor):
 						monster.play_pot_cutscene(local)
@@ -211,6 +238,9 @@ func _apply_progress(sender: int, data: Array) -> void:
 			var node := scene.get_node_or_null(NodePath(data[1])) if data.size() == 2 and data[1] is String else null
 			if node and node.has_method(&"apply_party_use"):
 				node.apply_party_use()
+		"whistle":
+			if Party.is_leader() and Party.chapter == 1 and is_instance_valid(monster) and replicas.has(sender):
+				monster._hear_whistle(replicas[sender].head.global_position, local.WHISTLE_RADIUS)
 		"photo":
 			_receive_photo(sender, data)
 		"last_dance":
@@ -282,6 +312,8 @@ func _update_replica(sender: int, pose: Array) -> void:
 		player.replica_hidden = pose[9]
 		player.replica_peeking = pose[9] and pose[10]
 		player.caretaker.visible = pose[7] and not pose[9]
+	elif not pose[7] and is_instance_valid(player.dragging_captor):
+		player.health = 0  # their own game says they died first, so Drekavac lets go
 	player.caretaker.update_locomotion(clampf(pose[1], 0.0, 12.0), pose[2], pose[3])
 	player.caretaker.hammer_equipped = pose[4]
 	if player.uses_headlamp:
@@ -290,7 +322,9 @@ func _update_replica(sender: int, pose: Array) -> void:
 	else:
 		player.flashlight._set_mode(pose[8])
 		player.caretaker.aim_flashlight(0.0 if pose[8] == 0 else 1.0, player.head.rotation.x)
-	player.caretaker.hold_item(pose[11] if pose.size() > 11 else &"", player.head.rotation.x)
+	var held: StringName = pose[11] if pose.size() > 11 else &""
+	player.caretaker.hold_item(held, player.head.rotation.x)
+	player.show_replica_cross(held == player.DREKAVAC_CROSS)
 
 
 func _remove_departed() -> void:
@@ -386,9 +420,19 @@ func _share_quest_item(item: StringName) -> void:
 		local._refresh_inventory.call_deferred()
 
 
+## Keeps an item until there is room for it, because it is already gone from the level.
+func _receive_item(item: Array) -> void:
+	if item[0] not in [&"headlamp", &"flashlight"] and not AdventureInventory.has_space() \
+			and not AdventureInventory.collected.has(item[2]):
+		_waiting_items.append(item)
+		local.show_interaction_message("Inventory full. Make room for: %s" % item[1])
+	elif local.add_inventory_item(item[0], item[1], null, item[2]) and not item[3].is_empty():
+		local.show_interaction_message(item[3])
+
+
 func _apply_shared(data: Array) -> void:
 	if data[0] == "quest_item":
-		local.add_inventory_item(data[1], data[2], null, data[3])
+		_receive_item([data[1], data[2], data[3], ""])
 		return
 	var node := scene.get_node_or_null(NodePath(data[1]))
 	if not node:
@@ -401,8 +445,7 @@ func _apply_shared(data: Array) -> void:
 				node._set_open(state[0], false, false, state[2])
 		"pickup":
 			if not data[3] and data[2] == Party.player_id():
-				if local.add_inventory_item(node.item_id, node.display_name, node) and not node.pickup_message.is_empty():
-					local.show_interaction_message(node.pickup_message)
+				_receive_item([node.item_id, node.display_name, AdventureInventory.source_key(node), node.pickup_message])
 			node._set_collected(true)
 			get_tree().call_group(&"shared_objectives", &"on_party_progress")
 		"gramophone":

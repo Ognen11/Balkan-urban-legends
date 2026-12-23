@@ -190,12 +190,12 @@ func save_and_return() -> Error:
 
 func next_chapter() -> void:
 	if is_leader() and in_game():
-		_send(["advance"])
+		_send(["advance", epoch])
 
 
 func retry_chapter() -> void:
 	if is_leader() and in_game():
-		_send(["retry"])
+		_send(["retry", epoch])
 
 
 func send_game(command: String, payload: Variant, channel := 0) -> void:
@@ -314,11 +314,13 @@ func route_interaction(target: Node, player: CharacterBody3D) -> bool:
 		return false
 	var scene := get_tree().current_scene
 	if target.is_in_group(&"pickup"):
+		if target == player.dropped_cross:
+			return false  # only this game has it
 		var item: StringName = target.item_id
 		var city_gear := scene.is_in_group(&"city_level") and item in [&"headlamp", &"sledgehammer"]
 		if city_gear and player.has_inventory_item(item):
 			player.show_interaction_message("You already have this gear.")
-		elif city_gear and item == &"sledgehammer" and not AdventureInventory.has_space():
+		elif item not in [&"headlamp", &"flashlight"] and not AdventureInventory.has_space():
 			player.show_interaction_message("Inventory full.")
 		elif is_leader():
 			scene.get_node("OnlineChapter").claim_pickup(target, player, player_id())
