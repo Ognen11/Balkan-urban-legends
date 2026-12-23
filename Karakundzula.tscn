@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="Player"]
 [ext_resource type="PackedScene" path="res://Models/Karakundzula/Karakundzula.glb" id="KarakundzulaModel"]
+[ext_resource type="PackedScene" path="res://Items/city_trail_exit.tscn" id="TrailExit"]
+[ext_resource type="Script" path="res://Multiplayer/karakundzula_placeholder.gd" id="Placeholder"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(60, 1, 60)
@@ -43,5 +45,14 @@ mesh = SubResource("GroundMesh")
 
 [node name="Karakundzula" parent="." instance=ExtResource("KarakundzulaModel")]
 
+[node name="TownExit" parent="." instance=ExtResource("TrailExit")]
+position = Vector3(2.2, 0, 1)
+script = ExtResource("Placeholder")
+
+[node name="TrailLabel" parent="TownExit" index="2"]
+text = "TO THE TOWN"
+
 [node name="Player" parent="." instance=ExtResource("Player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+
+[editable path="TownExit"]

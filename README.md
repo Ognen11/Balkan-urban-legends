@@ -12,7 +12,7 @@ Choose **Create Game** and share the six-digit code. Other players choose **Join
 
 Hold **V** to talk. Voices fade with distance, and speaking can draw a nearby monster. The pause menu has per-player mute controls and Settings has a separate Player Voice slider.
 
-The campaign runs **Baba Roga → Drekavac → Karakundzula → Serbian Dancing Lady**. Entering the ritual hollow with every offering placed plays a short cutscene of Baba Roga at her pot, then opens Drekavac. In solo, **Enter** skips it. Its movement and cameras come from `tools/blender/last_look_cutscene.py`. The forest trail sign in Drekavac leads to Karakundzula. Its empty level scene displays a temporary Continue button for testing the handoff to the city.
+The campaign runs **Baba Roga → Drekavac → Karakundzula → Serbian Dancing Lady**. Entering the ritual hollow with every offering placed plays a short cutscene of Baba Roga at her pot, then opens Drekavac. In solo, **Enter** skips it. Its movement and cameras come from `tools/blender/last_look_cutscene.py`. The forest trail sign in Drekavac leads to Karakundzula. In its unfinished level, a temporary sign beside the creature leads on to the city.
 
 ### Testing room codes
 
