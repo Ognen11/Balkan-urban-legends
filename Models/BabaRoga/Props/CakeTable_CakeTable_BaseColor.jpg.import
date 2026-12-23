@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csn3th8f5c0kp"
-path.s3tc="res://.godot/imported/CakeTable_CakeTable_BaseColor.jpg-5d8fc0786b80425b6a80c8222d463f91.s3tc.ctex"
+path.bptc="res://.godot/imported/CakeTable_CakeTable_BaseColor.jpg-5d8fc0786b80425b6a80c8222d463f91.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -15,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://Models/BabaRoga/Props/CakeTable_CakeTable_BaseColor.jpg"
-dest_files=["res://.godot/imported/CakeTable_CakeTable_BaseColor.jpg-5d8fc0786b80425b6a80c8222d463f91.s3tc.ctex"]
+dest_files=["res://.godot/imported/CakeTable_CakeTable_BaseColor.jpg-5d8fc0786b80425b6a80c8222d463f91.bptc.ctex"]
 
 [params]
 

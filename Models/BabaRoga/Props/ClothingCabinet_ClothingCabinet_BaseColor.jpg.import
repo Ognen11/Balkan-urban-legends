@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpwasaersn8yc"
-path.s3tc="res://.godot/imported/ClothingCabinet_ClothingCabinet_BaseColor.jpg-c92c5caa873cf54c8ddb7d31498ece15.s3tc.ctex"
+path.bptc="res://.godot/imported/ClothingCabinet_ClothingCabinet_BaseColor.jpg-c92c5caa873cf54c8ddb7d31498ece15.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -15,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://Models/BabaRoga/Props/ClothingCabinet_ClothingCabinet_BaseColor.jpg"
-dest_files=["res://.godot/imported/ClothingCabinet_ClothingCabinet_BaseColor.jpg-c92c5caa873cf54c8ddb7d31498ece15.s3tc.ctex"]
+dest_files=["res://.godot/imported/ClothingCabinet_ClothingCabinet_BaseColor.jpg-c92c5caa873cf54c8ddb7d31498ece15.bptc.ctex"]
 
 [params]
 
