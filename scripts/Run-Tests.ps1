@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Path $logs -Force | Out-Null
 # captures the mouse; leave the mouse alone while it is open.
 $tests = @(
     @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hands_one_item'),
-    @('held_quest_items'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
+    @('held_quest_items'), @('house_props'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
     @('baba_roga_bedroom_stairs'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),

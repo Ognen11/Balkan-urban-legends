@@ -73,7 +73,7 @@ Sanity below 20 increases blur and head bob. At zero sanity, you begin losing he
 - Select **Terrain3D** to edit the painted forest. The tree asset uses three distance-based levels of detail. Trunk collision uses the painted instances.
 - The player holds one thing at a time: the flashlight, the camcorder, the phone or an equipped hotbar item. Raising one puts the others away (`free_hands_for()` in `character_body_3d.gd`).
 - Select **WorldEnvironment** and open its **Environment** resource to edit fog and background lighting. The outdoor depth-of-field settings are in `Models/BabaRoga/baba_roga_exterior.gd` and take effect with **Graphics → Volumetric fog** enabled.
-- Shared materials live in `materials/`. The front door and the stone beside it have editable height maps that activate within 11 metres. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
+- Shared materials live in `materials/`. The stone beside the front door has an editable height map that activates within 11 metres. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
 
 ## Drekavac campsite
 

@@ -103,6 +103,8 @@ class Kit:
         self.shrink = 1.0            # small metal things are built bigger and shrunk by this at the end,
                                      # so the rubbed edges and the grain come out at the right size
         self.under = {}              # kind -> (colour, roughness, metal) that shows where it has worn off
+        self.chips = (1.0, 1.0, 1.0) # noise scale of the chips on x, depth, height: paint flakes along the grain
+        self.floor = (0.8, 0.8, 0.8) # floor colour in the previews
         self.tone_size = 0           # > 0: wood keeps its repeating texture (sharp up close); only its
                                      # tone, wear and shade are baked, on this size, for tiled_wood.gdshader
         self.wood_tint = wood_tint
@@ -198,12 +200,16 @@ class Kit:
             links.new(v, node.inputs["Value"])
             return node.outputs[0]
 
-        def world_noise(scale, detail=5.0):
+        def world_noise(scale, detail=5.0, stretch=(1.0, 1.0, 1.0)):
             geo = nt.nodes.new("ShaderNodeNewGeometry")
             node = nt.nodes.new("ShaderNodeTexNoise")
             node.inputs["Scale"].default_value = scale
             node.inputs["Detail"].default_value = detail
-            links.new(geo.outputs["Position"], node.inputs["Vector"])
+            squeeze = nt.nodes.new("ShaderNodeVectorMath")
+            squeeze.operation = "MULTIPLY"
+            squeeze.inputs[1].default_value = stretch
+            links.new(geo.outputs["Position"], squeeze.inputs[0])
+            links.new(squeeze.outputs[0], node.inputs["Vector"])
             return node.outputs["Fac"]
 
         def layer(mask, colour, rough, scale_base=None, metal=None):
@@ -261,7 +267,7 @@ class Kit:
             patchy = smoothstep(world_noise(9.0), 0.42, 0.66)
             mask = value("MULTIPLY", value("MULTIPLY", edge, patchy), self.wear, True)
             if kind in self.under:  # paint and enamel: rubbed through at the edges, chipped here and there
-                chips = value("MULTIPLY", smoothstep(world_noise(17.0, 9.0), 0.60, 0.62), smoothstep(world_noise(3.0), 0.40, 0.62))
+                chips = value("MULTIPLY", smoothstep(world_noise(17.0, 9.0, self.chips), 0.60, 0.62), smoothstep(world_noise(3.0), 0.40, 0.62))
                 colour, rough, metal = self.under[kind]
                 layer(value("MAXIMUM", smoothstep(mask, 0.25, 0.45), chips, True), colour, rough, metal=metal)
             elif kind == IRON:
@@ -1560,7 +1566,7 @@ class Kit:
         fo = bpy.data.objects.new("floor", plane)
         fo.location.z = min(min((o.matrix_world @ Vector(c)).z for c in o.bound_box) for o in objs)
         scene.collection.objects.link(fo)
-        fm = bpy.data.materials.new("floor")
+        fm = self.simple_material("floor", self.floor, rough=0.8)
         fo.data.materials.append(fm)
         scene.cycles.samples = samples
         scene.render.resolution_x, scene.render.resolution_y = size
