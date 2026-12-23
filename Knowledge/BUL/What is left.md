@@ -12,8 +12,6 @@ As of 2026-12-23.
 - [ ] Rework the [[Dancing Lady]]'s story in the town notes.
 - [ ] Confirm the defaults in [[Hiding]]: light inside a spot does not give you away, and big items do not work there.
 
-- [ ] Replace `Street_Lamp_7.obj`, the street lamp in the [[Baba Roga level]]. Its source and licence are unknown, so it cannot ship on Steam.
-
 ## Before Steam
 - [ ] Replace the room server with Steam's own networking. The current server's certificate is not renewed by itself, and that stays so because Steam replaces it.
 

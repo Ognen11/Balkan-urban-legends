@@ -2,7 +2,7 @@
 Runs every check in tests/ and exits with 1 if any of them fails.
   powershell -File scripts/Run-Tests.ps1              all of them, about 7 minutes
   powershell -File scripts/Run-Tests.ps1 -Only party  only those with "party" in the name
-Logs go to %TEMP%\bul-tests.
+Logs go to a new folder in %TEMP%\bul-tests.
 #>
 [CmdletBinding()]
 param(
@@ -13,9 +13,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$logs = Join-Path $env:TEMP 'bul-tests'
-Remove-Item -LiteralPath $logs -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Path $logs | Out-Null
+$logs = Join-Path $env:TEMP "bul-tests\$PID"  # its own folder, so two runs at once do not collide
+New-Item -ItemType Directory -Path $logs -Force | Out-Null
 
 # Name, what goes after "--", and extra Godot options. hiding_items needs a real window, because it
 # captures the mouse; leave the mouse alone while it is open.
@@ -44,7 +43,7 @@ function Start-Game([string] $name, [string] $argument, [string] $options, [stri
     $process
 }
 
-$port = 24900
+$port = Get-Random -Minimum 24900 -Maximum 29900  # so two runs at once do not share a port
 $failed = @()
 foreach ($test in $tests) {
     $name, $argument, $options = $test

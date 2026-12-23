@@ -120,8 +120,7 @@ func _batch_lamps() -> void:
 			materials.append(source.get_active_material(surface))
 		var key := [source.mesh, materials]
 		if not meshes.has(key):
-			# The lamp post scan is ~42k triangles; a merged multimesh loses the importer LODs,
-			# so it is simplified here and given its own LODs.
+			# A merged multimesh loses its LODs, so the post is given new ones here.
 			meshes[key] = Slimmer.slim(_merge_surfaces(source.mesh, materials), LAMP_TRIANGLES)
 		var location := source.global_position / LAMP_CELL_SIZE
 		var cell := Vector2i(floori(location.x), floori(location.z))

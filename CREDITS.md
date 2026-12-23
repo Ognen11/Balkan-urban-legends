@@ -16,7 +16,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | CC0 | `Models/Vegetation/FirTree01` |
 | [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | CC0 | `Textures/ground` |
 | [Kloppenheim 02 Puresky](https://polyhaven.com/a/kloppenheim_02_puresky) | CC0 | `Textures/sky` |
-| [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven` |
+| [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven`, `Models/BabaRoga/Props/LanternPost.res` |
 | [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
 | [Raw Wooden Floor 01](https://polyhaven.com/a/raw_wooden_floor_01) | CC0 | `Textures/wood` |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | CC0 | `Textures/props` |

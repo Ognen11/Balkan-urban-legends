@@ -2,8 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="5_48xcq"]
 [ext_resource type="Shader" uid="uid://th86mmx6trss" path="res://UI/mental_health_blur.gdshader" id="8_xnnhy"]
-[ext_resource type="Material" uid="uid://d0hyi5n6ng25w" path="res://demo/assets/materials/M_rock23_black_tp.tres" id="15_2a1m4"]
-[ext_resource type="ArrayMesh" uid="uid://dh82x4mo8eijs" path="res://Street_Lamp_7.obj" id="16_3ylhk"]
+[ext_resource type="ArrayMesh" path="res://Models/BabaRoga/Props/LanternPost.res" id="LanternPost"]
 [ext_resource type="Texture2D" uid="uid://c3ibknlhocda7" path="res://Textures/wood_shutter_diff_1k.jpg" id="17_3ylhk"]
 [ext_resource type="Script" uid="uid://dsi3e825sj73h" path="res://door.gd" id="18_q1ump"]
 [ext_resource type="Texture2D" uid="uid://c4uh370w5hnsl" path="res://Textures/hinoki_planks_diff_1k.jpg" id="20_d6qgy"]
@@ -109,10 +108,6 @@ size = Vector2(0.24, 0.24)
 resource_local_to_scene = true
 shader = ExtResource("8_xnnhy")
 shader_parameter/intensity = 0.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ye0fl"]
-transparency = 1
-blend_mode = 1
 
 [sub_resource type="ORMMaterial3D" id="Dressing_ORMMaterial3D_f4tkb"]
 resource_name = "Front Door Finish"
@@ -1315,9 +1310,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108.20112, 16.0136, -20.7118
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.483984, 0, 4.4906416)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp" unique_id=1920694661]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(-1.07187, 0, 1.68852, 0, 2, 0, -1.68852, 0, -1.07187, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp" unique_id=2029891053]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1331,9 +1325,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3135562, -6.1847305, -20.492237)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp2" unique_id=2033247026]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.547188, 14.985319)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(1.5464, 0, -1.26833, 0, 2, 0, 1.26833, 0, 1.5464, 57.966408, 29.547188, 14.985319)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp2" unique_id=1815941028]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1347,9 +1340,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9362555, -8.950211, -40.984474)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp3" unique_id=1110211048]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.547188, 14.985319)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(1.94587, 0, -0.46214, 0, 2, 0, 0.46214, 0, 1.94587, 57.966408, 29.547188, 14.985319)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp3" unique_id=343079759]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1363,9 +1355,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.274902, -19.223103, 8.981283)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp4" unique_id=91236570]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(1.24134, 0, -1.56814, 0, 2, 0, 1.56814, 0, 1.24134, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp4" unique_id=249973866]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1379,9 +1370,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.32166, -23.50277, 26.394207)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp5" unique_id=904211085]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(-1.38836, 0, -1.4396, 0, 2, 0, 1.4396, 0, -1.38836, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp5" unique_id=1371659812]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1395,9 +1385,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.423256, -24.989967, 16.444624)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp6" unique_id=1348801714]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(1.87674, 0, 0.691273, 0, 2, 0, -0.691273, 0, 1.87674, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp6" unique_id=1323098803]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1411,9 +1400,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.77112, -27.64382, 6.495041)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp7" unique_id=1814928983]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(-1.14529, 0, 1.63961, 0, 2, 0, -1.63961, 0, -1.14529, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp7" unique_id=561483707]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1427,9 +1415,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.56865, -10.621853, -40.623062)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp8" unique_id=513240712]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.547188, 14.985319)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(1.6378, 0, -1.14787, 0, 2, 0, 1.14787, 0, 1.6378, 57.966408, 29.547188, 14.985319)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp8" unique_id=282169449]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1443,9 +1430,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.36688, -16.416698, -19.806433)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp9" unique_id=1854779979]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.547188, 14.985319)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(1.76319, 0, 0.944009, 0, 2, 0, -0.944009, 0, 1.76319, 57.966408, 29.547188, 14.985319)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp9" unique_id=1856352491]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1459,9 +1445,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.927038, -9.838469, -33.306015)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp10" unique_id=1411794929]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.547188, 14.985319)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(-1.99277, 0, -0.169951, 0, 2, 0, 0.169951, 0, -1.99277, 57.966408, 29.547188, 14.985319)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp10" unique_id=1257416886]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1475,9 +1460,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.26899, 3.087307, 12.990082)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp11" unique_id=868621901]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(-0.059861, 0, 1.9991, 0, 2, 0, -1.9991, 0, -0.059861, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp11" unique_id=1122039934]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1755995e-09, 57.96199, 33.83671, 15.00475)
@@ -1491,9 +1475,8 @@ spot_angle = 89.99
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.9046, -29.79258, -19.960846)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp12" unique_id=1476405858]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(0.440652, 0, -1.95085, 0, 2, 0, 1.95085, 0, 0.440652, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp12" unique_id=381227819]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1756e-09, 58.01715, 33.881855, 15.00475)
@@ -1512,9 +1495,8 @@ spot_angle = 88.34
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.599976, -28.998829, -39.419113)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp13" unique_id=223438540]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 57.966408, 29.694866, 14.985318)
-material_override = ExtResource("15_2a1m4")
-mesh = ExtResource("16_3ylhk")
+transform = Transform3D(-1.94732, 0, -0.456006, 0, 2, 0, 0.456006, 0, -1.94732, 57.966408, 29.694866, 14.985318)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp13" unique_id=954560807]
 transform = Transform3D(-0.017452352, 0.9998477, -4.34039e-08, 4.4173114e-09, 4.3487617e-08, 1, 0.9998477, 0.017452352, -5.1756e-09, 58.01715, 33.881855, 15.00475)
@@ -1533,17 +1515,8 @@ spot_angle = 88.34
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.993893, -0.7284517, -34.811783)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp15" unique_id=2109455792]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(1.06457, 0, -0.746115, 0, 1.3, 0, 0.746115, 0, 1.06457, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp15" unique_id=1533766769]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1562,17 +1535,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.122543, -0.7004868, -27.65929)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp16" unique_id=651681843]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-1.2938, 0, 0.126785, 0, 1.3, 0, -0.126785, 0, -1.2938, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp16" unique_id=795256552]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1591,17 +1555,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.864735, -0.6725218, -41.50103)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp17" unique_id=1742270791]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-1.09423, 0, -0.701893, 0, 1.3, 0, 0.701893, 0, -1.09423, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp17" unique_id=1143496791]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1620,17 +1575,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.048307, 0.034327865, 10.002735)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp18" unique_id=202727143]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(1.23343, 0, -0.410672, 0, 1.3, 0, 0.410672, 0, 1.23343, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp18" unique_id=1829774692]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1649,17 +1595,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.01408, 0.5610995, 7.0356646)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp19" unique_id=658623007]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-0.177634, 0, -1.28781, 0, 1.3, 0, 1.28781, 0, -0.177634, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp19" unique_id=571453218]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1678,17 +1615,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.061802, 1.122199, 9.341388)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp20" unique_id=891991491]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(1.13024, 0, -0.642299, 0, 1.3, 0, 0.642299, 0, 1.13024, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp20" unique_id=1326993043]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1707,17 +1635,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.85093, 1.6927238, -0.045301437)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp21" unique_id=1965271678]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-0.82283, 0, 1.00646, 0, 1.3, 0, -1.00646, 0, -0.82283, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp21" unique_id=2068788368]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1736,17 +1655,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.243195, 2.8654828, -15.647441)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp22" unique_id=175375074]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(0.010241, 0, 1.29996, 0, 1.3, 0, -1.29996, 0, 0.010241, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp22" unique_id=346931653]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1762,20 +1672,11 @@ spot_attenuation = -0.37
 spot_angle = 65.65
 
 [node name="Lamp23" type="Node3D" parent="." unique_id=399940139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.090652, 0.17712688, -22.358814)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.090652, -0.5729, -22.358814)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp23" unique_id=281228759]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-1.29814, 0, -0.069605, 0, 1.3, 0, 0.069605, 0, -1.29814, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp23" unique_id=792391533]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1794,17 +1695,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.65956, -0.57915425, -34.19436)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp24" unique_id=1428352356]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(0.489435, 0, 1.20435, 0, 1.3, 0, -1.20435, 0, 0.489435, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp24" unique_id=2006973335]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1823,17 +1715,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.37689, 1.7185824, -40.83557)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp25" unique_id=620515166]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-0.67584, 0, -1.11051, 0, 1.3, 0, 1.11051, 0, -0.67584, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp25" unique_id=1411640118]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1852,17 +1735,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.665436, 5.894611, -34.596947)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp26" unique_id=989595405]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-1.27606, 0, 0.248342, 0, 1.3, 0, -0.248342, 0, -1.27606, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp26" unique_id=1732964639]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1881,17 +1755,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.25229, 8.594729, -41.389427)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp27" unique_id=1120706940]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-0.925733, 0, -0.912698, 0, 1.3, 0, 0.912698, 0, -0.925733, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp27" unique_id=2121840403]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1910,17 +1775,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91.8383, 11.467035, -26.28357)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp28" unique_id=92461214]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(1.04054, 0, 0.779285, 0, 1.3, 0, -0.779285, 0, 1.04054, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp28" unique_id=1081263125]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1939,17 +1795,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.529945, 15.286425, -19.932154)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp29" unique_id=782238393]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(0.002048, 0, 1.3, 0, 1.3, 0, -1.3, 0, 0.002048, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp29" unique_id=1511945448]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1968,17 +1815,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.7787, 13.200951, -35.273438)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp30" unique_id=314168268]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(-1.25788, 0, -0.328214, 0, 1.3, 0, 0.328214, 0, -1.25788, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp30" unique_id=1236271877]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
@@ -1997,17 +1835,8 @@ spot_angle = 65.65
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.73487, 12.569737, -33.27027)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Lamp31" unique_id=1852611186]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -0.26110363, 0.6834631, 0)
-mesh = ExtResource("16_3ylhk")
-surface_material_override/0 = ExtResource("15_2a1m4")
-surface_material_override/1 = ExtResource("15_2a1m4")
-surface_material_override/2 = SubResource("StandardMaterial3D_ye0fl")
-surface_material_override/3 = ExtResource("15_2a1m4")
-surface_material_override/4 = ExtResource("15_2a1m4")
-surface_material_override/5 = ExtResource("15_2a1m4")
-surface_material_override/6 = ExtResource("15_2a1m4")
-surface_material_override/7 = ExtResource("15_2a1m4")
-surface_material_override/8 = ExtResource("15_2a1m4")
+transform = Transform3D(1.29997, 0, 0.008193, 0, 1.3, 0, -0.008193, 0, 1.29997, -0.26110363, 0.6834631, 0)
+mesh = ExtResource("LanternPost")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Lamp31" unique_id=150747539]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.20495987, 3.39933, -0.0038108826)
