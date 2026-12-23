@@ -21,10 +21,12 @@ The campsite has a crate to hide in. The trail from the summit to the house has 
 - Yard and fog: `Models/BabaRoga/baba_roga_exterior.gd`
 - Inside the house: `Models/BabaRoga/house_dread.gd`
 - House shell: the models in `Exterior` and `YardDressing/Masonry` are all built in the house's own space, so they sit at zero. `Exterior/SolidParts` is what the player bumps into. No cross on the porch, by Ogi's decision
+- Stairs: `StairsAndRailings` is what you see. Feet follow the ramps in `StairCollision`, and `RailingCollision` stops you at the railings
+- Round windows: the oak frame is part of `Models/House/window_glass.tscn`. Its bars are staggered so that they don't look like a cross
 - Bedroom wall: two family photos, a child's drawing and a broken painting of the house. Nothing religious hangs in the house, by Ogi's decision
 - Performance: planted trees and grass are on their own render layer, which indoor lamps leave out of their shadows. A new indoor lamp with shadows should do the same (`WOODS_LAYER` in `cauldron.gd`)
 - Trees: painted with the first "tree" in Terrain3D. `terrain_tree_collision.gd` shares them out between three firs when the level loads
 - Lantern posts: `Models/BabaRoga/Props/LanternPost.res`, made by `BlenderSource/scripts/build_lantern_post.py` and then `tests/bake_lantern_post.gd`. The level groups every node named "Lamp…" when it loads
-- Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`
+- Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`. The solid pieces in `mountain_eye_socket.tscn` have to stay unrotated, because the level stretches the hollow unevenly
 
 Related: [[Items]], [[Hiding]]

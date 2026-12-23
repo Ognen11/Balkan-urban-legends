@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/BabaRoga/Props/tiled_wood.gdshader" id="Shader"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/Wood/rough_wood_diff_2k.jpg" id="Albedo"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/Wood/rough_wood_nor_gl_2k.jpg" id="Normal"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/Wood/rough_wood_arm_2k.jpg" id="Arm"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/HouseStairs_Tone.jpg" id="Tone"]
+
+[resource]
+resource_name = "HouseStairs_Wood"
+shader = ExtResource("Shader")
+shader_parameter/wood_albedo = ExtResource("Albedo")
+shader_parameter/wood_normal = ExtResource("Normal")
+shader_parameter/wood_arm = ExtResource("Arm")
+shader_parameter/tone = ExtResource("Tone")
+shader_parameter/tone_range = 6.0
+shader_parameter/grain_depth = 1.2
