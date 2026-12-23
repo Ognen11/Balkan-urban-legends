@@ -68,12 +68,12 @@ Sanity below 20 increases blur and head bob. At zero sanity, you begin losing he
 
 ### Editing the house and grounds
 
-- In `baba_roga.tscn`, expand **BabaRogasHouse → YardDressing** for exterior props, vegetation, lighting, and decals. Open **WallDetails** inside that branch for chipped plaster, exposed masonry, stone door and window trim, and damp stains.
+- In `baba_roga.tscn`, expand **BabaRogasHouse → YardDressing** for exterior props, vegetation, lighting, and decals. The roof, porch, timbers, stone footing, chimney and window boards are Blender models (`HouseRoof`, `PorchRoof`, `HouseTimber`, `HouseStone` and `HouseFront` in `Models/BabaRoga/Props/`); **Exterior/SolidParts** holds what the player bumps into. Open **WallDetails** inside that branch for chipped plaster, exposed masonry, stone door and window trim, and damp stains.
 - Open **BabaRogasHouse → HouseDread** for interior props, including the refuge screen, rocking chair, table settings, and family photos. The scenery is saved as editable nodes. At runtime, compatible static props and vegetation are batched and Terrain3D trunk collision is streamed around the player.
 - Select **Terrain3D** to edit the painted forest. The tree asset uses three distance-based levels of detail. Trunk collision uses the painted instances.
 - The player holds one thing at a time: the flashlight, the camcorder, the phone or an equipped hotbar item. Raising one puts the others away (`free_hands_for()` in `character_body_3d.gd`).
 - Select **WorldEnvironment** and open its **Environment** resource to edit fog and background lighting. The outdoor depth-of-field settings are in `Models/BabaRoga/baba_roga_exterior.gd` and take effect with **Graphics → Volumetric fog** enabled.
-- Shared materials live in `materials/`. The stone beside the front door has an editable height map that activates within 11 metres. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
+- Shared materials live in `materials/`. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
 
 ## Drekavac campsite
 

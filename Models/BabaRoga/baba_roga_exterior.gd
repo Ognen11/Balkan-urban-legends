@@ -8,12 +8,10 @@ const Slimmer := preload("res://Models/mesh_slimmer.gd")
 const SCATTER_TRIANGLES := 5000
 
 @export_group("Atmosphere")
-@export var close_parallax_distance := 11.0
 @export var scene_update_interval := 0.10
 @export var first_flight_after := 58.0
 
 @export_group("Scene Nodes")
-@export var entrance_stone_mesh: MeshInstance3D
 @export var lantern_holder: Node3D
 @export var porch_light: OmniLight3D
 @export var moonlight: DirectionalLight3D
@@ -28,7 +26,6 @@ const SCATTER_TRIANGLES := 5000
 @onready var terrain := level.get_node("Terrain3D") as Terrain3D
 @onready var player := level.get_node("CharacterBody3D") as CharacterBody3D
 var rng := RandomNumberGenerator.new()
-var close_parallax_materials: Dictionary[MeshInstance3D, BaseMaterial3D] = {}
 var elapsed := 0.0
 var next_update := 0.0
 var motion_noise := FastNoiseLite.new()
@@ -65,16 +62,6 @@ func _ready() -> void:
 		wing_rest.x = left_wing.rotation.z
 	if right_wing:
 		wing_rest.y = right_wing.rotation.z
-	for surface: MeshInstance3D in [entrance_stone_mesh]:
-		if not surface:
-			continue
-		var authored := surface.material_override as BaseMaterial3D
-		if authored and authored.heightmap_enabled and authored.heightmap_texture and not authored.uv1_triplanar:
-			# The stone render batch shares this copy, so toggling it affects the rendered surface.
-			var material := authored.duplicate() as BaseMaterial3D
-			material.heightmap_enabled = false
-			surface.material_override = material
-			close_parallax_materials[surface] = material
 	_batch_static_props()
 	for collection: Node in get_tree().get_nodes_in_group("yard_scatter_source"):
 		if collection is Node3D and is_ancestor_of(collection):
@@ -245,12 +232,6 @@ func _process(delta: float) -> void:
 		moonlight.light_energy = moon_energy if outside else moon_energy * 0.35
 	if drifting_leaves:
 		drifting_leaves.emitting = near and outside and level.settings.values.get("particles", 1) > 0
-	var parallax_range_squared := close_parallax_distance * close_parallax_distance
-	for surface: MeshInstance3D in close_parallax_materials:
-		var material: BaseMaterial3D = close_parallax_materials[surface]
-		var in_range := camera.global_position.distance_squared_to(surface.global_position) < parallax_range_squared
-		if material.heightmap_enabled != in_range:
-			material.heightmap_enabled = in_range
 	if near:
 		var sway := motion_noise.get_noise_1d(elapsed * 1.6)
 		if lantern_holder:
