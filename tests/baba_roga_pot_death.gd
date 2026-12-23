@@ -19,6 +19,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _run() -> void:
 	var tree := get_tree()
+	tree.root.get_node("AdventureInventory")._checkpoint_store.directory = "user://pot_death_solo_%d" % OS.get_process_id()
 	get_parent().remove_child(self)
 	tree.root.add_child(self)
 	tree.change_scene_to_file("res://baba_roga.tscn")

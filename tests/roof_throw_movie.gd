@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("AdventureInventory")._checkpoint_store.directory = "user://roof_throw_%d" % OS.get_process_id()
 	change_scene_to_file("res://SerbianDancingLady.tscn")
 	await scene_changed
 	var city := current_scene

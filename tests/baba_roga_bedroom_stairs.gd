@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("AdventureInventory")._checkpoint_store.directory = "user://bedroom_stairs_%d" % OS.get_process_id()
 	change_scene_to_file("res://baba_roga.tscn")
 	await scene_changed
 	_house = current_scene.get_node("BabaRogasHouse")

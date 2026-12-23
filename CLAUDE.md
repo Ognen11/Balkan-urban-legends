@@ -83,3 +83,5 @@ explanations. Only add things that will save time in future sessions.
 - City roads have floor collision only near the player.
 - After `Party.leave_game()`, wait for the menu before quitting, or Godot crashes.
 - Run `tests/enemy_walks.gd` after changing a rig, walk clip or movement speed.
+- Run every test with `scripts/Run-Tests.ps1`; `-Only party` picks by name.
+- Tests that capture the mouse fail with `--headless`; give them a window.

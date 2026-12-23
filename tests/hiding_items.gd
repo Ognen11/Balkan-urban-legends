@@ -1,6 +1,7 @@
 extends SceneTree
 ## The flashlight, phone, camcorder, inventory and cigarettes work inside every kind of hiding spot.
-## Run: godot --headless --script res://tests/hiding_items.gd
+## Needs a window, because it captures the mouse:
+## godot --windowed --resolution 640x360 --script res://tests/hiding_items.gd
 ## For pictures: godot --windowed --resolution 1280x720 --script res://tests/hiding_items.gd -- <output dir>
 
 const SPOTS := {

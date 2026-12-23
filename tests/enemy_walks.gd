@@ -21,6 +21,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("AdventureInventory")._checkpoint_store.directory = "user://enemy_walks_%d" % OS.get_process_id()
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 1:
 		_shots = args[1]

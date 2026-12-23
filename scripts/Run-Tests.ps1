@@ -1,0 +1,90 @@
+<#
+Runs every check in tests/ and exits with 1 if any of them fails.
+  powershell -File scripts/Run-Tests.ps1              all of them, about 7 minutes
+  powershell -File scripts/Run-Tests.ps1 -Only party  only those with "party" in the name
+Logs go to %TEMP%\bul-tests.
+#>
+[CmdletBinding()]
+param(
+    [string] $Only = '',
+    [string] $Godot = "$HOME\Desktop\Godot_v4.7.2-stable_win64.exe",
+    [int] $TimeoutSeconds = 420
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+$logs = Join-Path $env:TEMP 'bul-tests'
+Remove-Item -LiteralPath $logs -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path $logs | Out-Null
+
+# Name, what goes after "--", and extra Godot options. hiding_items needs a real window, because it
+# captures the mouse; leave the mouse alone while it is open.
+$tests = @(
+    @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hands_one_item'),
+    @('held_quest_items'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
+    @('baba_roga_bedroom_stairs'), @('baba_roga_pot_death'),
+    @('gameplay_smoke', '', '--fixed-fps 60'),
+    @('level_fairness', 'baba'), @('level_fairness', 'lady'),
+    @('enemy_walks', 'baba', '--fixed-fps 60'), @('enemy_walks', 'lady', '--fixed-fps 60'),
+    @('phone_call_monsters', 'baba', '--fixed-fps 60'), @('phone_call_monsters', 'lady', '--fixed-fps 60'),
+    @('phone_call_monsters', 'drekavac', '--fixed-fps 60'),
+    @('party_smoke'), @('party_tasks'), @('party_last_dance'),
+    @('party_monsters', 'relay'), @('party_monsters', 'drekavac'), @('party_monsters', 'lady'),
+    @('party_two_games', 'pair'), @('party_pot_death', 'pair')
+)
+
+function Start-Game([string] $name, [string] $argument, [string] $options, [string] $log) {
+    # baba_roga_pot_death is a scene, the rest are scripts.
+    $what = if (Test-Path "$repo\tests\$name.tscn") { "res://tests/$name.tscn" } else { "--script res://tests/$name.gd" }
+    if ($options -notlike '*--windowed*') { $options = "--headless $options" }
+    $process = Start-Process -FilePath $Godot -PassThru -WindowStyle Hidden `
+        -ArgumentList "--path `"$repo`" $options $what -- $argument" `
+        -RedirectStandardOutput $log -RedirectStandardError "$log.errors"
+    $null = $process.Handle  # without this Windows PowerShell forgets the exit code
+    $process
+}
+
+$port = 24900
+$failed = @()
+foreach ($test in $tests) {
+    $name, $argument, $options = $test
+    $title = "$name $argument".Trim()
+    if ($title -notlike "*$Only*") { continue }
+    Write-Host -NoNewline "$title ... "
+    $log = Join-Path $logs ($title -replace ' ', '_')
+    $started = Get-Date
+    if ($argument -eq 'pair') {
+        $port++
+        $games = @(foreach ($side in 'host', 'guest') {
+            Start-Game $name "$side `"$logs`" $port" $options "${log}_$side.log"
+        })
+    } else {
+        $games = @(Start-Game $name $argument $options "$log.log")
+    }
+    $problem = ''
+    foreach ($game in $games) {
+        $left = [Math]::Max(0, $TimeoutSeconds - ((Get-Date) - $started).TotalSeconds)
+        if (-not $game.WaitForExit([int]($left * 1000))) {
+            $game.Kill()
+            $problem = 'took too long'
+        } elseif ($game.ExitCode -ne 0) {
+            $problem = "exit code $($game.ExitCode)"
+        }
+    }
+    # A script error ends a test's function early, so its checks may never have run.
+    $output = Get-ChildItem "$log*" | Get-Content
+    if (-not $problem -and ($output -match 'SCRIPT ERROR|Parse Error')) { $problem = 'script error' }
+    if ($problem) {
+        $failed += $title
+        Write-Host "FAILED ($problem)" -ForegroundColor Red
+        $output -match '^\s*FAIL|SCRIPT ERROR|Parse Error' | Select-Object -First 10 | ForEach-Object { Write-Host "    $_" }
+    } else {
+        Write-Host ('ok, {0:n0} s' -f ((Get-Date) - $started).TotalSeconds) -ForegroundColor Green
+    }
+}
+
+if ($failed) {
+    Write-Host "`n$($failed.Count) failed: $($failed -join ', '). Logs: $logs" -ForegroundColor Red
+    exit 1
+}
+Write-Host "`nEverything passed."
