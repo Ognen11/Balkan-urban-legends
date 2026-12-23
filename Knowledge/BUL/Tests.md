@@ -13,6 +13,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `phase_regressions.gd` | Checkpoints and lines of sight | |
 | `level_fairness.gd` | Checkpoints, safe places, notes | `lady` or `baba` |
 | `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
+| `forest_trees.gd` | The three kinds of fir and their trunk collision | |
 | `hands_one_item.gd` | One item in the hands | |
 | `held_quest_items.gd` | Every quest item in the hand | |
 | `hiding_items.gd` | [[Hiding]] | picture folder, optional |

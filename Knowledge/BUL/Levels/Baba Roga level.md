@@ -19,6 +19,7 @@ The house is locked. Hold E at the well to raise the key.
 - Yard and fog: `Models/BabaRoga/baba_roga_exterior.gd`
 - Inside the house: `Models/BabaRoga/house_dread.gd`
 - Performance: planted trees and grass are on their own render layer, which indoor lamps leave out of their shadows. A new indoor lamp with shadows should do the same (`WOODS_LAYER` in `cauldron.gd`)
+- Trees: painted with the first "tree" in Terrain3D. `terrain_tree_collision.gd` shares them out between three firs when the level loads
 - Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`
 
 Related: [[Items]], [[Hiding]]

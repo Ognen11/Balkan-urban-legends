@@ -1,6 +1,8 @@
 [gd_resource type="Terrain3DAssets" format=3 uid="uid://hhgy58mbjg8s"]
 
-[ext_resource type="PackedScene" path="res://Models/BabaRoga/baba_roga_tree.scn" id="1_0slla"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_a_lods.scn" id="FirA"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_b_lods.scn" id="FirB"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_c_lods.scn" id="FirC"]
 [ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="1_52jh6"]
 [ext_resource type="PackedScene" uid="uid://d2j3iy4w6ekr7" path="res://tree.glb" id="2_jeg0d"]
 [ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="2_pxtub"]
@@ -15,67 +17,49 @@
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_b6wx3"]
 name = "tree"
-scene_file = ExtResource("1_0slla")
+scene_file = ExtResource("FirB")
 density = 0.040091965
 last_lod = 2
-last_shadow_lod = 1
+last_shadow_lod = 2
 shadow_impostor = 1
-lod0_range = 22.0
-lod1_range = 55.0
+lod0_range = 14.0
+lod1_range = 34.0
 lod2_range = 128.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_72att"]
-transparency = 4
-cull_mode = 2
-vertex_color_use_as_albedo = true
-backlight_enabled = true
-backlight = Color(0.5, 0.5, 0.5, 1)
-distance_fade_mode = 1
-distance_fade_min_distance = 128.0
-distance_fade_max_distance = 96.0
-metadata/terrain3d_generated_material = true
-
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_pdicd"]
+name = "tree_tall"
 id = 1
-generated_type = 1
-height_offset = 0.5
-density = 10.0
-material_override = SubResource("StandardMaterial3D_72att")
-last_lod = 0
-last_shadow_lod = 0
-lod0_range = 128.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_114f1"]
-transparency = 4
-cull_mode = 2
-vertex_color_use_as_albedo = true
-backlight_enabled = true
-backlight = Color(0.5, 0.5, 0.5, 1)
-distance_fade_mode = 1
-distance_fade_min_distance = 128.0
-distance_fade_max_distance = 96.0
-metadata/terrain3d_generated_material = true
+scene_file = ExtResource("FirA")
+density = 0.040091965
+last_lod = 2
+last_shadow_lod = 2
+shadow_impostor = 1
+lod0_range = 14.0
+lod1_range = 34.0
+lod2_range = 128.0
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_1fe6s"]
+name = "tree_slim"
 id = 2
-generated_type = 1
-height_offset = 0.5
-density = 10.0
-material_override = SubResource("StandardMaterial3D_114f1")
-last_lod = 0
-last_shadow_lod = 0
-lod0_range = 128.0
+scene_file = ExtResource("FirC")
+density = 0.040091965
+last_lod = 2
+last_shadow_lod = 2
+shadow_impostor = 1
+lod0_range = 14.0
+lod1_range = 34.0
+lod2_range = 128.0
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_8bfxb"]
-name = "tree"
+name = "tree_large"
 id = 3
-scene_file = ExtResource("1_0slla")
+scene_file = ExtResource("FirA")
 density = 5.85
 last_lod = 2
-last_shadow_lod = 1
+last_shadow_lod = 2
 shadow_impostor = 1
-lod0_range = 22.0
-lod1_range = 55.0
+lod0_range = 14.0
+lod1_range = 34.0
 lod2_range = 320.0
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_n12uh"]

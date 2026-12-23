@@ -5,7 +5,13 @@ const DRY_GRASS := preload("res://Models/polyhaven/grass_bermuda_01/bermuda_dry.
 const GRASS_MATERIAL := preload("res://Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres")
 const TREE := preload("res://CityAssets/ParkTree.tscn")
 const BENCH := preload("res://CityAssets/ParkBench.tscn")
-const WOODLAND_TREE := preload("res://tree.glb")
+const WOODLAND_FIRS: Array[PackedScene] = [
+	preload("res://Models/Vegetation/FirTree01/fir_a_lods.scn"),
+	preload("res://Models/Vegetation/FirTree01/fir_b_lods.scn"),
+	preload("res://Models/Vegetation/FirTree01/fir_c_lods.scn"),
+]
+## Where each detail level of a grove takes over from the one before, from the grove's middle.
+const FIR_RANGES: Array[float] = [0.0, 27.0, 55.0]
 
 var _random := RandomNumberGenerator.new()
 var _bush := SphereMesh.new()
@@ -148,11 +154,11 @@ func _populate_woodland(city: Node3D, terrain: Terrain3D, understory: Mesh) -> v
 	var fence := city.get_node("CityFencePerimeter")
 	var minimum := Vector2(fence.get_node("West").position.x, fence.get_node("North").position.z) + Vector2.ONE * 2.7
 	var maximum := Vector2(fence.get_node("East").position.x, fence.get_node("South").position.z) - Vector2.ONE * 2.7
-	var model := WOODLAND_TREE.instantiate()
-	var tree_parts := {}
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		tree_parts[part.mesh] = part.transform
-	model.free()
+	var firs: Array[Array] = []
+	for scene in WOODLAND_FIRS:
+		var model := scene.instantiate()
+		firs.append(model.get_children().map(func(level: MeshInstance3D) -> Mesh: return level.mesh))
+		model.free()
 	var groves := {}
 	var collision := StaticBody3D.new()
 	collision.name = "WoodlandTrunks"
@@ -198,11 +204,13 @@ func _populate_woodland(city: Node3D, terrain: Terrain3D, understory: Mesh) -> v
 				var ground := _grounded(point, terrain)
 				if ground.is_finite():
 					ground_cover.append(ground)
-		for mesh: Mesh in tree_parts:
-			var placements: Array[Transform3D] = []
-			for pose: Transform3D in groves[cell]:
-				placements.append(pose * tree_parts[mesh])
-			_make_batch(grove, mesh, placements, shade)
+		# One kind of fir per grove, so three kinds cost no more to draw than one.
+		var levels: Array = firs[posmod(hash(cell), firs.size())]
+		for level in levels.size():
+			var batch := _make_batch(grove, levels[level], groves[cell], shade)
+			batch.visibility_range_begin = FIR_RANGES[level]
+			# The last level stays open-ended: the settings menu gives it the tree distance.
+			batch.visibility_range_end = FIR_RANGES[level + 1] if level + 1 < levels.size() else 0.0
 		_batch(grove, "ForestFloor", understory, ground_cover, Vector3(1.5, 2.1, 1.5), 0.75, 1.42, 50.0, GRASS_MATERIAL)
 
 
@@ -293,8 +301,9 @@ func _plant_tree(parent: Node3D, ground: Vector3, city: Node3D) -> void:
 	tree.scale = Vector3.ONE * height_scale
 	tree.rotation.y = _random.randf_range(-PI, PI)
 	for mesh: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
-		mesh.visibility_range_end = 67.0
-		mesh.visibility_range_end_margin = 9.0
+		if mesh.visibility_range_end == 0.0:
+			mesh.visibility_range_end = 67.0
+			mesh.visibility_range_end_margin = 9.0
 	var trunk := StaticBody3D.new()
 	var collider := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()

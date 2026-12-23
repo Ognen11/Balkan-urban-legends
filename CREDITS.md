@@ -13,6 +13,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Dry River Pebbles](https://polyhaven.com/a/dry_river_pebbles) | CC0 | `Textures/ground` |
 | [Farm Soil](https://polyhaven.com/a/farm_soil) | CC0 | `Textures/ground` |
 | [Fern 02](https://polyhaven.com/a/fern_02) | CC0 | `Models/polyhaven` |
+| [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | CC0 | `Models/Vegetation/FirTree01` |
 | [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | CC0 | `Textures/ground` |
 | [Kloppenheim 02 Puresky](https://polyhaven.com/a/kloppenheim_02_puresky) | CC0 | `Textures/sky` |
 | [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven` |

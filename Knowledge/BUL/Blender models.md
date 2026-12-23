@@ -15,6 +15,7 @@ Models are built or animated by Python scripts in Blender 5.3 and exported as `.
 - Quest items you can hold (lighter, key, card, photo, map, clipboard, rakija): `Models/QuestItems/`, built by `build_quest_items.py` in `Models/BabaRoga/Props/BlenderSource/scripts/`
 - City cars, bins, benches and lamps: `Models/CityProps/`
 - [[Flip phone]]: `Models/Phone/flip_phone.glb`
+- Trees in the Baba Roga and Dancing Lady levels: three light firs, `Models/Vegetation/FirTree01/fir_a_lods.scn`, `fir_b_lods.scn` and `fir_c_lods.scn`
 
 The build scripts are in the `BlenderSource` folder beside each set of models.
 

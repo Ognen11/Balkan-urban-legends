@@ -216,7 +216,7 @@ func _setup_quality_targets(scene: Node) -> void:
 		river.material_override = river_material
 	var terrain := scene.get_node_or_null("Terrain3D") as Terrain3D
 	if terrain and scene.has_node("TerrainTreeCollision"):
-		for index in [0, 3]:
+		for index in [0, 1, 2, 3]:
 			var asset := terrain.assets.get_mesh_asset(index)
 			if asset == null or asset.lod_count < 2:
 				continue

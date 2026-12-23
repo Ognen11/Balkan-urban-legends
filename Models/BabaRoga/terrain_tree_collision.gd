@@ -1,9 +1,14 @@
 extends Node3D
 
-## Reads the same transforms Terrain3D uses for its painted tree MultiMeshes.
+## Reads the same transforms Terrain3D uses for its painted tree MultiMeshes, then shares the
+## painted trees out between the three firs so the wood is not one tree repeated.
 @export var tree_mesh_id := 0
-@export var trunk_radius := 0.34
+@export var trunk_radius := 0.24
 @export var trunk_height := 3.15
+## Painted trees go to these mesh assets in turn. The first is tree_mesh_id itself.
+@export var variants: Array[int] = [0, 1, 2]
+@export var large_tree_id := 3
+@export var large_tree_max_scale := 2.0
 @export var cell_size := 24.0
 @export var active_radius := 38.0
 @export var refresh_seconds := 0.28
@@ -22,15 +27,43 @@ func _ready() -> void:
 	for region: Terrain3DRegion in terrain.get_data().get_regions_active():
 		var location := region.get_location()
 		var offset := Vector3(location.x * region_spacing, 0, location.y * region_spacing)
-		var region_trees: Dictionary = region.get_instances().get(tree_mesh_id, {})
-		for entry: Array in region_trees.values():
-			for tree: Transform3D in entry[0]:
-				tree.origin += offset
-				var cell := _cell(tree.origin)
-				if not cells.has(cell):
-					cells[cell] = []
-				cells[cell].append(tree)
+		for id in variants:
+			for entry: Array in region.get_instances().get(id, {}).values():
+				for tree: Transform3D in entry[0]:
+					tree.origin += offset
+					var cell := _cell(tree.origin)
+					if not cells.has(cell):
+						cells[cell] = []
+					cells[cell].append(tree)
+		_vary(region)
+	terrain.instancer.update_mmis(-1, Vector2i.MAX, true)
 	_refresh()
+
+
+func _vary(region: Terrain3DRegion) -> void:
+	var instances := region.get_instances()
+	# A retry gets the same region back from the cache, already shared out.
+	if instances.has(variants[1]):
+		return
+	var painted: Dictionary = instances.get(tree_mesh_id, {})
+	for spot: Vector2i in painted:
+		var shares: Array = variants.map(func(_id: int) -> Array: return [[] as Array[Transform3D], PackedColorArray(), true])
+		for index in painted[spot][0].size():
+			var tree: Transform3D = painted[spot][0][index]
+			var share: Array = shares[hash(tree.origin) % shares.size()]
+			share[0].append(tree)
+			share[1].append(painted[spot][1][index])
+		for index in variants.size():
+			var id := variants[index]
+			if id != tree_mesh_id and not instances.has(id):
+				instances[id] = {}
+			instances[id][spot] = shares[index]
+	for entry: Array in instances.get(large_tree_id, {}).values():
+		for index in entry[0].size():
+			var tree: Transform3D = entry[0][index]
+			var size := tree.basis.get_scale().y
+			if size > large_tree_max_scale:
+				entry[0][index] = Transform3D(tree.basis * (large_tree_max_scale / size), tree.origin)
 
 
 func _physics_process(delta: float) -> void:
