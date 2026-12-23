@@ -13,7 +13,6 @@ const SCATTER_TRIANGLES := 5000
 @export var first_flight_after := 58.0
 
 @export_group("Scene Nodes")
-@export var door_mesh: MeshInstance3D
 @export var entrance_stone_mesh: MeshInstance3D
 @export var lantern_holder: Node3D
 @export var porch_light: OmniLight3D
@@ -66,7 +65,7 @@ func _ready() -> void:
 		wing_rest.x = left_wing.rotation.z
 	if right_wing:
 		wing_rest.y = right_wing.rotation.z
-	for surface: MeshInstance3D in [door_mesh, entrance_stone_mesh]:
+	for surface: MeshInstance3D in [entrance_stone_mesh]:
 		if not surface:
 			continue
 		var authored := surface.material_override as BaseMaterial3D

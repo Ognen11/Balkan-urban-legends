@@ -26,6 +26,13 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | CC0 | `Textures/wood` |
 | [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01) | CC0 | `Models/polyhaven` |
 | [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) | CC0 | `Models/polyhaven` |
+| [Bark Willow 02](https://polyhaven.com/a/bark_willow_02) | CC0 | `Models/BabaRoga/Props` |
+| [Lichen Rock](https://polyhaven.com/a/lichen_rock) | CC0 | `Models/BabaRoga/Props` |
+| [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | CC0 | `Models/BabaRoga/Props` |
+| [Rough Linen](https://polyhaven.com/a/rough_linen) | CC0 | `Models/BabaRoga/Props` |
+| [Rough Wood](https://polyhaven.com/a/rough_wood) | CC0 | `Models/BabaRoga/Props` |
+| [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) | CC0 | `Models/BabaRoga/Props` |
+| [Wool Boucle](https://polyhaven.com/a/wool_boucle) | CC0 | `Models/BabaRoga/Props` |
 
 ## Drekavac's metal cross
 

@@ -18,6 +18,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `forest_trees.gd` | The three kinds of fir and their trunk collision | |
 | `hands_one_item.gd` | One item in the hands | |
 | `held_quest_items.gd` | Every quest item in the hand | |
+| `house_props.gd` | Small props in Baba Roga's house: door, pictures, chair, battery | |
 | `hiding_items.gd` | [[Hiding]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `baba_roga_pot_death.tscn` | Pot death, alone (a scene, not a script) | |
 | `baba_roga_bedroom_stairs.gd` | Baba Roga on the stairs and in the bedroom | |
