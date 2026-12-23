@@ -20,4 +20,4 @@ Roams the [[Drekavac level]]. Code: `Models/Drekavac/drekavac_ai.gd`. The speeds
 There is no way to kill it.
 
 ## Model
-`drekavac.glb`, with the clips Idle, Walk and Scream. `drekavac_reference.glb` is an older model that is not used. See [[Blender models]].
+`drekavac.glb`, with the clips Idle, Walk and Scream. See [[Blender models]].
