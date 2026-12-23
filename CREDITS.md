@@ -16,7 +16,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | CC0 | `Models/Vegetation/FirTree01` |
 | [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | CC0 | `Textures/ground` |
 | [Kloppenheim 02 Puresky](https://polyhaven.com/a/kloppenheim_02_puresky) | CC0 | `Textures/sky` |
-| [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven` |
+| [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven`, `Models/BabaRoga/Props/LanternPost.res` |
 | [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
 | [Raw Wooden Floor 01](https://polyhaven.com/a/raw_wooden_floor_01) | CC0 | `Textures/wood` |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | CC0 | `Textures/props` |
@@ -33,7 +33,7 @@ The [Cross from the collection of patriotic jewelry](https://sketchfab.com/3d-mo
 
 ## Character base meshes
 
-The remade Baba Roga and Serbian Dancing Lady start from the realistic female body, jaw and teeth in the [Human Base Meshes bundle v1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/) by Blender Studio and community contributors, licensed [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The reshaping, sculpted detail, textures, hair, clothing, rigs and animations were generated for this project by the scripts in `Models/CharacterRemake/BlenderSource/`.
+The remade Baba Roga and Serbian Dancing Lady start from the realistic female body, jaw and teeth in the [Human Base Meshes bundle v1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/) by Blender Studio and community contributors, licensed [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The reshaping, sculpted detail, textures, hair, clothing, rigs and animations were generated for this project by the scripts in `Models/CharacterRemake/BlenderSource/`. The player's first-person hands start from the realistic male body in the same bundle, built by `Models/Player/Emotes/BlenderSource/build_hands.py`.
 
 ## Serbian Dancing Lady residential street
 

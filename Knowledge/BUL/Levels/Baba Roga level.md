@@ -22,6 +22,7 @@ The campsite has a crate to hide in. The trail from the summit to the house has 
 - Inside the house: `Models/BabaRoga/house_dread.gd`
 - Performance: planted trees and grass are on their own render layer, which indoor lamps leave out of their shadows. A new indoor lamp with shadows should do the same (`WOODS_LAYER` in `cauldron.gd`)
 - Trees: painted with the first "tree" in Terrain3D. `terrain_tree_collision.gd` shares them out between three firs when the level loads
+- Lantern posts: `Models/BabaRoga/Props/LanternPost.res`, made by `BlenderSource/scripts/build_lantern_post.py` and then `tests/bake_lantern_post.gd`. The level groups every node named "Lamp…" when it loads
 - Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`
 
 Related: [[Items]], [[Hiding]]

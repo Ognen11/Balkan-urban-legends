@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/cigarette_pack.glb" id="Pack"]
 [ext_resource type="Texture2D" path="res://Models/Player/Emotes/smoke_puff.png" id="SmokeTexture"]
 
+[ext_resource type="PackedScene" path="res://Models/QuestItems/Lighter.glb" id="LighterModel"]
 [ext_resource type="PackedScene" path="res://Models/Player/Emotes/left_hand.glb" id="LeftHand"]
 
 [sub_resource type="StandardMaterial3D" id="Paper"]
@@ -29,16 +30,6 @@ roughness = 0.76
 [sub_resource type="StandardMaterial3D" id="Ash"]
 albedo_color = Color(0.27,0.25,0.23, 1)
 roughness = 0.76
-
-[sub_resource type="StandardMaterial3D" id="Steel"]
-albedo_color = Color(0.15,0.17,0.19, 1)
-roughness = 0.31
-metallic = 0.7
-
-[sub_resource type="StandardMaterial3D" id="Brass"]
-albedo_color = Color(0.45,0.28,0.12, 1)
-roughness = 0.31
-metallic = 0.7
 
 [sub_resource type="StandardMaterial3D" id="Ember"]
 albedo_color = Color(0.80, 0.13, 0.025, 1)
@@ -227,22 +218,6 @@ height = 1.0
 radial_segments = 20
 rings = 12
 
-[sub_resource type="BoxMesh" id="Shape64"]
-material = SubResource("Steel")
-size = Vector3(0.030, 0.046, 0.016)
-
-[sub_resource type="BoxMesh" id="Shape65"]
-material = SubResource("Steel")
-size = Vector3(0.025, 0.013, 0.016)
-
-[sub_resource type="CylinderMesh" id="Shape66"]
-material = SubResource("Brass")
-top_radius = 0.006
-bottom_radius = 0.006
-height = 0.013
-radial_segments = 28
-rings = 0
-
 [sub_resource type="SphereMesh" id="Shape67"]
 material = SubResource("FlameOuter")
 radius = 0.5
@@ -284,8 +259,7 @@ visible = false
 
 [node name="Pack" parent="." instance=ExtResource("Pack")]
 visible = false
-position = Vector3(-0.005, 0.045, 0.025)
-rotation = Vector3(-0.15, -0.2, -0.24)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.032, 0.0918, 0.046)
 
 [node name="Cigarette" type="Node3D" parent="."]
 visible = false
@@ -461,28 +435,12 @@ visible = false
 position = Vector3(-0.0085, 0.091, -0.041)
 rotation = Vector3(0.10, 0, -0.24)
 
-[node name="Case" type="MeshInstance3D" parent="Lighter"]
-position = Vector3(0,0,0)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("Shape64")
-
-[node name="HingedLid" type="MeshInstance3D" parent="Lighter"]
-position = Vector3(-0.017,0.022,0)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("Shape65")
-rotation = Vector3(0, 0, -0.72)
-
-[node name="WindGuard" type="MeshInstance3D" parent="Lighter"]
-position = Vector3(0,0.022,0)
-layers = 4
-cast_shadow = 0
-mesh = SubResource("Shape66")
+[node name="Model" parent="Lighter" instance=ExtResource("LighterModel")]
+transform = Transform3D(-0.75, 0, 0, 0, 0.75, 0, 0, 0, -0.75, 0, -0.0225, 0)
 
 [node name="Flame" type="Node3D" parent="Lighter"]
 visible = false
-position = Vector3(0, 0.038, 0)
+position = Vector3(0.0042, 0.017, 0)
 
 [node name="OuterFlame" type="MeshInstance3D" parent="Lighter/Flame"]
 position = Vector3(0,0.01,0)
@@ -492,7 +450,7 @@ mesh = SubResource("Shape67")
 scale = Vector3(0.01,0.033,0.009)
 
 [node name="BrightCore" type="MeshInstance3D" parent="Lighter/Flame"]
-position = Vector3(0,0.006,0.003)
+position = Vector3(-0.002, 0.006, -0.003)
 layers = 4
 cast_shadow = 0
 mesh = SubResource("Shape68")

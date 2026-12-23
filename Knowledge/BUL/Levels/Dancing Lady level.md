@@ -21,6 +21,7 @@ Handwritten notes tell her story and hint at how she behaves (`town_notes.gd`). 
 Fog colour, strength and sky fog live in `materials/serbian_city_night_environment.tres`.
 - Fog on the sky and on the trees must stay close. If only the trees get it, they glow against a black sky.
 - Keep `fog_sun_scatter` at 0. It makes the fog glow toward the moon, but not the sky, so trees and buildings on the east road shine.
+- The fog is most of the light away from the lamps, so `fog_light_energy` (0.12) sets how bright the night looks. At 0.07 the buildings vanish.
 - Sky fog is 0.75, not 1: a full match hides the church tower.
 - Brightness, contrast and saturation set in the editor do nothing in the game: brightness comes from the player's settings, the other two from `city_level.gd`. Use the fog or the exposure instead.
 

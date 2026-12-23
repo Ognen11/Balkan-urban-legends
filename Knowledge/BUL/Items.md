@@ -25,6 +25,7 @@ The camcorder and the [[Flip phone]] are always with you.
 ## In the hand
 - The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.
 - Left click with the birthday card, the photo or the world map in the hand opens it full screen.
+- The first-person hands are `Models/Player/Emotes/left_hand.glb`, built by `BlenderSource/build_hands.py` there and mirrored for the right. Finger poses are in `player_emotes.gd`; `first_person_arm.gd` limits how far a wrist bends.
 - How each item is held (hand pose, place, size) is one table: `Models/Player/held_items.gd`. The models are in `Models/QuestItems/`.
 
 Code: `Items/adventure_inventory.gd` for the slots, `character_body_3d.gd` for using them.
