@@ -121,8 +121,9 @@ class Sheet:
                     q.reverse()
                 self.f([rows[a][b] for a, b in q], [uvs[a][b] for a, b in q], kind(i, j) if callable(kind) else kind)
 
-    def lining(self, t):
-        """Give an open sheet an inner side, t thick, so it is solid from both sides."""
+    def lining(self, t, back=None):
+        """Give an open sheet an inner side, t thick, so it is solid from both sides.
+        back: another picture kind for the inner side, mirrored so it reads the right way round."""
         self.bm.normal_update()
         faces = list(self.bm.faces)
         rim = [(e, e.link_faces[0]) for e in self.bm.edges if len(e.link_faces) == 1]
@@ -130,9 +131,10 @@ class Sheet:
         for f in faces:
             uv, kind = self.info[f]
             # same first corner, so both sides are cut along the same diagonal and never cross
-            back = self.bm.faces.new([inner[v] for v in (f.verts[0], *reversed(f.verts[1:]))])
-            self.info[back] = ({inner[v]: uv[v] for v in f.verts}, kind)
-            self.inside.add(back)
+            face = self.bm.faces.new([inner[v] for v in (f.verts[0], *reversed(f.verts[1:]))])
+            self.info[face] = ({inner[v]: (1 - uv[v][0], uv[v][1]) if back else uv[v] for v in f.verts}, back or kind)
+            if not back:
+                self.inside.add(face)
         for e, f in rim:
             loop = next(l for l in f.loops if l.edge is e)
             a, b = loop.vert, loop.link_loop_next.vert
@@ -143,6 +145,68 @@ class Sheet:
         kit._add_faces(part, self.bm, matrix or Matrix.Identity(4), lambda f: self.info[f][1],
                        lambda f: [self.info[f][0][l.vert] for l in f.loops], tint_fn, tint, recalc=False,
                        texel_fn=lambda f: 0.35 if f in self.inside else 1.0)
+
+
+def oval(a, b, y, n=2.8, count=64):
+    """Ring for loft(): a rounded rectangle (superellipse) with half sizes a (x) and b (z)."""
+    out = []
+    for j in range(count):
+        c, s = math.cos(TAU * j / count), math.sin(TAU * j / count)
+        out.append(Vector((a * math.copysign(abs(c) ** (2 / n), c), y, b * math.copysign(abs(s) ** (2 / n), s))))
+    return out
+
+
+def loft(kit, part, rings, kinds, caps=(None, None), matrix=None, tint_fn=None, tint=None, uv=1.0):
+    """Skin stretched over closed rings of points, all counted from +x towards +z, first to last.
+    kinds: one kind, or one per step. caps: kinds of the flat lids on the first and last ring.
+    Going up the skin faces outwards, going down again it faces inwards, so a hollow lid is one loft."""
+    tmp = bmesh.new()
+    rows = [[tmp.verts.new(p) for p in ring] for ring in rings]
+    n = len(rings[0])
+    run, way = [0.0], [0.0]
+    widest = max(rings, key=lambda ring: sum((a - b).length for a, b in zip(ring, ring[1:])))
+    for j in range(n):
+        run.append(run[-1] + (widest[(j + 1) % n] - widest[j]).length)
+    for a, b in zip(rings, rings[1:]):
+        way.append(way[-1] + sum((q - p).length for p, q in zip(a, b)) / n)
+    u0, v0 = kit.rng.random(), kit.rng.random()
+    info = {}
+    for i, (lo, hi) in enumerate(zip(rows, rows[1:])):
+        upright = sum(abs(q.y - p.y) for p, q in zip(rings[i], rings[i + 1])) > sum(math.hypot(q.x - p.x, q.z - p.z) for p, q in zip(rings[i], rings[i + 1]))
+        for j in range(n):
+            k = (j + 1) % n
+            f = tmp.faces.new((lo[j], hi[j], hi[k], lo[k]))
+            info[f] = (kinds[i] if isinstance(kinds, (list, tuple)) else kinds, [(run[j], way[i]), (run[j], way[i + 1]), (run[j + 1], way[i + 1]), (run[j + 1], way[i])], upright)
+    for row, kind, flip in ((rows[0], caps[0], False), (rows[-1], caps[1], True)):
+        if kind:
+            f = tmp.faces.new(list(reversed(row)) if flip else row)
+            info[f] = (kind, [(v.co.x, v.co.z) for v in f.verts], False)
+    kit._add_faces(part, tmp, matrix or Matrix.Identity(4), lambda f: info[f][0], lambda f: [(u0 + u * uv, v0 + v * uv) for u, v in info[f][1]],
+                   tint_fn, tint, recalc=False, flat_fn=lambda f: info[f][1] if info[f][2] else None)
+
+
+def prism(kit, part, outline, thick, m, kind, bevel=0.002, segments=2, tint=None):
+    """Plate cut out along an outline of local (x, y) points (counter-clockwise), with eased edges."""
+    tmp = bmesh.new()
+    front = [tmp.verts.new((x, y, thick / 2)) for x, y in outline]
+    back = [tmp.verts.new((x, y, -thick / 2)) for x, y in outline]
+    tmp.faces.new(front)
+    tmp.faces.new(back[::-1])
+    for j in range(len(outline)):
+        k = (j + 1) % len(outline)
+        tmp.faces.new((front[j], back[j], back[k], front[k]))
+    tmp.normal_update()
+    edges = [e for e in tmp.edges if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > 0.5]
+    bmesh.ops.bevel(tmp, geom=edges, offset=bevel, segments=segments, profile=0.5, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    u0, v0 = kit.rng.random(), kit.rng.random()
+
+    def uv(f):
+        drop = max(range(3), key=lambda i: abs(f.normal[i]))
+        a, b = [i for i in range(3) if i != drop]
+        return [(u0 + l.vert.co[a], v0 + l.vert.co[b]) for l in f.loops]
+
+    kit._add_faces(part, tmp, m, kind, uv, base_tint=tint, recalc=False)
 
 
 def moulding(kit, part, path, y, profile):

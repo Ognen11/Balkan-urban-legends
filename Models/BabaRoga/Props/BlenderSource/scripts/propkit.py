@@ -100,6 +100,9 @@ class Kit:
         self.viewers = []            # where players look from (godot space of the prop)
         self.emissive = False        # set by register(emit=...); adds an emission map
         self.half_maps = False       # big sheets: bake AO and save the ORM map at half size
+        self.shrink = 1.0            # small metal things are built bigger and shrunk by this at the end,
+                                     # so the rubbed edges and the grain come out at the right size
+        self.under = {}              # kind -> (colour, roughness, metal) that shows where it has worn off
         self.tone_size = 0           # > 0: wood keeps its repeating texture (sharp up close); only its
                                      # tone, wear and shade are baked, on this size, for tiled_wood.gdshader
         self.wood_tint = wood_tint
@@ -203,8 +206,8 @@ class Kit:
             links.new(geo.outputs["Position"], node.inputs["Vector"])
             return node.outputs["Fac"]
 
-        def layer(mask, colour, rough, scale_base=None):
-            """albedo -> mix(albedo, colour, mask); rough -> mix(rough, rough_value, mask)."""
+        def layer(mask, colour, rough, scale_base=None, metal=None):
+            """albedo -> mix(albedo, colour, mask); rough (and metal) -> mix(rough, rough_value, mask)."""
             old = nt.nodes["ALBEDO_SRC"]
             old.name = "ALBEDO_UNDER"
             if scale_base is not None:
@@ -230,13 +233,14 @@ class Kit:
             links.new(mask, mix.inputs[1])
             links.new(old.outputs[0], mix.inputs[2])
             links.new(mix.outputs[0], nt.nodes["BSDF"].inputs["Base Color"])
-            oldr = nt.nodes["ROUGH_SRC"]
-            oldr.name = "ROUGH_UNDER"
-            dr = value("SUBTRACT", rough, oldr.outputs[0])
-            scaled = value("MULTIPLY", dr, mask)
-            out = value("ADD", scaled, oldr.outputs[0])
-            out.node.name = "ROUGH_SRC"
-            links.new(out, nt.nodes["BSDF"].inputs["Roughness"])
+            for source, target_value, socket in (("ROUGH", rough, "Roughness"), ("METAL", metal, "Metallic")):
+                if target_value is None:
+                    continue
+                below = nt.nodes[f"{source}_SRC"]
+                below.name = f"{source}_UNDER"
+                out = value("ADD", value("MULTIPLY", value("SUBTRACT", target_value, below.outputs[0]), mask), below.outputs[0])
+                out.node.name = f"{source}_SRC"
+                links.new(out, nt.nodes["BSDF"].inputs[socket])
 
         if self.wear > 0.0 and (kind in (WOOD, IRON) or kind in self.wear_kinds):
             geo = nt.nodes.new("ShaderNodeNewGeometry")
@@ -256,7 +260,11 @@ class Kit:
             edge = value("MULTIPLY", edge, smoothstep(occ.outputs["AO"], 0.70, 0.93))
             patchy = smoothstep(world_noise(9.0), 0.42, 0.66)
             mask = value("MULTIPLY", value("MULTIPLY", edge, patchy), self.wear, True)
-            if kind == IRON:
+            if kind in self.under:  # paint and enamel: rubbed through at the edges, chipped here and there
+                chips = value("MULTIPLY", smoothstep(world_noise(17.0, 9.0), 0.60, 0.62), smoothstep(world_noise(3.0), 0.40, 0.62))
+                colour, rough, metal = self.under[kind]
+                layer(value("MAXIMUM", smoothstep(mask, 0.25, 0.45), chips, True), colour, rough, metal=metal)
+            elif kind == IRON:
                 layer(mask, (0.05, 0.045, 0.04), 0.42, 1.6)
             else:
                 layer(mask, (0.03, 0.022, 0.014), 0.72, 1.7)
@@ -1439,6 +1447,10 @@ class Kit:
         bpy.ops.object.select_all(action="DESELECT")
         for o in [*objs, *extras]:
             o.select_set(True)
+        if self.shrink != 1.0:
+            for o in [*objs, *extras]:
+                o.data.transform(Matrix.Scale(self.shrink, 4))
+                o.location *= self.shrink
         looks = []
         if wood:  # Godot puts its own shader on the wood, so the file needs no copies of those pictures
             bsdf = game_wood.node_tree.nodes["BSDF"]

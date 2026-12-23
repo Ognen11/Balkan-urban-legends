@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://vkqvb7ygbqap"
+path.s3tc="res://.godot/imported/Lighter_Lighter_Normal.jpg-da0f89d4ceeff7f0a8ca3cfc267c5429.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "a9d9c209b08e860eeed9a34e2e1f206f"
+}
+
+[deps]
+
+source_file="res://Models/QuestItems/Lighter_Lighter_Normal.jpg"
+dest_files=["res://.godot/imported/Lighter_Lighter_Normal.jpg-da0f89d4ceeff7f0a8ca3cfc267c5429.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=1
+roughness/src_normal="res://Models/QuestItems/Lighter_Lighter_Normal.jpg"
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0
