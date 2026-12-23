@@ -1,50 +1,21 @@
-extends Node3D
+extends StaticBody3D
+## Temporary sign that leads from the unfinished Karakundzula chapter to the city.
 
 
-func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	AdventureInventory.save_checkpoint(scene_file_path)
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var center := CenterContainer.new()
-	layer.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := VBoxContainer.new()
-	panel.add_theme_constant_override("separation", 20)
-	center.add_child(panel)
-	var title := Label.new()
-	title.text = "Karakundzula"
-	title.add_theme_font_size_override("font_size", 58)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(title)
-	var note := Label.new()
-	note.text = "Chapter placeholder"
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(note)
-	var next := Button.new()
-	next.text = "Continue to Serbian Dancing Lady" if not Party.in_game() or Party.is_leader() else "Waiting for the party leader"
-	next.disabled = Party.in_game() and not Party.is_leader()
-	next.custom_minimum_size.y = 50
-	next.pressed.connect(_continue)
-	panel.add_child(next)
-	if AdventureInventory.has_campaign():
-		var save := Button.new()
-		save.text = "Save Checkpoint & Exit"
-		save.pressed.connect(func():
-			var result := Party.save_and_return()
-			if result != OK:
-				note.text = "Could not save the campaign. " + error_string(result)
-		)
-		panel.add_child(save)
-	elif Party.in_game():
-		var leave := Button.new()
-		leave.text = "Leave Party"
-		leave.pressed.connect(Party.leave_game)
-		panel.add_child(leave)
+func _enter_tree() -> void:
+	# This chapter has no OnlineChapter logic, so a guest's press must not be routed to the leader.
+	remove_from_group(&"party_exit")
 
 
-func _continue() -> void:
+func interaction_prompt(key_label: String) -> String:
+	return "%s  Continue to the town" % key_label
+
+
+func interact(player: CharacterBody3D) -> void:
 	if Party.in_game():
-		Party.next_chapter()
-	else:
-		get_tree().change_scene_to_file(Party.Relay.CHAPTERS[3])
+		if Party.is_leader():
+			Party.next_chapter()
+		else:
+			player.show_interaction_message("Waiting for the party leader.")
+	elif get_tree().change_scene_to_file(Party.Relay.CHAPTERS[Party.Relay.Chapter.SERBIAN_DANCING_LADY]) != OK:
+		player.show_interaction_message("Could not load the town.")

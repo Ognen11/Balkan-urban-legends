@@ -91,6 +91,12 @@ func _run() -> void:
 	_check(current_scene and current_scene.scene_file_path == "res://Drekavac.tscn", "the ritual opens Drekavac in solo play")
 	_check(not paused, "Drekavac is running")
 	_check(current_scene.has_node("CityTrailExit"), "Drekavac has a trail on to Karakundzula")
+	current_scene.get_node("CityTrailExit").interact(current_scene.get_node("CharacterBody3D"))
+	await _ticks(60)
+	_check(current_scene and current_scene.scene_file_path == "res://Karakundzula.tscn", "the trail opens Karakundzula")
+	current_scene.get_node("TownExit").interact(current_scene.get_node("Player"))
+	await _ticks(60)
+	_check(current_scene and current_scene.scene_file_path == "res://SerbianDancingLady.tscn", "Karakundzula leads on to the town")
 	for filename in DirAccess.get_files_at(checkpoint_directory):
 		DirAccess.remove_absolute(checkpoint_directory.path_join(filename))
 	DirAccess.remove_absolute(checkpoint_directory)

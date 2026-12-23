@@ -63,8 +63,8 @@ knowledge system, and its files are intentionally excluded from version control.
 As of 2026-12-23:
 
 - Playable: Baba Roga, Drekavac and Serbian Dancing Lady, with the ending and credits.
-- Not built: Karakundzula has a model in an empty scene, with no behaviour and no way out. The campaign
-  stops there.
+- Not built: Karakundzula has a model in an empty scene, with no behaviour. A temporary sign leads on to
+  the Dancing Lady.
 - In progress: Blender models for the props in Baba Roga's house.
 - Full list: `Knowledge/BUL/What is left.md`.
 

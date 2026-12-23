@@ -2,9 +2,8 @@
 
 As of 2026-12-23.
 
-## Blocks the story
-- [ ] Give the [[Karakundzula level]] a way out. The campaign stops there now.
-- [ ] Build the Karakundzula chapter: rig and animate the [[Karakundzula]], then behaviour, goals and a real level.
+## Unfinished chapter
+- [ ] Build the Karakundzula chapter: rig and animate the [[Karakundzula]], then behaviour, goals and a real level. A temporary sign in the [[Karakundzula level]] leads past it for now.
 
 ## In progress
 - [ ] Blender models for the props in Baba Roga's house: potion shelf, cake table, clothing cabinet, candles. See [[Blender models]].
