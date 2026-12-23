@@ -20,5 +20,11 @@ Hunts in the [[Baba Roga level]]. Code: `Models/BabaRoga/baba_roga.gd`.
 - A thrown Blinding Despair blinds her, for a while or for good, depending on how well it hits.
 - While she is blind, hold the high beam on her to defeat her: 3 s if blinded for good, 4.4 s if not. She drops her eye.
 
+## Finding her way
+- She walks by two saved maps: `house_navigation.tres` indoors and `woods_navigation.res` outside.
+- After moving or replacing furniture, stairs, rails or walls, run `tests/bake_baba_house_navigation.gd`. With an old map she walks into the new things.
+- If something still blocks her for 1.5 s, she turns around and goes back the way she came. Blocked twice in the same place, she gives up and heads somewhere else.
+- `tests/baba_roga_stuck.gd` walks her through the spots that used to stop her.
+
 ## Model
 `BabaRoga_RefMatch.glb`, with walks from `baba_roga_walks.glb`. See [[Blender models]].

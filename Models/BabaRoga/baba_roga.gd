@@ -53,6 +53,13 @@ var flee_direction := Vector3.FORWARD
 ## Extra forward bend added to the chest on top of the model's rest pose (the 2026-12 model is already hunched in its rest pose).
 @export_range(0.0, 60.0, 0.5, "radians_as_degrees") var crouch_angle := deg_to_rad(37.0)
 const STEP_HEIGHT := 0.45
+## Pushing against something for this long without getting anywhere makes her turn around.
+const PINNED_SECONDS := 1.5
+const PINNED_DISTANCE := 0.4
+const BACK_OFF_SECONDS := 1.3
+const BACK_OFF_DISTANCE := 2.0
+const TRACK_SPACING := 0.4
+const TRACK_LENGTH := 12
 var _steps := StepUp.new()
 
 ## Base chase speed. The player walks at 4.0 and sprints at 7.0 m/s.
@@ -178,6 +185,13 @@ var travel_goal := Vector3.INF
 var _sight_line := preload("res://Models/sight_line.gd").new()
 var _stair_direction := 0
 var _stair_leg := 0
+var _next_waypoint := Vector3.INF
+var _track: Array[Vector3] = []
+var _pinned_from := Vector3.INF
+var _pinned_time := 0.0
+var _back_off_left := 0.0
+var _back_off_goal := Vector3.INF
+var _blocked_at := Vector3.INF
 var clue_goal := Vector3.INF
 var door_pose_left := 0.0
 @onready var model: Node3D = $Model
@@ -193,6 +207,7 @@ var door_pose_left := 0.0
 @onready var cauldron_spot := basement.get_node_or_null("CauldronSpot") as Marker3D if basement else null
 @onready var cauldron_exit := basement.get_node_or_null("CauldronExitCorner") as Marker3D if basement else null
 @onready var basement_approach := basement.get_node_or_null("DragApproach") as Marker3D if basement else null
+@onready var cellar_stair_foot := basement.get_node_or_null("DragStairBottom") as Marker3D if basement else null
 
 
 func _ready() -> void:
@@ -238,6 +253,10 @@ func _cache_scene() -> void:
 	if observer:
 		observer_settings = observer.get_node_or_null("SettingsMenu") as CanvasLayer
 	cached_doors.assign(get_tree().get_nodes_in_group("interactable_door"))
+	# She opens every door she meets, so a swinging leaf must never pin her to the wall behind it.
+	for door in cached_doors:
+		for leaf: PhysicsBody3D in door.find_children("*", "PhysicsBody3D", true, false):
+			add_collision_exception_with(leaf)
 	if trail_patrol:
 		for marker: Marker3D in trail_patrol.find_children("*", "Marker3D"):
 			patrol_markers.append(marker)
@@ -880,12 +899,17 @@ func _next_trail_goal(map: RID) -> Vector3:
 			listen_left = randf_range(1.5, 3.5)
 		if randf() < TURN_BACK_CHANCE:
 			patrol_direction = -patrol_direction
-		var next := patrol_marker_index + patrol_direction
-		if next < 0 or next >= patrol_markers.size():
-			patrol_direction = -patrol_direction
-		patrol_marker_index += patrol_direction
+		_advance_trail_marker()
 		goal = NavigationServer3D.map_get_closest_point(map, patrol_markers[patrol_marker_index].global_position)
 	return goal
+
+
+func _advance_trail_marker() -> void:
+	var next := patrol_marker_index + patrol_direction
+	if next < 0 or next >= patrol_markers.size():
+		patrol_direction = -patrol_direction
+	patrol_marker_index += patrol_direction
+
 
 func _rest_upper_body(delta: float) -> void:
 	if not near_pose or pose_elapsed < delta:
@@ -1316,13 +1340,17 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
 		_move_body(Vector3.ZERO, delta)
 		return
+	if _back_off_left > 0.0:
+		_back_off(goal, delta)
+		return
 	retarget_time -= delta
 	var target_tolerance := 0.05 if state == State.CHECK_CAULDRON else 0.4
-	# Follow the ground-floor corner closely, while allowing for height changes on the steps.
+	# Follow the corners at both ends of the cellar stairs closely, while allowing for height changes on the steps.
 	var near_stair_corner := false
-	if basement_approach:
-		var offset := global_position - basement_approach.global_position
-		near_stair_corner = absf(offset.y) < 0.35 and offset.length_squared() < 16.0
+	for corner in [basement_approach, cellar_stair_foot]:
+		if corner:
+			var offset: Vector3 = global_position - corner.global_position
+			near_stair_corner = near_stair_corner or (absf(offset.y) < 0.35 and offset.length_squared() < 16.0)
 	if state in [State.PATROL, State.SNEAK] and not patrol_markers.is_empty() and roam_stage == 2 and not near_stair_corner:
 		navigation.path_desired_distance = 0.36
 		navigation.path_postprocessing = NavigationPathQueryParameters3D.PATH_POSTPROCESSING_EDGECENTERED
@@ -1343,7 +1371,13 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	travel_stuck += delta
 	if travel_stuck - delta < 2.0 and travel_stuck >= 2.0:
 		navigation.target_position = goal
+	# The walking map can sit well above or below the real ground. Standing over a waypoint counts as
+	# reaching it, or she would hover there forever.
+	var waypoint_offset := _next_waypoint - global_position
+	if waypoint_offset.slide(Vector3.UP).length() < 0.2 and absf(waypoint_offset.y) < 1.2:
+		navigation.path_desired_distance = maxf(navigation.path_desired_distance, waypoint_offset.length() + 0.05)
 	var next := navigation.get_next_path_position()
+	_next_waypoint = next
 	var stair_target := _bedroom_stair_target(goal)
 	if stair_target.is_finite():
 		next = stair_target
@@ -1357,12 +1391,71 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 	movement = movement.normalized() * minf(1.0, distance / maxf(_movement_speed() * delta, 0.001))
 	_face_toward(global_position + movement, delta, 6.0)
 	_move_body(movement, delta)
+	_watch_for_walls(movement, delta)
+
+
+## Notices when she keeps walking into something, and turns her around to go back the way she came.
+## The second time the same place stops her, she gives up on where she was going.
+func _watch_for_walls(movement: Vector3, delta: float) -> void:
+	if _track.is_empty() or _track[-1].distance_to(global_position) > TRACK_SPACING:
+		if not _track.is_empty() and _track[-1].distance_to(global_position) > 2.0:
+			_track.clear()
+		_track.append(global_position)
+		if _track.size() > TRACK_LENGTH:
+			_track.pop_front()
+	if movement.is_zero_approx() or _pinned_from.distance_to(global_position) > PINNED_DISTANCE:
+		_pinned_from = global_position
+		_pinned_time = 0.0
+		return
+	_pinned_time += delta
+	if _pinned_time < PINNED_SECONDS:
+		return
+	_pinned_time = 0.0
+	_stair_direction = 0
+	_back_off_left = BACK_OFF_SECONDS
+	_back_off_goal = global_position - movement.normalized() * BACK_OFF_DISTANCE
+	if _blocked_at.distance_to(global_position) < 1.5:
+		_blocked_at = Vector3.INF
+		_give_up_goal()
+	else:
+		_blocked_at = global_position
+
+
+func _back_off(goal: Vector3, delta: float) -> void:
+	_back_off_left -= delta
+	while not _track.is_empty() and _track[-1].distance_to(global_position) < 0.3:
+		_track.pop_back()
+	var retreat: Vector3 = _track[-1] if not _track.is_empty() else _back_off_goal
+	var movement := (retreat - global_position).slide(Vector3.UP).normalized()
+	_face_toward(global_position + movement, delta, 7.0)
+	_move_body(movement, delta)
+	if _back_off_left <= 0.0 or _pinned_from.distance_to(global_position) > BACK_OFF_DISTANCE:
+		_back_off_left = 0.0
+		_pinned_from = global_position
+		navigation.target_position = goal
+
+
+func _give_up_goal() -> void:
+	match state:
+		State.PATROL:
+			leaving_cauldron = false
+			if roam_stage == 2 and patrol_markers.size() > 1:
+				_advance_trail_marker()
+			search_time = 0.0
+		State.SNEAK:
+			sneak_side = -sneak_side
+			sneak_goal = Vector3.INF
+			sneak_retarget = 0.0
+		State.CHASE, State.HUNT, State.INVESTIGATE, State.SEARCH:
+			# Each of these moves on by itself once it has been stuck for long enough.
+			travel_stuck = 10.0
 
 
 func _bedroom_stair_target(goal: Vector3) -> Vector3:
 	var house := get_parent() as Node3D
 	var feet := house.to_local(global_position)
-	if feet.x < 6.9 or feet.x > 13.8 or feet.z < -1.4 or feet.z > 1.9:
+	# Below the ground floor she is in the cellar, underneath these stairs.
+	if feet.x < 6.9 or feet.x > 13.8 or feet.z < -1.4 or feet.z > 1.9 or feet.y < 0.3:
 		_stair_direction = 0
 		return Vector3.INF
 	if _stair_direction == 0:
@@ -1378,6 +1471,12 @@ func _bedroom_stair_target(goal: Vector3) -> Vector3:
 			return Vector3.INF
 		var going_up := last_height > first_height
 		if (feet.y < 1.18 and not going_up) or (feet.y > 4.45 and going_up):
+			return Vector3.INF
+		# Beside or underneath the flight, the straight line to its first step runs into the stairs
+		# or the rail. Follow the walking map around to the landing first.
+		var at_bottom := feet.y < 1.18
+		var at_top := feet.y > 4.45
+		if feet.z < 0.6 and ((at_bottom and feet.x < 12.3) or (at_top and feet.x > 8.3)):
 			return Vector3.INF
 		_stair_direction = 1 if going_up else -1
 		_stair_leg = 0 if _stair_direction > 0 else 3

@@ -12,7 +12,12 @@ func climb(body: CharacterBody3D, motion: Vector3, max_height: float) -> float:
 	if not body.test_move(body.global_transform, motion, obstruction):
 		return 0.0
 	if obstruction.get_normal().dot(Vector3.UP) >= cos(body.floor_max_angle):
-		return 0.0
+		# A slope hides the floor edge at its top. Look along the slope for something steeper.
+		var uphill := motion.slide(body.get_floor_normal())
+		if uphill.y <= 0.0 or not body.test_move(body.global_transform, uphill, obstruction):
+			return 0.0
+		if obstruction.get_normal().dot(Vector3.UP) >= cos(body.floor_max_angle):
+			return 0.0
 	var lift := Vector3.UP * max_height
 	if body.test_move(body.global_transform, lift):
 		return 0.0

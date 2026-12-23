@@ -22,7 +22,7 @@ $tests = @(
     @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hands_one_item'),
     @('held_quest_items'), @('house_props'), @('house_outside'), @('house_inside'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
     @('lady_phone_video', '', '--windowed --resolution 640x360'),
-    @('baba_roga_bedroom_stairs'), @('baba_roga_pot_death'),
+    @('baba_roga_bedroom_stairs'), @('baba_roga_stuck', '', '--fixed-fps 60'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),
     @('enemy_walks', 'baba', '--fixed-fps 60'), @('enemy_walks', 'lady', '--fixed-fps 60'),
