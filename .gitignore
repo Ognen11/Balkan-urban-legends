@@ -3,3 +3,7 @@
 /android/
 /build/
 /party_relay.cfg
+
+# Temporary session handover notes: keep the folder, never track the files
+/handovers/*
+!/handovers/.gitkeep
