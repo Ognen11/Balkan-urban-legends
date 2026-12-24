@@ -14,7 +14,8 @@ func _ready() -> void:
 	_timer = _random.randf_range(1.0, 6.0)
 	if dead:
 		light_energy = 0.0
-		set_process(false)
+	# A lamp that gets this script while it is already in the level is not processing yet.
+	set_process(not dead)
 
 
 func _process(delta: float) -> void:

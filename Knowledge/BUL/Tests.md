@@ -21,7 +21,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors, plaques and notices, and of the hospital roof throw and its cameras (needs a window: `--windowed`, not `--headless`) | |
 | `town_sidewalks.gd` | The [[Dancing Lady level]]'s new paving and kerbs, with no plain concrete left | |
 | `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not solid, not indoors, with paths to the doors | |
-| `street_lamps.gd` | The [[Dancing Lady level]]'s street lamps glow only while lit, and light up the fog from Medium up | |
+| `street_lamps.gd` | The [[Dancing Lady level]]'s street lamps: dead and failing ones, glow only while lit, lit fog from Medium up (add `--fixed-fps 60`) | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `lady_phone_clips.gd` | The three later videos on the [[Flip phone]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `hands_one_item.gd` | One item in the hands | |

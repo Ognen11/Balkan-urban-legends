@@ -17,6 +17,7 @@ var _player: Node3D
 var _city: Node3D
 var _lady: Node3D
 var _steady_lamps: Array[SpotLight3D] = []
+var _failing_lamps: Array[SpotLight3D] = []
 var _lenses: Dictionary[SpotLight3D, MeshInstance3D] = {}
 var _lit_lens := StandardMaterial3D.new()
 var _dark_lens := StandardMaterial3D.new()
@@ -46,9 +47,12 @@ func populate(city: Node3D, player: Node3D) -> void:
 			lamp.set_script(Flicker)
 			lamp.base_energy = LAMP_ENERGY
 			lamp.dead = true
+			lamp._ready()  # it was ready before it got the script
 		elif index % 5 == 2:
 			lamp.set_script(Flicker)
 			lamp.base_energy = LAMP_ENERGY
+			lamp._ready()
+			_failing_lamps.append(lamp)
 		else:
 			_steady_lamps.append(lamp)
 		_show_lens(lamp)
@@ -62,6 +66,8 @@ func _process(_delta: float) -> void:
 	if silent or _shy:
 		_shy = silent
 		_stutter_near_her()
+	for lamp in _failing_lamps:
+		_show_lens(lamp)
 	if _rain and _player:
 		_rain.global_position = _player.global_position + Vector3(0, 9.0, 0)
 		var feet := _player.global_position - Vector3.UP
