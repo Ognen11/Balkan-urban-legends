@@ -84,10 +84,10 @@ OPEN_JAW = 35.0
 
 def build_teeth(rig=None, parent_to_bones=True):
     gum = _mat("Lady_Gums", (0.16, 0.018, 0.022), 0.5)
-    upper = _row("Lady_TeethUpper", 14, 0.047, -0.084, 0.024, 1.509, 1.0, (0.013, 0.025), 3, gum)
+    upper = _row("Lady_TeethUpper", 14, 0.038, -0.083, 0.027, 1.509, 1.0, (0.013, 0.025), 3, gum)
     # The lower row is laid out where it should sit with the jaw open OPEN_JAW degrees, then
     # turned back to the closed rest pose so it rides the Jaw bone.
-    lower = _row("Lady_TeethLower", 13, 0.044, -0.071, 0.024, 1.463, -1.0, (0.012, 0.021), 7, None, 0.026)
+    lower = _row("Lady_TeethLower", 13, 0.036, -0.071, 0.027, 1.463, -1.0, (0.012, 0.021), 7, None, 0.026)
     pivot = Vector((0.0, 0.003, 1.515)) if rig is None else rig.data.bones["Jaw"].head_local
     from mathutils import Matrix
     lower.data.transform(Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(-OPEN_JAW), 4, "X") @ Matrix.Translation(-pivot))

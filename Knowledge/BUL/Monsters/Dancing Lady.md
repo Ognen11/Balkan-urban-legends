@@ -40,3 +40,5 @@ She cannot be hurt. The chapter ends by photographing her last dance.
 
 ## Model
 `serbian_dancing_lady_animated.glb`. See [[Blender models]].
+
+Built in `BlenderSource/RefMatch/scripts/`, in this order: `human_head.py`, `project_human.py`, `human_mouth.py`, `export_game.py`. Two things are placed by hand to fit her face, so move them if it changes: the red eyes in `roof_grin.gd`, and the fangs in `tools/blender/lady_teeth.py`.
