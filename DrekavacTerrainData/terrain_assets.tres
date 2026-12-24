@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bfmo7mvr0v0xw" path="res://Textures/ground/rocky_trail_02_diff_1k.jpg" id="11_m2kyd"]
 [ext_resource type="Texture2D" uid="uid://fec01l8upyjn" path="res://Textures/ground/dry_river_pebbles_diff_1k.jpg" id="13_30vpj"]
 [ext_resource type="PackedScene" uid="uid://bouc6knfhgkt3" path="res://Models/polyhaven/moss_01/moss_patch.glb" id="19_moss"]
-[ext_resource type="Texture2D" uid="uid://decknhcpkb6ch" path="res://Textures/ground/drekavac_ground037_normal_roughness.res" id="Ground037Normal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_ground037_normal_roughness.res" id="Ground037Normal"]
 [ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
 [ext_resource type="Texture2D" path="res://Textures/ground/drekavac_rocky_trail_normal_roughness.res" id="TrailNormal"]
 

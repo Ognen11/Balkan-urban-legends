@@ -1,18 +1,16 @@
 [gd_resource type="Terrain3DAssets" format=3 uid="uid://hhgy58mbjg8s"]
 
-[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_a_lods.scn" id="FirA"]
-[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_b_lods.scn" id="FirB"]
-[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_c_lods.scn" id="FirC"]
 [ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="1_52jh6"]
 [ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="2_pxtub"]
 [ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="3_2a1m4"]
-[ext_resource type="PackedScene" uid="uid://js6xx86j7wjm" path="res://Models/Vegetation/DeadTreeTrunk/dead_tree_trunk_1k.gltf" id="3_bcn8d"]
 [ext_resource type="Material" path="res://Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres" id="Bermuda_material"]
 [ext_resource type="PackedScene" uid="uid://cxbqrfid4qmbv" path="res://Models/polyhaven/grass_bermuda_01/bermuda_short.glb" id="Bermuda_short"]
-[ext_resource type="PackedScene" uid="uid://cfomcemja1i1a" path="res://Models/polyhaven/tree_stump_01/tree_stump_01_1k.gltf" id="Dressing_14_wl5gt"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_a_lods.scn" id="FirA"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_b_lods.scn" id="FirB"]
+[ext_resource type="PackedScene" path="res://Models/Vegetation/FirTree01/fir_c_lods.scn" id="FirC"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods.tscn" id="StumpLODs"]
 [ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/TerrainLODs/dead_tree_trunk_lods.tscn" id="TrunkLODs"]
-[ext_resource type="PackedScene" path="res://Models/BabaRoga/TerrainLODs/tree_stump_01_lods.tscn" id="StumpLODs"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_b6wx3"]
 name = "tree"
@@ -71,7 +69,6 @@ last_shadow_lod = 2
 lod0_range = 14.0
 lod1_range = 32.0
 lod2_range = 70.0
-lod3_range = 128.0
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_d7e0o"]
 name = "tree_stump_01_1k"
