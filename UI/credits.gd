@@ -22,6 +22,9 @@ const SECTIONS := [
 		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rusty Metal", "Tree Stump 01",
 		"Weathered Peeling Timber", "Weathered Planks", "Wine Barrel 01", "Wooden Bucket 01",
 	]],
+	["Road textures from ambientCG · CC0 1.0", [
+		"Road 015 C", "Manhole Cover 008", "Grate 002",
+	]],
 	["City models", [
 		"Downtown City MegaKit and models|Quaternius · CC0 1.0",
 	]],

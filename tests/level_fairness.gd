@@ -223,6 +223,20 @@ func _test_baba() -> void:
 	var hearth: OmniLight3D = level.get_node("BabaRogasHouse/Basement/Cauldron/HearthLight")
 	for plant: Terrain3DMeshAsset in level.get_node("Terrain3D").assets.mesh_list:
 		_check(not plant.visibility_layers & hearth.shadow_caster_mask, "the cauldron leaves %s out of its shadows" % plant.name)
+	_check(DisplayServer.get_name() == "headless" or level.get_node("Terrain3D").material.shader_override_enabled, "the ground uses the lighter shader")
+	var heading := player.rotation.y
+	var moon: Vector3 = level.moon.global_position
+	player.look_at(Vector3(moon.x, player.global_position.y, moon.z))
+	await _ticks(2)
+	_check(player.camera.far == level.clear_view, "the moon still shines through the fog")
+	player.rotation.y += PI
+	await _ticks(2)
+	_check(player.camera.far == level.FOG_END, "nothing behind the fog is drawn")
+	level.settings.values.fog = false
+	await _ticks(2)
+	_check(player.camera.far == level.clear_view and level.clear_view > level.FOG_END, "the whole view is drawn when the fog is off")
+	level.settings.values.fog = true
+	player.rotation.y = heading
 	var start := player.global_position
 	witch.set_physics_process(false)
 

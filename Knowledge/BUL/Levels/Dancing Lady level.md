@@ -25,6 +25,12 @@ Fog colour, strength and sky fog live in `materials/serbian_city_night_environme
 - Sky fog is 0.75, not 1: a full match hides the church tower.
 - Brightness, contrast and saturation set in the editor do nothing in the game: brightness comes from the player's settings, the other two from `city_level.gd`. Use the fog or the exposure instead.
 
+## Roads
+One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, crossings, kerb dirt and puddles for the whole town.
+- Its look is set in `CityAssets/Streets/town_street.tres`: `brightness` for how dark the asphalt is. How worn the paint is sits in the shader next to it.
+- It lies 1 cm above the flat ground and has no collision. If the ground stops being flat, it has to follow.
+- `town_landmarks.gd` builds it. Bake it with a window open: a headless bake saves the manholes and drains without their positions.
+
 ## Where it lives
 All in `Models/SerbianDancingLady/`:
 - Goals and gramophones: `city_level.gd`

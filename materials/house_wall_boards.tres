@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/house_boards.gdshader" id="Shader"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/Wood/rough_wood_diff_2k.jpg" id="wood_albedo"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/Wood/rough_wood_nor_gl_2k.jpg" id="wood_normal"]
+[ext_resource type="Texture2D" path="res://Models/BabaRoga/Props/Wood/rough_wood_arm_2k.jpg" id="wood_arm"]
+[ext_resource type="Texture2D" path="res://materials/house_weathering_noise.tres" id="noise_map"]
+
+[resource]
+shader = ExtResource("Shader")
+shader_parameter/wood_albedo = ExtResource("wood_albedo")
+shader_parameter/wood_normal = ExtResource("wood_normal")
+shader_parameter/wood_arm = ExtResource("wood_arm")
+shader_parameter/noise_map = ExtResource("noise_map")
+shader_parameter/wall_tint = Color(0.92, 0.87, 0.79, 1)
+shader_parameter/board_width = 0.21
+shader_parameter/board_length = 4.4
