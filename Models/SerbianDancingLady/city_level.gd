@@ -11,6 +11,7 @@ const TownRefuges = preload("res://Models/SerbianDancingLady/town_refuges.gd")
 const TownNotes = preload("res://Models/SerbianDancingLady/town_notes.gd")
 const HerSong = preload("res://Models/SerbianDancingLady/her_song.gd")
 const BuildingFronts = preload("res://Models/SerbianDancingLady/building_fronts.gd")
+const TownSidewalks = preload("res://Models/SerbianDancingLady/town_sidewalks.gd")
 const PhoneClips = preload("res://Models/Phone/phone_clips.gd")
 ## Body positions a retry can start from, after the chapter's own entry road: the restaurant and
 ## the motel lobby.
@@ -264,6 +265,7 @@ func _ready() -> void:
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
 	# After the optimizer, which needs the walls' own materials.
 	BuildingFronts.new().build(self)
+	TownSidewalks.new().build(self)
 
 
 func _close_cabinet_doors() -> void:

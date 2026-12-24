@@ -16,14 +16,14 @@ const SECTIONS := [
 		"Human Base Meshes bundle v1.4.1|Blender Studio and community contributors · CC0 1.0",
 	]],
 	["Models and textures from Poly Haven · CC0 1.0", [
-		"Brown Mud 02", "Clay Roof Tiles 02", "Coral Fort Wall 02", "Damaged Plaster",
+		"Asphalt Track", "Brown Mud 02", "Clay Roof Tiles 02", "Concrete Layers 02", "Coral Fort Wall 02", "Damaged Plaster",
 		"Distressed Painted Planks", "Dry Branches Medium 01", "Dry River Pebbles", "Farm Soil",
-		"Fern 02", "Forest Leaves 02", "Kloppenheim 02 Puresky", "Lantern 01",
+		"Fern 02", "Forest Leaves 02", "Gray Rocks", "Kloppenheim 02 Puresky", "Lantern 01",
 		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rusty Metal", "Tree Stump 01",
 		"Weathered Peeling Timber", "Weathered Planks", "Wine Barrel 01", "Wooden Bucket 01",
 	]],
-	["Road textures from ambientCG · CC0 1.0", [
-		"Road 015 C", "Manhole Cover 008", "Grate 002",
+	["Road and sidewalk textures from ambientCG · CC0 1.0", [
+		"Road 015 C", "Manhole Cover 008", "Grate 002", "Ground 037",
 	]],
 	["City models", [
 		"Downtown City MegaKit and models|Quaternius · CC0 1.0",

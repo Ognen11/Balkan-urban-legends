@@ -4,8 +4,10 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 
 | Asset | License | Local category |
 | --- | --- | --- |
+| [Asphalt Track](https://polyhaven.com/a/asphalt_track) | CC0 | `Textures/ground` |
 | [Brown Mud 02](https://polyhaven.com/a/brown_mud_02) | CC0 | `Textures/ground` |
 | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | CC0 | `Textures/roof` |
+| [Concrete Layers 02](https://polyhaven.com/a/concrete_layers_02) | CC0 | `Textures/ground` |
 | [Coral Fort Wall 02](https://polyhaven.com/a/coral_fort_wall_02) | CC0 | `Textures/walls` |
 | [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) | CC0 | `Textures/walls` |
 | [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) | CC0 | `Textures/wood` |
@@ -15,6 +17,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Fern 02](https://polyhaven.com/a/fern_02) | CC0 | `Models/polyhaven` |
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | CC0 | `Models/Vegetation/FirTree01` |
 | [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | CC0 | `Textures/ground` |
+| [Gray Rocks](https://polyhaven.com/a/gray_rocks) | CC0 | `Textures` |
 | [Kloppenheim 02 Puresky](https://polyhaven.com/a/kloppenheim_02_puresky) | CC0 | `Textures/sky` |
 | [Lantern 01](https://polyhaven.com/a/Lantern_01) | CC0 | `Models/polyhaven`, `Models/BabaRoga/Props/LanternPost.res` |
 | [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
@@ -56,7 +59,7 @@ The new street props were modeled for this project in Blender. The editable sour
 
 ## Serbian Dancing Lady roads
 
-The roads, manholes and drains in `CityAssets/Streets/` use these ambientCG textures under [CC0 1.0](https://docs.ambientcg.com/license/), resized and packed for the game: [Road 015 C](https://ambientcg.com/view?id=Road015C), [Manhole Cover 008](https://ambientcg.com/view?id=ManholeCover008) and [Grate 002](https://ambientcg.com/view?id=Grate002).
+The roads, manholes and drains in `CityAssets/Streets/` use these ambientCG textures under [CC0 1.0](https://docs.ambientcg.com/license/), resized and packed for the game: [Road 015 C](https://ambientcg.com/view?id=Road015C), [Manhole Cover 008](https://ambientcg.com/view?id=ManholeCover008) and [Grate 002](https://ambientcg.com/view?id=Grate002). The moss between the sidewalk stones is [Ground 037](https://ambientcg.com/view?id=Ground037), from `Textures`.
 
 ## Footsteps
 

@@ -31,6 +31,11 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - It lies 1 cm above the flat ground and has no collision. If the ground stops being flat, it has to follow.
 - `town_landmarks.gd` builds it. Bake it with a window open: a headless bake saves the manholes and drains without their positions.
 
+## Sidewalks
+`town_sidewalks.gd` swaps the plain concrete of the sidewalks and kerbs for worn paving when the level loads. Shapes and collision stay the same.
+- Each block has its own: patched asphalt, hexagons, small slabs, bricks or poured concrete. `PAVING` in `CityAssets/Streets/town_walk.gdshader` sets which, by position in the town.
+- It finds the pieces by the names of their old materials, so a new sidewalk piece needs one of those names.
+
 ## Buildings
 The level reuses a few building models, so `building_fronts.gd` gives each one its own look when the level loads: paint, windows on blank walls, balconies, shops, lamps, curtains, chimneys and tiled roofs.
 - Colours, balconies and roofs are set per building in `STYLES`, by the building's name in the level. A new building needs a line there.
