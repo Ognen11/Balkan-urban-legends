@@ -18,7 +18,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
 | `forest_trees.gd` | The three kinds of fir and their trunk collision | |
 | `book_of_legends.gd` | The book that opens the game (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
-| `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors, plaques and notices (needs a window: `--windowed`, not `--headless`) | |
+| `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors, plaques and notices, and of the hospital roof throw and its cameras (needs a window: `--windowed`, not `--headless`) | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `lady_phone_clips.gd` | The three later videos on the [[Flip phone]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `hands_one_item.gd` | One item in the hands | |

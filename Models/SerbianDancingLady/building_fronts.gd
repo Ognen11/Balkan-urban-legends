@@ -149,7 +149,8 @@ func _dress(building: Node3D, style: Array) -> void:
 		_tiled_roof(box)
 		_tiles.generate_tangents()
 	else:
-		_roof_clutter(box)
+		# The Lady throws players off the middle of the hospital's front parapet, so no aerial there.
+		_roof_clutter(box, building.name != &"Hospital")
 	_add_mesh(building, "FrontParts", [[_parts, _parts_material], [_panes, _panes_material], [_tiles, ROOF_TILES]])
 	# On its own, so that a building can go dark.
 	_add_mesh(building, "FrontGlow", [[_glow, _glow_material]])
@@ -549,13 +550,15 @@ func _downpipes(building: Node3D, box: AABB) -> void:
 
 
 ## Two chimneys and an aerial, only on the parapet, because players can walk the roof behind it.
-func _roof_clutter(box: AABB) -> void:
+func _roof_clutter(box: AABB, aerial: bool) -> void:
 	if box.size.x < 5.0:
 		return
 	var top := box.end.y
 	for index in 3:
 		var x := box.position.x + box.size.x * (0.18 + 0.32 * index) + _rng.randf_range(-0.6, 0.6)
 		if index == 1:
+			if not aerial:
+				continue
 			var z := box.end.z - 0.3
 			var iron := Color(0.22, 0.22, 0.22)
 			_box(Transform3D.IDENTITY, Vector3(x - 0.025, top - 0.5, z - 0.025), Vector3(x + 0.025, top + 2.6, z + 0.025), iron)
