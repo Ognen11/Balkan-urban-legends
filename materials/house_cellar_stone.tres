@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/house_wall.gdshader" id="Shader"]
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_diff_1k.jpg" id="albedo_map"]
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_nor_gl_1k.jpg" id="normal_map"]
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_arm_1k.jpg" id="orm_map"]
+[ext_resource type="Texture2D" path="res://materials/house_weathering_noise.tres" id="noise_map"]
+
+[resource]
+shader = ExtResource("Shader")
+shader_parameter/albedo_map = ExtResource("albedo_map")
+shader_parameter/normal_map = ExtResource("normal_map")
+shader_parameter/orm_map = ExtResource("orm_map")
+shader_parameter/noise_map = ExtResource("noise_map")
+shader_parameter/tint = Color(0.8, 0.77, 0.72, 1)
+shader_parameter/texture_scale = 0.5
+shader_parameter/ground_height = -2.4
+shader_parameter/eaves_height = 40.0
+shader_parameter/damp = 0.8

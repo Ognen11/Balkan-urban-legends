@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/house_wall.gdshader" id="Shader"]
+[ext_resource type="Texture2D" path="res://Textures/walls/damaged_plaster_diff_2k.jpg" id="albedo_map"]
+[ext_resource type="Texture2D" path="res://Textures/walls/damaged_plaster_nor_gl_2k.jpg" id="normal_map"]
+[ext_resource type="Texture2D" path="res://Textures/walls/damaged_plaster_arm_2k.jpg" id="orm_map"]
+[ext_resource type="Texture2D" path="res://materials/house_weathering_noise.tres" id="noise_map"]
+
+[resource]
+shader = ExtResource("Shader")
+shader_parameter/albedo_map = ExtResource("albedo_map")
+shader_parameter/normal_map = ExtResource("normal_map")
+shader_parameter/orm_map = ExtResource("orm_map")
+shader_parameter/noise_map = ExtResource("noise_map")
+shader_parameter/tint = Color(0.92, 0.88, 0.79, 1)
+shader_parameter/texture_scale = 0.42
+shader_parameter/gather_brick = 3.0
+shader_parameter/soot = 0.8
+shader_parameter/eaves_height = 4.6
