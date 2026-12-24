@@ -1,0 +1,121 @@
+{
+ "version": "5.3.0",
+ "objects": [
+  {
+   "name": "Baba Roga - Front Reference",
+   "type": "EMPTY",
+   "loc": [
+    0.0,
+    1.324,
+    0.0
+   ],
+   "rot": [
+    1.571,
+    -0.0,
+    0.0
+   ],
+   "dims": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "hide": false,
+   "empty": "IMAGE",
+   "img": "ChatGPT Image Dec 12, 2026, 04_45_55 PM.png"
+  },
+  {
+   "name": "Baba Roga - Head Blockout",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    1.5,
+    2.049,
+    2.216
+   ],
+   "parent": null,
+   "hide": false,
+   "verts": 1632,
+   "mods": [
+    [
+     "SUBSURF",
+     "Blockout smoothing"
+    ]
+   ],
+   "mats": [],
+   "vgroups": 0,
+   "shapekeys": []
+  },
+  {
+   "name": "Baba Roga - Left Profile Reference",
+   "type": "EMPTY",
+   "loc": [
+    -1.324,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    1.571,
+    -0.0,
+    1.571
+   ],
+   "dims": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "hide": false,
+   "empty": "IMAGE",
+   "img": "ChatGPT Image Dec 12, 2026, 04_46_53 PM.png"
+  }
+ ],
+ "images": [
+  [
+   "ChatGPT Image Dec 12, 2026, 04_45_55 PM.png",
+   "//..\\..\\..\\..\\..\\..\\Desktop\\ChatGPT Image Dec 12, 2026, 04_45_55 PM.png",
+   [
+    1254,
+    1254
+   ]
+  ],
+  [
+   "ChatGPT Image Dec 12, 2026, 04_46_53 PM.png",
+   "//..\\..\\..\\..\\..\\..\\Desktop\\ChatGPT Image Dec 12, 2026, 04_46_53 PM.png",
+   [
+    1254,
+    1254
+   ]
+  ],
+  [
+   "Render Result",
+   "",
+   [
+    0,
+    0
+   ]
+  ],
+  [
+   "Viewer Node",
+   "",
+   [
+    256,
+    256
+   ]
+  ]
+ ],
+ "actions": [],
+ "engine": "BLENDER_EEVEE",
+ "collections": [
+  "Collection"
+ ]
+}

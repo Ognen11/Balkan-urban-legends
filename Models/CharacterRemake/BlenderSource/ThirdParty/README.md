@@ -1,0 +1,1 @@
+﻿Human Base Meshes bundle v1.4.1 by Blender Studio and community contributors. Licence: CC0 1.0. Source: https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip

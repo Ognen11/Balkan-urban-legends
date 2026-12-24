@@ -1,0 +1,7 @@
+$b = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+$d = "C:\Users\ognje\Documents\balkan-urban-legends\Models\SerbianDancingLady\BlenderSource\RefMatch"
+$t = "$d\renders\throw"
+& $b -b "$t\preview_scene.blend" --python "$d\scripts\throw\throw_diag.py" -- "$t\diag" "0.62,1.50,2.50,2.76,2.95,3.30,4.10" *> "$t\diag.log"
+& $b -b "$t\preview_scene.blend" -o "$t\side\f_####" -a *> "$t\side.log"
+& $b -b "$t\preview_scene.blend" --python-expr "import bpy; bpy.context.scene.camera=bpy.data.objects['POV']" -o "$t\pov\f_####" -a *> "$t\pov.log"
+"ALLDONE" | Out-File "$t\renders_done.txt"

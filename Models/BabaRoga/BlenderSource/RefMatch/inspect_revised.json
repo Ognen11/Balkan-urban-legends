@@ -1,0 +1,642 @@
+{
+ "version": "5.3.0",
+ "objects": [
+  {
+   "name": "AmberIris",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.005,
+    0.003,
+    0.006
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 691,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "AmberIris"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "AshHair",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.482,
+    0.381,
+    0.811
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 81712,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "AshHair"
+   ],
+   "vgroups": 52,
+   "shapekeys": [
+    "Basis",
+    "Thinner Strands"
+   ]
+  },
+  {
+   "name": "BabaRogaRig",
+   "type": "ARMATURE",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.718,
+    0.602,
+    1.594
+   ],
+   "parent": null,
+   "hide": false,
+   "bones": [
+    "Pelvis",
+    "Spine",
+    "Chest",
+    "Clavicle_L",
+    "UpperArm_L",
+    "Forearm_L",
+    "Hand_L",
+    "Index1_L",
+    "Index2_L",
+    "Index3_L",
+    "Little1_L",
+    "Little2_L",
+    "Little3_L",
+    "Middle1_L",
+    "Middle2_L",
+    "Middle3_L",
+    "Ring1_L",
+    "Ring2_L",
+    "Ring3_L",
+    "Thumb1_L",
+    "Thumb2_L",
+    "Thumb3_L",
+    "Clavicle_R",
+    "UpperArm_R",
+    "Forearm_R",
+    "Hand_R",
+    "Index1_R",
+    "Index2_R",
+    "Index3_R",
+    "Little1_R",
+    "Little2_R",
+    "Little3_R",
+    "Middle1_R",
+    "Middle2_R",
+    "Middle3_R",
+    "Ring1_R",
+    "Ring2_R",
+    "Ring3_R",
+    "Thumb1_R",
+    "Thumb2_R",
+    "Thumb3_R",
+    "Neck",
+    "Head",
+    "Eye_L",
+    "Eye_R",
+    "Jaw",
+    "Thigh_L",
+    "Shin_L",
+    "Foot_L",
+    "Thigh_R",
+    "Shin_R",
+    "Foot_R"
+   ],
+   "pose_pos": "POSE"
+  },
+  {
+   "name": "Blackthorn",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.563,
+    0.586,
+    1.67
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 3053,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "Blackthorn"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "c",
+   "type": "CAMERA",
+   "loc": [
+    -3.556,
+    -0.583,
+    1.028
+   ],
+   "rot": [
+    1.521,
+    -0.0,
+    -1.422
+   ],
+   "dims": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "hide": false
+  },
+  {
+   "name": "CloudedEye",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.15,
+    0.033,
+    0.035
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 2073,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "CloudedEye"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "CreasesAndLips",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.138,
+    0.066,
+    0.065
+   ],
+   "parent": "BabaRogaRig",
+   "hide": true,
+   "verts": 1274,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "CreasesAndLips"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "DeepShadow",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.077,
+    0.085,
+    0.083
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 2073,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "DeepShadow"
+   ],
+   "vgroups": 52,
+   "shapekeys": [
+    "Basis",
+    "Nostril Fit"
+   ]
+  },
+  {
+   "name": "DriedLinen",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.728,
+    0.614,
+    1.366
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 18969,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "DriedLinen"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "HairUnderlayer",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.488,
+    0.371,
+    0.811
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 45648,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "HairUnderlayer"
+   ],
+   "vgroups": 52,
+   "shapekeys": [
+    "Basis",
+    "Thinner Strands"
+   ]
+  },
+  {
+   "name": "Icosphere",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    1.902,
+    2.0,
+    2.0
+   ],
+   "parent": null,
+   "hide": false,
+   "verts": 42,
+   "mods": [],
+   "mats": [],
+   "vgroups": 0,
+   "shapekeys": []
+  },
+  {
+   "name": "k",
+   "type": "LIGHT",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.9,
+    0.2,
+    -0.6
+   ],
+   "dims": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "hide": false
+  },
+  {
+   "name": "PeatWool",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.763,
+    0.675,
+    1.443
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 76655,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "PeatWool"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "StainedIvory",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.648,
+    0.218,
+    0.552
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 950,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "StainedIvory"
+   ],
+   "vgroups": 52,
+   "shapekeys": []
+  },
+  {
+   "name": "WeatheredSkin",
+   "type": "MESH",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dims": [
+    0.647,
+    0.565,
+    0.795
+   ],
+   "parent": "BabaRogaRig",
+   "hide": false,
+   "verts": 210485,
+   "mods": [
+    [
+     "ARMATURE",
+     "Armature"
+    ]
+   ],
+   "mats": [
+    "WeatheredSkin",
+    "Mouth Interior",
+    "CreasesAndLips"
+   ],
+   "vgroups": 52,
+   "shapekeys": [
+    "Basis",
+    "Pointier Nose",
+    "Slimmer Face and Pointed Chin"
+   ]
+  }
+ ],
+ "images": [
+  [
+   "AmberIris",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "AshHair",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "Blackthorn",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "CloudedEye",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "CreasesAndLips",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "DeepShadow",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "DriedLinen",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "HairUnderlayer",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "PeatWool",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "Render Result",
+   "",
+   [
+    0,
+    0
+   ]
+  ],
+  [
+   "StainedIvory",
+   "",
+   [
+    512,
+    512
+   ]
+  ],
+  [
+   "Viewer Node",
+   "",
+   [
+    256,
+    256
+   ]
+  ],
+  [
+   "WeatheredSkin",
+   "",
+   [
+    512,
+    512
+   ]
+  ]
+ ],
+ "actions": [
+  "OriginalDisplayPose"
+ ],
+ "engine": "BLENDER_EEVEE",
+ "collections": [
+  "Blackthorn (toggle)",
+  "Collection",
+  "glTF_not_exported"
+ ]
+}
