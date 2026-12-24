@@ -46,6 +46,13 @@ const GRAMOPHONES: Array[NodePath] = [
 	^"2_Story/EnterableApartment/GramophoneTable",
 	^"4_Story/EnterableApartment/GramophoneTable",
 ]
+## One for each of her stages.
+const HER_HINTS := [
+	"Hint: Every gramophone plays her song. If the song bends out of tune, it is her.",
+	"Hint: She dances faster now. If the song bends out of tune, it is her.",
+	"Hint: She has stopped dancing. She watches you from the corners.",
+	"Hint: The music has stopped. When the streetlights stutter, she is near.",
+]
 const BUILDING_BARRIER := 1 << 17
 const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
@@ -54,6 +61,8 @@ const HALL_APPARITION_LAYER := 1 << 13
 const MIRROR_GLASS_LAYER := 1 << 14
 const HALL_EXIT := AABB(Vector3(-10.8, 3.45, -7.9), Vector3(8.5, 1.5, 1.38))
 const HALL_APPARITION_POINT := Vector3(4.7, 3.04, -7.05)
+## How close beside her the wall is when she stands at a corner.
+const CORNER_REACH := 1.8
 const NO_STREET_CELL := Vector2i(10000, 10000)
 
 var _buildings: Dictionary[Node3D, AABB] = {}
@@ -221,6 +230,7 @@ func _ready() -> void:
 				gramophone.break_apart(false)
 			_gramophones_broken += int(gramophone.broken)
 			gramophone.instrument_broken.connect(_on_gramophone_broken.bind(gramophone))
+	_change_her()
 	var scare_gramophone := _scare_building.get_node(^"EmptyInterior/Level_02/Apartment_04/GramophoneTable")
 	if not scare_gramophone.broken:
 		scare_gramophone.instrument_broken.connect(_arm_hall_scare)
@@ -286,6 +296,7 @@ func is_refuge(building: Node3D) -> bool:
 
 func _on_gramophone_broken(gramophone: Node) -> void:
 	_gramophones_broken += 1
+	_change_her()
 	_checkpoint.mark(_gramophone_mark(gramophone))
 	_checkpoint.request()
 	if _gramophones_broken == _gramophone_total and _player.has_inventory_item(&"sledgehammer"):
@@ -294,9 +305,18 @@ func _on_gramophone_broken(gramophone: Node) -> void:
 	_update_objective()
 
 
+## Every broken gramophone brings her closer to her next stage. The last one plays no music.
+func _change_her() -> void:
+	var lady: CharacterBody3D = $CharacterBody3D
+	lady.set_stage(_gramophones_broken, _gramophone_total)
+	for gramophone in get_tree().get_nodes_in_group("gramophone"):
+		if is_ancestor_of(gramophone):
+			gramophone.silenced = lady.stage == lady.Stage.SILENCE
+
+
 func _show_gramophone_progress() -> void:
 	var progress := float(_gramophones_broken) / _gramophone_total
-	_player.set_objective_text("Gramophones Broken: %d/%d" % [_gramophones_broken, _gramophone_total], progress, "Hint: Every gramophone plays her song. If the song bends out of tune, it is her.")
+	_player.set_objective_text("Gramophones Broken: %d/%d" % [_gramophones_broken, _gramophone_total], progress, HER_HINTS[$CharacterBody3D.stage])
 
 
 func _update_objective() -> void:
@@ -496,6 +516,43 @@ func nearby_street_point(center: Vector2, direction: Vector2, height: float) -> 
 			if _streets.region.has_point(cell):
 				return Vector3(cell.x, height, cell.y)
 	return Vector3.INF
+
+
+func can_watch(spot: Vector3, eye: Vector3, nearest: float, farthest: float, excluded: Array[RID]) -> bool:
+	var distance := (eye - spot).slide(Vector3.UP).length()
+	if distance < nearest or distance > farthest:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 1.5, eye, 1 | BUILDING_BARRIER, excluded)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## A place on the street that sees the player from beside a building's corner, as near to `from` as
+## there is. Nothing is a corner when a wall or roof is between the player and the whole street.
+func watching_corner(eye: Vector3, from: Vector3, nearest: float, farthest: float, avoid: Vector3, excluded: Array[RID]) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var best := Vector3.INF
+	for radius: float in [nearest + 1.0, (nearest + farthest) * 0.5, farthest - 1.0]:
+		for step in 32:
+			var cell := _nearest_street(Vector2(eye.x, eye.z) + Vector2.RIGHT.rotated(step * TAU / 32.0) * radius)
+			if cell == NO_STREET_CELL:
+				continue
+			var spot := Vector3(cell.x, from.y, cell.y)
+			if spot.distance_squared_to(avoid) < 36.0:
+				continue
+			if best.is_finite() and from.distance_squared_to(spot) >= from.distance_squared_to(best):
+				continue
+			if not can_watch(spot, eye, nearest, farthest, excluded):
+				continue
+			var head := spot + Vector3.UP * 1.5
+			var gap := (eye - spot).slide(Vector3.UP)
+			var side := gap.normalized().cross(Vector3.UP) * CORNER_REACH
+			for offset: Vector3 in [side, -side]:
+				var wall := PhysicsRayQueryParameters3D.create(head + offset, head + offset + gap * 0.3, BUILDING_BARRIER)
+				wall.hit_from_inside = true
+				if not space.intersect_ray(wall).is_empty():
+					best = spot
+					break
+	return best
 
 
 ## The point itself when it is on open street, or the nearest street to it.

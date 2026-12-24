@@ -25,6 +25,7 @@ $tests = @(
     @('baba_roga_bedroom_stairs'), @('baba_roga_stuck', '', '--fixed-fps 60'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),
+    @('lady_stages', '', '--fixed-fps 60'),
     @('enemy_walks', 'baba', '--fixed-fps 60'), @('enemy_walks', 'lady', '--fixed-fps 60'),
     @('phone_call_monsters', 'baba', '--fixed-fps 60'), @('phone_call_monsters', 'lady', '--fixed-fps 60'),
     @('phone_call_monsters', 'drekavac', '--fixed-fps 60'),

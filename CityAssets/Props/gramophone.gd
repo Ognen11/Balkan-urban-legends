@@ -13,6 +13,8 @@ const RECORD_REACH := 17.0
 @onready var disc: Node3D = $Cabinet/Disc
 @onready var fragments: Node3D = $Fragments
 var broken := false
+## Her music has stopped everywhere: the record no longer plays, but the table can still be broken.
+var silenced := false
 var _record: AudioStreamPlayer3D
 var _listener_check := 0.0
 
@@ -40,7 +42,7 @@ func _process(delta: float) -> void:
 		return
 	_listener_check = 0.5
 	var camera := get_viewport().get_camera_3d()
-	var near := not broken and camera and camera.global_position.distance_to(global_position) < RECORD_REACH + 3.0
+	var near := not broken and not silenced and camera and camera.global_position.distance_to(global_position) < RECORD_REACH + 3.0
 	if near and not _record.playing:
 		# Each table is at a different point in the song.
 		_record.play(fposmod(global_position.x * 3.1 + global_position.z * 1.7, maxf(RECORD.get_length() - 1.0, 1.0)))
