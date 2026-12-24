@@ -113,7 +113,9 @@ def main(repo, pictures):
     target = repo / "Models/Phone/Videos/dancing_lady.ogv"
     target.parent.mkdir(parents=True, exist_ok=True)
     # Shot on a cheap phone: few pixels, lifted blacks, washed colors, noise in the dark.
-    look = ("scale=360:480:flags=area,eq=gamma=1.42:contrast=1.08:saturation=0.86,"
+    # (lutyuv is gamma 1.42, contrast 1.08 and saturation 0.86; some builds of ffmpeg have no eq filter.)
+    look = ("scale=360:480:flags=area,format=yuv420p,"
+            "lutyuv=y='255*pow(clip(1.08*(val/255-0.5)+0.5,0,1),1/1.42)':u='(val-128)*0.86+128':v='(val-128)*0.86+128',"
             "colorbalance=gs=0.02:bs=0.03:rm=-0.02,noise=alls=9:allf=t,unsharp=3:3:0.7,scale=480:640:flags=bilinear")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(pictures / "frame_%04d.jpg"),
                     "-i", str(sound), "-vf", look, "-pix_fmt", "yuv420p", "-c:v", "libtheora", "-q:v", "8", "-g", "15",

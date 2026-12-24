@@ -100,8 +100,6 @@ func _run() -> void:
 	_attach_teeth(skeleton)
 	var grin := RoofGrin.new()
 	grin.configure(skeleton)
-	for eye: MeshInstance3D in grin._eyes.get_children():
-		eye.position += Vector3(0.0, 0.015, -0.003)
 	var jaw := skeleton.find_bone(&"Jaw")
 	# The rain and the terrain follow the player's camera.
 	player.global_position = stage + south * (START_DISTANCE + 1.5) + Vector3.UP
@@ -165,7 +163,7 @@ func _attach_teeth(skeleton: Skeleton3D) -> void:
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		# They were made for a mouth stretched sideways into a grin; hers only drops open here.
-		var narrowed := Transform3D(Basis.from_scale(Vector3(0.74, 1.0, 1.0)), Vector3(0.0, 0.0, -0.005))
+		var narrowed := Transform3D(Basis.from_scale(Vector3(0.92, 1.0, 1.0)), Vector3(0.0, 0.0, -0.005))
 		copy.transform = skeleton.get_bone_global_rest(bone).affine_inverse() * narrowed * mesh.transform
 		holder.add_child(copy)
 	teeth.free()
