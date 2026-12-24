@@ -5,7 +5,7 @@ A Serbian town at night with flats, a restaurant, a motel, a liquor store and a 
 ## Goals, in order
 1. **Find the headlamp** in the restaurant.
 2. **Find a sledgehammer**, also in the restaurant.
-3. **Break the gramophones:** 6 alone, plus 2 for each extra player (8, 10, 12). Three of them bring a new video to the [[Flip phone]].
+3. **Break the gramophones:** 6 alone, plus 2 for each extra player (8, 10, 12). They change her as they break, see [[Dancing Lady]]. The last one plays no music. Three of them bring a new video to the [[Flip phone]].
 4. **Find the hospital patient list.**
 5. **The Last Dance:** photograph her dancing, from a window.
 6. **Take the photo to the computer** in motel room 01. This starts the ending.

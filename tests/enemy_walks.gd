@@ -166,6 +166,8 @@ func _lady() -> void:
 	player.set_physics_process(false)
 	var animation: AnimationPlayer = lady.animation_player
 	for clip_name in animation.get_animation_list():
+		if clip_name == lady.STARE:
+			continue  # she stands still on purpose
 		var clip := animation.get_animation(clip_name)
 		var moving := 0
 		for track in clip.get_track_count():

@@ -2,6 +2,9 @@ extends CharacterBody3D
 
 enum State { PATROL, DANCING, CHASING, ROOF_CAPTURE, INDOOR_CAPTURE, NOTICING }
 
+## What the broken gramophones have made of her. After the last one she dances again, for herself.
+enum Stage { DANCES, FRENZY, WATCHES, SILENCE }
+
 const DANCE: StringName = &"SerbianDance"
 const WALK: StringName = &"StreetWalk"
 ## Ground speed of the StreetWalk clip (tools/blender/walk_cycles.py). Playing it at
@@ -10,6 +13,7 @@ const WALK_CLIP_SPEED := 1.2
 const RUN_CLIP_SPEED := 6.45
 const HURRY: StringName = &"Locomotion/StreetRun"
 const RUN: StringName = &"StreetRun"
+const STARE: StringName = &"Locomotion/Stare"
 const ROOF_THROW: StringName = &"RoofThrow"
 const RoofGrin = preload("res://Models/SerbianDancingLady/roof_grin.gd")
 const RoofCutscene = preload("res://Models/SerbianDancingLady/roof_throw_cutscene.gd")
@@ -24,6 +28,16 @@ const EYE_HEIGHT := 1.50
 const TORSO_HEIGHT := 1.15
 const WAYPOINT_RADIUS := 0.12
 const DANCE_COOLDOWN := 10.0
+const FRENZY_SPEED := 1.5
+const FRENZY_COOLDOWN := 6.0
+## Her corners lie outside chase_start_range, so she never starts a chase from one by herself.
+const WATCH_NEAREST := 20.0
+const WATCH_FARTHEST := 32.0
+const WATCH_TIME := 14.0
+const STARE_ARMS_IN := 14.0
+const STARE_TILT := 16.0
+## How long she lets the player stare back before she leaves for another corner.
+const WATCH_STARED_AT := 3.0
 const CHASE_CATCH_DISTANCE := 0.55
 const CHASE_RELEASE_MARGIN := 8.0
 const CHASE_SIGHT_GRACE := 1.8
@@ -64,6 +78,7 @@ const Tones := preload("res://SFX/ambience_tones.gd")
 @onready var jumpscare: AudioStreamPlayer3D = $Jumpscare
 @onready var _skeleton := $Visual.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 
+var stage := Stage.DANCES
 var _state := State.PATROL
 ## Set by the chapter's scripted moments (the opening glimpse); the AI waits.
 const CALL_SPEED := 4.4
@@ -99,6 +114,10 @@ var _voice_left := 0.0
 var _call_goal := Vector3.INF
 var _call_left := 0.0
 var _follow_leg_left := 0.0
+var _watch_spot := Vector3.INF
+var _watch_left := 0.0
+var _watch_search_left := 0.0
+var _stared_at := 0.0
 var _catch_center_distance := CHASE_CATCH_DISTANCE
 var _grab_origin: Vector3
 var _capture_time := 0.0
@@ -129,6 +148,8 @@ func _ready() -> void:
 	animation_player.animation_finished.connect(_on_animation_finished)
 	animation_player.get_animation(WALK).loop_mode = Animation.LOOP_LINEAR
 	_prepare_run()
+	_prepare_stare()
+	animation_player.animation_started.connect(_on_animation_started)
 	_city = get_parent_node_3d()
 	_sight.index_buildings(get_parent())
 	floor_snap_length = 0.25
@@ -176,6 +197,40 @@ func _hunt(prey: CharacterBody3D) -> void:
 	_excluded.assign([get_rid()])
 	for player: CharacterBody3D in get_tree().get_nodes_in_group(&"player"):
 		_excluded.append(player.get_rid())
+
+
+static func stage_for(broken: int, total: int) -> Stage:
+	if broken >= total:
+		return Stage.DANCES
+	if broken == total - 1:
+		return Stage.SILENCE
+	if broken * 3 >= total * 2:
+		return Stage.WATCHES
+	return Stage.FRENZY if broken * 3 >= total else Stage.DANCES
+
+
+## Every game in a party calls this for itself, because each one hears of every broken gramophone.
+func set_stage(broken: int, total: int) -> void:
+	stage = stage_for(broken, total)
+	dance_music.pitch_scale = 1.2 if stage == Stage.FRENZY else 1.0
+	if stage == Stage.SILENCE:
+		_cut_music()
+
+
+func _only_watches() -> bool:
+	return stage in [Stage.WATCHES, Stage.SILENCE]
+
+
+func _dance_speed() -> float:
+	return FRENZY_SPEED if stage == Stage.FRENZY else 1.0
+
+
+## The clip decides her light, so that a party guest, who is only told which clip to play, sees it too.
+func _on_animation_started(clip: StringName) -> void:
+	_set_dance_glow(clip in [DANCE, STARE])
+	_dance_pool.visible = clip == DANCE
+	if Party.in_game() and not Party.is_leader():
+		animation_player.speed_scale = _dance_speed() if clip == DANCE else 1.0
 
 
 ## In co-op she goes for the nearest living friend. Anyone safe from her counts as far away.
@@ -473,11 +528,13 @@ func _follow_street(delta: float) -> void:
 			_call_left = 0.0
 		destination = _call_goal
 		speed = CALL_SPEED
+	elif _voice_left <= 0.0 and _watch_from_corner(delta):
+		return
 	elif is_instance_valid(_player) and _player.health > 0:
 		var gap := _horizontal_player_offset()
 		var distance := gap.length()
 		_update_follow_target(gap, distance, delta)
-		destination = _follow_target
+		destination = _watch_spot if _watch_spot.is_finite() else _follow_target
 		var catch_up_speed: float = maxf(walk_speed, _player.walk_speed + 0.75)
 		speed = lerpf(walk_speed, catch_up_speed, smoothstep(27.0, FOLLOW_RADIUS, distance))
 	if destination == Vector3.INF:
@@ -497,6 +554,39 @@ func _follow_street(delta: float) -> void:
 	animation_player.speed_scale = speed / (RUN_CLIP_SPEED if hurrying else WALK_CLIP_SPEED)
 	_face(offset, 1.0 - exp(-9.0 * delta))
 	_drive_street(offset, speed, delta)
+
+
+## Picks a corner that overlooks the player. True while she stands there and stares.
+func _watch_from_corner(delta: float) -> bool:
+	if not _only_watches() or not is_instance_valid(_player) or not is_instance_valid(_camera) or not _player.can_be_captured():
+		_watch_spot = Vector3.INF
+		return false
+	_watch_search_left -= delta
+	var gap := _horizontal_player_offset().length()
+	var standing := _watch_spot.is_finite() and (_watch_spot - global_position).slide(Vector3.UP).length_squared() < 0.36
+	if standing:
+		_watch_left -= delta
+		if _visible_to_player(global_position):
+			_stared_at += delta
+		if _watch_left > 0.0 and _stared_at < WATCH_STARED_AT and gap < WATCH_FARTHEST + 4.0 \
+				and _has_clear_street_view(_player.global_position - Vector3.UP):
+			velocity.x = 0.0
+			velocity.z = 0.0
+			_face(_horizontal_player_offset(), 1.0 - exp(-6.0 * delta))
+			if animation_player.current_animation != STARE:
+				animation_player.speed_scale = 1.0
+				animation_player.play(STARE, 0.3)
+			return true
+	if standing or _watch_search_left <= 0.0:
+		_watch_search_left = 1.5
+		if not standing and _watch_spot.is_finite() and _city.can_watch(_watch_spot, _camera.global_position, chase_start_range, WATCH_FARTHEST + 4.0, _excluded):
+			return false
+		var here := global_position if standing else Vector3.INF
+		_watch_spot = _city.watching_corner(_camera.global_position, global_position, WATCH_NEAREST, WATCH_FARTHEST, here, _excluded)
+		_watch_left = WATCH_TIME
+		_stared_at = 0.0
+		_route_refresh_left = 0.0
+	return false
 
 
 func hear_voice(origin: Vector3, radius: float) -> void:
@@ -628,6 +718,36 @@ func _prepare_run() -> void:
 	animation_player.add_animation_library(&"Locomotion", library)
 
 
+## The pose her dance begins in, but with her arms hanging as in her walk and her head tipped to one side.
+func _prepare_stare() -> void:
+	var dance := animation_player.get_animation(DANCE)
+	var walk := animation_player.get_animation(WALK)
+	var clip := dance.duplicate() as Animation
+	clip.loop_mode = Animation.LOOP_NONE
+	for track in clip.get_track_count():
+		var bone := _skeleton.find_bone(clip.track_get_path(track).get_concatenated_subnames())
+		for key in range(clip.track_get_key_count(track) - 1, 0, -1):
+			clip.track_remove_key(track, key)
+		if bone < 0 or clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone_name := _skeleton.get_bone_name(bone)
+		var turn: Quaternion = clip.track_get_key_value(track, 0)
+		if bone_name.begins_with("UpperArm") or bone_name.begins_with("Forearm"):
+			turn = walk.rotation_track_interpolate(walk.find_track(clip.track_get_path(track), Animation.TYPE_ROTATION_3D), 0.25)
+		if bone_name.begins_with("UpperArm"):
+			turn = _roll(bone, -STARE_ARMS_IN if bone_name.ends_with("L") else STARE_ARMS_IN) * turn
+		elif bone == _head_bone:
+			turn = _roll(bone, STARE_TILT) * turn
+		clip.track_set_key_value(track, 0, turn)
+	animation_player.get_animation_library(&"Locomotion").add_animation(&"Stare", clip)
+
+
+## A turn in the plane that faces the viewer, in the space of the bone's parent.
+func _roll(bone: int, degrees: float) -> Quaternion:
+	var parent := _skeleton.get_bone_global_rest(_skeleton.get_bone_parent(bone)).basis
+	return Quaternion((parent.inverse() * Vector3.BACK).normalized(), deg_to_rad(degrees))
+
+
 func _update_indoor_sighting(building: Node3D) -> void:
 	var watching := _in_view(global_position)
 	var space := get_world_3d().direct_space_state
@@ -657,10 +777,10 @@ func _start_dance(to_player: Vector3, watched: bool) -> void:
 	_indoor_witness = null
 	_dance_was_watched = watched
 	_face(to_player, 1.0)
-	_set_dance_glow(true)
-	animation_player.speed_scale = 1.0
-	animation_player.play(DANCE, 0.12)
-	dance_music.play()
+	animation_player.speed_scale = _dance_speed()
+	animation_player.play(STARE if _only_watches() else DANCE, 0.12)
+	if not _only_watches():
+		dance_music.play()
 	_player.begin_sighting_focus(_sighting_focus_position)
 
 
@@ -707,10 +827,10 @@ func _set_dance_glow(enabled: bool) -> void:
 
 
 func _on_animation_finished(animation: StringName) -> void:
-	if animation == DANCE and _state == State.DANCING:
+	if animation in [DANCE, STARE] and _state == State.DANCING:
 		if _dance_was_watched and is_instance_valid(_player):
 			_player.change_mental_health(-10.0)
-		_cooldown_left = DANCE_COOLDOWN
+		_cooldown_left = FRENZY_COOLDOWN if stage == Stage.FRENZY else DANCE_COOLDOWN
 		_resume_patrol()
 
 

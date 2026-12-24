@@ -14,6 +14,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `campaign_saves.gd` | [[Saves and checkpoints]] | |
 | `phase_regressions.gd` | Checkpoints and lines of sight | |
 | `level_fairness.gd` | Checkpoints, safe places, notes | `lady` or `baba` |
+| `lady_stages.gd` | How broken gramophones change the [[Dancing Lady]] (add `--fixed-fps 60`) | picture folder, optional (then needs a window) |
 | `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
 | `forest_trees.gd` | The three kinds of fir and their trunk collision | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |

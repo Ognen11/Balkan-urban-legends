@@ -5,6 +5,22 @@ Walks the streets of the [[Dancing Lady level]]. Code: `Models/SerbianDancingLad
 ## How to know she is near
 Her song plays wherever she walks. Up close it drags and goes out of tune, which no gramophone does. It stops dead when she notices you.
 
+## What the gramophones do to her
+Every broken gramophone brings her closer to her next stage. The stages follow the party's total, so all players see the same one, and a solo retry keeps it.
+
+| Stage | Alone (6) | 8 / 10 / 12 | What changes |
+| --- | --- | --- | --- |
+| Dances | 0 | 0 | As described below |
+| Frenzy | 2 | 3 / 4 / 4 | Dances 1.5 times as fast, and waits 6 s between dances instead of 10 |
+| Watches | 4 | 6 / 7 / 8 | Never dances. She stands at building corners, 20 to 32 m away, and stares. Stare back for 3 s and she leaves for another corner |
+| Silence | 5 | 7 / 9 / 11 | Still watches, and all music stops: her song and the last record |
+| Last dance | 6 | 8 / 10 / 12 | Dances at normal speed again, because the photo needs it |
+
+- Her corners are outside the 16 m at which she gives chase, so she never starts a chase from one unless you come closer.
+- Where she used to dance for someone at a window or in a car, she stares instead, with the same rules.
+- In the silence her footsteps can be heard, and the streetlights within 15 m of her stutter.
+- The phone's hint changes with each stage.
+
 ## How she finds you
 - **On the street:** within 16 m, in front of her, with a clear view. She pauses for about a second, then runs. Within 2.2 m there is no pause.
 - **Indoors:** if she sees you in a building within 38 m, she dances outside. If you watched, you lose 10 sanity when the dance ends.
