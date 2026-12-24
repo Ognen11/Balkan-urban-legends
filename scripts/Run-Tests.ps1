@@ -26,7 +26,7 @@ $tests = @(
     @('lady_phone_video', '', '--windowed --resolution 640x360'),
     @('lady_phone_clips', '', '--windowed --resolution 640x360'),
     @('building_fronts', '', '--windowed --resolution 640x360'),
-    @('town_sidewalks'),
+    @('town_sidewalks'), @('plot_ground'),
     @('baba_roga_bedroom_stairs'), @('baba_roga_stuck', '', '--fixed-fps 60'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),

@@ -36,6 +36,12 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - Each block has its own: patched asphalt, hexagons, small slabs, bricks or poured concrete. `PAVING` in `CityAssets/Streets/town_walk.gdshader` sets which, by position in the town.
 - It finds the pieces by the names of their old materials, so a new sidewalk piece needs one of those names.
 
+## Ground around the buildings
+`plot_ground.gd` lays a thin sheet over each of the ten building plots when the level loads: its own mix of grass, pebbles, earth and a path to every street door, with loose stones, tufts, cabbage beds, painted tyres and edging stones on top.
+- Each plot is a line in `PLOTS`, by its block's name. The look is in `CityAssets/Ground/plot_ground.gdshader`.
+- Nothing on it is solid, so players and the Lady walk through the tyres and cabbages.
+- It uses the doors and planting areas `city_greenery.gd` finds, and turns that script's dome bushes into real shrubs, so it must run after it.
+
 ## Buildings
 The level reuses a few building models, so `building_fronts.gd` gives each one its own look when the level loads: paint, windows on blank walls, balconies, shops, lamps, curtains, chimneys and tiled roofs.
 - Colours, balconies and roofs are set per building in `STYLES`, by the building's name in the level. A new building needs a line there.

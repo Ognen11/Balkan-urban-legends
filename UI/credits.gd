@@ -18,8 +18,9 @@ const SECTIONS := [
 	["Models and textures from Poly Haven · CC0 1.0", [
 		"Asphalt Track", "Brown Mud 02", "Clay Roof Tiles 02", "Concrete Layers 02", "Coral Fort Wall 02", "Damaged Plaster",
 		"Distressed Painted Planks", "Dry Branches Medium 01", "Dry River Pebbles", "Farm Soil",
-		"Fern 02", "Forest Leaves 02", "Gray Rocks", "Kloppenheim 02 Puresky", "Lantern 01",
-		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rusty Metal", "Tree Stump 01",
+		"Fern 02", "Forest Leaves 02", "Grass Bermuda 01", "Grass Ground", "Gray Rocks",
+		"Kloppenheim 02 Puresky", "Lantern 01", "Leaf Scattered Gravel",
+		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rocky Trail 02", "Rusty Metal", "Shrub 02", "Tree Stump 01",
 		"Weathered Peeling Timber", "Weathered Planks", "Wine Barrel 01", "Wooden Bucket 01",
 	]],
 	["Road and sidewalk textures from ambientCG · CC0 1.0", [
