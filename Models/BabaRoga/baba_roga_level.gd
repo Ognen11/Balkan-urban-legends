@@ -6,6 +6,9 @@ const Slimmer := preload("res://Models/mesh_slimmer.gd")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const Quest := preload("res://Models/BabaRoga/baba_roga_quest.gd")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
+const LightGround := preload("res://Models/BabaRoga/light_ground.gd")
+# Distance in metres at which the night fog has covered everything except the moon.
+const FOG_END := 70.0
 const INTRO_DELAY := 1.5
 const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 
@@ -37,6 +40,7 @@ const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 @onready var front_door: Node3D = $BabaRogasHouse/Door
 @onready var dressing: Node3D = $BabaRogasHouse/HouseDread
 @onready var window_moonlight: SpotLight3D = $BabaRogasHouse/WindowMoonlight
+@onready var moon: Node3D = $BabaRogasHouse/YardDressing/DistantMoon
 @onready var stool: Node3D = $BabaRogasHouse/Furniture/BedsideStool
 var candle_lights: Array[Node] = []
 var candle_flames: Array[Node3D] = []
@@ -59,11 +63,13 @@ var bedroom_dark_until := 0.0
 var indoor_environment: Environment
 var outdoor_camera_environment: Environment
 var player_was_inside := false
+var clear_view := 0.0
 
 func _ready() -> void:
 	environment.tonemap_exposure = 0.23
 	environment.adjustment_saturation = 0.91
 	outdoor_camera_environment = player_camera.environment
+	clear_view = player_camera.far
 	indoor_environment = Environment.new()
 	indoor_environment.background_mode = Environment.BG_COLOR
 	indoor_environment.background_color = Color.BLACK
@@ -78,6 +84,7 @@ func _ready() -> void:
 	_batch_lamps()
 	for plant: Terrain3DMeshAsset in ($Terrain3D as Terrain3D).assets.mesh_list:
 		plant.visibility_layers = Cauldron.WOODS_LAYER
+	LightGround.apply($Terrain3D)
 	_setup_atmosphere()
 	var quest := Quest.new()
 	quest.name = "Quest"
@@ -204,6 +211,7 @@ func _update_house_environment() -> void:
 	var next_environment := indoor_environment if inside else outdoor_camera_environment
 	if player_camera.environment != next_environment:
 		player_camera.environment = next_environment
+	player_camera.far = FOG_END if settings.values.get("fog", true) and not _moon_in_view() else clear_view
 	# The yard fog volume also uses the world environment's volumetric fog setting.
 	var use_fog: bool = not inside and settings.values.get("fog", true)
 	var use_volumetric_fog: bool = not inside and settings.values.get("volumetric_fog", false)
@@ -213,6 +221,15 @@ func _update_house_environment() -> void:
 		environment.volumetric_fog_enabled = use_volumetric_fog
 	indoor_environment.adjustment_enabled = true
 	indoor_environment.adjustment_brightness = clampf(float(settings.values.get("brightness", 100)) / 100.0, 0.6, 1.5)
+
+
+## The moon shines through the fog, and the hills in front of it have to cover it.
+func _moon_in_view() -> bool:
+	if player_camera.is_position_behind(moon.global_position):
+		return false
+	var screen := get_viewport().get_visible_rect()
+	# The margin covers the glow, and a fast turn before the next frame.
+	return screen.grow(screen.size.y * 0.25).has_point(player_camera.unproject_position(moon.global_position))
 
 
 func _update_candles(delta: float) -> void:

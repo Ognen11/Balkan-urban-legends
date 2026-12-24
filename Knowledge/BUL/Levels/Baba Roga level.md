@@ -26,6 +26,8 @@ The campsite has a crate to hide in. The trail from the summit to the house has 
 - Round windows: the oak frame is part of `Models/House/window_glass.tscn`. Its bars are staggered so that they don't look like a cross
 - Bedroom wall: two family photos, a child's drawing and a broken painting of the house. Nothing religious hangs in the house, by Ogi's decision
 - Performance: planted trees and grass are on their own render layer, which indoor lamps leave out of their shadows. A new indoor lamp with shadows should do the same (`WOODS_LAYER` in `cauldron.gd`)
+- Performance: the camera draws only 70 m while the fog is on, because the fog hides the rest (`FOG_END` in `baba_roga_level.gd`). The moon shines through the fog, so the whole view is drawn while the moon can be on screen. Anything new that should be seen through the fog from further away needs the same
+- Performance: `Models/BabaRoga/light_ground.gd` makes the ground shader cheaper with the same picture. After a Terrain3D update, look for its warning in the output
 - Trees: painted with the first "tree" in Terrain3D. `terrain_tree_collision.gd` shares them out between three firs when the level loads
 - Lantern posts: `Models/BabaRoga/Props/LanternPost.res`, made by `BlenderSource/scripts/build_lantern_post.py` and then `tests/bake_lantern_post.gd`. The level groups every node named "Lamp…" when it loads
 - Ritual hollow: `Items/mountain_eye_socket.gd`, `Items/ritual_recess.gd`. The solid pieces in `mountain_eye_socket.tscn` have to stay unrotated, because the level stretches the hollow unevenly
