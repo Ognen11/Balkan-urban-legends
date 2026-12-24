@@ -31,6 +31,15 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - It lies 1 cm above the flat ground and has no collision. If the ground stops being flat, it has to follow.
 - `town_landmarks.gd` builds it. Bake it with a window open: a headless bake saves the manholes and drains without their positions.
 
+## Buildings
+The level reuses a few building models, so `building_fronts.gd` gives each one its own look when the level loads: paint, windows on blank walls, balconies, shops, lamps, curtains, chimneys and tiled roofs.
+- Colours, balconies and roofs are set per building in `STYLES`, by the building's name in the level. A new building needs a line there.
+- The parts are not solid, and stay outside each building's `Exterior`, which the Lady's barriers and sight are measured from.
+- It must run after `city_optimizer.gd`, which cannot use painted walls to hide what is behind them.
+- Balconies outside real landing windows always have open rails, so the street can be photographed from there.
+- Shops keep clear of the notices on the walls. The lamps and lit windows on the restaurant and the motel go out for the last dance.
+- Its shaders are in `CityAssets/Fronts/`.
+
 ## Where it lives
 All in `Models/SerbianDancingLady/`:
 - Goals and gramophones: `city_level.gd`

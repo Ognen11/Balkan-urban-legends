@@ -17,6 +17,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `lady_stages.gd` | How broken gramophones change the [[Dancing Lady]] (add `--fixed-fps 60`) | picture folder, optional (then needs a window) |
 | `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
 | `forest_trees.gd` | The three kinds of fir and their trunk collision | |
+| `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors, plaques and notices (needs a window: `--windowed`, not `--headless`) | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `hands_one_item.gd` | One item in the hands | |
 | `held_quest_items.gd` | Every quest item in the hand | |
