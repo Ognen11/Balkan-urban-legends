@@ -101,4 +101,10 @@ func _go_dark() -> void:
 	if beacon:
 		for card: MeshInstance3D in beacon.find_children("WindowGlow*", "MeshInstance3D", true, false):
 			card.hide()
+	for building in _buildings:
+		for lamp: Light3D in building.find_children("FrontLamp*", "Light3D", false, false):
+			fade.tween_property(lamp, "light_energy", lamp.light_energy * DIMMED, 1.6)
+		var windows := building.get_node_or_null(^"FrontGlow") as MeshInstance3D
+		if windows:
+			windows.hide()
 	_player.show_interaction_message("The warm lights in town have gone out. Nowhere is safe from her now.")
