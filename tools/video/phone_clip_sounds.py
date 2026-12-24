@@ -6,9 +6,11 @@ from pathlib import Path
 import numpy as np
 from lady_phone_video import SR, add, breath, decoded, filtered, noise, thud, write
 
-# The same lengths and moments as in clip_camera.gd.
-FAR, NEAR, BEHIND = 8.6, 8.2, 9.0
-TURN_ROUND = 6.3
+# The same lengths and moments as in clip_camera.gd and clip_turn.gd.
+FAR, NEAR, BEHIND = 8.6, 10.8, 9.0
+HEAD_FROM = 5.0
+FEET_DOWN = (7.26, 7.62, 7.98, 8.34, 8.7)
+TILT_AT = 9.0
 HAND_AT = 7.0
 
 
@@ -41,14 +43,19 @@ def far(song):
 
 def near(song):
     track = street(NEAR)
-    part = slower(song[:int(4 * SR)], 0.62)[:int(TURN_ROUND * SR)]
-    part[-400:] *= np.linspace(1, 0, 400)  # it stops dead when she turns round
+    part = slower(song[:int(4 * SR)], 0.62)[:int(HEAD_FROM * SR)]
+    part[-400:] *= np.linspace(1, 0, 400)  # it stops dead when her head begins to turn
     add(track, 0, part, 0.28)
     for at in (0.6, 2.7, 4.6):
         add(track, at, breath(1.1, 400, 2200), 0.14)
-    for index in range(7):  # her neck
-        add(track, TURN_ROUND + 0.05 + index * 0.055, thud(700, 5000, 0.05), 0.55)
-    add(track, TURN_ROUND + 0.35, breath(0.5, 700, 4200), 0.35)
+    for index, at in enumerate((0.10, 0.34, 0.52, 0.81, 1.02, 1.10)):  # her neck, slowly
+        add(track, HEAD_FROM + at, thud(700, 5000, 0.05), 0.28 + 0.05 * index)
+    for index, at in enumerate(FEET_DOWN):  # bare feet on wet asphalt
+        add(track, at - 0.04, thud(90, 1300, 0.22), 0.42 + 0.06 * index)
+        add(track, at - 0.30, noise(0.28, 900, 3800) * np.hanning(int(0.28 * SR)), 0.10)
+    for index in range(4):
+        add(track, TILT_AT + index * 0.06, thud(700, 5000, 0.06), 0.60)
+    add(track, TILT_AT + 0.45, breath(0.9, 600, 4000), 0.42)
     return through_a_phone(track) * 0.75
 
 

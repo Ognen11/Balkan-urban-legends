@@ -6,6 +6,7 @@ extends Node
 ## slowly and small, like a cheap phone's, which also keeps the second view of the town affordable.
 
 const Arm := preload("res://Models/Player/Emotes/first_person_arm.gd")
+const Turn := preload("res://Models/Phone/clip_turn.gd")
 const LADY := preload("res://Models/SerbianDancingLady/serbian_dancing_lady_animated.glb")
 const PHONE := preload("res://Models/Phone/flip_phone.glb")
 ## Seen only by this camera.
@@ -21,11 +22,10 @@ enum Shot { FAR, NEAR, BEHIND }
 
 ## How far from the player each one is filmed, and how long it is.
 const DISTANCE := {Shot.FAR: 34.0, Shot.NEAR: 15.0, Shot.BEHIND: 3.0}
-const LENGTH := {Shot.FAR: 8.6, Shot.NEAR: 8.2, Shot.BEHIND: 9.0}
+const LENGTH := {Shot.FAR: 8.6, Shot.NEAR: 10.8, Shot.BEHIND: 9.0}
 ## She is this far in front of whoever films, in the two that she is in.
 const LADY_AHEAD := 5.2
 const LADY_ASIDE := 1.35
-const TURN_ROUND := 6.3
 const CLOSEST := 1.05
 const HEAD_BOW := 0.30
 const HAND_AT := 7.0
@@ -41,6 +41,7 @@ var _lens: Camera3D
 var _torch: SpotLight3D
 var _fill: OmniLight3D
 var _lady: Node3D
+var _turn: Turn
 var _prop: Node3D
 var _eye := Vector3.ZERO
 var _behind := Vector3.BACK
@@ -125,11 +126,11 @@ func _film_far(time: float) -> void:
 ## First only the player, close to. Then the view widens: she stands there too, watching them, and turns round.
 func _film_near(time: float) -> void:
 	var wide := smoothstep(2.4, 4.2, time)
-	_aim(_lady.global_position + Vector3.UP * 1.15, _subject(), 1.0 - 0.62 * wide, time, 0.014)
+	_aim(_lady.global_position + Vector3.UP * 1.15, _subject(), 1.0 - 0.62 * wide - 0.24 * smoothstep(5.4, 9.2, time), time, 0.014)
 	_lens.fov = lerpf(_fov_around(2.2), 46.0, wide)
-	var turned := smoothstep(TURN_ROUND, TURN_ROUND + 0.5, time)
-	var away := _yaw_to(_lady.global_position, _subject())
-	_lady.rotation.y = lerp_angle(away, _yaw_to(_lady.global_position, _eye), turned)
+	# Whoever films cannot look away from her once she moves.
+	_lens.fov = lerpf(_lens.fov, 30.0, smoothstep(5.4, 9.2, time))
+	_turn.pose(time)
 
 
 ## The player's own back, closer and closer.
@@ -324,6 +325,8 @@ func _place_lady() -> void:
 		body.play(&"StreetWalk")
 		body.seek(0.1, true)
 		body.pause()
+		_turn = Turn.new()
+		_turn.setup(_lady.find_children("*", "Skeleton3D", true, false)[0], angle_difference(_lady.rotation.y, _yaw_to(_lady.global_position, _eye)))
 
 
 ## In the last seconds it turns out who is holding the camera.
