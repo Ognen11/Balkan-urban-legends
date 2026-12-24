@@ -16,12 +16,13 @@ $repo = Split-Path -Parent $PSScriptRoot
 $logs = Join-Path $env:TEMP "bul-tests\$PID"  # its own folder, so two runs at once do not collide
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 
-# Name, what goes after "--", and extra Godot options. hiding_items and lady_phone_video need a real window,
+# Name, what goes after "--", and extra Godot options. hiding_items and the lady_phone tests need a real window,
 # because they capture the mouse; leave the mouse alone while it is open.
 $tests = @(
     @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hands_one_item'),
     @('held_quest_items'), @('house_props'), @('house_outside'), @('house_inside'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
     @('lady_phone_video', '', '--windowed --resolution 640x360'),
+    @('lady_phone_clips', '', '--windowed --resolution 640x360'),
     @('baba_roga_bedroom_stairs'), @('baba_roga_stuck', '', '--fixed-fps 60'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),

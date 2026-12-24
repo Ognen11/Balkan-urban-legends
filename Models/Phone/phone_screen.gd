@@ -7,8 +7,10 @@ signal call_accepted
 signal call_ended
 signal close_requested
 signal key_clicked
+signal video_requested(id: int)
+signal video_stopped
 
-enum Page { HOME, TASKS, CALLS, DIALING, INCOMING, TALKING, MESSAGE, VIDEO }
+enum Page { HOME, TASKS, CALLS, VIDEOS, DIALING, INCOMING, TALKING, MESSAGE, VIDEO }
 
 const SIZE := Vector2(360, 480)
 const STATUS_HEIGHT := 30.0
@@ -38,6 +40,8 @@ var checklist: Array[Array] = []
 ## Finished tasks, newest first.
 var finished := PackedStringArray()
 var unseen_tasks := 0
+## Video messages, newest first: {id, seen}. The Videos page is only there once one has come.
+var videos: Array[Dictionary] = []
 ## Teammates: {id, name, state}. State is "", "far", "busy" or "dead".
 var contacts: Array[Dictionary] = []
 var sanity := 50.0
@@ -167,6 +171,10 @@ func press(action: String) -> void:
 			show_page(Page.TASKS)
 		"calls":
 			show_page(Page.CALLS)
+		"videos":
+			show_page(Page.VIDEOS)
+		"stop_video":
+			video_stopped.emit()
 		"home":
 			show_page(Page.HOME)
 		"close":
@@ -178,6 +186,8 @@ func press(action: String) -> void:
 		_:
 			if action.begins_with("call:"):
 				call_requested.emit(action.get_slice(":", 1).to_int())
+			elif action.begins_with("video:"):
+				video_requested.emit(action.get_slice(":", 1).to_int())
 
 
 ## Why a call cannot be made right now, or an empty string.
@@ -206,10 +216,13 @@ func _draw() -> void:
 			_draw_tasks()
 		Page.CALLS:
 			_draw_calls()
+		Page.VIDEOS:
+			_draw_videos()
 		Page.MESSAGE:
 			_draw_message()
 		Page.VIDEO:
-			# phone_video.gd lies over the whole display.
+			# phone_video.gd lies over the whole display. A click anywhere stops it.
+			_area(Rect2(Vector2.ZERO, SIZE), "stop_video")
 			draw_rect(Rect2(Vector2.ZERO, SIZE), Color.BLACK)
 			return
 		_:
@@ -259,14 +272,28 @@ func _draw_home() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 15, floor_y + 4), Vector2(x, floor_y - height), Vector2(x + 15, floor_y + 4)]), tint)
 		draw_rect(Rect2(0, floor_y, SIZE.x, SOFTKEY_TOP - floor_y), tint)
 	var missed := unseen_tasks > 0
-	_tile(Rect2(28, 246, 144, 158), "tasks", "Tasks")
-	_tile(Rect2(188, 246, 144, 158), "calls", "Calls")
-	_icon_tasks(Vector2(100, 308))
-	_icon_calls(Vector2(260, 308), 1.0, INK)
+	var tiles := 2 if videos.is_empty() else 3
+	var width := 144.0 if tiles == 2 else 104.0
+	var step := 160.0 if tiles == 2 else 114.0
+	var first := (SIZE.x - step * (tiles - 1) - width) * 0.5
+	_tile(Rect2(first, 246, width, 158), "tasks", "Tasks")
+	_tile(Rect2(first + step, 246, width, 158), "calls", "Calls")
+	_icon_tasks(Vector2(first + width * 0.5, 308))
+	_icon_calls(Vector2(first + step + width * 0.5, 308), 1.0 if tiles == 2 else 0.85, INK)
 	if missed:
-		draw_circle(Vector2(152, 262), 14, BAD)
-		_write_center(str(unseen_tasks), 152, 268, 16, Color.WHITE, _bold)
+		_badge(Vector2(first + width - 14, 260), unseen_tasks)
+	if tiles == 3:
+		_tile(Rect2(first + step * 2.0, 246, width, 158), "videos", "Videos")
+		_icon_videos(Vector2(first + step * 2.0 + width * 0.5, 308))
+		var unseen := videos.filter(func(video: Dictionary) -> bool: return not video["seen"]).size()
+		if unseen > 0:
+			_badge(Vector2(first + step * 2.0 + width - 14, 260), unseen)
 	_draw_softkeys("", "", "Close", "close")
+
+
+func _badge(center: Vector2, count: int) -> void:
+	draw_circle(center, 14, BAD)
+	_write_center(str(count), center.x, center.y + 6, 16, Color.WHITE, _bold)
 
 
 func _tile(area: Rect2, action: String, label: String) -> void:
@@ -357,6 +384,25 @@ func _draw_calls() -> void:
 	if not contacts.is_empty():
 		var message := block if not block.is_empty() else "A call costs %d sanity.\nIt will know where you are." % CALL_COST
 		_paragraph(message, Vector2(18, SOFTKEY_TOP - 62), SIZE.x - 36, 16, BAD if not block.is_empty() else AMBER)
+	_draw_softkeys("Back", "home", "Close", "close")
+
+
+func _draw_videos() -> void:
+	_scroll_limit = 0.0
+	_write("Videos", Vector2(18, 64), 26, INK, _bold)
+	var y := 82.0
+	for video in videos:
+		var action := "video:%d" % video["id"]
+		var row := Rect2(14, y, SIZE.x - 28, 66)
+		_area(row, action)
+		var lit := _hovered == action
+		var fresh: bool = not video["seen"]
+		_card(row, PANEL_HOVER if lit else PANEL, INK if lit else AMBER if fresh else LINE)
+		draw_circle(Vector2(48, y + 33), 20, Color("#2c5058"))
+		draw_colored_polygon(PackedVector2Array([Vector2(42, y + 23), Vector2(59, y + 33), Vector2(42, y + 43)]), INK)
+		_write("Unknown number", Vector2(82, y + 30), 20, INK, _bold)
+		_write("New video" if fresh else "Watched", Vector2(82, y + 52), 15, AMBER if fresh else FAINT)
+		y += 74
 	_draw_softkeys("Back", "home", "Close", "close")
 
 
@@ -477,6 +523,11 @@ func _icon_tasks(center: Vector2) -> void:
 		else:
 			draw_rect(Rect2(center.x - 23, y - 6, 12, 12), Color("#6d5f3d"), false, 1.8)
 		draw_line(Vector2(center.x - 4, y), Vector2(center.x + 21, y), Color("#3a3220"), 3.0)
+
+
+func _icon_videos(center: Vector2) -> void:
+	_card(Rect2(center - Vector2(34, 26), Vector2(68, 52)), Color("#d9cfae"), Color("#6d5f3d"))
+	draw_colored_polygon(PackedVector2Array([center + Vector2(-9, -13), center + Vector2(15, 0), center + Vector2(-9, 13)]), Color("#93362c"))
 
 
 ## An old telephone receiver, tilted.

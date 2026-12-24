@@ -10,6 +10,7 @@ const ChapterCheckpoint = preload("res://Items/chapter_checkpoint.gd")
 const TownRefuges = preload("res://Models/SerbianDancingLady/town_refuges.gd")
 const TownNotes = preload("res://Models/SerbianDancingLady/town_notes.gd")
 const HerSong = preload("res://Models/SerbianDancingLady/her_song.gd")
+const PhoneClips = preload("res://Models/Phone/phone_clips.gd")
 ## Body positions a retry can start from, after the chapter's own entry road: the restaurant and
 ## the motel lobby.
 const RESTAURANT_ANCHOR := Transform3D(Basis(Vector3.UP, PI), Vector3(-26.3, 1.12, 48.6))
@@ -245,6 +246,10 @@ func _ready() -> void:
 	notes.name = "TownNotes"
 	add_child(notes)
 	notes.populate(self)
+	var clips := PhoneClips.new()
+	clips.name = "PhoneClips"
+	add_child(clips)
+	clips.setup(self, _player, _checkpoint)
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
 
 

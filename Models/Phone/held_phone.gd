@@ -184,12 +184,12 @@ func _on_task_changed(text: String, progress: float, hint: String, checklist: St
 	var fresh := not text.is_empty() and text != screen.task_text or not checklist.is_empty() and screen.checklist.is_empty()
 	screen.set_task(text, progress, hint, checklist)
 	if fresh:
-		_announce("New task")
+		announce("New task")
 
 
 func _on_task_finished(text: String) -> void:
 	screen.add_finished(text)
-	_announce("Task done")
+	announce("Task done")
 
 
 ## Takes the phone away from the player's own controls until end_presentation().
@@ -207,10 +207,11 @@ func end_presentation() -> void:
 	presented_zoom = 0.0
 	screen.show_page(PhoneScreen.Page.HOME)
 	if not screen.task_text.is_empty():
-		_announce("New task")
+		announce("New task")
 
 
-func _announce(message: String) -> void:
+## Buzzes and shows a short line, unless the player is looking at the phone already.
+func announce(message: String) -> void:
 	if ringing or _focused or presenting:
 		return
 	if not _sound.playing:
