@@ -7,6 +7,7 @@ const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const Quest := preload("res://Models/BabaRoga/baba_roga_quest.gd")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const LightGround := preload("res://Models/BabaRoga/light_ground.gd")
+const BookOfLegendsCutscene := preload("res://Models/BookOfLegends/book_of_legends_cutscene.gd")
 # Distance in metres at which the night fog has covered everything except the moon.
 const FOG_END := 70.0
 const INTRO_DELAY := 1.5
@@ -95,6 +96,12 @@ func _ready() -> void:
 
 
 func _speak_intro() -> void:
+	if BookOfLegendsCutscene.should_play():
+		var book := BookOfLegendsCutscene.new()
+		book.name = "BookOfLegendsCutscene"
+		add_child(book)
+		book.play(player)
+		await book.finished
 	# Pauses with the game, so the line is not missed behind the pause menu.
 	await get_tree().create_timer(INTRO_DELAY, false).timeout
 	if is_inside_tree():

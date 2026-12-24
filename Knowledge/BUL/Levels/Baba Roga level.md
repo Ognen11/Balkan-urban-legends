@@ -2,6 +2,8 @@
 
 A forest at night, with her house, a campsite and a western mountain. The monster is [[Baba Roga]].
 
+A new game opens here with the book of legends from [[Cutscenes]]. Its last drawing is the player's first view, so if the starting place or the trees around it change, the end of the film has to be made again.
+
 ## Goals, in order
 1. **Open the chest** on the summit for the flashlight.
 2. **Find four offerings:**

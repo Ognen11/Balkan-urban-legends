@@ -39,7 +39,7 @@ const SECTIONS := [
 		"Running on dirt road|spinopel",
 	]],
 	["Fonts · SIL Open Font License 1.1", [
-		"Newsreader", "Nosifer", "UnifrakturMaguntia",
+		"Newsreader", "Nosifer", "UnifrakturMaguntia", "Kurale", "Marck Script",
 	]],
 	["Inspired by", [
 		"The folk tales of the Balkans|and everyone who still tells them after dark",
