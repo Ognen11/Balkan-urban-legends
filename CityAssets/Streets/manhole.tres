@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://CityAssets/Streets/manhole_color.png" id="1"]
+[ext_resource type="Texture2D" path="res://CityAssets/Streets/manhole_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://CityAssets/Streets/manhole_roughness.png" id="3"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_color = Color(0.7, 0.68, 0.66, 1)
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_texture = ExtResource("2")

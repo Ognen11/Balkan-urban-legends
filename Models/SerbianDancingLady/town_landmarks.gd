@@ -11,6 +11,9 @@ const PLANKS := preload("res://materials/weathered_planks.tres")
 const STONE := preload("res://materials/weathered_wall_stone.tres")
 const RUST := preload("res://materials/rusty_metal.tres")
 const TIMBER := preload("res://materials/weathered_peeling_timber.tres")
+const STREET := preload("res://CityAssets/Streets/town_street.tres")
+const MANHOLE := preload("res://CityAssets/Streets/manhole.tres")
+const DRAIN := preload("res://CityAssets/Streets/drain.tres")
 
 # Rects are the plantable interior of each empty block, in world space (x, z, width, depth).
 const SQUARE_LOT := Rect2(-53.0, -89.0, 44.0, 17.5)
@@ -1295,6 +1298,14 @@ const ROAD_X_WIDTH := [12.0, 12.0, 9.0]
 const ROAD_Z_WIDTH := [8.0, 12.0, 8.0]
 const MAP_MIN := Vector2(-92.0, -92.0)
 const MAP_MAX := Vector2(82.0, 59.0)
+## The town's roads plus the ring road around them, which has no crossings.
+const STREET_X := [-96.0, -62.0, 0.0, 43.3, 86.0]
+const STREET_Z := [-96.0, -64.5, 0.0, 34.0, 65.0]
+const STREET_X_HALF := [4.0, 6.0, 6.0, 4.5, 4.0]
+const STREET_Z_HALF := [4.0, 4.0, 6.0, 4.0, 6.0]
+const ENTRY_ROAD_END := 106.0
+## The town's ground is flat at zero; the road lies just above it, below leaves and puddles.
+const STREET_HEIGHT := 0.01
 
 
 func _multimesh(parent: Node3D, mesh: Mesh, mat: Material, transforms: Array[Transform3D], name_: String) -> void:
@@ -1330,67 +1341,85 @@ func _in_intersection(x: float, z: float, margin: float) -> bool:
 	return false
 
 
+## The road surface with its painted lines, the manholes and the drains.
 func _build_road_markings() -> void:
 	var root := Node3D.new()
 	root.name = "RoadMarkings"
 	add_child(root)
-	var paint := _flat(Color(0.62, 0.58, 0.44), 0.85, "road_paint")
-	var white := _flat(Color(0.38, 0.38, 0.36), 0.85, "road_white")
-	var unit := BoxMesh.new()
-	unit.size = Vector3(1, 0.012, 1)
-	var dashes: Array[Transform3D] = []
-	var stripes: Array[Transform3D] = []
-	# Dashed centre lines
-	for rx in ROAD_X.size():
-		var x: float = ROAD_X[rx]
-		var z := MAP_MIN.y + 1.5
-		while z < MAP_MAX.y - 1.0:
-			if not _in_intersection(x, z, 3.5):
-				dashes.append(Transform3D(Basis.from_scale(Vector3(0.16, 1.0, 2.2)), Vector3(x, _ground(x, z) + 0.02, z)))
-			z += 5.0
-	for rz in ROAD_Z.size():
-		var zc: float = ROAD_Z[rz]
-		var x := MAP_MIN.x + 1.5
-		while x < MAP_MAX.x - 1.0:
-			if not _in_intersection(x, zc, 3.5):
-				dashes.append(Transform3D(Basis.from_scale(Vector3(2.2, 1.0, 0.16)), Vector3(x, _ground(x, zc) + 0.02, zc)))
-			x += 5.0
-	# Zebra crossings on all four approaches of each crossroad
-	for rx in ROAD_X.size():
-		for rz in ROAD_Z.size():
-			var cx: float = ROAD_X[rx]
-			var cz: float = ROAD_Z[rz]
-			var hx: float = ROAD_X_WIDTH[rx] * 0.5
-			var hz: float = ROAD_Z_WIDTH[rz] * 0.5
-			for side in [-1.0, 1.0]:
-				# crossing a vertical road, north and south of the junction
-				var zpos: float = cz + side * (hz + 1.4)
-				var n := int(ROAD_X_WIDTH[rx] / 1.0) - 1
-				for k in n:
-					var xs: float = cx - hx + 0.9 + k * 1.0
-					stripes.append(Transform3D(Basis.from_scale(Vector3(0.5, 1.0, 2.6)), Vector3(xs, _ground(xs, zpos) + 0.02, zpos)))
-				# crossing a horizontal road, west and east of the junction
-				var xpos: float = cx + side * (hx + 1.4)
-				var m := int(ROAD_Z_WIDTH[rz] / 1.0) - 1
-				for k in m:
-					var zs: float = cz - hz + 0.9 + k * 1.0
-					stripes.append(Transform3D(Basis.from_scale(Vector3(2.6, 1.0, 0.5)), Vector3(xpos, _ground(xpos, zs) + 0.02, zs)))
-	_multimesh(root, unit, paint, dashes, "CentreDashes")
-	_multimesh(root, unit, white, stripes, "Crossings")
-	# Manholes
-	var lid := CylinderMesh.new()
-	lid.top_radius = 0.42
-	lid.bottom_radius = 0.42
-	lid.height = 0.03
-	lid.radial_segments = 14
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 5:
+		# The last number shifts the texture, so no two roads match.
+		_street(surface, true, i, i * 0.13)
+		_street(surface, false, i, 0.65 + i * 0.07)
+		for j in 5:
+			_street_piece(surface, true, STREET_X[i], STREET_X_HALF[i], STREET_Z[j] - STREET_Z_HALF[j],
+					STREET_Z[j] + STREET_Z_HALF[j], Color(0, 0, i * 0.13), false)
+	_street_piece(surface, true, STREET_X[1], STREET_X_HALF[1], STREET_Z[4] + STREET_Z_HALF[4], ENTRY_ROAD_END, Color(1, 0, 0.13))
+	surface.generate_tangents()
+	var street := MeshInstance3D.new()
+	street.name = "Street"
+	street.mesh = surface.commit()
+	street.mesh.surface_set_material(0, STREET)
+	street.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(street)
+	var card := PlaneMesh.new()
+	card.size = Vector2.ONE
 	var lids: Array[Transform3D] = []
 	for i in 14:
 		var rx := _random.randi() % ROAD_X.size()
 		var along := _random.randf_range(MAP_MIN.y + 8.0, MAP_MAX.y - 8.0)
 		var x: float = ROAD_X[rx] + _random.randf_range(-2.0, 2.0)
 		if not _in_intersection(x, along, 1.0):
-			lids.append(Transform3D(Basis.IDENTITY, Vector3(x, _ground(x, along) + 0.02, along)))
-	_multimesh(root, lid, _tint(RUST, Color(0.3, 0.27, 0.25), "manhole"), lids, "Manholes")
+			lids.append(Transform3D(Basis(Vector3.UP, i * 1.7), Vector3(x, STREET_HEIGHT + 0.004, along)))
+	lids.append(Transform3D(Basis.IDENTITY, Vector3(-62.6, STREET_HEIGHT + 0.004, 50.2)))  # on the way into town
+	_multimesh(root, card, MANHOLE, lids, "Manholes")
+	var drains: Array[Transform3D] = []
+	for i in ROAD_X.size():
+		for z in range(-84, 56, 28):
+			if _in_intersection(ROAD_X[i], z, 3.5):
+				continue
+			for side: float in [-1.0, 1.0]:
+				drains.append(Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3.ONE * 0.72),
+						Vector3(ROAD_X[i] + side * (ROAD_X_WIDTH[i] * 0.5 - 0.25), STREET_HEIGHT + 0.004, z)))
+	_multimesh(root, card, DRAIN, drains, "Drains")
+
+
+## One road, cut at every junction so that crossings and dashes only appear where they belong.
+func _street(surface: SurfaceTool, vertical: bool, index: int, shift: float) -> void:
+	var middle: float = STREET_X[index] if vertical else STREET_Z[index]
+	var half: float = STREET_X_HALF[index] if vertical else STREET_Z_HALF[index]
+	var crossed: Array = STREET_Z if vertical else STREET_X
+	var crossed_half: Array = STREET_Z_HALF if vertical else STREET_X_HALF
+	var in_town := index in range(1, 4)
+	for i in 4:
+		var from: float = crossed[i] + crossed_half[i]
+		var to: float = crossed[i + 1] - crossed_half[i + 1]
+		if in_town and i > 0:
+			_street_piece(surface, vertical, middle, half, from, from + 0.1, Color(0, 0, shift))
+			_street_piece(surface, vertical, middle, half, from + 0.1, from + 2.7, Color(0, 1, shift))
+			from += 2.7
+		if in_town and i < 3:
+			_street_piece(surface, vertical, middle, half, to - 0.1, to, Color(0, 0, shift))
+			_street_piece(surface, vertical, middle, half, to - 2.7, to - 0.1, Color(0, 1, shift))
+			to -= 2.7
+		_street_piece(surface, vertical, middle, half, from, to, Color(1, 0, shift))
+
+
+## Vertex data is explained in town_street.gdshader.
+func _street_piece(surface: SurfaceTool, vertical: bool, middle: float, half: float, from: float, to: float,
+		flags: Color, kerbs := true) -> void:
+	# Split down the middle, so the distance to the kerb is exact on both sides.
+	for side: Vector2 in [Vector2(-half, 0.0), Vector2(0.0, half)]:
+		var corners := [Vector2(side.x, from), Vector2(side.y, from), Vector2(side.y, to), Vector2(side.x, to)]
+		for index: int in ([0, 1, 2, 0, 2, 3] if vertical else [0, 2, 1, 0, 3, 2]):
+			var corner: Vector2 = corners[index]
+			surface.set_color(flags)
+			surface.set_normal(Vector3.UP)
+			surface.set_uv(corner)
+			surface.set_uv2(Vector2(half - absf(corner.x) if kerbs else 9.0, 0.0))
+			surface.add_vertex(Vector3(middle + corner.x, STREET_HEIGHT, corner.y) if vertical
+					else Vector3(corner.y, STREET_HEIGHT, middle + corner.x))
 
 
 # ---------------------------------------------------------------- signs

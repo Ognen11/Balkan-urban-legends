@@ -4,11 +4,8 @@ const STREET := Rect2(-62.0, 26.1, 44.0, 15.7)
 const LAMP_BUZZ := preload("res://SFX/SerbianDancingLady/StreetPilot/streetlamp_electrical_hum.mp3")
 const COURTYARD_DOGS := preload("res://SFX/SerbianDancingLady/StreetPilot/distant_courtyard_dogs.mp3")
 const ALLEY_WIND := preload("res://SFX/SerbianDancingLady/StreetPilot/alley_wind_gust.mp3")
-const ASPHALT := preload("res://Textures/ground/asphalt_track_diff_1k.jpg")
-const AGGREGATE_NORMAL := preload("res://CityAssets/Textures/sidewalk_concrete_normal.png")
 const PLASTER := preload("res://Textures/walls/damaged_plaster_diff_2k.jpg")
 const PLASTER_NORMAL := preload("res://Textures/walls/damaged_plaster_nor_gl_2k.jpg")
-const ROAD_SHADER := preload("res://CityAssets/StreetPilot/wet_street.gdshader")
 const PLASTER_SHADER := preload("res://CityAssets/StreetPilot/patchy_stucco.gdshader")
 const CAUTION_POSTER := preload("res://CityAssets/Props/dancing_lady_caution_poster.png")
 const SHADOW_MATERIALS := [&"Dirty concrete", &"Aged turquoise paint", &"Faded burgundy automotive enamel"]
@@ -51,7 +48,6 @@ func _ready() -> void:
 		var material := batch.get_active_material(0)
 		if material and material.resource_name not in SHADOW_MATERIALS:
 			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_add_road(city.get_node("Terrain3D") as Terrain3D)
 	_add_weathering()
 	_set_streetlights(city.get_node("Streetlights"))
 	_add_residential_lights()
@@ -65,35 +61,6 @@ func contains(point: Vector3) -> bool:
 
 func ambience_offset() -> float:
 	return -5.0 + linear_to_db(_hush)
-
-
-func _add_road(terrain: Terrain3D) -> void:
-	var asphalt := ShaderMaterial.new()
-	asphalt.shader = ROAD_SHADER
-	asphalt.set_shader_parameter("aggregate", ASPHALT)
-	asphalt.set_shader_parameter("grain_normal", AGGREGATE_NORMAL)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(asphalt)
-	# Match painted terrain so the overlay never changes collision or road height.
-	for z_index in range(10):
-		for x_index in range(45):
-			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1),
-					Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				var x := -63.0 + float(x_index + offset.x)
-				var z := 29.1 + float(z_index + offset.y) * 0.96
-				var sample := Vector3(x, 0.0, z)
-				var terrain_height: float = terrain.data.get_height(sample)
-				sample.y = (terrain_height if is_finite(terrain_height) else 0.0) + 0.019
-				surface.set_normal(Vector3.UP)
-				surface.set_uv(Vector2(x, z))
-				surface.add_vertex(sample)
-	surface.generate_tangents()
-	var street := MeshInstance3D.new()
-	street.name = "WetPatchedAsphalt"
-	street.mesh = surface.commit()
-	street.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(street)
 
 
 func _add_weathering() -> void:

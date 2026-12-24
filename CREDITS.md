@@ -54,6 +54,10 @@ The following recordings are used in-game under the [Pixabay Content License](ht
 
 The new street props were modeled for this project in Blender. The editable source is in `CityAssets/StreetPilot/BlenderSource/`.
 
+## Serbian Dancing Lady roads
+
+The roads, manholes and drains in `CityAssets/Streets/` use these ambientCG textures under [CC0 1.0](https://docs.ambientcg.com/license/), resized and packed for the game: [Road 015 C](https://ambientcg.com/view?id=Road015C), [Manhole Cover 008](https://ambientcg.com/view?id=ManholeCover008) and [Grate 002](https://ambientcg.com/view?id=Grate002).
+
 ## Footsteps
 
 Each recording was edited into individual footsteps for the game under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
