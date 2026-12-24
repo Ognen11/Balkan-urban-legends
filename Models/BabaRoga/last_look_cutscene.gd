@@ -125,8 +125,11 @@ func _build_stage() -> void:
 	_lens = stage.get_node(^"Lens")
 	_above = stage.find_child("Cam_Above", true, false)
 	_crate = stage.find_child("Cam_Crate", true, false)
+	# The fire is so close to the spoon that the house's glow would make it look red hot.
+	var air: Environment = _level.indoor_environment.duplicate()
+	air.glow_enabled = false
 	for camera: Camera3D in [_above, _crate]:
-		camera.environment = _level.indoor_environment
+		camera.environment = air
 	var animation := stage.get_node(^"AnimationPlayer") as AnimationPlayer
 	animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	animation.play(animation.get_animation_list()[0])

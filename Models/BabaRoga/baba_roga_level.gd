@@ -8,6 +8,7 @@ const Quest := preload("res://Models/BabaRoga/baba_roga_quest.gd")
 const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const LightGround := preload("res://Models/BabaRoga/light_ground.gd")
 const BookOfLegendsCutscene := preload("res://Models/BookOfLegends/book_of_legends_cutscene.gd")
+const GLOW_LEVELS: Array[float] = [0.0, 0.3, 0.6, 0.6, 0.5, 0.25, 0.0]
 # Distance in metres at which the night fog has covered everything except the moon.
 const FOG_END := 70.0
 const INTRO_DELAY := 1.5
@@ -81,6 +82,15 @@ func _ready() -> void:
 	indoor_environment.fog_enabled = false
 	indoor_environment.volumetric_fog_enabled = false
 	indoor_environment.adjustment_saturation = 0.94
+	indoor_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	indoor_environment.tonemap_exposure = 1.7
+	indoor_environment.glow_enabled = true
+	indoor_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	indoor_environment.glow_intensity = 1.6
+	indoor_environment.glow_bloom = 0.0
+	indoor_environment.glow_hdr_threshold = 0.3
+	for level in GLOW_LEVELS.size():
+		indoor_environment.set_glow_level(level, GLOW_LEVELS[level])
 	_update_house_environment()
 	_batch_lamps()
 	for plant: Terrain3DMeshAsset in ($Terrain3D as Terrain3D).assets.mesh_list:

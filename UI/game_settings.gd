@@ -895,6 +895,8 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	RenderingServer.environment_set_ssao_quality(ao_quality, true, 0.5, 2, 30.0, 80.0)
 	RenderingServer.environment_set_volumetric_fog_volume_size(96 if ultra else 64, 64)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
+	# A third cheaper, and the glow looks the same.
+	RenderingServer.environment_glow_set_use_bicubic_upscale(false)
 	Engine.max_fps = 0 if float(settings.fps_limit) <= 0 else clampi(int(settings.fps_limit),30,240)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
 	if change_display:
@@ -916,14 +918,16 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		# Bounce light costs several milliseconds, so it comes with the other Ultra effects.
 		environment.ssil_enabled = baseline[6] and settings.ssao and settings.volumetric_fog
 		environment.fog_enabled = settings.fog
-		environment.volumetric_fog_enabled = settings.volumetric_fog
+		# The Dancing Lady's street lamps light up the fog, which is cheap enough for Medium.
+		var lamp_fog: bool = environment.has_meta(&"lamp_fog") and settings.fog and int(settings.quality_preset) > 0
+		environment.volumetric_fog_enabled = settings.volumetric_fog or lamp_fog
 		environment.fog_density = baseline[4]
 		environment.volumetric_fog_density = baseline[5]
-		if settings.volumetric_fog:
+		if environment.volumetric_fog_enabled:
 			environment.volumetric_fog_length = 64.0
 			environment.volumetric_fog_temporal_reprojection_enabled = true
 			environment.volumetric_fog_density = float(baseline[5])*0.25
-			if settings.fog:
+			if settings.fog and not lamp_fog:
 				environment.fog_density = float(baseline[4])*0.85
 		environment.ambient_light_source = baseline[0]
 		environment.ambient_light_color = baseline[1]

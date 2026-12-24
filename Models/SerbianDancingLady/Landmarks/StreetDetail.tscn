@@ -1811,7 +1811,6 @@ edge_fade = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oypqo"]
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.015, 0.02, 0.03, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_ip2d4"]

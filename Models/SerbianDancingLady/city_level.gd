@@ -58,6 +58,7 @@ const HER_HINTS := [
 	"Hint: The music has stopped. When the streetlights stutter, she is near.",
 ]
 const BUILDING_BARRIER := 1 << 17
+const GLOW_LEVELS: Array[float] = [0.0, 0.3, 0.6, 0.6, 0.5, 0.25, 0.0]
 const CITY_INTERIOR_LAYER := 1 << 17
 const HOSPITAL_INTERIOR_LAYER := 1 << 18
 const HOSPITAL_EXTERIOR_LAYER := 1 << 12
@@ -126,6 +127,16 @@ func _ready() -> void:
 	var night: Environment = $WorldEnvironment.environment
 	night.adjustment_saturation = 0.92
 	night.adjustment_contrast = 1.03
+	night.glow_enabled = true
+	night.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	night.glow_intensity = 1.6
+	night.glow_bloom = 0.0
+	# Any lower and the Lady's white dress glows in the flashlight.
+	night.glow_hdr_threshold = 1.2
+	for level in GLOW_LEVELS.size():
+		night.set_glow_level(level, GLOW_LEVELS[level])
+	# The settings menu keeps the fog around the lamps on from Medium up.
+	night.set_meta(&"lamp_fog", true)
 	var fence := $CityFencePerimeter
 	var northwest := Vector2i(ceili(fence.get_node("West").position.x), ceili(fence.get_node("North").position.z))
 	var southeast := Vector2i(floori(fence.get_node("East").position.x), floori(fence.get_node("South").position.z))

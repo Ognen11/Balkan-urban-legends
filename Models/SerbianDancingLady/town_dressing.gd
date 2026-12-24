@@ -1227,7 +1227,6 @@ func _add_skyline() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.015, 0.02, 0.03)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.disable_fog = true
 	var window := StandardMaterial3D.new()
 	window.albedo_color = Color(1.0, 0.7, 0.35)
 	window.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -24,6 +24,8 @@ Fog colour, strength and sky fog live in `materials/serbian_city_night_environme
 - The fog is most of the light away from the lamps, so `fog_light_energy` (0.12) sets how bright the night looks. At 0.07 the buildings vanish.
 - Sky fog is 0.75, not 1: a full match hides the church tower.
 - Brightness, contrast and saturation set in the editor do nothing in the game: brightness comes from the player's settings, the other two from `city_level.gd`. Use the fog or the exposure instead.
+- The street lamps glow and light up the fog around them, from the Medium preset up. How strong is `LAMP_FOG` and `LENS_GLOW` in `town_atmosphere.gd`.
+- Keep the glow threshold in `city_level.gd` at 1.2 or higher, or the Lady's white dress glows in the flashlight.
 
 ## Roads
 One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, crossings, kerb dirt and puddles for the whole town.

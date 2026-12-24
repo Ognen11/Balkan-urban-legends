@@ -5,6 +5,10 @@ extends Node3D
 const Flicker = preload("res://Models/SerbianDancingLady/light_flicker.gd")
 const SODIUM := Color(1.0, 0.66, 0.34)
 const LAMP_ENERGY := 3.2
+## Lights up the fog around each lamp. Has to be this strong because the town's volumetric fog is thin.
+const LAMP_FOG := 25.0
+## Bright enough to glow. The glow threshold in city_level.gd is above the Lady's dress in the flashlight.
+const LENS_GLOW := 14.0
 ## With the music gone, the lamps this close to her stutter and warn the player.
 const SHY_RADIUS := 15.0
 
@@ -13,6 +17,9 @@ var _player: Node3D
 var _city: Node3D
 var _lady: Node3D
 var _steady_lamps: Array[SpotLight3D] = []
+var _lenses: Dictionary[SpotLight3D, MeshInstance3D] = {}
+var _lit_lens := StandardMaterial3D.new()
+var _dark_lens := StandardMaterial3D.new()
 var _shy := false
 
 
@@ -20,6 +27,12 @@ func populate(city: Node3D, player: Node3D) -> void:
 	_player = player
 	_city = city
 	_lady = city.get_node("CharacterBody3D")
+	_dark_lens.albedo_color = Color(0.3, 0.25, 0.2)
+	_dark_lens.roughness = 0.47
+	_lit_lens = _dark_lens.duplicate()
+	_lit_lens.emission_enabled = true
+	_lit_lens.emission = SODIUM
+	_lit_lens.emission_energy_multiplier = LENS_GLOW
 	var index := 0
 	for pole: Node in city.get_node("Streetlights").get_children():
 		var lamp := pole.get_node_or_null("WhiteLight") as SpotLight3D
@@ -27,6 +40,8 @@ func populate(city: Node3D, player: Node3D) -> void:
 			continue
 		lamp.light_color = SODIUM
 		lamp.light_energy = LAMP_ENERGY
+		lamp.light_volumetric_fog_energy = LAMP_FOG
+		_lenses[lamp] = pole.get_node("Model/WhiteLens")
 		if index % 9 == 4:
 			lamp.set_script(Flicker)
 			lamp.base_energy = LAMP_ENERGY
@@ -36,6 +51,7 @@ func populate(city: Node3D, player: Node3D) -> void:
 			lamp.base_energy = LAMP_ENERGY
 		else:
 			_steady_lamps.append(lamp)
+		_show_lens(lamp)
 		index += 1
 	_add_rain()
 	_add_rain_shelters(city)
@@ -59,6 +75,14 @@ func _stutter_near_her() -> void:
 			lamp.light_energy = LAMP_ENERGY
 		elif randf() < 0.3:
 			lamp.light_energy = LAMP_ENERGY * (0.0 if randf() < 0.5 else randf_range(0.3, 1.0))
+		_show_lens(lamp)
+
+
+## A lamp that is off must not glow.
+func _show_lens(lamp: SpotLight3D) -> void:
+	var look := _lit_lens if lamp.light_energy > 0.0 else _dark_lens
+	if _lenses[lamp].material_override != look:
+		_lenses[lamp].material_override = look
 
 
 func _add_rain_shelters(city: Node3D) -> void:

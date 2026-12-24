@@ -24,6 +24,7 @@ The campsite has a crate to hide in. The trail from the summit to the house has 
 - Inside the house: `Models/BabaRoga/house_dread.gd`
 - House shell: the models in `Exterior` and `YardDressing/Masonry` are all built in the house's own space, so they sit at zero. `Exterior/SolidParts` is what the player bumps into. No cross on the porch, by Ogi's decision
 - House surfaces: the five `materials/house_*.tres` files, drawn by `house_boards.gdshader` (floors, ceilings, upstairs walls) and `house_wall.gdshader` (plaster, cellar stone and earth). They weather by world position, so `house_centre` in both shaders has to follow if the house moves
+- Light indoors: `indoor_environment` in `baba_roga_level.gd` has its own ACES exposure and glow. The last look scene uses a copy without the glow
 - Stairs: `StairsAndRailings` is what you see. Feet follow the ramps in `StairCollision`, and `RailingCollision` stops you at the railings
 - Round windows: the oak frame is part of `Models/House/window_glass.tscn`. Its bars are staggered so that they don't look like a cross
 - Bedroom wall: two family photos, a child's drawing and a broken painting of the house. Nothing religious hangs in the house, by Ogi's decision
