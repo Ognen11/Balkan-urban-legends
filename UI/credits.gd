@@ -16,11 +16,12 @@ const SECTIONS := [
 		"Human Base Meshes bundle v1.4.1|Blender Studio and community contributors · CC0 1.0",
 	]],
 	["Models and textures from Poly Haven · CC0 1.0", [
-		"Asphalt Track", "Brown Mud 02", "Clay Roof Tiles 02", "Concrete Layers 02", "Coral Fort Wall 02", "Damaged Plaster",
+		"Asphalt 02", "Asphalt Track", "Brick Pavement", "Brick Pavement 03", "Brown Mud 02", "Clay Roof Tiles 02", "Concrete Layers 02",
+		"Concrete Pavement", "Coral Fort Wall 02", "Cracked Concrete", "Damaged Plaster",
 		"Distressed Painted Planks", "Dry Branches Medium 01", "Dry River Pebbles", "Farm Soil",
-		"Fern 02", "Forest Leaves 02", "Grass Bermuda 01", "Grass Ground", "Gray Rocks",
+		"Fern 02", "Forest Leaves 02", "Grass Bermuda 01", "Grass Ground", "Gravel Embedded Concrete", "Gray Rocks",
 		"Kloppenheim 02 Puresky", "Lantern 01", "Leaf Scattered Gravel",
-		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rocky Trail 02", "Rusty Metal", "Shrub 02", "Tree Stump 01",
+		"Namaqualand Boulder 02", "Raw Wooden Floor 01", "Rocky Trail 02", "Rusty Metal", "Shrub 02", "Square Concrete Pavers", "Tree Stump 01",
 		"Weathered Peeling Timber", "Weathered Planks", "Wine Barrel 01", "Wooden Bucket 01",
 	]],
 	["Road and sidewalk textures from ambientCG · CC0 1.0", [

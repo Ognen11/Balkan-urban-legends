@@ -20,7 +20,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `book_of_legends.gd` | The book that opens the game (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors, plaques and notices, and of the hospital roof throw and its cameras (needs a window: `--windowed`, not `--headless`) | |
 | `karakundzula_village.gd` | The village of the [[Karakundzula level]]: a clear road up the hill, footprints (a friend's too), safe places (needs a window: `--windowed`, not `--headless`) | |
-| `town_sidewalks.gd` | The [[Dancing Lady level]]'s new paving and kerbs, with no plain concrete left | |
+| `town_sidewalks.gd` | The [[Dancing Lady level]]'s new paving and kerbs, with no plain concrete left and nothing above the collision | |
 | `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not solid, not indoors, with paths to the doors | |
 | `street_lamps.gd` | The [[Dancing Lady level]]'s street lamps: dead and failing ones, glow only while lit, lit fog from Medium up (add `--fixed-fps 60`) | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |

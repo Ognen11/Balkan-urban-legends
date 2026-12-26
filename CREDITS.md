@@ -4,6 +4,13 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 
 | Asset | License | Local category |
 | --- | --- | --- |
+| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | CC0 | `CityAssets/Streets/paving_*.png` |
+| [Brick Pavement](https://polyhaven.com/a/brick_pavement) | CC0 | `CityAssets/Streets/paving_*.png` |
+| [Brick Pavement 03](https://polyhaven.com/a/brick_pavement_03) | CC0 | `CityAssets/Streets/paving_*.png` |
+| [Concrete Pavement](https://polyhaven.com/a/concrete_pavement) | CC0 | `CityAssets/Streets/paving_*.png` |
+| [Cracked Concrete](https://polyhaven.com/a/cracked_concrete) | CC0 | `CityAssets/Streets/paving_*.png` |
+| [Gravel Embedded Concrete](https://polyhaven.com/a/gravel_embedded_concrete) | CC0 | `CityAssets/Streets/paving_*.png` |
+| [Square Concrete Pavers](https://polyhaven.com/a/square_concrete_pavers) | CC0 | `CityAssets/Streets/paving_*.png` |
 | [Asphalt Track](https://polyhaven.com/a/asphalt_track) | CC0 | `Textures/ground` |
 | [Brown Mud 02](https://polyhaven.com/a/brown_mud_02) | CC0 | `Textures/ground` |
 | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | CC0 | `Textures/roof` |

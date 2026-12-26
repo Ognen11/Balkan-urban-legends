@@ -1,8 +1,10 @@
 extends SceneTree
-## The Dancing Lady's town has its new paving and kerbs, and no plain concrete is left between them.
+## The Dancing Lady's town has its new paving and kerbs, no plain concrete is left between them,
+## and nothing stands higher than the collision the player walks on.
 ## Run: godot --headless --script res://tests/town_sidewalks.gd
 
 const LADY := "res://SerbianDancingLady.tscn"
+const OLD: Array[String] = ["Broom-finished sidewalk concrete", "Cast concrete curb", "Foundation concrete", "Recessed concrete and joints"]
 
 var _failures := 0
 
@@ -23,6 +25,7 @@ func _run() -> void:
 	# Not preloaded: the level's scripts need the autoloads.
 	var sidewalks: GDScript = load("res://Models/SerbianDancingLady/town_sidewalks.gd")
 	var laid := {sidewalks.PAVING: 0, sidewalks.KERB: 0}
+	var tops: Array[float] = []
 	for part: GeometryInstance3D in current_scene.find_children("*", "GeometryInstance3D", true, false):
 		var mesh: Mesh
 		if part is MultiMeshInstance3D and part.multimesh:
@@ -34,10 +37,13 @@ func _run() -> void:
 		for surface in mesh.get_surface_count():
 			var material := mesh.surface_get_material(surface)
 			if laid.has(material):
-				laid[material] += 1
-			_check(not material or not sidewalks.FRESH.has(material.resource_name), "%s has new paving" % part.get_path())
-	_check(laid[sidewalks.PAVING] > 0, "the sidewalks are paved")
-	_check(laid[sidewalks.KERB] > 0, "the kerbs are laid")
+				laid[material] += part.multimesh.instance_count if part is MultiMeshInstance3D else 1
+				if mesh is ArrayMesh:
+					tops.append(mesh.get_aabb().end.y)
+			_check(not material or material.resource_name not in OLD, "%s has new paving" % part.get_path())
+	_check(laid[sidewalks.PAVING] >= 513 + 66, "every straight and corner walk is paved")
+	_check(laid[sidewalks.KERB] >= 513 + 66, "every straight and corner kerb is laid")
+	_check(not tops.is_empty() and tops.max() <= 0.3, "nothing stands higher than the collision")
 	print("TOWN SIDEWALKS %s %s" % [laid.values(), "OK" if _failures == 0 else "%d FAILED" % _failures])
 	quit(mini(_failures, 1))
 

@@ -35,8 +35,10 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - `town_landmarks.gd` builds it. Bake it with a window open: a headless bake saves the manholes and drains without their positions.
 
 ## Sidewalks
-`town_sidewalks.gd` swaps the plain concrete of the sidewalks and kerbs for worn paving when the level loads. Shapes and collision stay the same.
-- Each block has its own: patched asphalt, hexagons, small slabs, bricks or poured concrete. `PAVING` in `CityAssets/Streets/town_walk.gdshader` sets which, by position in the town.
+`town_sidewalks.gd` replaces the plain sidewalks and kerbs with photo-scanned paving and worn kerb stones when the level loads. Only the look changes: the collision stays the same, and nothing may stand higher than its top at 0.30 m.
+- Each block has its own: red or grey behaton, small squares, big slabs or asphalt. `PAVING` in `CityAssets/Streets/town_walk.gdshader` sets which, by position in the town.
+- The seven scans are packed into `paving_color_height.png` and `paving_normal_rough_shade.png`, two across and four down.
+- Patterns drawn in code were tried first and looked like toys. Use scans for surfaces seen up close.
 - It finds the pieces by the names of their old materials, so a new sidewalk piece needs one of those names.
 
 ## Ground around the buildings
