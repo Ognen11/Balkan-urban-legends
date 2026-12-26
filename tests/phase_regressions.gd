@@ -121,12 +121,12 @@ func _test_city_interior_lighting() -> void:
 	if not interior:
 		_check(false, "restaurant facade has a separate interior surface")
 		return
-	var material := interior.get_active_material(0) as BaseMaterial3D
+	var material := interior.get_active_material(0) as ShaderMaterial
 	var flashlight: Light3D = city.get_node("CharacterBody3D2").flashlight
 	var moon := city.get_node("ColdMoonLight") as Light3D
 	_check(facade.mesh.get_surface_count() == 3 and interior.mesh.get_surface_count() == 1,
 		"splitting the facade preserves all four surfaces")
-	_check(material and material.disable_ambient_light and material.disable_fog
+	_check(material and material.shader.code.contains("ambient_light_disabled, fog_disabled")
 		and (interior.layers & flashlight.light_cull_mask) != 0
 		and (interior.layers & moon.light_cull_mask) == 0
 		and (facade.layers & moon.light_cull_mask) != 0,

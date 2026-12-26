@@ -54,6 +54,13 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 - Shops keep clear of the notices on the walls. The lamps and lit windows on the restaurant and the motel go out for the last dance.
 - Its shaders are in `CityAssets/Fronts/`.
 
+## Insides of the buildings
+`building_interiors.gd` redoes the rooms, halls and stairs of every building when the level loads: worn two-colour paint, old tile or terrazzo floors, parquet and patterned walls in the flats. It must run after `city_optimizer.gd`.
+- Each building is a line in `STYLES`: upper wall, painted band and hall floor. The look is in `CityAssets/Interiors/interior_surface.gdshader`, which works out the room from the place and gives each flat its own colours.
+- Flats are numbered floor by floor, left to right, and the mailboxes in the entrance hall carry the same numbers. Motel rooms have two digits. Names and numbers are the same for everyone in co-op.
+- The doors keep their old collision and hinges, only the leaf is swapped. Nothing added is solid, and the hall lamps are dead, so the flashlight is still the only light.
+- The hospital gets the paint, floors and stairs, but keeps its own doors and has no mailboxes.
+
 ## Where it lives
 All in `Models/SerbianDancingLady/`:
 - Goals and gramophones: `city_level.gd`
