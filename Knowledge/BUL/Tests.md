@@ -32,6 +32,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `hiding_items.gd` | [[Hiding]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `baba_roga_pot_death.tscn` | Pot death, alone (a scene, not a script) | |
 | `baba_roga_bedroom_stairs.gd` | Baba Roga on the stairs and in the bedroom | |
+| `party_steam.gd` | A room with players from two connections; with `live`, a real room on Steam (needs a window and Steam signed in) | `live`, optional |
 | `party_smoke.gd` | [[Co-op]] rooms, voice and calls | |
 | `party_tasks.gd` | Shared goals | |
 | `party_last_dance.gd` | Co-op ending | |

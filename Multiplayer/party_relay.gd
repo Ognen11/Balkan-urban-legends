@@ -23,6 +23,9 @@ const EXITS := {
 }
 
 var peer := ENetMultiplayerPeer.new()
+## Which connection reaches each player: `peer`, or the one from `carry`.
+var carriers: Dictionary = {}
+var _steam: MultiplayerPeer
 var rooms: Dictionary = {}
 var membership: Dictionary = {}
 var request_at: Dictionary = {}
@@ -37,22 +40,44 @@ func listen(address: String, port: int) -> Error:
 	peer.set_bind_ip(address)
 	var result := peer.create_server(port, 64)
 	if result == OK:
-		peer.peer_connected.connect(_configure_realtime_peer)
+		peer.peer_connected.connect(_arrive.bind(peer))
 		peer.peer_disconnected.connect(_depart)
 	return result
 
 
-func _configure_realtime_peer(id: int) -> void:
-	# Chapter loading can delay acknowledgements. Restore the send rate quickly once peers respond again.
-	peer.get_peer(id).throttle_configure(2000, 8, 1)
+## Also takes players who come in over Steam. They share rooms with everyone on `peer`.
+func carry(steam: MultiplayerPeer) -> void:
+	_steam = steam
+	steam.peer_connected.connect(_arrive.bind(steam))
+	steam.peer_disconnected.connect(_depart)
+
+
+func carries_steam() -> bool:
+	return _steam != null
+
+
+func _arrive(id: int, carrier: MultiplayerPeer) -> void:
+	carriers[id] = carrier
 	idle_since[id] = Time.get_ticks_msec()
+	if carrier == peer:
+		# Chapter loading can delay acknowledgements. Restore the send rate quickly once peers respond again.
+		peer.get_peer(id).throttle_configure(2000, 8, 1)
 
 
 func _process(_delta: float) -> void:
-	peer.poll()
-	for _packet in mini(peer.get_available_packet_count(), 512):
-		var sender := peer.get_packet_peer()
-		var bytes := peer.get_packet()
+	_read(peer)
+	if _steam:
+		_read(_steam)
+	_drop_idle()
+
+
+func _read(carrier: MultiplayerPeer) -> void:
+	carrier.poll()
+	for _packet in mini(carrier.get_available_packet_count(), 512):
+		var sender := carrier.get_packet_peer()
+		var bytes := carrier.get_packet()
+		if carriers.get(sender) != carrier:
+			continue  # Steam can still hand over packets from a player who has gone
 		packet_count[sender] = int(packet_count.get(sender, 0)) + 1
 		if packet_count[sender] > PACKETS_PER_SECOND:
 			if packet_count[sender] == PACKETS_PER_SECOND + 1:
@@ -64,7 +89,6 @@ func _process(_delta: float) -> void:
 		if data is Array and not data.is_empty() and data[0] is String:
 			if bytes.size() <= MAX_PACKET or data[0] == "start":
 				_receive(sender, data)
-	_drop_idle()
 
 
 func _drop_idle() -> void:
@@ -78,8 +102,10 @@ func _drop_idle() -> void:
 
 
 func _drop(id: int) -> void:
+	var carrier: MultiplayerPeer = carriers.get(id)
 	_depart(id)
-	peer.disconnect_peer(id)
+	if carrier:
+		carrier.disconnect_peer(id)
 
 
 func _receive(sender: int, data: Array) -> void:
@@ -98,16 +124,16 @@ func _receive(sender: int, data: Array) -> void:
 				code = "%06d" % number
 			rooms[code] = {"members": [], "chapter": -1, "epoch": 0, "positions": {}, "voice_at": {}, "calls": {}}
 		elif data.size() != 2 or not data[1] is String or not rooms.has(data[1]):
-			send(peer, sender, ["error", "Room code not found."])
+			_tell(sender, ["error", "Room code not found."])
 			return
 		else:
 			code = data[1]
 		var room: Dictionary = rooms[code]
 		if room.chapter >= 0:
-			send(peer, sender, ["error", "That game has already started."])
+			_tell(sender, ["error", "That game has already started."])
 			return
 		if room.members.size() >= LIMIT:
-			send(peer, sender, ["error", "That party already has four players."])
+			_tell(sender, ["error", "That party already has four players."])
 			return
 		room.members.append(sender)
 		membership[sender] = code
@@ -117,9 +143,9 @@ func _receive(sender: int, data: Array) -> void:
 	if code.is_empty():
 		return
 	if command == "leave":
-		_depart(sender)
+		_leave_room(sender)
 		idle_since[sender] = now
-		send(peer, sender, ["closed", "You left the party."])
+		_tell(sender, ["closed", "You left the party."])
 		return
 	var room: Dictionary = rooms[code]
 	var leader: int = room.members[0]
@@ -162,17 +188,17 @@ func _receive(sender: int, data: Array) -> void:
 				_broadcast(room, [command, room.epoch, sender, payload], sender)
 		"interact", "hold", "observe", "struggle":
 			if command in ["interact", "hold"] and payload is String and payload.length() <= 256:
-				send(peer, leader, [command, room.epoch, sender, payload])
+				_tell(leader, [command, room.epoch, sender, payload])
 			elif command == "observe" and payload is String and payload in ["like", "middle", "hammer"]:
 				_broadcast(room, [command, room.epoch, sender, payload], sender)
 			elif command == "struggle" and payload is int and payload in [-1, 1]:
-				send(peer, leader, [command, room.epoch, sender, payload])
+				_tell(leader, [command, room.epoch, sender, payload])
 		"world", "shared":
 			if sender == leader and payload is Array:
 				_broadcast(room, [command, room.epoch, sender, payload], sender, 1 if command == "world" else 0)
 		"battle", "drag":
 			if sender == leader and payload is Array and payload.size() == 2 and room.members.has(payload[0]):
-				send(peer, payload[0], [command, room.epoch, sender, payload[1]], 1 if command == "drag" else 0)
+				_tell(payload[0], [command, room.epoch, sender, payload[1]], 1 if command == "drag" else 0)
 
 
 func _voice(room: Dictionary, sender: int, voice: PackedByteArray, now: int) -> void:
@@ -186,7 +212,7 @@ func _voice(room: Dictionary, sender: int, voice: PackedByteArray, now: int) -> 
 			energy += absf(voice.decode_s16(offset))
 		if energy / (voice.size() / 8.0) >= 330.0:
 			room["noise_%d" % sender] = now + 400
-			send(peer, room.members[0], ["noise", room.epoch, sender, position])
+			_tell(room.members[0], ["noise", room.epoch, sender, position])
 	var call: Dictionary = room.calls.get(sender, {})
 	for recipient: int in room.members:
 		var listener: Vector3 = room.positions.get(recipient, Vector3.INF)
@@ -194,7 +220,7 @@ func _voice(room: Dictionary, sender: int, voice: PackedByteArray, now: int) -> 
 			continue
 		var on_the_line: bool = call.get("other", 0) == recipient and call["live"]
 		if on_the_line or position.distance_squared_to(listener) <= VOICE_RANGE * VOICE_RANGE:
-			send(peer, recipient, ["voice", room.epoch, sender, voice], 2)
+			_tell(recipient, ["voice", room.epoch, sender, voice], 2)
 
 
 ## Phone calls. A member is in `room.calls` from the first ring until either side hangs up.
@@ -206,22 +232,22 @@ func _call(room: Dictionary, sender: int, action: String, other: int) -> void:
 			if not position.is_finite() or other == sender or not room.members.has(other):
 				return
 			if calls.has(sender) or calls.has(other) or not room.positions.get(other, Vector3.INF).is_finite():
-				send(peer, sender, ["call", room.epoch, other, "busy"])
+				_tell(sender, ["call", room.epoch, other, "busy"])
 				return
 			calls[sender] = {"other": other, "live": false, "caller": true}
 			calls[other] = {"other": sender, "live": false, "caller": false}
-			send(peer, sender, ["call", room.epoch, other, "ringing"])
-			send(peer, other, ["call", room.epoch, sender, "ring"])
+			_tell(sender, ["call", room.epoch, other, "ringing"])
+			_tell(other, ["call", room.epoch, sender, "ring"])
 			# Whoever dials gives their exact place away, answered or not.
-			send(peer, room.members[0], ["alarm", room.epoch, sender, position])
+			_tell(room.members[0], ["alarm", room.epoch, sender, position])
 		"answer":
 			var call: Dictionary = calls.get(sender, {})
 			if call.is_empty() or call.other != other or call.caller or call.live:
 				return
 			call.live = true
 			calls[other].live = true
-			send(peer, sender, ["call", room.epoch, other, "answer"])
-			send(peer, other, ["call", room.epoch, sender, "answer"])
+			_tell(sender, ["call", room.epoch, other, "answer"])
+			_tell(other, ["call", room.epoch, sender, "answer"])
 		"end":
 			_end_call(room, sender)
 
@@ -233,9 +259,9 @@ func _end_call(room: Dictionary, member: int, tell_both := false) -> void:
 		return
 	room.calls.erase(member)
 	room.calls.erase(call.other)
-	send(peer, call.other, ["call", room.epoch, member, "end"])
+	_tell(call.other, ["call", room.epoch, member, "end"])
 	if tell_both:
-		send(peer, member, ["call", room.epoch, call.other, "end"])
+		_tell(member, ["call", room.epoch, call.other, "end"])
 
 
 func _load(room: Dictionary, chapter: int, shared: Dictionary = {}) -> void:
@@ -251,6 +277,11 @@ func _load(room: Dictionary, chapter: int, shared: Dictionary = {}) -> void:
 
 
 func _depart(sender: int) -> void:
+	carriers.erase(sender)
+	_leave_room(sender)
+
+
+func _leave_room(sender: int) -> void:
 	request_at.erase(sender)
 	idle_since.erase(sender)
 	var code: String = membership.get(sender, "")
@@ -268,7 +299,7 @@ func _depart(sender: int) -> void:
 		for recipient: int in room.members:
 			membership.erase(recipient)
 			idle_since[recipient] = Time.get_ticks_msec()
-			send(peer, recipient, ["closed", "The party leader left the game."])
+			_tell(recipient, ["closed", "The party leader left the game."])
 		rooms.erase(code)
 	else:
 		_broadcast(room, ["party", code, room.members])
@@ -277,17 +308,24 @@ func _depart(sender: int) -> void:
 func _broadcast(room: Dictionary, data: Array, exclude := 0, channel := 0) -> void:
 	for recipient: int in room.members:
 		if recipient != exclude:
-			send(peer, recipient, data, channel)
+			_tell(recipient, data, channel)
 
 
-static func send(target: ENetMultiplayerPeer, recipient: int, data: Array, channel := 0) -> void:
+func _tell(recipient: int, data: Array, channel := 0) -> void:
+	if carriers.has(recipient):
+		send(carriers[recipient], recipient, data, channel)
+
+
+static func send(target: MultiplayerPeer, recipient: int, data: Array, channel := 0) -> void:
 	var bytes := var_to_bytes(data)
 	var limit := MAX_START_PACKET if data[0] in ["start", "load"] else MAX_PACKET
 	if bytes.size() > limit:
 		return
 	target.set_target_peer(recipient)
 	target.transfer_channel = channel
-	target.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if channel == 0 else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
+	# Steam would send "unreliable ordered" as reliable, and voice and movement would pile up behind a lost packet.
+	var realtime := MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED if target is ENetMultiplayerPeer else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
+	target.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if channel == 0 else realtime
 	target.put_packet(bytes)
 
 

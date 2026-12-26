@@ -5,6 +5,7 @@ Up to four players join with a six-digit code.
 ## How it fits together
 - `Multiplayer/party.gd`: the lobby, and sending and receiving
 - `Multiplayer/party_relay.gd`: the room server that passes everything between players (UDP 24842)
+- `Multiplayer/steam_rooms.gd`: lists and finds rooms on Steam. The leader's own game runs the relay, and Steam carries the guests' packets to it
 - `Multiplayer/cloud_relay.gd`: the same server for a Linux machine
 - `Multiplayer/online_chapter.gd`: connects each level to the party
 - `Multiplayer/proximity_voice.gd`: voice, heard within 15 m
@@ -24,7 +25,17 @@ Up to four players join with a six-digit code.
 - The relay counts one press at an exit once: "advance" and "retry" name the chapter they leave. A relay from before 2026-12-23 and a newer game do not agree on this, so update both together.
 - The relay drops a connection that joins no room within 10 s, or that sends more than 5000 packets in a second.
 
+## Steam
+- It runs on app ID 480, Valve's public test game, until ours exists. The number is `APP_ID` in `steam_rooms.gd`.
+- A room is a public Steam lobby that holds the six-digit code. `GAME` in `steam_rooms.gd` separates our rooms from other developers' and from versions that cannot play together.
+- Steam starts at the first Create or Join, never in solo.
+- The leader plays through the local connection, so the relay serves two connections at once.
+- Voice and movement are sent as plain unreliable over Steam. Its add-on would turn "unreliable ordered" into reliable, and they would lag behind every lost packet.
+- When the leader quits, the session ends.
+- No invites through Steam yet, only the code.
+
 ## Playing with friends
+- Over Steam: `scripts/Package-SteamPlaytest.ps1` builds the ZIP
 - Over Tailscale or the same Wi-Fi: `scripts/Start-FriendsPlaytest.ps1`
 - On a cloud server: `scripts/Build-CloudRelay.ps1`, `Install-CloudRelay.sh`, then `Package-HostedPlaytest.ps1`
 

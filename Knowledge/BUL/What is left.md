@@ -13,7 +13,7 @@ As of 2026-12-23.
 - [ ] Confirm the defaults in [[Hiding]]: light inside a spot does not give you away, and big items do not work there.
 
 ## Before Steam
-- [ ] Replace the room server with Steam's own networking. The current server's certificate is not renewed by itself, and that stays so because Steam replaces it.
+- [ ] Replace the room server with Steam's own networking. It is built on the test app ID 480 but not yet tried between two PCs, see [[Co-op]]. Our own app ID is still to come. The current server's certificate is not renewed by itself, and that stays so because Steam replaces it.
 
 ## Never tested for real
 - [ ] A real microphone

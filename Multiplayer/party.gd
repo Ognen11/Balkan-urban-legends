@@ -5,9 +5,12 @@ signal message_changed(message: String)
 signal game_packet(command: String, sender: int, payload: Variant)
 
 const Relay := preload("res://Multiplayer/party_relay.gd")
+const SteamRooms := preload("res://Multiplayer/steam_rooms.gd")
 const LastLook := preload("res://Models/BabaRoga/last_look_cutscene.gd")
 const PHOTO_CHUNK := 1200
 const MAX_PHOTO_CHUNKS := 64
+## Finding a route to a friend over Steam takes longer than reaching a relay.
+const STEAM_WAIT := 20000
 
 var code := ""
 var members: Array = []
@@ -22,8 +25,11 @@ var endpoint := "127.0.0.1"
 var port := Relay.PORT
 var root_ca := ""
 var relay_only := false
-var _peer: ENetMultiplayerPeer
+var _peer: MultiplayerPeer
 var _local_relay: Node
+var _steam := SteamRooms.new()
+## Shown in the lobby, or instead of the usual message when the connection fails.
+var _notice := ""
 var _request: Array
 var _deadline := 0
 var _solo_checkpoint: Dictionary
@@ -60,6 +66,7 @@ func _ready() -> void:
 			private_key = argument.get_slice("=", 1)
 	if relay_only:
 		_run_relay.call_deferred(bind_address, certificate, private_key)
+	_steam.listing_failed.connect(_on_listing_failed)
 	get_tree().scene_changed.connect(_on_scene_changed)
 
 
@@ -107,9 +114,41 @@ func in_game() -> bool:
 
 
 func create_game() -> void:
+	if busy or not code.is_empty():
+		return
+	_notice = ""
 	if endpoint in ["127.0.0.1", "::1"] and root_ca.is_empty() and not _local_relay:
 		_listen(endpoint)
+	if _uses_steam():
+		var problem := _open_to_steam()
+		if not problem.is_empty():
+			_notice = problem + " Only this PC can join the room."
 	begin_request(["create"])
+
+
+## Rooms go over Steam unless a relay is set up. Tests run headless and stay off Steam.
+func _uses_steam() -> bool:
+	return endpoint in ["127.0.0.1", "::1"] and root_ca.is_empty() and DisplayServer.get_name() != "headless"
+
+
+## Lets friends reach the relay in this game over Steam. Returns what is wrong, or "".
+func _open_to_steam() -> String:
+	var problem := _steam.start()
+	if not problem.is_empty():
+		return problem
+	if not _local_relay:
+		return "Another copy of the game is hosting on this PC."
+	if not _local_relay.carries_steam():
+		var host := _steam.open_host()
+		if not host:
+			return "Steam could not open the room."
+		_local_relay.carry(host)
+	return ""
+
+
+func _on_listing_failed() -> void:
+	_notice = "Steam could not list the room. Only this PC can join it."
+	_report(_notice)
 
 
 func join_game(room_code: String) -> void:
@@ -121,7 +160,39 @@ func join_game(room_code: String) -> void:
 		if digit not in "0123456789":
 			_report("Use digits 0–9 for the room code.")
 			return
-	begin_request(["join", room_code])
+	if busy or not code.is_empty():
+		return
+	_notice = ""
+	var request := ["join", room_code]
+	if _uses_steam():
+		var problem := _steam.start()
+		if problem.is_empty():
+			_join_over_steam(request)
+			return
+		_notice = problem + " Start Steam and sign in to join a friend."
+	begin_request(request)
+
+
+func _join_over_steam(request: Array) -> void:
+	_request = request
+	_deadline = Time.get_ticks_msec() + STEAM_WAIT
+	busy = true
+	_report("Looking for the room on Steam…")
+	var host := await _steam.find_host(request[1])
+	if not busy or not is_same(_request, request):
+		return  # gave up waiting
+	if host == 0:
+		_return_to_menu("Room code not found.")
+	elif host == _steam.my_id():
+		busy = false
+		begin_request(request)  # the room is in another copy of the game on this PC
+	else:
+		_notice = "Could not reach the room over Steam. Try again."
+		_deadline = Time.get_ticks_msec() + STEAM_WAIT
+		_report("Connecting over Steam…")
+		_peer = _steam.connect_to(host)
+		if not _peer:
+			_return_to_menu(_notice)
 
 
 func begin_request(request: Array) -> void:
@@ -131,15 +202,16 @@ func begin_request(request: Array) -> void:
 	_deadline = Time.get_ticks_msec() + 5500
 	busy = true
 	_report("Connecting to party relay…")
-	_peer = ENetMultiplayerPeer.new()
-	var result := _peer.create_client(endpoint, port, 3)
+	var enet := ENetMultiplayerPeer.new()
+	_peer = enet
+	var result := enet.create_client(endpoint, port, 3)
 	if result == OK and (endpoint not in ["127.0.0.1", "::1"] or not root_ca.is_empty()):
 		var trust: X509Certificate
 		if not root_ca.is_empty():
 			trust = X509Certificate.new()
 			result = trust.load(root_ca)
 		if result == OK:
-			result = _peer.host.dtls_client_setup(endpoint, TLSOptions.client(trust))
+			result = enet.host.dtls_client_setup(endpoint, TLSOptions.client(trust))
 	if result != OK:
 		_return_to_menu("Could not connect to the party relay.")
 
@@ -147,7 +219,8 @@ func begin_request(request: Array) -> void:
 func leave_game() -> void:
 	if _peer and not code.is_empty():
 		_send(["leave"])
-		_peer.host.flush()
+		if _peer is ENetMultiplayerPeer:
+			(_peer as ENetMultiplayerPeer).host.flush()
 	_return_to_menu("")
 
 
@@ -229,12 +302,15 @@ func _send(data: Array, channel := 0) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not _peer:
+	var late := (busy or starting) and Time.get_ticks_msec() > _deadline
+	if not _peer and not late:
 		return
-	_peer.poll()
-	var status := _peer.get_connection_status()
-	if status == MultiplayerPeer.CONNECTION_DISCONNECTED or ((busy or starting) and Time.get_ticks_msec() > _deadline):
-		_return_to_menu("Party relay unavailable. Check the connection and try again.")
+	if _peer:
+		_peer.poll()
+	var status := _peer.get_connection_status() if _peer else MultiplayerPeer.CONNECTION_DISCONNECTED
+	if status == MultiplayerPeer.CONNECTION_DISCONNECTED or late:
+		var unavailable := "Party relay unavailable. Check the connection and try again."
+		_return_to_menu(unavailable if _notice.is_empty() or not busy else _notice)
 		return
 	if status != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -256,10 +332,13 @@ func _process(_delta: float) -> void:
 func _receive(data: Array) -> void:
 	match data[0]:
 		"party":
+			var just_opened := code.is_empty()
 			code = data[1]
 			members = data[2]
 			busy = false
-			_report("")
+			if just_opened and is_leader() and _uses_steam() and _notice.is_empty():
+				_steam.list_room(code)
+			_report(_notice if is_leader() else "")
 		"error", "closed":
 			_return_to_menu(data[1])
 		"load":
@@ -352,6 +431,7 @@ func _return_to_menu(message: String) -> void:
 	if _peer:
 		_peer.close()
 	_peer = null
+	_steam.unlist_room()
 	_request.clear()
 	busy = false
 	starting = false

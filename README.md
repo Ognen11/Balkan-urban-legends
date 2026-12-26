@@ -14,11 +14,25 @@ Hold **V** to talk. Voices fade with distance, and speaking can draw a nearby mo
 
 The campaign runs **Baba Roga → Drekavac → Karakundzula → Serbian Dancing Lady**. Entering the ritual hollow with every offering placed plays a short cutscene of Baba Roga at her pot, then opens Drekavac. In solo, **Enter** skips it. Its movement and cameras come from `tools/blender/last_look_cutscene.py`. The forest trail sign in Drekavac leads to Karakundzula. In its unfinished level, a temporary sign beside the creature leads on to the city.
 
+### Playing over Steam (test)
+
+Room codes work over Steam with no server of our own, using app ID 480, Valve's public test game. Steam must be running and signed in on every PC, each with its own account. While you play co-op, Steam shows you as playing Spacewar.
+
+Build the ZIP with the Godot editor closed, then send `build/steam-playtest/Steam-Playtest.zip` to your friends. Everyone needs the same build.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Package-SteamPlaytest.ps1
+```
+
+Extract the ZIP, start the game, and use **Create Game** and **Join Game** as usual. The leader's game runs the room, so the session ends when the leader quits. Solo play never starts Steam. If Steam is not running, the lobby says so and the room is only open to copies on the same PC. A `party_relay.cfg` beside the game switches Steam off and uses that relay instead.
+
+Before release, replace `APP_ID` in `Multiplayer/steam_rooms.gd` with our own. Raise the number in `GAME` there whenever two versions can no longer play together.
+
 ### Testing room codes
 
-With the default configuration, run two copies on the same PC. The first copy that chooses Create Game opens a loopback relay on UDP port 24842.
+Without Steam, run two copies on the same PC. The first copy that chooses Create Game opens a loopback relay on UDP port 24842.
 
-For friends on different networks, install Tailscale on each PC and share the host PC with your friends. Once they accept, run this from the project folder in PowerShell 7.
+For friends on different networks without Steam, install Tailscale on each PC and share the host PC with your friends. Once they accept, run this from the project folder in PowerShell 7.
 
 ```powershell
 pwsh -File .\scripts\Start-FriendsPlaytest.ps1

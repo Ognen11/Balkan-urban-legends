@@ -41,6 +41,10 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) | CC0 | `Models/BabaRoga/Props` |
 | [Wool Boucle](https://polyhaven.com/a/wool_boucle) | CC0 | `Models/BabaRoga/Props` |
 
+## Steam networking
+
+[GodotSteam GDExtension 4.24](https://codeberg.org/godotsteam/godotsteam/releases/tag/v4.24-gde) by GP Garcia, Chris Ridenour and contributors, under the [MIT License](addons/godotsteam/license.md) (checked 2026-12-25). Only its 64-bit Windows files are in `addons/godotsteam/`. `steam_api64.dll` beside them is Valve's Steamworks SDK 1.65 library, which may be shipped with a game under the [Steamworks SDK Access Agreement](https://partner.steamgames.com/documentation/sdk_access_agreement).
+
 ## Drekavac's metal cross
 
 The [Cross from the collection of patriotic jewelry](https://sketchfab.com/3d-models/none-a23d4bc9cf254d8e9a0388ccdac10edd) was scanned by [Virtual Museums of Małopolska](https://sketchfab.com/WirtualneMuzeaMalopolski) and is [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (checked 2026-12-23). The files are in `Models/DrekavacCamp/`.
