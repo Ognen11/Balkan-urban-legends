@@ -76,6 +76,7 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 All in `Models/SerbianDancingLady/`:
 - Goals and gramophones: `city_level.gd`
 - Safe places: `town_refuges.gd`
+- Gramophone and sledgehammer: `CityAssets/Props/gramophone_table.tscn` and `sledgehammer.tscn`, built by `CityAssets/Props/BlenderSource/build_lady_props.py`. The gramophone's horn faces +Z, so the back of the table goes to the wall. `gramophone.gd` says where each broken piece lands
 - Opening: `chapter_opening.gd`
 - Performance: `city_optimizer.gd` runs on load, so props added in the editor are covered too. `wall_occluder.gd` stops the game drawing what is behind a building
 
