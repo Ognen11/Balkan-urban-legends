@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://CityAssets/Textures/modular_factory_facade_doors_metal-modular_factory_facade_doors_rough.png" id="5_23wsn"]
 [ext_resource type="Texture2D" path="res://CityAssets/Textures/modular_factory_facade_doors_nor_gl_2k.png" id="6_nvncw"]
 
-[ext_resource type="PackedScene" path="res://CityAssets/Buildings/Components/DancingLadyCarving.tscn" id="DancingLadyCarving"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j16xp"]
 resource_name = "modular_factory_facade_brick_doors"
@@ -62,5 +61,3 @@ mesh = SubResource("ArrayMesh_8a1cu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.1, -0.03)
 shape = SubResource("BoxShape3D_xt7dt")
 
-[node name="DancingLadyCarving" parent="." instance=ExtResource("DancingLadyCarving")]
-position = Vector3(0.8, 2.47, 0)

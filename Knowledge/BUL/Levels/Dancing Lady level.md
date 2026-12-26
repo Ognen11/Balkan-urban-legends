@@ -63,6 +63,15 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 - The doors keep their old collision and hinges, only the leaf is swapped. Nothing added is solid, and the hall lamps are dead, so the flashlight is still the only light.
 - The hospital gets the paint, floors and stairs, but keeps its own doors and has no mailboxes.
 
+## How players find the gramophones
+`gramophone_clues.gd` marks every flat that still has one, in co-op too. There are no signs over the doors any more.
+- **From the street:** its windows glow orange, with the Lady's shadow dancing on the widest one. Nobody is there when you go in.
+- **In the entrance hall:** its mailbox has the name scratched out and a red ribbon.
+- **On the landing:** light leaks out under the door, and feet cross it. It stops once the door is open.
+- **Inside:** a candle burns next to the gramophone.
+- Breaking the gramophone puts out the candle, the windows and the door light. The ribbon stays.
+- It runs after `building_interiors.gd`, which gives those flats their doors and mailboxes. The pictures come from `CityAssets/Interiors/BlenderSource/bake_gramophone_clues.gd`.
+
 ## Where it lives
 All in `Models/SerbianDancingLady/`:
 - Goals and gramophones: `city_level.gd`

@@ -44,6 +44,8 @@ var _rng := RandomNumberGenerator.new()
 var _home: Transform3D
 var _building: Node3D
 var _material: ShaderMaterial
+## Numbers of the flats whose doors open, which may hold a gramophone.
+var _ways_in: Array[int] = []
 
 
 func build(city: Node3D) -> void:
@@ -224,6 +226,7 @@ func _doors(narrow: bool, numbered: bool) -> Array[int]:
 		var q := spots[b].position
 		return p.y < q.y - 1.0 or absf(p.y - q.y) < 1.0 and p.x < q.x)
 	var numbers: Array[int] = []
+	_ways_in.clear()
 	for index in leaves.size():
 		var leaf := leaves[index]
 		var padded := numbered and _rng.randf() < 0.5
@@ -233,6 +236,7 @@ func _doors(narrow: bool, numbered: bool) -> Array[int]:
 		holder.name = "FlatDoor%02d" % number
 		var door := leaf.get_parent().get_parent()
 		if leaf.get_parent().name == &"Pivot":
+			_ways_in.append(number)
 			leaf.get_parent().add_child(holder)
 			holder.position.z = 0.016 if narrow else LEAF_BACK
 			door.handle_position = Vector3(WING - 0.045, 1.01, -0.05)
@@ -259,6 +263,15 @@ func _digits(holder: Node3D, at: Vector3, text: String, size: float) -> void:
 	for index in text.length():
 		var x := (index - (text.length() - 1) / 2.0) * 0.050 * size
 		_put(holder, "Digit" + text[index], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), at + Vector3(x, 0, 0)), FITTING_RANGE)
+
+
+## The number on a flat's door or mailbox.
+static func number_on(holder: Node) -> String:
+	var number := ""
+	for digit in holder.get_children():
+		if digit.name.begins_with("Digit"):
+			number += digit.name.substr(5, 1)
+	return number
 
 
 func _hallway(numbers: Array[int], narrow: bool) -> void:
@@ -314,6 +327,8 @@ func _mailboxes(corner: Transform3D, numbers: Array[int]) -> void:
 		var at := Vector3((index % columns - (columns - 1) / 2.0) * MAILBOX.x, (rows - 1 - index / columns) * MAILBOX.y, 0)
 		var roll := _rng.randf()
 		var kind := "MailClosed" if roll < 0.62 else ("MailStuffed" if roll < 0.86 else "MailOpen")
+		if kind == "MailOpen" and numbers[index] in _ways_in:
+			kind = "MailClosed"  # An open one has no name or number for gramophone_clues.gd to mark.
 		_put(holder, kind, Transform3D(Basis.IDENTITY, at), FITTING_RANGE)
 		if kind != "MailOpen":
 			# A bent door hangs nine degrees open, and its card and number with it.
