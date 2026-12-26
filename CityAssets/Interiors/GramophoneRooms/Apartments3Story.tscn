@@ -1,0 +1,254 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/walls/white_rough_plaster_diff_1k.jpg" id="1_fwdym"]
+[ext_resource type="Texture2D" path="res://Textures/walls/white_rough_plaster_nor_gl_1k.jpg" id="2_wyti7"]
+[ext_resource type="Texture2D" path="res://Textures/wood/raw_wooden_floor_01_diff_1k.jpg" id="3_schg1"]
+[ext_resource type="Texture2D" path="res://Textures/wood/raw_wooden_floor_01_nor_gl_1k.jpg" id="4_4g00h"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/WoodenTable_01/WoodenTable_01_1k.gltf" id="5_soq0n"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/PlaceSetting.glb" id="6_f3m2w"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/painted_wooden_chair_02/painted_wooden_chair_02_1k.gltf" id="7_oufbw"]
+[ext_resource type="PackedScene" path="res://Models/QuestItems/RakijaBottle.glb" id="8_hkfjw"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/brass_candleholders_1k.glb" id="9_qf1sy"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_pot/ceramic_pot_1k.gltf" id="10_p2mpq"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_bowl_02/wooden_bowl_02_1k.gltf" id="11_u4sm4"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/painted_wooden_cabinet_1k.glb" id="12_dvo11"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_vase_01/ceramic_vase_01_1k.gltf" id="13_dex18"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/painted_wooden_sofa_1k.glb" id="14_8m6v4"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/metal_jug/metal_jug_1k.gltf" id="15_ag42j"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i5cqv"]
+size = Vector3(0.92008007, 0.76831996, 2.51944)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4mh0o"]
+size = Vector3(0.60200584, 1.036316, 0.5662116)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ip8k5"]
+size = Vector3(0.5664848, 1.036316, 0.5251694)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ppoc2"]
+size = Vector3(0.5735222, 1.036316, 0.5332032)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dwnth"]
+size = Vector3(0.62567484, 1.036316, 0.59446365)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_asxua"]
+size = Vector3(0.6437773, 1.036316, 0.61507267)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s7r7s"]
+size = Vector3(0.61286646, 1.036316, 0.57905793)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3ykqs"]
+size = Vector3(1.1406271, 0.542922, 0.8132181)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qxvc8"]
+size = Vector3(0.8132951, 0.542922, 1.1405991)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tiyue"]
+size = Vector3(0.29176, 0.66824, 0.8423201)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jcdif"]
+size = Vector3(0.6165936, 1.1818999, 1.1947)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lff7a"]
+size = Vector3(0.7873001, 1.281, 2.4517999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_72fbb"]
+size = Vector3(0.5503156, 1.0110401, 0.58554614)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oqj3v"]
+size = Vector3(0.52888, 1.0110401, 0.56709564)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h3kx5"]
+size = Vector3(0.51078844, 1.0110401, 0.54963523)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s30j7"]
+size = Vector3(0.51147336, 1.0110401, 0.5347574)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b0i73"]
+size = Vector3(0.6165936, 1.1818999, 1.1947)
+
+[node name="Apartments3Story" type="Node3D" unique_id=1730945607]
+metadata/room = AABB(-11.3, 2.9, -6, 4.9500003, 3.1999998, 6.1)
+metadata/gramophone = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.3, 3, -0.7)
+metadata/surface = {
+"hall_scan": ExtResource("1_fwdym"),
+"hall_scan_amount": 1.0,
+"hall_scan_from": 1.42,
+"hall_scan_normal": ExtResource("2_wyti7"),
+"hall_scan_size": 2.4,
+"hall_scan_tint": Color(0.66, 0.58, 0.44, 1),
+"own_floor": ExtResource("3_schg1"),
+"own_floor_normal": ExtResource("4_4g00h"),
+"own_floor_size": 2.0,
+"own_floor_tint": Color(0.72, 0.62, 0.52, 1),
+"own_high": Vector3(-6.35, 6.1, 0.1),
+"own_low": Vector3(-11.3, 2.9, -6),
+"own_wall": ExtResource("1_fwdym"),
+"own_wall_amount": 1.0,
+"own_wall_normal": ExtResource("2_wyti7"),
+"own_wall_size": 2.3,
+"own_wall_tint": Color(0.5, 0.25, 0.2, 1)
+}
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=1321237621]
+
+[node name="WoodenTable01" type="CollisionShape3D" parent="Solid" unique_id=1079175582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 3.38416, -2.9)
+shape = SubResource("BoxShape3D_i5cqv")
+
+[node name="PaintedWoodenChair02" type="CollisionShape3D" parent="Solid" unique_id=1245808323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.014001, 3.5191581, -3.85)
+shape = SubResource("BoxShape3D_4mh0o")
+
+[node name="PaintedWoodenChair03" type="CollisionShape3D" parent="Solid" unique_id=2018485747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5608983, 3.5191581, -3.85)
+shape = SubResource("BoxShape3D_ip8k5")
+
+[node name="PaintedWoodenChair04" type="CollisionShape3D" parent="Solid" unique_id=2076755869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.034777, 3.5191581, -3.21)
+shape = SubResource("BoxShape3D_ppoc2")
+
+[node name="PaintedWoodenChair05" type="CollisionShape3D" parent="Solid" unique_id=1159851996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6075635, 3.5191581, -2.57)
+shape = SubResource("BoxShape3D_dwnth")
+
+[node name="PaintedWoodenChair06" type="CollisionShape3D" parent="Solid" unique_id=923506133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.084422, 3.5191581, -1.93)
+shape = SubResource("BoxShape3D_asxua")
+
+[node name="PaintedWoodenChair07" type="CollisionShape3D" parent="Solid" unique_id=1750542630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.568611, 3.5191581, -1.93)
+shape = SubResource("BoxShape3D_s7r7s")
+
+[node name="PaintedWoodenChair08" type="CollisionShape3D" parent="Solid" unique_id=174897329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.75, 3.272461, -5.4)
+shape = SubResource("BoxShape3D_3ykqs")
+
+[node name="PaintedWoodenChair09" type="CollisionShape3D" parent="Solid" unique_id=1162677920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 3.272461, -0.7)
+shape = SubResource("BoxShape3D_qxvc8")
+
+[node name="BrassCandleholders" type="CollisionShape3D" parent="Solid" unique_id=2088131218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 4.10344, -2.8)
+shape = SubResource("BoxShape3D_tiyue")
+
+[node name="PaintedWoodenCabinet" type="CollisionShape3D" parent="Solid" unique_id=1323043122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.85, 3.59095, -0.8)
+shape = SubResource("BoxShape3D_jcdif")
+
+[node name="PaintedWoodenSofa" type="CollisionShape3D" parent="Solid" unique_id=1926335417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 3.6405, -3.4)
+shape = SubResource("BoxShape3D_lff7a")
+
+[node name="PaintedWoodenChair10" type="CollisionShape3D" parent="Solid" unique_id=1140813009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 3.50552, -7.65)
+shape = SubResource("BoxShape3D_72fbb")
+
+[node name="PaintedWoodenChair11" type="CollisionShape3D" parent="Solid" unique_id=2093996704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.50552, -7.65)
+shape = SubResource("BoxShape3D_oqj3v")
+
+[node name="PaintedWoodenChair12" type="CollisionShape3D" parent="Solid" unique_id=1106758311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 3.50552, -7.65)
+shape = SubResource("BoxShape3D_h3kx5")
+
+[node name="PaintedWoodenChair13" type="CollisionShape3D" parent="Solid" unique_id=1469263681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3.50552, -7.65)
+shape = SubResource("BoxShape3D_s30j7")
+
+[node name="PaintedWoodenCabinet2" type="CollisionShape3D" parent="Solid" unique_id=2047119620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.65694994, -5.3)
+shape = SubResource("BoxShape3D_b0i73")
+
+[node name="WoodenTable01" type="Node3D" parent="." unique_id=346938452 instance=ExtResource("5_soq0n")]
+transform = Transform3D(-6.119594e-08, 0, 1.4, 0, 1.4, 0, -1.4, 0, -6.119594e-08, -8.3, 3, -2.9)
+
+[node name="PlaceSetting" type="Node3D" parent="." unique_id=1252687815 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(0.16684183, 0, -0.98598367, 0, 1, 0, 0.98598367, 0, 0.16684183, -8.557923, 3.78032, -3.8619852)
+
+[node name="PaintedWoodenChair02" type="Node3D" parent="." unique_id=664784679 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.13171972, 0, 0.8093515, 0, 0.82, 0, -0.8093515, 0, -0.13171972, -8.983716, 3.001, -3.882665)
+
+[node name="PlaceSetting2" type="Node3D" parent="." unique_id=246425180 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(0.10807803, 0, 0.9941424, 0, 1, 0, -0.9941424, 0, 0.10807803, -8.05, 3.78032, -3.8182142)
+
+[node name="PaintedWoodenChair03" type="Node3D" parent="." unique_id=1805279530 instance=ExtResource("7_oufbw")]
+transform = Transform3D(0.050500978, 0, -0.8184434, 0, 0.82, 0, 0.8184434, 0, 0.050500978, -7.5892777, 3.001, -3.821343)
+
+[node name="PlaceSetting3" type="Node3D" parent="." unique_id=16945056 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(-0.10191707, 0, -0.9947929, 0, 1, 0, 0.9947929, 0, -0.10191707, -8.55, 3.78032, -3.2417507)
+
+[node name="PaintedWoodenChair04" type="Node3D" parent="." unique_id=1540806403 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.065654844, 0, 0.8173674, 0, 0.82, 0, -0.8173674, 0, -0.065654844, -9.006021, 3.001, -3.2394245)
+
+[node name="PlaceSetting4" type="Node3D" parent="." unique_id=360502868 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(-0.13294457, 0, 0.9911235, 0, 1, 0, -0.9911235, 0, -0.13294457, -8.0455065, 3.78032, -3.1946146)
+
+[node name="PlaceSetting5" type="Node3D" parent="." unique_id=1613708434 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(0.09415946, 0, -0.9955571, 0, 1, 0, 0.9955571, 0, 0.09415946, -8.55068, 3.78032, -2.5892346)
+
+[node name="PlaceSetting6" type="Node3D" parent="." unique_id=1070588625 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(-0.19465478, 0, 0.9808718, 0, 1, 0, -0.9808718, 0, -0.19465478, -8.039366, 3.78032, -2.56083)
+
+[node name="PaintedWoodenChair05" type="Node3D" parent="." unique_id=1362903073 instance=ExtResource("7_oufbw")]
+transform = Transform3D(0.19360764, 0, -0.7968162, 0, 0.82, 0, 0.7968162, 0, 0.19360764, -7.638962, 3.001, -2.5346484)
+
+[node name="PlaceSetting7" type="Node3D" parent="." unique_id=742444269 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(0.17546067, 0, -0.98448646, 0, 1, 0, 0.98448646, 0, 0.17546067, -8.558763, 3.78032, -1.9411151)
+
+[node name="PaintedWoodenChair06" type="Node3D" parent="." unique_id=202968168 instance=ExtResource("7_oufbw")]
+transform = Transform3D(0.24316047, 0, 0.7831175, 0, 0.82, 0, -0.7831175, 0, 0.24316047, -9.045526, 3.001, -1.9159015)
+
+[node name="PlaceSetting8" type="Node3D" parent="." unique_id=1090880868 instance=ExtResource("6_f3m2w")]
+transform = Transform3D(0.13676307, 0, 0.9906038, 0, 1, 0, -0.9906038, 0, 0.13676307, -8.05, 3.78032, -1.8980672)
+
+[node name="PaintedWoodenChair07" type="Node3D" parent="." unique_id=52568565 instance=ExtResource("7_oufbw")]
+transform = Transform3D(0.15941693, 0, -0.80435455, 0, 0.82, 0, 0.80435455, 0, 0.15941693, -7.599483, 3.001, -1.8960286)
+
+[node name="PaintedWoodenChair08" type="Node3D" parent="." unique_id=1621782398 instance=ExtResource("7_oufbw")]
+transform = Transform3D(0.2804565, -0.7705479, -3.368172e-08, 0, -3.584334e-08, 0.82, -0.7705479, -0.2804565, -1.2259145e-08, -10.252802, 3.298906, -5.2176204)
+
+[node name="PaintedWoodenChair09" type="Node3D" parent="." unique_id=436748068 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.7705479, 0.2804565, 1.2259145e-08, 0, -3.584334e-08, 0.82, 0.2804565, 0.7705479, 3.368172e-08, -7.0557656, 3.298906, -1.1886867)
+
+[node name="RakijaBottle" type="Node3D" parent="." unique_id=2098067721 instance=ExtResource("8_hkfjw")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -8.279975, 3.76932, -3.5002875)
+
+[node name="RakijaBottle2" type="Node3D" parent="." unique_id=730051846 instance=ExtResource("8_hkfjw")]
+transform = Transform3D(-0.1736482, 0.9848077, -4.304731e-08, 0, -4.371139e-08, -1, -0.9848077, -0.1736482, 7.590404e-09, -8.295596, 3.83302, -2.3300655)
+
+[node name="BrassCandleholders" type="Node3D" parent="." unique_id=627480025 instance=ExtResource("9_qf1sy")]
+transform = Transform3D(-3.4969112e-08, 0, 0.8, 0, 0.8, 0, -0.8, 0, -3.4969112e-08, -8.30004, 3.76972, -2.7378001)
+
+[node name="CeramicPot" type="Node3D" parent="." unique_id=755279876 instance=ExtResource("10_p2mpq")]
+transform = Transform3D(0.5638156, 0, 0.20521209, 0, 0.6, 0, -0.20521209, 0, 0.5638156, -8.300072, 3.76986, -3.7001972)
+
+[node name="WoodenBowl02" type="Node3D" parent="." unique_id=521644530 instance=ExtResource("11_u4sm4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25045, 3.7692199, -2.00025)
+
+[node name="PaintedWoodenCabinet" type="Node3D" parent="." unique_id=1705831932 instance=ExtResource("12_dvo11")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.875896, 3.0004, -0.79735)
+
+[node name="CeramicVase01" type="Node3D" parent="." unique_id=2041906298 instance=ExtResource("13_dex18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.85, 4.1816998, -1)
+
+[node name="PaintedWoodenSofa" type="Node3D" parent="." unique_id=2081446092 instance=ExtResource("14_8m6v4")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82145, 3, -3.4)
+
+[node name="PaintedWoodenChair10" type="Node3D" parent="." unique_id=370147956 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.7903116, 0, -0.12412728, 0, 0.8, 0, 0.12412728, 0, -0.7903116, -10.831658, 3, -7.6794505)
+
+[node name="PaintedWoodenChair11" type="Node3D" parent="." unique_id=961327057 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.79590803, 0, -0.08081122, 0, 0.8, 0, 0.08081122, 0, -0.79590803, -10.229545, 3, -7.678459)
+
+[node name="PaintedWoodenChair12" type="Node3D" parent="." unique_id=1182988667 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.7988559, 0, 0.042769942, 0, 0.8, 0, -0.042769942, 0, -0.7988559, -9.597622, 3, -7.678798)
+
+[node name="PaintedWoodenChair13" type="Node3D" parent="." unique_id=1837461273 instance=ExtResource("7_oufbw")]
+transform = Transform3D(-0.79992706, 0, 0.010802253, 0, 0.8, 0, -0.010802253, 0, -0.79992706, -9.0084915, 3, -7.676617)
+
+[node name="PaintedWoodenCabinet2" type="Node3D" parent="." unique_id=1197108926 instance=ExtResource("12_dvo11")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.1758968, 0.0664, -5.30265)
+
+[node name="MetalJug" type="Node3D" parent="." unique_id=1891567453 instance=ExtResource("15_ag42j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1496, 1.249, -5.4)

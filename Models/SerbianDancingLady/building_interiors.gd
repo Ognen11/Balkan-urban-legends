@@ -39,6 +39,9 @@ const STYLES := {
 }
 const SURFACES := ["MI_InteriorWall", "MI_InteriorFloor", "MI_InteriorRoof", "Interior lime plaster", "Hall and stair concrete"]
 
+## The material on the walls, floors and ceilings of each building.
+var paint: Dictionary[StringName, ShaderMaterial] = {}
+
 var _parts: Dictionary[String, Mesh] = {}
 var _rng := RandomNumberGenerator.new()
 var _home: Transform3D
@@ -72,6 +75,7 @@ func _dress(style: Array) -> void:
 	var flats := _building.has_node(^"Hallway/Switchback_01") and _building.name != &"Hospital"
 	var narrow := _building.has_node(^"EnterableApartment")
 	_material = _surface(style, flats, narrow)
+	paint[_building.name] = _material
 	for section: NodePath in [^"Exterior", ^"EmptyInterior", ^"EnterableApartment", ^"Hallway"]:
 		if _building.has_node(section):
 			_paint(_building.get_node(section))

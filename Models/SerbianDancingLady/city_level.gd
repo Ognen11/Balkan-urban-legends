@@ -12,6 +12,7 @@ const TownNotes = preload("res://Models/SerbianDancingLady/town_notes.gd")
 const HerSong = preload("res://Models/SerbianDancingLady/her_song.gd")
 const BuildingFronts = preload("res://Models/SerbianDancingLady/building_fronts.gd")
 const BuildingInteriors = preload("res://Models/SerbianDancingLady/building_interiors.gd")
+const GramophoneRooms = preload("res://Models/SerbianDancingLady/gramophone_rooms.gd")
 const GramophoneClues = preload("res://Models/SerbianDancingLady/gramophone_clues.gd")
 const TownSidewalks = preload("res://Models/SerbianDancingLady/town_sidewalks.gd")
 const PlotGround = preload("res://Models/SerbianDancingLady/plot_ground.gd")
@@ -265,10 +266,14 @@ func _ready() -> void:
 	clips.name = "PhoneClips"
 	add_child(clips)
 	clips.setup(self, _player, _checkpoint)
+	var rooms := GramophoneRooms.new()
+	rooms.clear(self)
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
 	# After the optimizer, which needs the walls' own materials.
 	BuildingFronts.new().build(self)
-	BuildingInteriors.new().build(self)
+	var interiors := BuildingInteriors.new()
+	interiors.build(self)
+	rooms.build(self, interiors.paint)
 	var clues := GramophoneClues.new()
 	clues.name = "GramophoneClues"
 	add_child(clues)

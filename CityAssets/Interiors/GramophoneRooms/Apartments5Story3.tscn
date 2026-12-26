@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/walls/damaged_plaster_diff_2k.jpg" id="1_tdk7m"]
+[ext_resource type="Texture2D" path="res://Textures/walls/damaged_plaster_nor_gl_2k.jpg" id="2_5kuqr"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_diff_1k.jpg" id="3_7hcju"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_nor_gl_1k.jpg" id="4_irs6q"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/PotionShelf.glb" id="5_0n7fx"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/WoodenTable_03/WoodenTable_03_1k.gltf" id="6_7hmnu"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_pot/ceramic_pot_1k.gltf" id="7_pyo7r"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/SaltJar.glb" id="8_lasc7"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_bowl_02/wooden_bowl_02_1k.gltf" id="9_sa72j"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wicker_basket_02/wicker_basket_02_1k.gltf" id="10_lq6f2"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/DriedHerbs.glb" id="11_66xgv"]
+[ext_resource type="PackedScene" path="res://Models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf" id="12_qhtm5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fvfh4"]
+size = Vector3(0.51190007, 1.9537, 1.5737998)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2alye"]
+size = Vector3(0.57532275, 0.8301, 1.3268)
+
+[node name="Apartments5Story3" type="Node3D" unique_id=674186884]
+metadata/room = AABB(-7.3, 2.9, -6, 5.75, 3.1999998, 6.1)
+metadata/gramophone = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, -4.4, 3, -2.6)
+metadata/surface = {
+"hall_scan": ExtResource("1_tdk7m"),
+"hall_scan_amount": 1.0,
+"hall_scan_from": 1.42,
+"hall_scan_normal": ExtResource("2_5kuqr"),
+"hall_scan_size": 2.4,
+"hall_scan_tint": Color(0.62, 0.64, 0.48, 1),
+"own_floor": ExtResource("3_7hcju"),
+"own_floor_normal": ExtResource("4_irs6q"),
+"own_floor_size": 2.2,
+"own_floor_tint": Color(0.85, 0.75, 0.62, 1),
+"own_high": Vector3(-1.55, 6.1, 0.1),
+"own_low": Vector3(-7.3, 2.9, -6),
+"own_wall": ExtResource("1_tdk7m"),
+"own_wall_amount": 1.0,
+"own_wall_normal": ExtResource("2_5kuqr"),
+"own_wall_size": 2.4,
+"own_wall_tint": Color(0.66, 0.67, 0.54, 1),
+"ring": Vector3(-4.4, -2.6, 1.15),
+"ring_color": Vector3(0.62, 0.61, 0.58)
+}
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=1834660395]
+
+[node name="PotionShelf" type="CollisionShape3D" parent="Solid" unique_id=1920314385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 3.97685, -2)
+shape = SubResource("BoxShape3D_fvfh4")
+
+[node name="WoodenTable03" type="CollisionShape3D" parent="Solid" unique_id=818707040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.41505, -2.4)
+shape = SubResource("BoxShape3D_2alye")
+
+[node name="PotionShelf" type="Node3D" parent="." unique_id=968286324 instance=ExtResource("5_0n7fx")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.89015, 3.0037, -1.9991)
+
+[node name="WoodenTable03" type="Node3D" parent="." unique_id=336925855 instance=ExtResource("6_7hmnu")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.9932387, 3, -2.4047)
+
+[node name="CeramicPot" type="Node3D" parent="." unique_id=755279876 instance=ExtResource("7_pyo7r")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -2, 3.83173, -2.700245)
+
+[node name="SaltJar" type="Node3D" parent="." unique_id=653133254 instance=ExtResource("8_lasc7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.99735, 3.8311, -2.09925)
+
+[node name="WoodenBowl02" type="Node3D" parent="." unique_id=521644530 instance=ExtResource("9_sa72j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.90045, 3.831, -1.90025)
+
+[node name="WickerBasket02" type="Node3D" parent="." unique_id=2111988998 instance=ExtResource("10_lq6f2")]
+transform = Transform3D(1.0724622, 0, 0.8999026, 0, 1.4, 0, -0.8999026, 0, 1.0724622, -6.7611356, 3.00042, -3.9220285)
+
+[node name="WickerBasket03" type="Node3D" parent="." unique_id=1638166116 instance=ExtResource("10_lq6f2")]
+transform = Transform3D(-0.20837784, 0, 1.1817694, 0, 1.2, 0, -1.1817694, 0, -0.20837784, -6.56573, 3.00036, -4.5205526)
+
+[node name="DriedHerbs" type="Node3D" parent="." unique_id=1202251066 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -5.9, 5.61365, -4.273075)
+
+[node name="DriedHerbs2" type="Node3D" parent="." unique_id=1387504045 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -5.6, 5.61474, -0.52487)
+
+[node name="DriedHerbs3" type="Node3D" parent="." unique_id=71568892 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.4854021, 0, 0.20875967, 0, 1.5, 0, -0.20875967, 0, 1.4854021, -4.899165, 5.61365, -3.7614708)
+
+[node name="DriedHerbs4" type="Node3D" parent="." unique_id=1084804068 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.3965896, 0, 0.09765906, 0, 1.4, 0, -0.09765906, 0, 1.3965896, -4.6996093, 5.61474, -0.5141887)
+
+[node name="DriedHerbs5" type="Node3D" parent="." unique_id=2060366118 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.4418925, 0, 0.41345602, 0, 1.5, 0, -0.41345602, 0, 1.4418925, -3.898474, 5.61365, -4.2669253)
+
+[node name="DriedHerbs6" type="Node3D" parent="." unique_id=1094050468 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.3863753, 0, 0.19484234, 0, 1.4, 0, -0.19484234, 0, 1.3863753, -3.7992206, 5.61474, -0.5140393)
+
+[node name="DriedHerbs7" type="Node3D" parent="." unique_id=929896628 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.3703182, 0, 0.610105, 0, 1.5, 0, -0.610105, 0, 1.3703182, -2.8982782, 5.61365, -3.7770588)
+
+[node name="DriedHerbs8" type="Node3D" parent="." unique_id=806464282 instance=ExtResource("11_66xgv")]
+transform = Transform3D(1.3694067, 0, 0.29107636, 0, 1.4, 0, -0.29107636, 0, 1.3694067, -2.8988357, 5.61474, -0.51494616)
+
+[node name="SaltJar2" type="Node3D" parent="." unique_id=1793857473 instance=ExtResource("8_lasc7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2826192, 3, -1.4514803)
+
+[node name="SaltJar3" type="Node3D" parent="." unique_id=1859196131 instance=ExtResource("8_lasc7")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -5.5431466, 3, -1.4838912)
+
+[node name="SaltJar4" type="Node3D" parent="." unique_id=2107756014 instance=ExtResource("8_lasc7")]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -5.5142007, 3, -3.7466557)
+
+[node name="SaltJar5" type="Node3D" parent="." unique_id=1544411338 instance=ExtResource("8_lasc7")]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -3.2509558, 3, -3.7206986)
+
+[node name="DriedHerbs9" type="Node3D" parent="." unique_id=51681848 instance=ExtResource("11_66xgv")]
+transform = Transform3D(-6.119594e-08, 0, 1.4, 0, 1.4, 0, -1.4, 0, -6.119594e-08, -6.57487, 5.64474, -7)
+
+[node name="DriedHerbs10" type="Node3D" parent="." unique_id=1883844722 instance=ExtResource("11_66xgv")]
+transform = Transform3D(-6.119594e-08, 0, 1.4, 0, 1.4, 0, -1.4, 0, -6.119594e-08, -5.47487, 5.64474, -7)
+
+[node name="DriedHerbs11" type="Node3D" parent="." unique_id=1274370956 instance=ExtResource("11_66xgv")]
+transform = Transform3D(-6.119594e-08, 0, 1.4, 0, 1.4, 0, -1.4, 0, -6.119594e-08, -4.37487, 5.64474, -7)
+
+[node name="DriedHerbs12" type="Node3D" parent="." unique_id=813684779 instance=ExtResource("11_66xgv")]
+transform = Transform3D(-6.119594e-08, 0, 1.4, 0, 1.4, 0, -1.4, 0, -6.119594e-08, -3.27487, 5.64474, -7)
+
+[node name="DriedHerbs13" type="Node3D" parent="." unique_id=812071624 instance=ExtResource("11_66xgv")]
+transform = Transform3D(-6.119594e-08, 0, 1.4, 0, 1.4, 0, -1.4, 0, -6.119594e-08, -2.17487, 5.64474, -7)
+
+[node name="SaltJar6" type="Node3D" parent="." unique_id=888929386 instance=ExtResource("8_lasc7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.39735, 3, -6.19925)
+
+[node name="SaltJar7" type="Node3D" parent="." unique_id=1230543693 instance=ExtResource("8_lasc7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.39735, 3, -6.19925)
+
+[node name="WoodenBucket01" type="Node3D" parent="." unique_id=1288404654 instance=ExtResource("12_qhtm5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.20095, 0.0659, -5.401121)
+
+[node name="WickerBasket04" type="Node3D" parent="." unique_id=963004051 instance=ExtResource("10_lq6f2")]
+transform = Transform3D(1.409539, 0, 0.5130302, 0, 1.5, 0, -0.5130302, 0, 1.409539, 1.1058306, 0.06645, -4.545345)
+
+[node name="WickerBasket05" type="Node3D" parent="." unique_id=834907996 instance=ExtResource("10_lq6f2")]
+transform = Transform3D(0.22574268, 0, 1.28025, 0, 1.3, 0, -1.28025, 0, 0.22574268, 1.2032807, 0.06639, -3.9194026)

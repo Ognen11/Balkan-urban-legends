@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_diff_1k.jpg" id="1_esxrg"]
+[ext_resource type="Texture2D" path="res://Textures/walls/coral_fort_wall_02_nor_gl_1k.jpg" id="2_f8a4u"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_diff_1k.jpg" id="3_pajfb"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_nor_gl_1k.jpg" id="4_72ic2"]
+[ext_resource type="PackedScene" path="res://Models/polyhaven/wine_barrel_01/wine_barrel_01_1k.gltf" id="5_y1scm"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/WoodenTable_03/WoodenTable_03_1k.gltf" id="6_w4ksu"]
+[ext_resource type="PackedScene" path="res://Models/QuestItems/RakijaBottle.glb" id="7_6ehdr"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_pot/ceramic_pot_1k.gltf" id="8_sm3wb"]
+[ext_resource type="PackedScene" path="res://Models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf" id="9_x76cd"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_stool_01/wooden_stool_01_1k.gltf" id="10_ukhhk"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_crate_01/wooden_crate_01_1k.gltf" id="11_31qgt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f686s"]
+size = Vector3(0.74189997, 0.87119997, 0.75609994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uugy5"]
+size = Vector3(0.7443055, 0.87119997, 0.74422884)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3tcwc"]
+size = Vector3(0.754455, 0.87119997, 0.74313533)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0vyv8"]
+size = Vector3(0.59352, 0.69696, 0.60488)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_esh7r"]
+size = Vector3(0.57532275, 0.8301, 1.3268)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_44800"]
+size = Vector3(0.7122804, 0.44604, 0.59901935)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5bn7l"]
+size = Vector3(0.4254, 0.43739998, 0.44239998)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_amhqc"]
+size = Vector3(0.74189997, 0.87119997, 0.75609994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xkvwg"]
+size = Vector3(0.74651796, 0.87119997, 0.74651796)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dws6l"]
+size = Vector3(0.7545155, 0.87119997, 0.7421048)
+
+[node name="2_Story_Double" type="Node3D" unique_id=1598542520]
+metadata/room = AABB(-3.05, 2.9, -6.15, 3.1, 3.1999998, 6.25)
+metadata/gramophone = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.3, 3, -0.8)
+metadata/surface = {
+"hall_scan": ExtResource("1_esxrg"),
+"hall_scan_amount": 1.0,
+"hall_scan_from": 0.0,
+"hall_scan_normal": ExtResource("2_f8a4u"),
+"hall_scan_size": 2.2,
+"hall_scan_tint": Color(0.75, 0.66, 0.54, 1),
+"own_floor": ExtResource("3_pajfb"),
+"own_floor_normal": ExtResource("4_72ic2"),
+"own_floor_size": 2.0,
+"own_floor_tint": Color(0.7, 0.6, 0.5, 1),
+"own_high": Vector3(0.05, 6.1, 0.1),
+"own_low": Vector3(-3.05, 2.9, -6.15),
+"own_wall": ExtResource("1_esxrg"),
+"own_wall_amount": 1.0,
+"own_wall_normal": ExtResource("2_f8a4u"),
+"own_wall_size": 2.2,
+"own_wall_tint": Color(0.7, 0.62, 0.5, 1)
+}
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=55612606]
+
+[node name="WineBarrel01" type="CollisionShape3D" parent="Solid" unique_id=1354334162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.4356, -0.7)
+shape = SubResource("BoxShape3D_f686s")
+
+[node name="WineBarrel02" type="CollisionShape3D" parent="Solid" unique_id=1267617946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.4356, -1.62)
+shape = SubResource("BoxShape3D_uugy5")
+
+[node name="WineBarrel03" type="CollisionShape3D" parent="Solid" unique_id=462243985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.4356, -2.54)
+shape = SubResource("BoxShape3D_3tcwc")
+
+[node name="WineBarrel04" type="CollisionShape3D" parent="Solid" unique_id=360851324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 4.2206798, -1.15)
+shape = SubResource("BoxShape3D_0vyv8")
+
+[node name="WoodenTable03" type="CollisionShape3D" parent="Solid" unique_id=1306548424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.41505, -3.3)
+shape = SubResource("BoxShape3D_esh7r")
+
+[node name="CeramicPot" type="CollisionShape3D" parent="Solid" unique_id=1721761982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.22302, -4.6)
+shape = SubResource("BoxShape3D_44800")
+
+[node name="WoodenStool01" type="CollisionShape3D" parent="Solid" unique_id=345958483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 3.2187, -4)
+shape = SubResource("BoxShape3D_5bn7l")
+
+[node name="WineBarrel05" type="CollisionShape3D" parent="Solid" unique_id=1788876195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.50159997, -2)
+shape = SubResource("BoxShape3D_amhqc")
+
+[node name="WineBarrel06" type="CollisionShape3D" parent="Solid" unique_id=1487547620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.50159997, -3)
+shape = SubResource("BoxShape3D_xkvwg")
+
+[node name="WineBarrel07" type="CollisionShape3D" parent="Solid" unique_id=1732926449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0.50159997, -4)
+shape = SubResource("BoxShape3D_dws6l")
+
+[node name="WineBarrel01" type="Node3D" parent="." unique_id=13597187 instance=ExtResource("5_y1scm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.50005, 2.9993, -0.70704997)
+
+[node name="WineBarrel02" type="Node3D" parent="." unique_id=218501818 instance=ExtResource("5_y1scm")]
+transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, -0.49996167, 2.9993, -1.62)
+
+[node name="WineBarrel03" type="Node3D" parent="." unique_id=1095997154 instance=ExtResource("5_y1scm")]
+transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, -0.5056512, 2.9993, -2.5400088)
+
+[node name="WineBarrel04" type="Node3D" parent="." unique_id=718529246 instance=ExtResource("5_y1scm")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.50004, 3.87164, -1.15564)
+
+[node name="WoodenTable03" type="Node3D" parent="." unique_id=336925855 instance=ExtResource("6_w4ksu")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6067615, 3, -3.2953)
+
+[node name="RakijaBottle" type="Node3D" parent="." unique_id=2098067721 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7199, 3.8311, -3.8003)
+
+[node name="RakijaBottle2" type="Node3D" parent="." unique_id=1051039855 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -2.520315, 3.8311, -3.6706102)
+
+[node name="RakijaBottle3" type="Node3D" parent="." unique_id=756333312 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -2.720394, 3.8311, -3.5400984)
+
+[node name="RakijaBottle4" type="Node3D" parent="." unique_id=547161035 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -2.5202875, 3.8311, -3.4100251)
+
+[node name="RakijaBottle5" type="Node3D" parent="." unique_id=224684073 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, -2.720047, 3.8311, -3.2796035)
+
+[node name="RakijaBottle6" type="Node3D" parent="." unique_id=2005412329 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, -2.520158, 3.8311, -3.1497347)
+
+[node name="RakijaBottle7" type="Node3D" parent="." unique_id=1526957320 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(-0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, -0.4999999, -2.7195508, 3.8311, -3.0200434)
+
+[node name="RakijaBottle8" type="Node3D" parent="." unique_id=585069986 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(0.17364815, 0, -0.9848077, 0, 1, 0, 0.9848077, 0, 0.17364815, -2.519754, 3.8311, -2.8898437)
+
+[node name="CeramicPot" type="Node3D" parent="." unique_id=755279876 instance=ExtResource("8_sm3wb")]
+transform = Transform3D(1.0392305, 0, 0.6, 0, 1.2, 0, -0.6, 0, 1.0392305, -2.60021, 3.00108, -4.6003637)
+
+[node name="WoodenBucket01" type="Node3D" parent="." unique_id=1288404654 instance=ExtResource("9_x76cd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44905, 2.9999, -3.7011209)
+
+[node name="WoodenBucket02" type="Node3D" parent="." unique_id=1645330862 instance=ExtResource("9_x76cd")]
+transform = Transform3D(0.9, 0, 0, 0, 0.031409547, -0.89945173, 0, 0.89945173, 0.031409547, -0.499145, 3.146628, -4.445075)
+
+[node name="WoodenStool01" type="Node3D" parent="." unique_id=416301204 instance=ExtResource("10_ukhhk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 3, -4)
+
+[node name="RakijaBottle9" type="Node3D" parent="." unique_id=157029842 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(0.49999997, 0.86602545, -3.7855173e-08, 0, -4.371139e-08, -1, -0.86602545, 0.49999997, -2.1855692e-08, -1.8473514, 3.0637, -2.5722091)
+
+[node name="RakijaBottle10" type="Node3D" parent="." unique_id=269428138 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(0.9848077, 0.17364818, -7.590403e-09, 0, -4.371139e-08, -1, -0.17364818, 0.9848077, -4.304731e-08, -1.1199346, 3.0637, -5.075597)
+
+[node name="WineBarrel05" type="Node3D" parent="." unique_id=1321852950 instance=ExtResource("5_y1scm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.40005, 0.0653, -2.00705)
+
+[node name="WineBarrel06" type="Node3D" parent="." unique_id=1562285410 instance=ExtResource("5_y1scm")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -2.4, 0.0653, -3)
+
+[node name="WineBarrel07" type="Node3D" parent="." unique_id=442541835 instance=ExtResource("5_y1scm")]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -2.4561589, 0.0653, -4.000029)
+
+[node name="WoodenCrate01" type="Node3D" parent="." unique_id=522507520 instance=ExtResource("11_31qgt")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.50835, 0.0739, -5)
+
+[node name="RakijaBottle11" type="Node3D" parent="." unique_id=93640415 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4999, 0.4166, -4.9003)
+
+[node name="RakijaBottle12" type="Node3D" parent="." unique_id=1532116632 instance=ExtResource("7_6ehdr")]
+transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, -2.4506807, 0.4166, -5.1002827)

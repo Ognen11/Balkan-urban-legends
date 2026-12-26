@@ -27,7 +27,7 @@ $tests = @(
     @('lady_phone_clips', '', '--windowed --resolution 640x360'),
     @('building_fronts', '', '--windowed --resolution 640x360'),
     @('karakundzula_village', '', '--windowed --resolution 640x360'),
-    @('town_sidewalks'), @('plot_ground'), @('building_interiors'), @('gramophone_clues'), @('street_lamps', '', '--fixed-fps 60'),
+    @('town_sidewalks'), @('plot_ground'), @('building_interiors'), @('gramophone_clues'), @('gramophone_rooms'), @('street_lamps', '', '--fixed-fps 60'),
     @('baba_roga_bedroom_stairs'), @('baba_roga_stuck', '', '--fixed-fps 60'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),

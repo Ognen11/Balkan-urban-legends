@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/walls/white_rough_plaster_diff_1k.jpg" id="1_via0u"]
+[ext_resource type="Texture2D" path="res://Textures/walls/white_rough_plaster_nor_gl_1k.jpg" id="2_2elir"]
+[ext_resource type="Texture2D" path="res://Textures/wood/raw_wooden_floor_01_diff_1k.jpg" id="3_q2u53"]
+[ext_resource type="Texture2D" path="res://Textures/wood/raw_wooden_floor_01_nor_gl_1k.jpg" id="4_shydi"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/old_bed_frame_1k.glb" id="5_4j1qh"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/ApartmentProps/television_01.glb" id="6_5lnih"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_crate_01/wooden_crate_01_1k.gltf" id="7_4s4b0"]
+[ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/PlaceSetting.glb" id="8_xkbdx"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_stool_01/wooden_stool_01_1k.gltf" id="9_k4e5s"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/ApartmentProps/rubber_duck_toy.glb" id="10_otqv6"]
+[ext_resource type="PackedScene" path="res://Models/CityProps/CardboardBox.glb" id="11_4j6jm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_70wjl"]
+size = Vector3(0.678525, 0.90112495, 1.5013499)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0p2if"]
+size = Vector3(0.6, 0.45679998, 0.47079992)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s27sw"]
+size = Vector3(0.8315772, 0.76545, 0.8377205)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s6gtf"]
+size = Vector3(0.71305823, 0.56132996, 0.71648765)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s1odh"]
+size = Vector3(0.68765724, 0.61236, 0.68438196)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0csng"]
+size = Vector3(0.68480945, 0.5103, 0.68722904)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0c03c"]
+size = Vector3(0.9332454, 0.81648, 0.9396232)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5mft1"]
+size = Vector3(0.6907169, 0.5103, 0.69323945)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0lujl"]
+size = Vector3(0.70587504, 0.5103, 0.7087772)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k2vxk"]
+size = Vector3(0.71611667, 0.61236, 0.72071034)
+
+[node name="Apartments5Story" type="Node3D" unique_id=1630215719]
+metadata/room = AABB(-7.3, 2.9, -6, 5.75, 3.1999998, 6.1)
+metadata/gramophone = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.3, 3, -1.6)
+metadata/surface = {
+"hall_scan": ExtResource("1_via0u"),
+"hall_scan_amount": 1.0,
+"hall_scan_from": 1.42,
+"hall_scan_normal": ExtResource("2_2elir"),
+"hall_scan_size": 2.2,
+"hall_scan_tint": Color(0.68, 0.6, 0.43, 1),
+"own_floor": ExtResource("3_q2u53"),
+"own_floor_normal": ExtResource("4_shydi"),
+"own_floor_size": 2.0,
+"own_floor_tint": Color(0.95, 0.85, 0.72, 1),
+"own_high": Vector3(-1.55, 6.1, 0.1),
+"own_low": Vector3(-7.3, 2.9, -6),
+"own_wall": ExtResource("1_via0u"),
+"own_wall_amount": 0.0,
+"own_wall_normal": ExtResource("2_2elir"),
+"own_wall_size": 2.2,
+"own_wall_tint": Color(1, 1, 1, 1)
+}
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=847242423]
+
+[node name="OldBedFrame" type="CollisionShape3D" parent="Solid" unique_id=1620789331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 3.4505625, -1.3)
+shape = SubResource("BoxShape3D_70wjl")
+
+[node name="Television01" type="CollisionShape3D" parent="Solid" unique_id=1951237438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 3.2284, -0.5)
+shape = SubResource("BoxShape3D_0p2if")
+
+[node name="CardboardBox" type="CollisionShape3D" parent="Solid" unique_id=371188090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 3.382725, -4.6)
+shape = SubResource("BoxShape3D_s27sw")
+
+[node name="CardboardBox2" type="CollisionShape3D" parent="Solid" unique_id=438885643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 4.047115, -4.6)
+shape = SubResource("BoxShape3D_s6gtf")
+
+[node name="CardboardBox3" type="CollisionShape3D" parent="Solid" unique_id=2018575300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 3.30618, -3.8)
+shape = SubResource("BoxShape3D_s1odh")
+
+[node name="CardboardBox4" type="CollisionShape3D" parent="Solid" unique_id=1612123857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 3.25515, -5)
+shape = SubResource("BoxShape3D_0csng")
+
+[node name="CardboardBox5" type="CollisionShape3D" parent="Solid" unique_id=557316024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 3.40824, -7.3)
+shape = SubResource("BoxShape3D_0c03c")
+
+[node name="CardboardBox6" type="CollisionShape3D" parent="Solid" unique_id=2043512528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 4.07263, -7.3)
+shape = SubResource("BoxShape3D_5mft1")
+
+[node name="CardboardBox7" type="CollisionShape3D" parent="Solid" unique_id=1057353719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 3.25515, -7.55)
+shape = SubResource("BoxShape3D_0lujl")
+
+[node name="CardboardBox8" type="CollisionShape3D" parent="Solid" unique_id=539457863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.37218, -5.2)
+shape = SubResource("BoxShape3D_k2vxk")
+
+[node name="OldBedFrame" type="Node3D" parent="." unique_id=824054870 instance=ExtResource("5_4j1qh")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -6.6535625, 3, -1.3018)
+
+[node name="Television01" type="Node3D" parent="." unique_id=1382901089 instance=ExtResource("6_5lnih")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.9, 2.9999845, -0.5000388)
+
+[node name="WoodenCrate01" type="Node3D" parent="." unique_id=522507520 instance=ExtResource("7_4s4b0")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -5.300681, 3.0079, -2.9)
+
+[node name="PlaceSetting" type="Node3D" parent="." unique_id=1252687815 instance=ExtResource("8_xkbdx")]
+transform = Transform3D(-3.059797e-08, 0, 0.7, 0, 0.7, 0, -0.7, 0, -3.059797e-08, -5.45, 3.3583, -2.88061)
+
+[node name="PlaceSetting2" type="Node3D" parent="." unique_id=1588951808 instance=ExtResource("8_xkbdx")]
+transform = Transform3D(0.12155376, 0, -0.6893654, 0, 0.7, 0, 0.6893654, 0, 0.12155376, -5.1060104, 3.3583, -2.8579087)
+
+[node name="WoodenStool01" type="Node3D" parent="." unique_id=416301204 instance=ExtResource("9_k4e5s")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -5.9, 3, -3.3)
+
+[node name="RubberDuckToy" type="Node3D" parent="." unique_id=919235831 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.59999996, 0, 1.0392306, 0, 1.2, 0, -1.0392306, 0, 0.59999996, -5.9005656, 3.3071265, -3.2985308)
+
+[node name="WoodenStool02" type="Node3D" parent="." unique_id=1622646403 instance=ExtResource("9_k4e5s")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -4.7, 3, -2.5)
+
+[node name="CardboardBox" type="Node3D" parent="." unique_id=1915165149 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.74589145, 0, 0.07839635, 0, 0.75, 0, -0.07839635, 0, 0.74589145, -6.6480684, 3.384525, -4.6024866)
+
+[node name="CardboardBox2" type="Node3D" parent="." unique_id=1238472058 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.5134692, 0, 0.19710238, 0, 0.55, 0, -0.19710238, 0, 0.5134692, -6.6492085, 4.048435, -4.6019316)
+
+[node name="CardboardBox3" type="Node3D" parent="." unique_id=1376911513 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.59416085, 0, -0.083503865, 0, 0.6, 0, 0.083503865, 0, 0.59416085, -6.697722, 3.30762, -3.7982566)
+
+[node name="CardboardBox4" type="Node3D" parent="." unique_id=1605189518 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.4330127, 0, 0.25, 0, 0.5, 0, -0.25, 0, 0.4330127, -5.8991723, 3.25635, -5.0016985)
+
+[node name="RubberDuckToy2" type="Node3D" parent="." unique_id=1589044479 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.998827, 2.9999723, -5.4000626)
+
+[node name="RubberDuckToy3" type="Node3D" parent="." unique_id=894563502 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.7723653, 2.9999723, -5.0000625)
+
+[node name="RubberDuckToy4" type="Node3D" parent="." unique_id=508180836 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.572449, 2.9999723, -4.6000624)
+
+[node name="RubberDuckToy5" type="Node3D" parent="." unique_id=1252684300 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.4155867, 2.9999723, -4.2000628)
+
+[node name="RubberDuckToy6" type="Node3D" parent="." unique_id=1910325750 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.3020105, 2.9999723, -3.8000624)
+
+[node name="RubberDuckToy7" type="Node3D" parent="." unique_id=654045198 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.215586, 2.9999723, -3.4000626)
+
+[node name="RubberDuckToy8" type="Node3D" parent="." unique_id=1761356929 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.1299145, 2.9999723, -3.0000625)
+
+[node name="RubberDuckToy9" type="Node3D" parent="." unique_id=535572359 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -3.0183117, 2.9999723, -2.6000626)
+
+[node name="RubberDuckToy10" type="Node3D" parent="." unique_id=1704394846 instance=ExtResource("10_otqv6")]
+transform = Transform3D(0.5619108, 0, 0.26202333, 0, 0.62, 0, -0.26202333, 0, 0.5619108, -2.863898, 2.9999723, -2.2000625)
+
+[node name="RubberDuckToy11" type="Node3D" parent="." unique_id=268856982 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-2.7101061e-08, 0, -0.62, 0, 0.62, 0, 0.62, 0, -2.7101061e-08, -1.6000046, 2.9999723, -6.5)
+
+[node name="RubberDuckToy12" type="Node3D" parent="." unique_id=1747605465 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-2.7101061e-08, 0, -0.62, 0, 0.62, 0, 0.62, 0, -2.7101061e-08, -2.0200045, 2.9999723, -6.4310184)
+
+[node name="RubberDuckToy13" type="Node3D" parent="." unique_id=343076238 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-2.7101061e-08, 0, -0.62, 0, 0.62, 0, 0.62, 0, -2.7101061e-08, -2.4400046, 2.9999723, -6.476551)
+
+[node name="RubberDuckToy14" type="Node3D" parent="." unique_id=2136933742 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-2.7101061e-08, 0, -0.62, 0, 0.62, 0, 0.62, 0, -2.7101061e-08, -2.8600044, 2.9999723, -6.5610104)
+
+[node name="RubberDuckToy15" type="Node3D" parent="." unique_id=1051508734 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-2.7101061e-08, 0, -0.62, 0, 0.62, 0, 0.62, 0, -2.7101061e-08, -3.2800045, 2.9999723, -6.5441885)
+
+[node name="RubberDuckToy16" type="Node3D" parent="." unique_id=1013531833 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-2.7101061e-08, 0, -0.62, 0, 0.62, 0, 0.62, 0, -2.7101061e-08, -3.7000046, 2.9999723, -6.454011)
+
+[node name="CardboardBox5" type="Node3D" parent="." unique_id=809581911 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.7878462, 0, 0.13891855, 0, 0.8, 0, -0.13891855, 0, 0.7878462, -6.5980577, 3.41016, -7.302725)
+
+[node name="CardboardBox6" type="Node3D" parent="." unique_id=981533942 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.42402405, 0, 0.26495963, 0, 0.5, 0, -0.26495963, 0, 0.42402405, -6.5991282, 4.07383, -7.3017144)
+
+[node name="CardboardBox7" type="Node3D" parent="." unique_id=929268251 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.38302222, 0, 0.3213938, 0, 0.5, 0, -0.3213938, 0, 0.38302222, -5.798962, 3.25635, -7.551758)
+
+[node name="CardboardBox8" type="Node3D" parent="." unique_id=877460267 instance=ExtResource("11_4j6jm")]
+transform = Transform3D(0.5868886, 0, 0.12474702, 0, 0.6, 0, -0.12474702, 0, 0.5868886, 1.1013522, 0.37362, -5.202067)
+
+[node name="RubberDuckToy17" type="Node3D" parent="." unique_id=1636731498 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-0.5826094, 0, 0.21205254, 0, 0.62, 0, -0.21205254, 0, -0.5826094, 0.9508162, 0.06597239, -2.1999044)
+
+[node name="RubberDuckToy18" type="Node3D" parent="." unique_id=919880702 instance=ExtResource("10_otqv6")]
+transform = Transform3D(-0.6105808, 0, 0.10766195, 0, 0.62, 0, -0.10766195, 0, -0.6105808, 0.90032643, 0.06597239, -3.3999135)

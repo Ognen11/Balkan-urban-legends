@@ -34,6 +34,26 @@ uniform bool narrow_house = false;
 const float STOREY = 3.0;
 const float DADO = 1.36;
 
+// The gramophone flat and the halls can swap the paint for a scanned surface of their own.
+uniform vec3 own_low = vec3(0.0);
+uniform vec3 own_high = vec3(0.0);
+uniform sampler2D own_wall : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D own_wall_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float own_wall_size = 2.0;
+uniform float own_wall_amount = 1.0;
+uniform vec3 own_wall_tint : source_color = vec3(1.0);
+uniform sampler2D own_floor : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D own_floor_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float own_floor_size = 2.0;
+uniform vec3 own_floor_tint : source_color = vec3(1.0);
+uniform vec3 ring = vec3(0.0);
+uniform vec3 ring_color = vec3(0.30, 0.225, 0.145);
+uniform sampler2D hall_scan : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D hall_scan_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float hall_scan_size = 2.0;
+uniform float hall_scan_from = 9.0;
+uniform float hall_scan_amount = 0.0;
+uniform vec3 hall_scan_tint : source_color = vec3(1.0);
 varying vec3 at;
 varying vec3 side;
 
@@ -75,6 +95,7 @@ void fragment() {
 	float column = step(dividers.x, room.x) + step(dividers.y, room.x) + step(dividers.z, room.x) + step(dividers.w, room.x);
 	float home = storey * 7.0 + column + 1.0;
 
+	bool own = !hall && own_high.y > 0.0 && all(greaterThan(room, own_low)) && all(lessThan(room, own_high));
 	bool level = abs(face.y) > 0.6;
 	vec3 along = level ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), face));
 	vec3 up = level ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
@@ -97,7 +118,16 @@ void fragment() {
 
 	if (level && face.y > 0.0) {
 		bool parquet = !hall;
-		if (parquet) {
+		if (own) {
+			color = textureGrad(own_floor, spot / own_floor_size, dx / own_floor_size, dy / own_floor_size).rgb * own_floor_tint * mix(0.8, 1.2, middle);
+			bump = unpack(textureGrad(own_floor_normal, spot / own_floor_size, dx / own_floor_size, dy / own_floor_size).rgb);
+			rough = mix(0.5, 0.9, broad);
+			if (ring.z > 0.0) {
+				float worn = exp(-pow((distance(room.xz, ring.xy) - ring.z + (broad - 0.5) * 0.5) / 0.20, 2.0)) * smoothstep(0.42, 0.62, middle * 0.5 + fine * 0.5);
+				color = mix(color, ring_color * mix(0.7, 1.1, fine), worn * 0.75);
+				rough = mix(rough, 0.35, worn);
+			}
+		} else if (parquet) {
 			vec2 uv = spot / 1.4 + hash(home) * vec2(1.0, 0.7);
 			color = textureGrad(flat_floor, uv, dx / 1.4, dy / 1.4).rgb;
 			color = mix(vec3(dot(color, vec3(0.35, 0.5, 0.15))) * vec3(1.25, 0.98, 0.72), color, 0.45);
@@ -188,6 +218,19 @@ void fragment() {
 		// Paint has an edge you can see in a flashlight.
 		vec2 slope = vec2(texture(blotches, (spot + vec2(0.006, 0.0)) * 0.37 + 0.43).r, texture(blotches, (spot + vec2(0.0, 0.006)) * 0.37 + 0.43).r) - middle;
 		bump.xy += slope * 3.2 * max(lip, gone * (1.0 - bare));
+
+		float swap = level ? 0.0 : (own ? own_wall_amount : (hall && height > hall_scan_from ? hall_scan_amount : 0.0));
+		if (swap > 0.0) {
+			float wide = own ? own_wall_size : hall_scan_size;
+			vec2 su = spot / wide;
+			vec3 scan = own ? textureGrad(own_wall, su, dx / wide, dy / wide).rgb * own_wall_tint : textureGrad(hall_scan, su, dx / wide, dy / wide).rgb * hall_scan_tint;
+			vec3 dent = unpack(own ? textureGrad(own_wall_normal, su, dx / wide, dy / wide).rgb : textureGrad(hall_scan_normal, su, dx / wide, dy / wide).rgb);
+			float here = smoothstep(1.0 - swap - 0.03, 1.0 - swap + 0.03, broad * 0.6 + middle * 0.4);
+			if (swap >= 0.99) here = 1.0;
+			color = mix(color, scan, here);
+			bump = mix(bump, dent, here);
+			rough = mix(rough, 0.9, here);
+		}
 
 		// Rain that found its way down, with a tide line.
 		float leak = level ? broad * 0.55 + middle * 0.45 : broad * 0.45 + texture(blotches, vec2(spot.x * 0.9, spot.y * 0.022) + 0.7).r * 0.55 + smoothstep(1.4, 3.0, height) * 0.07 - 0.04;

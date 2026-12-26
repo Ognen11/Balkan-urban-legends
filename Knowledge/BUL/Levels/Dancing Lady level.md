@@ -63,6 +63,29 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 - The doors keep their old collision and hinges, only the leaf is swapped. Nothing added is solid, and the hall lamps are dead, so the flashlight is still the only light.
 - The hospital gets the paint, floors and stairs, but keeps its own doors and has no mailboxes.
 
+## The gramophone rooms
+Twelve flats, and the halls that lead to them, are each furnished to tell a story of their own. `gramophone_rooms.gd` puts them in when the level loads, for any party size, even where a small party has no gramophone.
+
+| Building | Room |
+|---|---|
+| `Apartments3Story` | A table laid for guests who left in the middle of the meal |
+| `Apartments5Story2` | Furniture pushed aside, a ring danced into the floor, mirrors |
+| `3_Story` | Someone who watched the street, with photos of her on the walls |
+| `Apartments3Story2` | Rows of odd chairs turned to the gramophone, a flower on each |
+| `Apartments5Story` | A child's room, with rubber ducks walking to the music |
+| `2_Story_Double2` | Boarded windows and furniture dragged to the door |
+| `Apartments5Story5` | A television repairman's wall of sets |
+| `Apartments3Story3` | A library, with the gramophone at the end of an aisle |
+| `2_Story_Double` | Where rakija was made |
+| `Apartments5Story4` | A bride's room |
+| `CornerApartments` | Packed boxes, and pale patches where pictures hung |
+| `Apartments5Story3` | Hanging herbs, and a ring of salt round the gramophone |
+
+- The rooms are scenes in `CityAssets/Interiors/GramophoneRooms/`, written by `CityAssets/Interiors/BlenderSource/bake_gramophone_rooms.gd`. Change that script and run it again, not the scenes.
+- Furniture at least 40 cm high and wide is solid. Leave a metre of clear floor, also next to the open door, which swings into the room.
+- The gramophone's horn is its local +Z and must face the room.
+- The order in `city_level.gd` matters: old furniture out, optimizer, `building_interiors.gd`, the rooms, then `gramophone_clues.gd`.
+
 ## How players find the gramophones
 `gramophone_clues.gd` marks every flat that still has one, in co-op too. There are no signs over the doors any more.
 - **From the street:** its windows glow orange, with the Lady's shadow dancing on the widest one. Nobody is there when you go in.
