@@ -1,0 +1,27 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://KarakundzulaVillage/night_sky.gdshader" id="1_v3bj7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sy0u1"]
+shader = ExtResource("1_v3bj7")
+shader_parameter/horizon = Color(0.115, 0.135, 0.175, 1)
+shader_parameter/zenith = Color(0.022, 0.03, 0.05, 1)
+
+[sub_resource type="Sky" id="Sky_siys5"]
+sky_material = SubResource("ShaderMaterial_sy0u1")
+process_mode = 1
+radiance_size = 0
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_siys5")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.56, 0.68, 1)
+ambient_light_energy = 0.17
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.15
+fog_enabled = true
+fog_light_color = Color(0.115, 0.135, 0.175, 1)
+fog_density = 0.0075
+fog_sky_affect = 0.0

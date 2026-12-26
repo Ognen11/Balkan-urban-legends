@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://KarakundzulaVillage/window_glow.gdshader" id="1_ppuiv"]
+
+[resource]
+resource_name = "Lit"
+render_priority = 0
+shader = ExtResource("1_ppuiv")
+shader_parameter/warm = Color(1, 0.43, 0.12, 1)
+shader_parameter/energy = 2.6

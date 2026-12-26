@@ -40,6 +40,15 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Rough Wood](https://polyhaven.com/a/rough_wood) | CC0 | `Models/BabaRoga/Props` |
 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) | CC0 | `Models/BabaRoga/Props` |
 | [Wool Boucle](https://polyhaven.com/a/wool_boucle) | CC0 | `Models/BabaRoga/Props` |
+| [Snow 02](https://polyhaven.com/a/snow_02) | CC0 | `Textures/ground` |
+| [Snow 03](https://polyhaven.com/a/snow_03) | CC0 | `Textures/ground` |
+| [Rock Face 04](https://polyhaven.com/a/rock_face_04) | CC0 | `Textures/ground` |
+| [Wood Trunk Wall](https://polyhaven.com/a/wood_trunk_wall) | CC0 | `Textures/wood` |
+| [Old Planks 02](https://polyhaven.com/a/old_planks_02) | CC0 | `Textures/wood` |
+| [Roof Slates 02](https://polyhaven.com/a/roof_slates_02) | CC0 | `Textures/roof` |
+| [Reed Roof 04](https://polyhaven.com/a/reed_roof_04) | CC0 | `Textures/roof` |
+| [Broken Wall](https://polyhaven.com/a/broken_wall) | CC0 | `Textures/walls` |
+| [White Rough Plaster](https://polyhaven.com/a/white_rough_plaster) | CC0 | `Textures/walls` |
 
 ## Steam networking
 

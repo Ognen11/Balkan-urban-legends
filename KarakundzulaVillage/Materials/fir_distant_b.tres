@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://KarakundzulaVillage/snowy_fir.gdshader" id="1_2kk64"]
+[ext_resource type="Texture2D" path="res://Models/Vegetation/FirTree01/fir_b_distant.png" id="2_hifhi"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2kk64")
+shader_parameter/albedo_map = ExtResource("2_hifhi")
+shader_parameter/has_normal = false
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/cutout = 0.4
+shader_parameter/snow_amount = 0.7
+shader_parameter/flat_card = 1.0

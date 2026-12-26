@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/wood/wood_trunk_wall_diff_1k.jpg" id="1_6d2j4"]
+[ext_resource type="Texture2D" path="res://Textures/wood/wood_trunk_wall_arm_1k.jpg" id="2_655e4"]
+[ext_resource type="Texture2D" path="res://Textures/wood/wood_trunk_wall_nor_gl_1k.jpg" id="3_603m5"]
+
+[resource]
+resource_name = "Logs"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.6, 1.5, 1.42, 1)
+albedo_texture = ExtResource("1_6d2j4")
+metallic_specular = 0.25
+roughness_texture = ExtResource("2_655e4")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1.3
+normal_texture = ExtResource("3_603m5")
+ao_enabled = true
+ao_light_affect = 0.4
+ao_texture = ExtResource("2_655e4")
+texture_filter = 5
