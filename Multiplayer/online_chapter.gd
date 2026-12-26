@@ -30,11 +30,17 @@ var _gear_claims := {&"headlamp": {}, &"sledgehammer": {}}
 
 func _ready() -> void:
 	scene = get_parent()
-	if Party.chapter == 2:
-		return
-	var player_path := "CharacterBody3D2" if Party.chapter == 3 else "CharacterBody3D"
+	var player_path: String = ["CharacterBody3D", "CharacterBody3D", "Player", "CharacterBody3D2"][Party.chapter]
 	local = scene.get_node_or_null(player_path) as CharacterBody3D
-	monster = get_tree().get_first_node_in_group(&"baba_roga") as Node3D if Party.chapter == 0 else scene.get_node_or_null("DrekavacCreature" if Party.chapter == 1 else "CharacterBody3D") as Node3D
+	match Party.chapter:
+		0:
+			monster = get_tree().get_first_node_in_group(&"baba_roga")
+		1:
+			monster = scene.get_node_or_null("DrekavacCreature")
+		2:
+			monster = get_tree().get_first_node_in_group(&"karakundzula")
+		3:
+			monster = scene.get_node_or_null("CharacterBody3D")
 	if not local:
 		return
 	local.camera.make_current()
@@ -125,7 +131,10 @@ func _physics_process(delta: float) -> void:
 	Party.send_game("pose", pose, 1)
 	if Party.is_leader():
 		if is_instance_valid(monster):
-			Party.send_game("world", [monster.global_transform, monster.visible, _monster_animation()], 1)
+			var world := [monster.global_transform, monster.visible, _monster_animation()]
+			if monster.has_method(&"party_state"):
+				world.append(monster.party_state())
+			Party.send_game("world", world, 1)
 		for recipient: int in replicas:
 			var replica: CharacterBody3D = replicas[recipient]
 			if is_instance_valid(replica.captor):
@@ -174,6 +183,9 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 					monster.reset_physics_interpolation()
 				_has_world_pose = true
 				monster.visible = payload[1]
+				if payload.size() > 3 and monster.has_method(&"apply_party_state"):
+					var carrier: int = payload[3][1]
+					monster.apply_party_state(payload[3][0], local if carrier == Party.player_id() else replicas.get(carrier), _world_pose.origin)
 				var animation := monster.get("animation_player") as AnimationPlayer
 				var clip: String = payload[2]
 				if animation and not clip.is_empty() and animation.current_animation != clip and animation.has_animation(clip):

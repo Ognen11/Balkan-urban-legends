@@ -52,7 +52,7 @@ func _test_catch() -> void:
 	_check(_player.rider == _monster and _player.is_gameplay_input_available(), "the carrier keeps control")
 	_check(_monster.model.get_parent() == _player.camera, "it sits on the carrier's view")
 	await _seconds(0.8)
-	_check(_monster.animation.current_animation == "Ride", "it settles into the ride")
+	_check(_monster.animation_player.current_animation == "Ride", "it settles into the ride")
 	_check(not _player.enter_hiding_spot(null, null), "the carrier cannot hide")
 	_check(not _player.begin_riding(_monster), "it cannot climb on twice")
 

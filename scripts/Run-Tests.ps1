@@ -37,8 +37,8 @@ $tests = @(
     @('karakundzula_ride', '', '--windowed --resolution 640x360 --fixed-fps 60'),
     @('party_steam'), @('party_smoke'), @('party_tasks'), @('party_last_dance'),
     @('party_hiding', 'baba'), @('party_hiding', 'lady'),
-    @('party_monsters', 'relay'), @('party_monsters', 'drekavac'), @('party_monsters', 'lady'),
-    @('party_two_games', 'pair'), @('party_pot_death', 'pair')
+    @('party_monsters', 'relay'), @('party_monsters', 'drekavac'), @('party_monsters', 'lady'), @('party_monsters', 'karakundzula'),
+    @('party_two_games', 'pair'), @('party_pot_death', 'pair'), @('party_karakundzula', 'pair')
 )
 
 function Start-Game([string] $name, [string] $argument, [string] $options, [string] $log) {

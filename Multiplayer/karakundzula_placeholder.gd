@@ -3,7 +3,7 @@ extends StaticBody3D
 
 
 func _enter_tree() -> void:
-	# This chapter has no OnlineChapter logic, so a guest's press must not be routed to the leader.
+	# A guest's press is answered here, not sent to the leader.
 	remove_from_group(&"party_exit")
 
 

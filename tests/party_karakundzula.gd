@@ -1,0 +1,99 @@
+extends SceneTree
+## The Karakundzula rides a guest and then the host, in two running copies of the game. Start both within a few
+## seconds, sharing one folder and a free port:
+## godot --headless --script res://tests/party_karakundzula.gd -- host|guest <folder> <port>
+
+const Relay := preload("res://Multiplayer/party_relay.gd")
+const Clearing := preload("res://tests/karakundzula_clearing.gd")
+
+var party: Node
+var failures := 0
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	var arguments := OS.get_cmdline_user_args()
+	var hosting := arguments[0] == "host"
+	party = root.get_node("Party")
+	party.port = arguments[2].to_int()
+	root.get_node("AdventureInventory")._checkpoint_store.directory = "user://party_karakundzula_%d" % OS.get_process_id()
+	Clearing.fill(self)
+	var note := arguments[1].path_join("room_%s.txt" % arguments[2])
+	if hosting:
+		party.create_game()
+		await _wait(func(): return not party.code.is_empty())
+		var file := FileAccess.open(note, FileAccess.WRITE)
+		file.store_string(party.code)
+		file.close()
+		await _wait(func(): return party.members.size() == 2, 20.0)
+		party._start_chapter = Relay.Chapter.KARAKUNDZULA
+		party._send(["start", Relay.Chapter.KARAKUNDZULA, {}])
+	else:
+		await _wait(func(): return FileAccess.file_exists(note) and FileAccess.get_file_as_string(note).length() == 6, 20.0)
+		party.join_game(FileAccess.get_file_as_string(note))
+	await _wait(func(): return current_scene != null and current_scene.has_node("OnlineChapter") \
+		and current_scene.get_node("OnlineChapter").replicas.size() == 1, 60.0)
+	if current_scene == null or not current_scene.has_node("OnlineChapter"):
+		_check(false, "both games load the chapter")
+		quit(1)
+		return
+	var online := current_scene.get_node("OnlineChapter")
+	var me: CharacterBody3D = online.local
+	var friend: CharacterBody3D = online.replicas.values()[0]
+	var monster: CharacterBody3D = online.monster
+	_check(monster != null and friend != null, "each game has the friend and the monster")
+	monster.respite = 4.0
+	if hosting:
+		me.global_position = Clearing.REFUGE + Vector3.UP  # it leaves anyone in a refuge alone
+		await _as_friend(monster, friend, "the guest")
+		# Its peace is over once it hunts again, and the guest is the one who is safe now.
+		me.global_position = Vector3(2, 1, -4)
+		await _as_carrier(monster, me, "the host")
+	else:
+		me.global_position = Vector3(4, 1, -6)
+		await _as_carrier(monster, me, "the guest")
+		await _as_friend(monster, friend, "the host")
+	await create_timer(1.0).timeout
+	print("%s finished with %d failures." % [arguments[0], failures])
+	party.leave_game()
+	# Quitting in the middle of the change back to the menu can crash the engine.
+	await create_timer(3.0).timeout
+	quit(1 if failures else 0)
+
+
+func _as_carrier(monster: CharacterBody3D, me: CharacterBody3D, who: String) -> void:
+	await _wait(func(): return me.rider == monster, 40.0)
+	_check(me.rider == monster and monster.model.get_parent() == me.camera, who + " has it on their back, over their eyes")
+	_check(monster.whispers.playing and not monster.breathing.playing, who + " hears it whisper")
+	var sanity: float = me.mental_health
+	await create_timer(3.0).timeout
+	_check(me.rider == monster and me.mental_health < sanity, who + " loses sanity in their own game")
+	me.global_position = Clearing.REFUGE + Vector3.UP
+	await _wait(func(): return me.rider == null, 5.0)
+	_check(me.rider == null and monster.model.get_parent() == monster and not monster.whispers.playing, who + " shakes it off at the refuge")
+
+
+func _as_friend(monster: CharacterBody3D, friend: CharacterBody3D, who: String) -> void:
+	await _wait(func(): return friend.rider == monster, 40.0)
+	_check(friend.rider == monster and not monster.is_visible_in_tree(), "nobody else sees it on " + who)
+	_check(monster.breathing.playing and not monster.whispers.playing, "they hear %s breathe heavily instead" % who)
+	await create_timer(1.0).timeout
+	_check(monster.breathing.global_position.distance_to(friend.global_position) < 1.5, "from where %s is" % who)
+	await _wait(func(): return friend.rider == null, 15.0)
+	await create_timer(0.3).timeout
+	_check(friend.rider == null and monster.is_visible_in_tree() and not monster.breathing.playing, "it shows again when it falls off " + who)
+
+
+func _wait(condition: Callable, seconds := 3.0) -> void:
+	var deadline := Time.get_ticks_msec() + int(seconds * 1000)
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await process_frame
+
+
+func _check(value: bool, message: String) -> void:
+	print("ok   " if value else "FAIL ", message)
+	if not value:
+		failures += 1

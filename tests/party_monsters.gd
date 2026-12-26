@@ -1,7 +1,9 @@
 extends "res://tests/party_tasks.gd"
 ## Co-op: monsters hunt and catch a friend, a friend's cross, whistle and bag count, and the relay
 ## ignores a second press at the exit and drops connections that join no room.
-## Run: godot --headless --script res://tests/party_monsters.gd -- relay|drekavac|lady
+## Run: godot --headless --script res://tests/party_monsters.gd -- relay|drekavac|lady|karakundzula
+
+const Clearing := preload("res://tests/karakundzula_clearing.gd")
 
 var pose: Array
 var held := &""
@@ -20,6 +22,8 @@ func run() -> void:
 			await _drekavac()
 		"lady":
 			await _lady()
+		"karakundzula":
+			await _karakundzula()
 		_:
 			await _relay()
 	party.leave_game()
@@ -135,6 +139,34 @@ func _lady() -> void:
 	print("     she is now %s, holding the friend: %s" % [lady.State.keys()[lady._state], friend.captor != null])
 	_check(friend.captor == null and lady._player == online.local, "then she lets go and hunts the host")
 	_check(not online.local.bite_curtain or not online.local.bite_curtain.visible, "the host's own screen is left alone")
+
+
+func _karakundzula() -> void:
+	Clearing.fill(self)
+	var online := await _start(Relay.Chapter.KARAKUNDZULA)
+	var friend: CharacterBody3D = online.replicas[guest.get_unique_id()]
+	var monster: Node3D = online.monster
+	online.local.global_position = Clearing.REFUGE + Vector3.UP
+	pose[0] = Transform3D(Basis.IDENTITY, Vector3(4, 1, -6))
+	await _until(func(): return monster.state == monster.State.RIDE, 30000)
+	_check(monster.carrier == friend and online.local.rider == null, "it climbs on a friend")
+	_check(not monster.visible and monster.model.get_parent() == monster and not monster.whispers.playing, "the host neither sees nor hears it")
+	_check(monster.breathing.playing, "but hears the friend breathe heavily")
+	seen.clear()
+	await _until(func(): return not _seen("world").is_empty())
+	_check(_seen("world").back()[3][3] == [monster.State.RIDE, guest.get_unique_id()], "the friend is told it is on them")
+	pose[9] = true
+	await _until(func(): return monster.carrier == null)
+	_check(monster.state == monster.State.SHAKEN and monster.visible, "it lets go of a friend who got into a hiding spot after all")
+	pose[9] = false
+	monster._respite_left = 0.0
+	monster._enter(monster.State.ROAM)
+	monster.global_position = Vector3(8, 0.05, -8)
+	await _until(func(): return monster.state == monster.State.RIDE, 30000)
+	_check(monster.carrier == friend, "and can catch them again")
+	guest.close()
+	await _until(func(): return monster.state == monster.State.SHAKEN, 15000)
+	_check(monster.state == monster.State.SHAKEN and monster.visible and not monster.breathing.playing, "it lets go when the friend leaves the game")
 
 
 func _start(chapter: int) -> Node:

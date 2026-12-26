@@ -14,6 +14,6 @@ A refuge is a `Marker3D` in the group `karakundzula_refuge` with its reach in me
 - Model: `karakundzula_model.py` in `tools/blender` sculpts it (shapes in `karakundzula_sculpt.py`), paints the skin and adds teeth, eyes, claws and hair. Then `karakundzula_rig.py` gives it bones and `karakundzula_clips.py` the clips Idle, Walk, Run, Leap, Ride, Shaken. All of it is generated, with no outside assets
 - In Godot: `karakundzula_import.gd` puts back the colours Godot drops from the glb, and `karakundzula_fur.gdshader` lights the hair
 - Pictures of it in the game's renderer: `tools/karakundzula_shots.gd`
-- Not built: riding in [[Co-op]], where only the carrier will see and hear it
+- **In [[Co-op]]** only the carrier sees and hears it while it rides. Friends hear them breathe heavily within 18 m and find deeper footprints, once the level has snow that takes prints. It lets go if the carrier hides, dies or leaves the game
 
 Related: [[Blender models]], [[What is left]]

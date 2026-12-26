@@ -4,6 +4,9 @@ extends CharacterBody3D
 ##
 ## A refuge is a Marker3D in the group "karakundzula_refuge" with its reach in metres as meta "radius" (a church,
 ## a hearth). Hide it while it gives no safety, such as when the hearth is out.
+##
+## In co-op the leader's game hunts and decides, see party_state(). Only the carrier sees and hears it while it rides.
+## Their friends hear heavy breathing and find deeper footprints.
 
 signal mounted(carrier: CharacterBody3D)
 signal shaken_off(carrier: CharacterBody3D)
@@ -15,6 +18,8 @@ const CLIP_SPEEDS := {&"Walk": 1.35, &"Run": 5.2}
 ## Where the Ride clip expects the player's eyes, in the model's own space.
 const RIDE_EYE := Vector3(0.0, 1.505, 0.14)
 const LEAP_TIME := 0.7
+## How much deeper than usual the carrier's footprints are.
+const CARRIED_WEIGHT := 1.8
 const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 
 @export_group("Hunting")
@@ -59,23 +64,26 @@ var _yank_wait := 1.5
 var _yank_side := 1.0
 
 @onready var model: Node3D = $Model
-@onready var animation: AnimationPlayer = $Model.find_child("AnimationPlayer")
+@onready var animation_player: AnimationPlayer = $Model.find_child("AnimationPlayer")
 ## Lets the carrier make out the claws over their eyes, even in the dark.
 @onready var claw_light: OmniLight3D = $Model/ClawLight
 @onready var navigation: NavigationAgent3D = $NavigationAgent3D
 @onready var body_shape: CollisionShape3D = $CollisionShape3D
 @onready var growl: AudioStreamPlayer3D = $Growl
 @onready var whispers: AudioStreamPlayer = $Whispers
+## The carrier, as their friends hear them.
+@onready var breathing: AudioStreamPlayer3D = $Breathing
 
 
 func _ready() -> void:
 	_home = global_position
 	navigation.target_position = global_position  # it starts at the origin, where prey may stand
 	for clip in [&"Idle", &"Walk", &"Run", &"Ride"]:
-		animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	for mesh: MeshInstance3D in model.find_children("KK_Fur*", "MeshInstance3D"):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	whispers.finished.connect(whispers.play)
+	breathing.finished.connect(breathing.play)
 	_play(&"Idle")
 
 
@@ -188,58 +196,99 @@ func _leap(delta: float) -> void:
 
 func _mount(player: CharacterBody3D) -> void:
 	_enter(State.RIDE)
+	velocity = Vector3.ZERO
+	body_shape.disabled = true
+	animation_player.play(&"Leap", 0.05)
+	animation_player.seek(LEAP_TIME * 0.55)
+	animation_player.queue(&"Ride")
+	_climb_on(player)
+	mounted.emit(player)
+
+
+## What a ride looks and sounds like in this game: full on for its own player, only hints for a friend's.
+func _climb_on(player: CharacterBody3D) -> void:
 	carrier = player
+	hide()
+	get_tree().call_group(&"snow_footprints", &"set_weight", player, CARRIED_WEIGHT)
+	if player.online_replica:
+		breathing.play()
+		return
 	_ride_time = 0.0
 	_yank_left = 0.0
 	_yank_wait = 1.5
-	velocity = Vector3.ZERO
-	body_shape.disabled = true
 	# On the camera, so its claws stay over the eyes wherever the carrier looks.
 	model.reparent(player.camera, false)
 	model.transform = Transform3D(Basis(Vector3.UP, PI), Basis(Vector3.UP, PI) * -RIDE_EYE)
-	animation.play(&"Leap", 0.05)
-	animation.seek(LEAP_TIME * 0.55)
-	animation.queue(&"Ride")
 	claw_light.show()
 	whispers.play()
 	get_tree().call_group("world_audio", "play_at", SCREAM, player.camera.global_position, &"Voice/Monster", -10.0, 20.0, 0.72)
 	Controller.rumble(0.8, 0.8, 0.5)
-	mounted.emit(player)
 
 
-func _ride(delta: float) -> void:
-	if not is_instance_valid(carrier):
+## `at` is where it lands.
+func _climb_off(at: Vector3) -> void:
+	if is_instance_valid(carrier):  # not when a friend has left the game
+		carrier.end_riding()
+		get_tree().call_group(&"snow_footprints", &"set_weight", carrier, 1.0)
+	carrier = null
+	claw_light.hide()
+	whispers.stop()
+	breathing.stop()
+	if model.get_parent() != self:
+		model.reparent(self, false)
+		model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	global_position = at
+	reset_physics_interpolation()
+	show()
+	get_tree().call_group("world_audio", "play_at", SCREAM, at + Vector3.UP * 1.8, &"Voice/Monster", -4.0, 40.0, 0.62)
+
+
+func _ride(_delta: float) -> void:
+	# A friend's own game can hide, kill or disconnect them at any moment.
+	if not is_instance_valid(carrier) or not carrier.can_be_captured() or _in_refuge(carrier):
+		_shake_off()
 		return
 	global_position = _feet(carrier)
 	if _trail.distance_to(global_position) > 3.0:
 		_trail = _trail.move_toward(global_position, 0.6)
-	if carrier.mental_health > sanity_floor:
-		carrier.change_mental_health(-minf(sanity_drain * delta, carrier.mental_health - sanity_floor))
-	if carrier.health <= 0 or _in_refuge(carrier):
-		_shake_off()
 
 
 func _shake_off() -> void:
-	var player := carrier
-	carrier = null
-	player.end_riding()
-	claw_light.hide()
-	whispers.stop()
-	model.reparent(self, false)
-	model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
-	global_position = _trail
+	var player: CharacterBody3D = carrier if is_instance_valid(carrier) else null
+	if player:
+		rotation.y = _heading(_feet(player) - _trail)
+	_climb_off(_trail)
 	body_shape.disabled = false
-	rotation.y = _heading(_feet(player) - _trail)
-	reset_physics_interpolation()
 	_respite_left = respite
 	_enter(State.SHAKEN)
-	get_tree().call_group("world_audio", "play_at", SCREAM, global_position + Vector3.UP * 1.8, &"Voice/Monster", -4.0, 40.0, 0.62)
-	shaken_off.emit(player)
+	if player:
+		shaken_off.emit(player)
+
+
+## Sent by the leader with every position, so a lost packet mends itself: what it does, and whom it rides (0 is nobody).
+func party_state() -> Array:
+	if not is_instance_valid(carrier):
+		return [state, 0]
+	return [state, carrier.party_member_id if carrier.online_replica else Party.player_id()]
+
+
+## Only in a guest's game. `player` is the one it rides, or null.
+func apply_party_state(next: State, player: CharacterBody3D, at: Vector3) -> void:
+	if next == State.HUNT and state != State.HUNT:
+		growl.play()
+	state = next
+	if not is_same(player, carrier):
+		if state != State.RIDE or is_instance_valid(carrier):
+			_climb_off(at)
+		if player and player.begin_riding(self):
+			_climb_on(player)
 
 
 ## Called by the carrier every physics frame: turns the walk they asked for into the one they get.
 func carry(wanted: Vector3, delta: float) -> Vector3:
 	_ride_time += delta
+	if carrier.mental_health > sanity_floor:
+		carrier.change_mental_health(-minf(sanity_drain * delta, carrier.mental_health - sanity_floor))
 	var refuge := _nearest_refuge(carrier.global_position)
 	var away := Vector3.ZERO
 	if refuge.is_finite():
@@ -269,6 +318,15 @@ func hear_noise(origin: Vector3, radius: float) -> void:
 	if state == State.ROAM and _respite_left <= 0.0 and global_position.distance_to(origin) < radius:
 		_goal = _on_ground(origin)
 		_state_time = 0.0
+
+
+func hear_voice(origin: Vector3, radius: float) -> void:
+	hear_noise(origin, radius)
+
+
+## Dialing gives a player's place away, however far off they are.
+func hear_call(origin: Vector3) -> void:
+	hear_noise(origin, INF)
 
 
 func _can_hunt(player: CharacterBody3D) -> bool:
@@ -340,6 +398,6 @@ func _heading(direction: Vector3) -> float:
 
 
 func _play(clip: StringName, blend := 0.2, speed := 1.0) -> void:
-	if animation.current_animation != clip:
-		animation.play(clip, blend)
-	animation.speed_scale = speed
+	if animation_player.current_animation != clip:
+		animation_player.play(clip, blend)
+	animation_player.speed_scale = speed

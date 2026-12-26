@@ -37,7 +37,7 @@ func _run() -> void:
 	world.add_child(monster)
 	var model: Node3D = monster.get_node("Model")
 	model.basis = Basis.IDENTITY
-	monster.animation.process_mode = Node.PROCESS_MODE_ALWAYS
+	monster.animation_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	var camera := Camera3D.new()
 	world.add_child(camera)
 	camera.near = 0.03
@@ -48,7 +48,7 @@ func _run() -> void:
 		camera.fov = VIEWS[view][2]
 		await _save(out, view)
 	# through the carrier's eyes
-	monster.animation.play(&"Ride")
+	monster.animation_player.play(&"Ride")
 	monster.claw_light.show()
 	camera.position = monster.RIDE_EYE
 	camera.rotation = Vector3(0, PI, 0)
