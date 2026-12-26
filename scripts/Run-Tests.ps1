@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Path $logs -Force | Out-Null
 # the lady_phone tests need a real window, because they capture the mouse; leave the mouse alone while it is open. building_fronts needs one
 # to see where the wall notices hang.
 $tests = @(
-    @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hands_one_item'),
+    @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hanged_body'), @('hands_one_item'),
     @('held_quest_items'), @('house_props'), @('house_outside'), @('house_inside'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
     @('book_of_legends', '', '--windowed --resolution 640x360'),
     @('lady_phone_video', '', '--windowed --resolution 640x360'),

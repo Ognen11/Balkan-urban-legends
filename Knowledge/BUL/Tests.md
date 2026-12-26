@@ -17,6 +17,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `lady_stages.gd` | How broken gramophones change the [[Dancing Lady]] (add `--fixed-fps 60`) | picture folder, optional (then needs a window) |
 | `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
 | `forest_trees.gd` | The three kinds of fir and their trunk collision | |
+| `hanged_body.gd` | The hanging body swings from time to time and settles again | |
 | `book_of_legends.gd` | The book that opens the game (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors and notices, and of the hospital roof throw and its cameras (needs a window: `--windowed`, not `--headless`) | |
 | `karakundzula_village.gd` | The village of the [[Karakundzula level]]: a clear road up the hill, footprints (a friend's too), safe places (needs a window: `--windowed`, not `--headless`) | |

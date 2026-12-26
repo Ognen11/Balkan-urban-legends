@@ -231,6 +231,8 @@ func _test_baba() -> void:
 	_check(player.camera.far == level.clear_view, "the moon still shines through the fog")
 	player.rotation.y += PI
 	await _ticks(2)
+	await process_frame  # the reach is set once per drawn frame, and a slow one holds both ticks
+	await process_frame
 	_check(player.camera.far == level.FOG_END, "nothing behind the fog is drawn")
 	level.settings.values.fog = false
 	await _ticks(2)
