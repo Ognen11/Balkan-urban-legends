@@ -1,9 +1,9 @@
 """Give the Karakundzula model a skeleton and skin weights.
 
-    blender -b <unrigged Karakundzula.blend> --python tools/blender/karakundzula_rig.py -- <rigged.blend>
+    blender -b <model.blend from karakundzula_model.py> --python tools/blender/karakundzula_rig.py -- <rigged.blend>
 
-Joints are the ones the body was sculpted around (body_spec.py). The body gets bone-heat weights;
-fur cards and claws copy them from the nearest skin. Model faces -Y, its right is -X.
+Joints are the ones the body was sculpted around (karakundzula_sculpt.py). The body gets bone-heat weights;
+hair and claws copy them from the nearest skin. Model faces -Y, its right is -X.
 """
 import bpy
 import os
@@ -15,46 +15,26 @@ from mathutils.kdtree import KDTree
 out = sys.argv[sys.argv.index('--') + 1]
 
 
-def unit(v):
-    return v / np.linalg.norm(v)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import karakundzula_sculpt as S  # noqa: E402
+from karakundzula_sculpt import V  # noqa: E402
 
 
 def right_side():
     """Name -> (head, tail, parent) for the right half."""
-    v = lambda *p: np.array(p, float)
-    shoulder, elbow, wrist = v(-.43, .06, 1.57), v(-.56, .12, 1.19), v(-.615, -.05, .915)
-    hip, knee, ankle = v(-.17, .04, .86), v(-.265, .03, .47), v(-.30, .065, .15)
     bones = {
-        'Clavicle': (v(-.09, .03, 1.66), shoulder, 'Chest'),
-        'UpperArm': (shoulder, elbow, 'Clavicle'),
-        'Forearm': (elbow, wrist, 'UpperArm'),
-        'Thigh': (hip, knee, 'Hips'),
-        'Shin': (knee, ankle, 'Thigh'),
-        'Foot': (ankle, v(-.33, -.12, .04), 'Shin'),
-        'Toes': (v(-.33, -.12, .04), v(-.33, -.215, .03), 'Foot'),
+        'Clavicle': (V(-.03, .02, 1.65), S.SHOULDER, 'Chest'),
+        'UpperArm': (S.SHOULDER, S.ELBOW, 'Clavicle'),
+        'Forearm': (S.ELBOW, S.WRIST, 'UpperArm'),
+        'Hand': (S.WRIST, S.at_hand(.12, 0, 0), 'Forearm'),
+        'Thigh': (S.HIP, S.KNEE, 'Hips'),
+        'Shin': (S.KNEE, S.ANKLE, 'Thigh'),
+        'Foot': (S.ANKLE, S.BALL, 'Shin'),
+        'Toes': (S.BALL, S.TOE, 'Foot'),
     }
-    # the hand, with the frame body_spec.hand_prims uses: d along it, n out of the palm, a towards the thumb
-    d = unit(v(0, -.22, -1))
-    n = v(.4, 1, 0)
-    n = unit(n - n.dot(d) * d)
-    a = np.cross(d, n)
-    at = lambda along, across, palm: wrist + d * along + a * across + n * palm
-    bones['Hand'] = (wrist, at(.15, 0, 0), 'Forearm')
-    for name, across, length in (('Index', .058, .15), ('Middle', .019, .168), ('Ring', -.02, .158), ('Pinky', -.058, .128)):
-        point, angle, parent = at(.165, across, -.004), 0.0, 'Hand'
-        along = unit(d + .08 * a * np.sign(across) * (abs(across) > .03))
-        for joint, (part, bend) in enumerate(((.42, .25), (.33, .45), (.25, .35)), 1):
-            angle += bend
-            end = point + unit(np.cos(angle) * along + np.sin(angle) * n) * length * part
-            bones[f'{name}{joint}'] = (point, end, parent)
-            point, parent = end, f'{name}{joint}'
-    way = unit(d * .75 + a * .45 + n * .45)
-    way2 = unit(way + n * .35 + d * .1)
-    way3 = unit(way2 + n * .3)
-    point, parent = at(.045, .068, .02), 'Hand'
-    for joint, (way, length) in enumerate(((way, .055), (way2, .045), (way3, .036)), 1):
-        bones[f'Thumb{joint}'] = (point, point + way * length, parent)
-        point, parent = point + way * length, f'Thumb{joint}'
+    for name, joints in [(n, S.finger(across, length)) for n, across, length in S.FINGERS] + [('Thumb', S.thumb())]:
+        for i in range(3):
+            bones[f'{name}{i + 1}'] = (joints[i], joints[i + 1], f'{name}{i}' if i else 'Hand')
     return bones
 
 
@@ -68,9 +48,6 @@ MIDDLE = {
 }
 
 top = bpy.data.objects['Karakundzula']
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import karakundzula_detail
-karakundzula_detail.improve(top, right_side(), os.path.dirname(os.path.dirname(os.path.abspath(out))))
 data = bpy.data.armatures.new('KarakundzulaRig')
 rig = bpy.data.objects.new('KarakundzulaRig', data)
 bpy.context.scene.collection.objects.link(rig)
@@ -107,7 +84,7 @@ proxy = body.copy()
 proxy.data = body.data.copy()
 bpy.context.scene.collection.objects.link(proxy)
 remesh = proxy.modifiers.new('Seal', 'REMESH')
-remesh.mode, remesh.voxel_size = 'VOXEL', .012
+remesh.mode, remesh.voxel_size = 'VOXEL', .006
 bpy.ops.object.select_all(action='DESELECT')
 proxy.select_set(True)
 bpy.context.view_layer.objects.active = proxy
@@ -136,8 +113,8 @@ weights = heat[[tree.find(p)[1] for p in skin]]
 bpy.data.objects.remove(proxy)
 body.parent = rig
 body.modifiers.new('Armature', 'ARMATURE').object = rig
-# the head is one hard piece: no bone but the head and neck moves it
-hard = np.clip((skin[:, 2] - 1.80) / .08, 0, 1) * (np.abs(skin[:, 0]) < .2)
+# the skull and the hanging jaw are one hard piece
+hard = np.clip((skin[:, 2] - np.interp(skin[:, 1], (-.10, -.03, .06), (1.77, 1.84, 1.88))) / .04, 0, 1) * (np.abs(skin[:, 0]) < .16)
 for bone in range(len(names)):
     goal = 1.0 if names[bone] == 'Head' else 0.0
     weights[:, bone] += (goal - weights[:, bone]) * hard
@@ -147,12 +124,15 @@ edges = np.empty(len(body.data.edges) * 2, int)
 body.data.edges.foreach_get('vertices', edges)
 edges = edges.reshape(-1, 2)
 degree = np.bincount(edges.ravel(), minlength=len(skin))[:, None]
-soft = (np.abs(skin[:, 0]) < .58)[:, None] * (skin[:, 2] > .12)[:, None] * .5
+soft = (skin[:, 2] > np.where(np.abs(skin[:, 0]) > .33, .66, .12))[:, None] * .5
 for _ in range(12):
     total = np.zeros_like(weights)
     np.add.at(total, edges[:, 0], weights[edges[:, 1]])
     np.add.at(total, edges[:, 1], weights[edges[:, 0]])
     weights += (total / np.maximum(degree, 1) - weights) * soft
+
+
+LOCK = 12  # points in one lock of hair, two by two from the root
 
 
 def top_four(w):
@@ -209,10 +189,15 @@ def islands(mesh):
 give(body, weights)
 for obj in [o for o in top.children if o.type == 'MESH' and o is not body]:
     pts = points(obj.data)
-    if obj.name in ('KK_Eyes', 'KK_Teeth'):
+    if obj.name in ('KK_Eyes', 'KK_Teeth', 'KK_Sinew'):
         w = np.zeros((len(pts), len(names)))
         w[:, index['Head']] = 1
-    else:  # a strand or a claw moves as one stiff piece, with the skin at its root
+    elif obj.name == 'KK_FurCards':  # a lock follows the skin at its root, and its loose end the skin it lies on
+        from_root = np.arange(len(pts)) // LOCK * LOCK
+        loose = (np.arange(len(pts)) % LOCK // 2 / (LOCK / 2 - 1))[:, None] * .8
+        there = nearest(pts)
+        w = there[from_root] * (1 - loose) + there * loose
+    else:  # a claw moves as one stiff piece, with the skin at its root
         part = islands(obj.data)
         gap = np.array([tree.find(p)[2] for p in pts])
         order = np.lexsort((gap, part))
@@ -221,10 +206,6 @@ for obj in [o for o in top.children if o.type == 'MESH' and o is not body]:
     give(obj, w)
     print('SKIN', obj.name, len(pts))
 
-for collection in ('HighPoly (bake source)', 'Head References'):
-    for obj in list(bpy.data.collections[collection].objects):
-        bpy.data.objects.remove(obj)
-    bpy.data.collections.remove(bpy.data.collections[collection])
 bpy.ops.outliner.orphans_purge(do_recursive=True)
 bpy.ops.wm.save_as_mainfile(filepath=out, compress=True, relative_remap=True)
 print('SAVED', out)

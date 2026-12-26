@@ -5,7 +5,7 @@ extends SceneTree
 const VIEWS := {
 	"face": [Vector3(0.25, 1.85, 1.5), Vector3(0, 1.78, 0.35), 32.0],
 	"face_side": [Vector3(1.2, 1.85, 0.95), Vector3(0, 1.75, 0.3), 32.0],
-	"body": [Vector3(1.4, 1.3, 3.6), Vector3(0, 1.05, 0), 38.0],
+	"body": [Vector3(1.4, 1.3, 3.6), Vector3(0, 1.05, 0.1), 33.0],
 	"back": [Vector3(-1.6, 1.7, -3.2), Vector3(0, 1.1, 0), 38.0],
 }
 

@@ -92,7 +92,7 @@ def hang(P, side, s, swing, spread=.12, bend=.35):
     curl(P, side, (.10, .14, .16, .2), .1)
 
 
-def stand(P, side, s, x=.30, y=.02, pitch=0.0, lift=0.0):
+def stand(P, side, s, x=.21, y=.02, pitch=0.0, lift=0.0):
     rest = bones['Foot' + side].head_local
     P.leg('Thigh' + side, 'Shin' + side, 'Foot' + side, Vector((s * x, rest.y + y, rest.z + lift)), pitch,
           Vector((s * .25, -1, 0)))
@@ -100,7 +100,7 @@ def stand(P, side, s, x=.30, y=.02, pitch=0.0, lift=0.0):
 
 def gait(name, cycle, speed, stance, lift, drop, lean, spine, head, bob, sway, yaw, arms, bend):
     stride = speed * cycle * stance
-    feet = {side: FootPath(bones, 'Foot' + side, s * .24, stride, .03, stance, lift, -.22, .55) for side, s in SIDES}
+    feet = {side: FootPath(bones, 'Foot' + side, s * .17, stride, .03, stance, lift, -.22, .55) for side, s in SIDES}
 
     def pose(P, p):
         w = 2 * math.pi * p
@@ -127,7 +127,7 @@ def ride(P, p, settle=1.0):
     """Clamped on the player's back. settle < 1 is still landing."""
     w = 2 * math.pi * p
     breath, shift = math.sin(2 * w), math.sin(w)
-    body(P, -.13 + .012 * breath, .47, .30, .42 + .03 * breath, -.30, .03 * shift, .05 * shift)
+    body(P, -.13 + .012 * breath, .36, .30, .42 + .03 * breath, -.30, .03 * shift, .05 * shift)
     P.rot('Head', Quaternion(Y, .16 + .07 * shift))
     worst = 0
     for side, s in SIDES:
@@ -145,7 +145,7 @@ def ride(P, p, settle=1.0):
 def leap(P, p):
     crouch = ss(0, .3, p) * (1 - ss(.3, .5, p))
     air = ss(.3, .6, p)
-    body(P, lerp(.10, -.13, air) + .26 * crouch, lerp(0, .47, ss(.55, 1, p)), lerp(.25, .30, air) + .3 * crouch,
+    body(P, lerp(.10, -.13, air) + .26 * crouch, lerp(0, .36, ss(.55, 1, p)), lerp(.25, .30, air) + .3 * crouch,
          .42, -.45 + .15 * air)
     for side, s in SIDES:
         reach = ss(.25, .55, p) * (1 - ss(.75, 1, p))
@@ -157,7 +157,7 @@ def leap(P, p):
         arm(P, side, wrist, (s, .3, -.6), Vector((-s * .1, -.6, -.6)).lerp(Vector((-s * .42, -1, .22)), air),
             Vector((-s * .5, .6, -.2)).lerp(Vector((-s, .45, .1)), ss(.72, 1, p)))
         curl(P, side, [lerp(.14, -.12, reach)] * 4, -.1 * reach)
-        ground = Vector((s * .27, .08, bones['Foot' + side].head_local.z))
+        ground = Vector((s * .20, .08, bones['Foot' + side].head_local.z))
         tucked = Vector((s * .17, -.20, .74))
         P.leg('Thigh' + side, 'Shin' + side, 'Foot' + side, ground.lerp(tucked, ss(.38, .9, p)),
               .5 * ss(.25, .4, p) + .4 * ss(.4, 1, p), Vector((s * .6, -1, .2)))
@@ -175,7 +175,7 @@ def shaken(P, p):
         arm(P, side, low.lerp(face, hit), (s, .1, -.6), Vector((0, -.4, -1)).lerp(Vector((-s * .5, 0, 1)), hit),
             Vector((-s * .4, 1, .2)))
         curl(P, side, [.14] * 4, .1)
-        stand(P, side, s, .32, s * .22 * hit)
+        stand(P, side, s, .24, s * .22 * hit)
 
 
 bake(rig, 'Idle', 180, idle, KEYED, ('Hips',))

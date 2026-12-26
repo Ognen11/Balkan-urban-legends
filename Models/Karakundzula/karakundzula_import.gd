@@ -11,7 +11,7 @@ func _post_import(scene: Node) -> Object:
 		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
 		material.vertex_color_use_as_albedo = mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR != 0
 		if mesh.name == "KK_Body":
-			material.metallic_specular = 0.2
+			material.metallic_specular = 0.4
 		if mesh.name == "KK_FurCards":
 			var fur := ShaderMaterial.new()
 			fur.shader = FUR
