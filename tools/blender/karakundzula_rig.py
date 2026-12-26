@@ -3,9 +3,10 @@
     blender -b <unrigged Karakundzula.blend> --python tools/blender/karakundzula_rig.py -- <rigged.blend>
 
 Joints are the ones the body was sculpted around (body_spec.py). The body gets bone-heat weights;
-fur shells, fur cards and claws copy them from the nearest skin. Model faces -Y, its right is -X.
+fur cards and claws copy them from the nearest skin. Model faces -Y, its right is -X.
 """
 import bpy
+import os
 import sys
 import numpy as np
 from mathutils import Vector
@@ -67,6 +68,9 @@ MIDDLE = {
 }
 
 top = bpy.data.objects['Karakundzula']
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import karakundzula_detail
+karakundzula_detail.improve(top, right_side(), os.path.dirname(os.path.dirname(os.path.abspath(out))))
 data = bpy.data.armatures.new('KarakundzulaRig')
 rig = bpy.data.objects.new('KarakundzulaRig', data)
 bpy.context.scene.collection.objects.link(rig)
@@ -208,8 +212,6 @@ for obj in [o for o in top.children if o.type == 'MESH' and o is not body]:
     if obj.name in ('KK_Eyes', 'KK_Teeth'):
         w = np.zeros((len(pts), len(names)))
         w[:, index['Head']] = 1
-    elif obj.name.startswith('KK_FurShell'):
-        w = nearest(pts)
     else:  # a strand or a claw moves as one stiff piece, with the skin at its root
         part = islands(obj.data)
         gap = np.array([tree.find(p)[2] for p in pts])

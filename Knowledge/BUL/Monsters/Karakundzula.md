@@ -12,6 +12,8 @@ A refuge is a `Marker3D` in the group `karakundzula_refuge` with its reach in me
 - Behaviour: `Models/Karakundzula/karakundzula.gd`, in `karakundzula_monster.tscn`
 - In the player: `rider`, `begin_riding()` and `end_riding()` in `character_body_3d.gd`
 - Skeleton and clips: `tools/blender/karakundzula_rig.py`, then `karakundzula_clips.py`. Clips: Idle, Walk, Run, Leap, Ride, Shaken
+- Look: `tools/blender/karakundzula_detail.py` (run by the rig script) grows the short fur, creases the hands and repaints teeth, gums and eyes. `karakundzula_import.gd` puts back the colours Godot drops from the glb, and `karakundzula_fur.gdshader` lights the fur
+- Pictures of it in the game's renderer: `tools/karakundzula_shots.gd`
 - Not built: riding in [[Co-op]], where only the carrier will see and hear it
 
 Related: [[Blender models]], [[What is left]]

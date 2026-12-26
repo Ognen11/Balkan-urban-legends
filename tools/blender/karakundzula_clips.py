@@ -196,6 +196,10 @@ for o in [top, *top.children_recursive]:
     o.hide_set(False)
     o.select_set(True)
 bpy.context.view_layer.objects.active = top
+for image in bpy.data.images:  # exported under their short names, which the game's texture files are named after
+    if image.users and image.filepath and not image.packed_file:  # packing again would undo repainted ones
+        image.pack()
+        image.filepath = ''
 bpy.ops.export_scene.gltf(
     filepath=out, export_format='GLB', use_selection=True, export_yup=True, export_texcoords=True,
     export_normals=True, export_tangents=True, export_vertex_color='MATERIAL', export_animations=True,
