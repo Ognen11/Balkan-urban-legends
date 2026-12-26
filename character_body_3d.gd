@@ -204,6 +204,8 @@ var _descent_camera_offset := 0.0
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
+## The Karakundzula while it is on this player's back. It slows and steers them, see carry().
+var rider: Node3D
 var online_replica := false
 ## Hotbar slot the controller's use button acts on.
 var pad_hotbar_slot := 0
@@ -497,7 +499,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	# Jump
-	if can_control and not is_crouching and Input.is_action_just_pressed("jump") and is_on_floor():
+	var ridden := is_instance_valid(rider)
+	if can_control and not ridden and not is_crouching and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
 	# Movement direction relative to where the player is facing
@@ -505,7 +508,7 @@ func _physics_process(delta: float) -> void:
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Sprint only while moving forward
-	var wants_sprint := not is_crouching and Input.is_action_pressed("sprint") and input_dir.y < 0.0
+	var wants_sprint := not ridden and not is_crouching and Input.is_action_pressed("sprint") and input_dir.y < 0.0
 	is_sprinting = wants_sprint and not exhausted and is_on_floor()
 	if is_sprinting:
 		sprint_energy = maxf(0.0, sprint_energy - delta / maxf(1.0, sprint_duration))
@@ -518,6 +521,8 @@ func _physics_process(delta: float) -> void:
 
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
 	var target_velocity := direction * target_speed * _get_uphill_speed_multiplier(direction)
+	if ridden:
+		target_velocity = rider.carry(target_velocity, delta)
 	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta * target_speed)
 	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta * target_speed)
 	if escape_left > 0.0:
@@ -684,6 +689,22 @@ func _end_sighting_focus() -> void:
 
 func can_be_captured() -> bool:
 	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not is_hiding()
+
+
+## Something climbs on the player's back. They keep control, but it weighs on every step until end_riding().
+func begin_riding(by: Node3D) -> bool:
+	if not can_be_captured() or is_instance_valid(rider):
+		return false
+	_end_sighting_focus()
+	set_camcorder_active(false)
+	held_phone.put_away(true)
+	inventory_menu.close()
+	rider = by
+	return true
+
+
+func end_riding() -> void:
+	rider = null
 
 
 func begin_capture(by: Node3D, allow_struggle := true) -> bool:
@@ -1323,7 +1344,7 @@ func set_camcorder_active(active: bool) -> void:
 
 
 func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
-	if health <= 0 or is_instance_valid(captor) or is_hiding():
+	if health <= 0 or is_instance_valid(captor) or is_instance_valid(rider) or is_hiding():
 		return false
 	set_camcorder_active(false)
 	hiding_spot = spot

@@ -1,0 +1,345 @@
+extends CharacterBody3D
+## The Karakundzula hunts a player, jumps on their back and rides them. It never kills: it blinds, slows and
+## steers its carrier away from safety until they stagger into a refuge, which throws it off.
+##
+## A refuge is an Area3D in the group "karakundzula_refuge" (a church, a hearth). Turn its `monitoring` off
+## while it gives no safety, such as when the hearth is out.
+
+signal mounted(carrier: CharacterBody3D)
+signal shaken_off(carrier: CharacterBody3D)
+
+enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE }
+
+## Ground speeds the clips were made for, from tools/blender/karakundzula_clips.py.
+const CLIP_SPEEDS := {&"Walk": 1.35, &"Run": 5.2}
+## Where the Ride clip expects the player's eyes, in the model's own space.
+const RIDE_EYE := Vector3(0.0, 1.505, 0.14)
+const LEAP_TIME := 0.7
+const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
+
+@export_group("Hunting")
+@export var walk_speed := 1.35
+@export var run_speed := 5.2
+@export var sight_range := 24.0
+@export var roam_radius := 16.0
+## How long it keeps coming after losing sight of its prey.
+@export var memory := 6.0
+@export var leap_range := 3.4
+## A jump lands if the player is still this close to where it comes down.
+@export var landing_reach := 1.3
+
+@export_group("Riding")
+## Share of walking speed left to the carrier.
+@export_range(0.1, 1.0) var carried_speed := 0.55
+## How hard it drags the carrier away from the nearest refuge, in metres per second.
+@export var drag_speed := 1.1
+## How fast it wrenches the carrier's head away from the refuge, in radians per second.
+@export var turn_speed := 0.75
+@export var sanity_drain := 1.0
+## Riding never takes sanity below this. Under 20 the player would start to go mad, and at 0 to die.
+@export var sanity_floor := 20.0
+## Time it leaves players alone after being thrown off.
+@export var respite := 25.0
+
+var state := State.ROAM
+var prey: CharacterBody3D
+var carrier: CharacterBody3D
+
+var _state_time := 0.0
+var _unseen_time := 0.0
+var _respite_left := 0.0
+var _look_left := 0.0
+var _goal := Vector3.INF
+var _home := Vector3.INF
+## Ground the carrier walked over a moment ago: always a safe place to be thrown.
+var _trail := Vector3.INF
+var _ride_time := 0.0
+var _yank_left := 0.0
+var _yank_wait := 1.5
+var _yank_side := 1.0
+
+@onready var model: Node3D = $Model
+@onready var animation: AnimationPlayer = $Model.find_child("AnimationPlayer")
+## Lets the carrier make out the claws over their eyes, even in the dark.
+@onready var claw_light: OmniLight3D = $Model/ClawLight
+@onready var navigation: NavigationAgent3D = $NavigationAgent3D
+@onready var body_shape: CollisionShape3D = $CollisionShape3D
+@onready var growl: AudioStreamPlayer3D = $Growl
+@onready var whispers: AudioStreamPlayer = $Whispers
+
+
+func _ready() -> void:
+	_home = global_position
+	navigation.target_position = global_position  # it starts at the origin, where prey may stand
+	for clip in [&"Idle", &"Walk", &"Run", &"Ride"]:
+		animation.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	for mesh: MeshInstance3D in model.find_children("KK_Fur*", "MeshInstance3D"):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	whispers.finished.connect(whispers.play)
+	_play(&"Idle")
+
+
+func _physics_process(delta: float) -> void:
+	_state_time += delta
+	_respite_left = maxf(0.0, _respite_left - delta)
+	match state:
+		State.ROAM:
+			_roam(delta)
+		State.HUNT:
+			_hunt(delta)
+		State.LEAP:
+			_leap(delta)
+		State.MISSED:
+			_stand(delta)
+			if _state_time > 0.8:
+				_enter(State.HUNT)
+		State.RIDE:
+			_ride(delta)
+		State.SHAKEN:
+			_stand(delta)
+			if _state_time > 1.5:
+				_enter(State.FLEE)
+		State.FLEE:
+			_travel(_goal, run_speed, delta)
+			if _state_time > 6.0 or navigation.is_navigation_finished():
+				_home = global_position
+				_enter(State.ROAM)
+
+
+func _enter(next: State) -> void:
+	state = next
+	_state_time = 0.0
+	match next:
+		State.ROAM:
+			prey = null
+			_goal = Vector3.INF
+		State.HUNT:
+			_unseen_time = 0.0
+			growl.play()
+		State.LEAP:
+			_trail = global_position
+			_play(&"Leap", 0.12)
+		State.MISSED:
+			_play(&"Idle", 0.3)
+		State.SHAKEN:
+			_play(&"Shaken", 0.1)
+		State.FLEE:
+			var away := (global_position - _nearest_refuge(global_position)).slide(Vector3.UP).normalized()
+			_goal = _on_ground(global_position + away * 24.0)
+
+
+func _roam(delta: float) -> void:
+	if _respite_left <= 0.0:
+		_look_left -= delta
+		if _look_left <= 0.0:
+			_look_left = 0.2
+			for player: CharacterBody3D in get_tree().get_nodes_in_group("player"):
+				if _can_hunt(player) and _sees(player):
+					prey = player
+					_enter(State.HUNT)
+					return
+	if not _goal.is_finite():
+		_stand(delta)
+		_play(&"Idle", 0.4)
+		if _state_time > 2.5:
+			var offset := Vector2.from_angle(randf() * TAU) * randf_range(5.0, roam_radius)
+			_goal = _on_ground(_home + Vector3(offset.x, 0.0, offset.y))
+			_state_time = 0.0
+		return
+	_travel(_goal, walk_speed, delta)
+	if _state_time > 0.3 and navigation.is_navigation_finished() or _state_time > 20.0:
+		_goal = Vector3.INF
+		_state_time = 0.0
+
+
+func _hunt(delta: float) -> void:
+	if not is_instance_valid(prey) or not _can_hunt(prey):
+		_enter(State.ROAM)
+		return
+	var sees := _sees(prey)
+	_unseen_time = 0.0 if sees else _unseen_time + delta
+	if sees or not _goal.is_finite():
+		_goal = _feet(prey)
+	if _unseen_time > memory:
+		_enter(State.ROAM)
+		return
+	if sees and global_position.distance_to(_feet(prey)) < leap_range:
+		_enter(State.LEAP)
+		return
+	_travel(_goal, run_speed, delta)
+
+
+## The first half of the jump follows the prey. After that it is committed, so a sprint to the side dodges it.
+func _leap(delta: float) -> void:
+	if is_instance_valid(prey) and _state_time < LEAP_TIME * 0.5:
+		_goal = _feet(prey)
+	var offset := (_goal - global_position).slide(Vector3.UP)
+	_face(offset, delta)
+	var pace := offset.length() / maxf(delta, LEAP_TIME - _state_time) if _state_time > LEAP_TIME * 0.3 else 0.0
+	_slide(offset.normalized() * minf(pace, 9.0), delta)
+	if _state_time < LEAP_TIME:
+		return
+	if (is_instance_valid(prey) and _can_hunt(prey) and _feet(prey).distance_to(global_position) < landing_reach
+			and prey.begin_riding(self)):
+		_mount(prey)
+	else:
+		_enter(State.MISSED)
+
+
+func _mount(player: CharacterBody3D) -> void:
+	_enter(State.RIDE)
+	carrier = player
+	_ride_time = 0.0
+	_yank_left = 0.0
+	_yank_wait = 1.5
+	velocity = Vector3.ZERO
+	body_shape.disabled = true
+	# On the camera, so its claws stay over the eyes wherever the carrier looks.
+	model.reparent(player.camera, false)
+	model.transform = Transform3D(Basis(Vector3.UP, PI), Basis(Vector3.UP, PI) * -RIDE_EYE)
+	animation.play(&"Leap", 0.05)
+	animation.seek(LEAP_TIME * 0.55)
+	animation.queue(&"Ride")
+	claw_light.show()
+	whispers.play()
+	get_tree().call_group("world_audio", "play_at", SCREAM, player.camera.global_position, &"Voice/Monster", -10.0, 20.0, 0.72)
+	Controller.rumble(0.8, 0.8, 0.5)
+	mounted.emit(player)
+
+
+func _ride(delta: float) -> void:
+	if not is_instance_valid(carrier):
+		return
+	global_position = _feet(carrier)
+	if _trail.distance_to(global_position) > 3.0:
+		_trail = _trail.move_toward(global_position, 0.6)
+	if carrier.mental_health > sanity_floor:
+		carrier.change_mental_health(-minf(sanity_drain * delta, carrier.mental_health - sanity_floor))
+	if carrier.health <= 0 or _in_refuge(carrier):
+		_shake_off()
+
+
+func _shake_off() -> void:
+	var player := carrier
+	carrier = null
+	player.end_riding()
+	claw_light.hide()
+	whispers.stop()
+	model.reparent(self, false)
+	model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	global_position = _trail
+	body_shape.disabled = false
+	rotation.y = _heading(_feet(player) - _trail)
+	reset_physics_interpolation()
+	_respite_left = respite
+	_enter(State.SHAKEN)
+	get_tree().call_group("world_audio", "play_at", SCREAM, global_position + Vector3.UP * 1.8, &"Voice/Monster", -4.0, 40.0, 0.62)
+	shaken_off.emit(player)
+
+
+## Called by the carrier every physics frame: turns the walk they asked for into the one they get.
+func carry(wanted: Vector3, delta: float) -> Vector3:
+	_ride_time += delta
+	var refuge := _nearest_refuge(carrier.global_position)
+	var away := Vector3.ZERO
+	if refuge.is_finite():
+		away = (carrier.global_position - refuge).slide(Vector3.UP).normalized()
+	# It leans the wrong way all the time, and every few seconds wrenches harder.
+	_yank_left -= delta
+	_yank_wait -= delta
+	if _yank_wait <= 0.0:
+		_yank_left = 1.0
+		_yank_wait = randf_range(2.6, 4.4)
+		_yank_side = 1.0 if randf() < 0.5 else -1.0
+		Controller.rumble(0.3, 0.5, 0.3)
+	var pull := 0.25 + (sin(PI * _yank_left) if _yank_left > 0.0 else 0.0)
+	if not away.is_zero_approx():
+		var turn := angle_difference(carrier.rotation.y, _heading(away))
+		# Looking straight at the refuge, either way round is as good.
+		var side := _yank_side if absf(turn) > 2.6 else signf(turn)
+		carrier.rotate_y(side * minf(absf(turn), turn_speed * pull * delta))
+	# Its weight swings with every step.
+	var effort := clampf(wanted.length() / carrier.walk_speed, 0.0, 1.0)
+	var stagger := carrier.global_basis.x * sin(_ride_time * 2.3) * 0.7 * effort
+	carrier.camera_sway.x = sin(_ride_time * 2.3) * 0.05 * effort + _yank_side * 0.05 * (pull - 0.25)
+	return wanted * carried_speed + stagger + away * drag_speed * pull
+
+
+func hear_noise(origin: Vector3, radius: float) -> void:
+	if state == State.ROAM and _respite_left <= 0.0 and global_position.distance_to(origin) < radius:
+		_goal = _on_ground(origin)
+		_state_time = 0.0
+
+
+func _can_hunt(player: CharacterBody3D) -> bool:
+	return player.can_be_captured() and not _in_refuge(player)
+
+
+func _in_refuge(player: CharacterBody3D) -> bool:
+	return get_tree().get_nodes_in_group("karakundzula_refuge").any(
+		func(refuge: Area3D) -> bool: return refuge.monitoring and refuge.overlaps_body(player))
+
+
+## Vector3.INF when nowhere is safe.
+func _nearest_refuge(from: Vector3) -> Vector3:
+	var nearest := Vector3.INF
+	for refuge: Area3D in get_tree().get_nodes_in_group("karakundzula_refuge"):
+		if refuge.monitoring and from.distance_squared_to(refuge.global_position) < from.distance_squared_to(nearest):
+			nearest = refuge.global_position
+	return nearest
+
+
+func _sees(player: CharacterBody3D) -> bool:
+	var eyes := global_position + Vector3.UP * 1.9
+	var target: Vector3 = player.head.global_position
+	if eyes.distance_to(target) > sight_range:
+		return false
+	var query := PhysicsRayQueryParameters3D.create(eyes, target, 1, [get_rid(), player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _feet(player: CharacterBody3D) -> Vector3:
+	return player.global_position + Vector3.DOWN
+
+
+func _on_ground(point: Vector3) -> Vector3:
+	return NavigationServer3D.map_get_closest_point(navigation.get_navigation_map(), point)
+
+
+func _travel(goal: Vector3, speed: float, delta: float) -> void:
+	if navigation.target_position.distance_to(goal) > 0.3:
+		navigation.target_position = goal
+	var heading := (navigation.get_next_path_position() - global_position).slide(Vector3.UP)
+	_face(heading, delta)
+	_slide(heading.normalized() * speed if heading.length() > 0.05 else Vector3.ZERO, delta)
+	var pace := get_real_velocity().slide(Vector3.UP).length()
+	if pace < 0.15:
+		_play(&"Idle", 0.3)
+	else:
+		var clip := &"Run" if speed > 3.0 else &"Walk"
+		_play(clip, 0.25, clampf(pace / CLIP_SPEEDS[clip], 0.4, 1.4))
+
+
+func _stand(delta: float) -> void:
+	_slide(Vector3.ZERO, delta)
+
+
+func _slide(wanted: Vector3, delta: float) -> void:
+	var flat := velocity.slide(Vector3.UP).move_toward(wanted, 22.0 * delta)
+	velocity = Vector3(flat.x, velocity.y - get_gravity().length() * delta if not is_on_floor() else 0.0, flat.z)
+	move_and_slide()
+
+
+func _face(heading: Vector3, delta: float) -> void:
+	if heading.length_squared() > 0.001:
+		rotation.y = rotate_toward(rotation.y, _heading(heading), 5.0 * delta)
+
+
+func _heading(direction: Vector3) -> float:
+	return atan2(-direction.x, -direction.z)
+
+
+func _play(clip: StringName, blend := 0.2, speed := 1.0) -> void:
+	if animation.current_animation != clip:
+		animation.play(clip, blend)
+	animation.speed_scale = speed

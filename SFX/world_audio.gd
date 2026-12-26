@@ -222,6 +222,7 @@ func _update_monster_voice(delta: float) -> void:
 
 func report_noise(origin: Vector3, radius: float) -> void:
 	get_tree().call_group("baba_roga", "hear_noise", origin, radius)
+	get_tree().call_group("karakundzula", "hear_noise", origin, radius)
 
 
 func heartbeat(strength: float) -> void:
@@ -409,7 +410,7 @@ func _movement_volume_offset() -> float:
 
 
 func _update_breathing(delta: float) -> void:
-	var running: bool = player.is_sprinting and player.get_real_velocity().length_squared() > 18.0
+	var running: bool = is_instance_valid(player.rider) or player.is_sprinting and player.get_real_velocity().length_squared() > 18.0
 	exertion = move_toward(exertion, 1.0 if running else 0.0, delta * (0.44 if running else 0.19))
 	var active: bool = (not bite_muted and not is_instance_valid(player.captor) and player.oxygen >= player.MAX_OXYGEN
 		and not player.is_hiding())

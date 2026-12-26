@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/karakundzula_ride_scene.gd" id="Script"]
+[ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="Player"]
+[ext_resource type="PackedScene" path="res://Models/Karakundzula/karakundzula_monster.tscn" id="Monster"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.02, 0.028, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.5, 0.7, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.05, 0.065, 0.1, 1)
+fog_density = 0.02
+
+[sub_resource type="NavigationMesh" id="Nav"]
+geometry_parsed_geometry_type = 1
+cell_size = 0.25
+agent_radius = 0.75
+agent_height = 2.0
+
+[node name="KarakundzulaRide" type="Node3D"]
+script = ExtResource("Script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.557, 0.663, 0, 0.766, 0.643, -0.866, -0.321, 0.383, 0, 10, 0)
+light_color = Color(0.68, 0.79, 1, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Yard" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Nav")
+
+[node name="Karakundzula" parent="Yard" instance=ExtResource("Monster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 20)
+
+[node name="Player" parent="." instance=ExtResource("Player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

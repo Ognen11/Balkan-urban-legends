@@ -204,7 +204,7 @@ def action_fcurves(action):
     return out
 
 
-def bake(rig, name, frames, pose_fn, keyed, located=(), feet=(), speed=0.0):
+def bake(rig, name, frames, pose_fn, keyed, located=(), feet=(), speed=0.0, loop=True):
     old = bpy.data.actions.get(name)
     if old:
         old.name = name + '_previous'
@@ -222,7 +222,7 @@ def bake(rig, name, frames, pose_fn, keyed, located=(), feet=(), speed=0.0):
     worst = 0.0
     for f in range(frames + 1):
         poser.reset()
-        worst = max(worst, pose_fn(poser, (f % frames) / frames))
+        worst = max(worst, pose_fn(poser, (f % frames if loop else f) / frames) or 0.0)
         keyframe(poser, keyed, f + 1, located)
     fix_quaternion_signs(act)
     act.frame_range = (1, frames + 1)
