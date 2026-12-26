@@ -63,8 +63,8 @@ knowledge system, and its files are intentionally excluded from version control.
 As of 2026-12-23:
 
 - Playable: Baba Roga, Drekavac and Serbian Dancing Lady, with the ending and credits.
-- Not built: Karakundzula has a model in an empty scene, with no behaviour. A temporary sign leads on to
-  the Dancing Lady.
+- Half built: the Karakundzula hunts in its village, alone and in co-op. No goals or ending yet; a temporary
+  sign by the church leads on to the Dancing Lady.
 - In progress: Blender models for the props in Baba Roga's house.
 - Full list: `Knowledge/BUL/What is left.md`.
 
@@ -86,3 +86,4 @@ explanations. Only add things that will save time in future sessions.
 - Run every test with `scripts/Run-Tests.ps1`; `-Only party` picks by name.
 - Connect only methods to Steam signals; a lambda crashes the game on exit.
 - Tests that capture the mouse fail with `--headless`; give them a window.
+- Terrain3D: all textures need the same size and format, and every one needs a normal.

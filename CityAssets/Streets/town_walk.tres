@@ -1,12 +1,13 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cnwpvft7vto7h"]
 
-[ext_resource type="Shader" path="res://CityAssets/Streets/town_walk.gdshader" id="1"]
-[ext_resource type="Texture2DArray" path="res://CityAssets/Streets/paving_color_height.png" id="2"]
-[ext_resource type="Texture2DArray" path="res://CityAssets/Streets/paving_normal_rough_shade.png" id="3"]
-[ext_resource type="Texture2D" path="res://Textures/Ground037_1K-JPG_Color.jpg" id="4"]
-[ext_resource type="Texture2D" path="res://CityAssets/Streets/blotches.png" id="5"]
+[ext_resource type="Shader" uid="uid://baij6o6kg7cyr" path="res://CityAssets/Streets/town_walk.gdshader" id="1"]
+[ext_resource type="CompressedTexture2DArray" uid="uid://4fl6lrjlgf8u" path="res://CityAssets/Streets/paving_color_height.png" id="2"]
+[ext_resource type="CompressedTexture2DArray" uid="uid://4nstvcd5cstf" path="res://CityAssets/Streets/paving_normal_rough_shade.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dp3am756evgbk" path="res://Textures/Ground037_1K-JPG_Color.jpg" id="4"]
+[ext_resource type="Texture2D" uid="uid://ba4r4t1jcu2xi" path="res://CityAssets/Streets/blotches.png" id="5"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1")
 shader_parameter/color_height = ExtResource("2")
 shader_parameter/normal_rough_shade = ExtResource("3")

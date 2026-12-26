@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cg24rvr4mld5v"
-path="res://.godot/imported/books_book_encyclopedia_set_01_cover_arm_1k.jpg-750c54de2ba7632d3bcce66750d0762d.ctex"
+path.s3tc="res://.godot/imported/books_book_encyclopedia_set_01_cover_arm_1k.jpg-750c54de2ba7632d3bcce66750d0762d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2ae87ff1882d04542422d26014932e34"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://CityAssets/Interiors/GramophoneRooms/books_book_encyclopedia_set_01_cover_arm_1k.jpg"
-dest_files=["res://.godot/imported/books_book_encyclopedia_set_01_cover_arm_1k.jpg-750c54de2ba7632d3bcce66750d0762d.ctex"]
+dest_files=["res://.godot/imported/books_book_encyclopedia_set_01_cover_arm_1k.jpg-750c54de2ba7632d3bcce66750d0762d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
