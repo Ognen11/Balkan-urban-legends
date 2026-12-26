@@ -125,7 +125,7 @@ elif plate=='karakondzula':
             Q=turn(Q,chest,(0,.05,.95),(1,0,0),13*r)
             Q=Q@inv[:3,:3].T+inv[:3,3];x.data.vertices.foreach_set('co',Q.astype('f').ravel());x.data.update()
 elif plate=='lady':
-    MAP=lambda n:min(n,27)*5
+    MAP=lambda n:min(n,27)*5+3                                           # she stops with both feet on the ground
     o=load('SerbianDancingLady/serbian_dancing_lady_animated.glb');rig=next(x for x in o if x.type=='ARMATURE');act(rig,'SerbianDance')
     whole=place([rig],(0,0,0))
     def pose(f):
@@ -133,7 +133,8 @@ elif plate=='lady':
         whole.rotation_euler=(0,0,math.tau*(t*.5+min(1,n/27)*.5));whole.location=(.42*.27*r,-.84*r,-.02*r)
         if n>29:rot(rig,'Head',(0,1,0),16*ss(29,32,n))
     
-    [eyes(m) for m in bpy.data.materials if m.name=='Lady eyes real']
+    [eyes(m) for m in bpy.data.materials if m.name=='Lady eyes']
+    bpy.data.materials['Lady hair'].surface_render_method='DITHERED'  # blended hair is missing from the normal and depth passes
     wl,rf,wd=grey('plaster',.55),grey('tiles',.22),grey('window',.03)
     for side in(-1,1):
         y=1.5

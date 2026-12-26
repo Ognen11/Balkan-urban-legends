@@ -20,6 +20,10 @@ const LADY_SPEED := 9.0
 const LADY_ACCELERATION := 15.0
 const FLEE_SPEED := 5.2
 const START_DISTANCE := 7.6
+## How far into the dance the film starts, so that she stops with both feet on the ground.
+const DANCE_START := 5.0 / FPS
+## The road that is seen lies this far under the one that is walked on.
+const ROAD := -0.05
 ## Where she is looking while she dances: past the side of the camera, so that she has to turn.
 const DANCE_YAW := 1.0
 
@@ -84,7 +88,7 @@ func _run() -> void:
 
 	var stage: Vector3 = opening._ground(opening.GLIMPSE_POINT)
 	var south := Vector3(0.06, 0.0, 1.0).normalized()
-	lady.global_position = stage + Vector3.UP * 0.05
+	lady.global_position = stage + Vector3.UP * ROAD
 	var facing := atan2(-south.x, -south.z)
 	lady.rotation.y = facing + DANCE_YAW
 	lady._set_dance_glow(true)
@@ -92,7 +96,7 @@ func _run() -> void:
 	body.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	body.play(lady.DANCE, 0.0)
 	body.speed_scale = 1.0
-	body.advance(0.0)
+	body.advance(DANCE_START)
 	var skeleton: Skeleton3D = lady._skeleton
 	var grin := RoofGrin.new()
 	grin.configure(skeleton)
@@ -118,7 +122,7 @@ func _run() -> void:
 			break
 		var foot: Vector3 = stage + south * (START_DISTANCE + fled)
 		_film(lens, time, foot, stage + south * lady_run, south)
-		lady.global_position = stage + south * lady_run + Vector3.UP * 0.05
+		lady.global_position = stage + south * lady_run + Vector3.UP * ROAD
 		if time < DANCE_END:
 			body.advance(delta if frame > 0 else 0.0)
 		elif time < RUN_START:

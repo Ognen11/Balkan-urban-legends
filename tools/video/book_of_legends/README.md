@@ -14,7 +14,7 @@ Needs only Blender 5.3 and Godot. Run in this order from an empty work folder, w
 3. `blender S/pages.py -- tex last/last_00_c.png` makes the paper, the writing and the cover.
 4. `blender S/seq.py -- creature <plate> <part> <parts>` and `blender S/seq.py -- last <part> <parts>` ink the drawings.
    Parts let several run at once.
-5. `blender S/book.py -- tex fr E 40 100 0 851 1` films the book, 24 pictures a second.
+5. `blender S/book.py -- tex fr E 40 100 0 851 1` films the book, 24 pictures a second. Run one at a time: three overfill 4 GB of graphics memory.
 6. `blender S/film.py -- fr done 0 1` goes into the last drawing and out again as the player's own eyes.
 7. `blender S/sound.py -- <repo>/SFX book.wav` mixes the sound, and
    `blender S/join.py -- done book.wav book_of_legends.ogv OGG` joins the two.
