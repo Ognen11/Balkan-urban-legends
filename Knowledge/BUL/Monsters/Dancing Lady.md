@@ -22,7 +22,7 @@ Every broken gramophone brings her closer to her next stage. The stages follow t
 - The phone's hint changes with each stage.
 
 ## How she finds you
-- **On the street:** within 16 m, in front of her, with a clear view. She pauses for about a second, then runs. Within 2.2 m there is no pause.
+- **On the street:** within 16 m, in front of her, with a clear view. She turns her head to you and screams for about a second, then runs. Within 2.2 m she runs at once.
 - **Indoors:** if she sees you in a building within 38 m, she dances outside. If you watched, you lose 10 sanity when the dance ends.
 - **Phone calls** bring her to the caller while she is patrolling. See [[Flip phone]].
 
@@ -41,4 +41,9 @@ She cannot be hurt. The chapter ends by photographing her last dance.
 ## Model
 `serbian_dancing_lady_animated.glb`. See [[Blender models]].
 
-Built in `BlenderSource/RefMatch/scripts/`, in this order: `human_head.py`, `project_human.py`, `human_mouth.py`, `export_game.py`. Two things are placed by hand to fit her face, so move them if it changes: the red eyes in `roof_grin.gd`, and the fangs in `tools/blender/lady_teeth.py`.
+Built in `BlenderSource/Screaming/scripts/` from the pictures in `BlenderSource/ModelingReferences/Screaming/`: `stage1_body.py` to `stage7_rig.py`, then `clips.py` for each move (dance, stare, walk, run, scream, grab, throw), then `export_game.py`. After a new export, run `tools/blender/roof_throw_cutscene.py` as well, because the roof throw has its own copy of her moves.
+
+- Her skirt (12 chains) and hair (20 chains) are bones. Their movement is worked out by `sim.py` and saved in the clips, so nothing is simulated while playing.
+- `lady_import.gd` runs when Godot imports her and sets up her face, dress and hair.
+- Her face has a calm and a screaming picture. `lady_face.gd` fades between them as the mouth opens. The jaw bone and the Snarl and Scream shapes belong together; never turn the jaw alone.
+- The red eyes in `roof_grin.gd` are placed by hand. Move them if her face changes.

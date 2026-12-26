@@ -4,7 +4,6 @@ extends SceneTree
 ## tools/video/lady_phone_video.py turns the pictures into Models/Phone/Videos/dancing_lady.ogv.
 ## Run: godot --windowed --fixed-fps 60 --script res://tests/lady_phone_video_frames.gd -- <output dir> [first second] [last second] [every nth frame]
 
-const TEETH := preload("res://Models/SerbianDancingLady/LadyTeeth.glb")
 const RoofGrin := preload("res://Models/SerbianDancingLady/roof_grin.gd")
 const FPS := 30.0
 const SIZE := Vector2i(720, 960)
@@ -23,8 +22,6 @@ const FLEE_SPEED := 5.2
 const START_DISTANCE := 7.6
 ## Where she is looking while she dances: past the side of the camera, so that she has to turn.
 const DANCE_YAW := 1.0
-## How far her jaw drops as she gets there.
-const JAW_OPEN := 0.62
 
 var _noise := FastNoiseLite.new()
 var _gap := START_DISTANCE
@@ -97,10 +94,8 @@ func _run() -> void:
 	body.speed_scale = 1.0
 	body.advance(0.0)
 	var skeleton: Skeleton3D = lady._skeleton
-	_attach_teeth(skeleton)
 	var grin := RoofGrin.new()
 	grin.configure(skeleton)
-	var jaw := skeleton.find_bone(&"Jaw")
 	# The rain and the terrain follow the player's camera.
 	player.global_position = stage + south * (START_DISTANCE + 1.5) + Vector3.UP
 	for frame in 60:
@@ -139,9 +134,7 @@ func _run() -> void:
 				body.play(lady.HURRY, 0.12)
 			body.speed_scale = maxf(0.6, lady_speed / lady.RUN_CLIP_SPEED)
 			body.advance(delta)
-			var bared := smoothstep(4.2, 1.3, _gap)
-			lady._rotate_bone(jaw, (skeleton.global_basis.inverse() * lady.global_basis.x).normalized(), -JAW_OPEN * bared)
-			grin.present(bared)
+			grin.present(smoothstep(4.2, 1.3, _gap))
 		# The light would burn her face out at arm's length.
 		torch.light_energy = lerpf(9.0, 1.1, smoothstep(6.0, 1.2, _gap))
 		if time >= first and frame % step == 0:
@@ -151,22 +144,6 @@ func _run() -> void:
 		frame += 1
 	print("Filmed %d frames, she reaches the camera at %.2f s." % [frame, frame * delta])
 	quit()
-
-
-func _attach_teeth(skeleton: Skeleton3D) -> void:
-	var teeth := TEETH.instantiate()
-	for mesh: MeshInstance3D in teeth.find_children("*", "MeshInstance3D", true, false):
-		var bone := skeleton.find_bone(&"Head" if String(mesh.name).contains("Upper") else &"Jaw")
-		var holder := BoneAttachment3D.new()
-		skeleton.add_child(holder)
-		holder.bone_idx = bone
-		var copy := MeshInstance3D.new()
-		copy.mesh = mesh.mesh
-		# They were made for a mouth stretched sideways into a grin; hers only drops open here.
-		var narrowed := Transform3D(Basis.from_scale(Vector3(0.92, 1.0, 1.0)), Vector3(0.0, 0.0, -0.005))
-		copy.transform = skeleton.get_bone_global_rest(bone).affine_inverse() * narrowed * mesh.transform
-		holder.add_child(copy)
-	teeth.free()
 
 
 ## A cheap phone sees more in the dark than the eye, with a grey-green cast.

@@ -321,7 +321,7 @@ func _place_lady() -> void:
 	if shot == Shot.FAR:
 		body.play(&"SerbianDance")
 	else:
-		body.play(&"StreetWalk")
+		body.play(&"Stare")
 		body.seek(0.1, true)
 		body.pause()
 		_turn = Turn.new()

@@ -55,7 +55,7 @@ func _run() -> void:
 	# Played alone, the rest of the throw is the cutscene (the first-person throw is for online play).
 	var cutscene: Node = lady._roof_cutscene
 	_check(is_instance_valid(cutscene) and root.get_camera_3d() in cutscene.cameras, "Solo roof throw plays the cutscene")
-	_check(is_instance_valid(cutscene) and cutscene.find_children("Teeth_*", "BoneAttachment3D", true, false).size() == 2,
+	_check(is_instance_valid(cutscene) and cutscene.find_children("Lady body", "MeshInstance3D", true, false)[0].follow_jaw,
 		"The Lady bares her teeth in the cutscene")
 	_check(not player.visible, "The cutscene hides the first-person player")
 	await _ticks(57)

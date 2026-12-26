@@ -16,7 +16,9 @@ const TILT := deg_to_rad(21.0)
 ## When a foot is up, whether it is the foot on the side she turns to, and how much of the turn it then stands at.
 const STEPS: Array[Array] = [[6.9, 7.26, true, 0.3], [7.26, 7.62, false, 0.55], [7.62, 7.98, true, 0.8], [7.98, 8.34, false, 1.0], [8.34, 8.7, true, 1.0]]
 const LIFT := 0.03
-## Her legs are only made up to the shin, so her feet stay close together under the hem.
+const HAIR_LOCKS := 20
+const HAIR_JOINTS := 7
+## Her feet stay close together under the hem.
 const STANCE := 0.68
 ## Her knees give a little, or her legs would be too short to step.
 const CROUCH := 0.022
@@ -59,7 +61,11 @@ func pose(time: float) -> void:
 	for side: String in [".L", ".R"]:
 		_turn("UpperArm" + side, dragged)
 		_turn("Forearm" + side, _chest_turn(time - 0.20))
-	_turn("HairBack", lerpf(head, _head_turn(time - 0.16), 0.6), tilt * 0.4)
+	# Each lock hangs from her head, but the lower it is the more it stays with her back.
+	for lock in HAIR_LOCKS:
+		for joint in HAIR_JOINTS:
+			var low := float(joint + 1) / HAIR_JOINTS
+			_turn("Hair%02d.%d" % [lock, joint + 1], lerpf(_head_turn(time - 0.16 * low), dragged, low), tilt * (1.0 - low))
 	_leg(".L", left, hips, _lifted(time, _angle > 0.0))
 	_leg(".R", right, hips, _lifted(time, _angle < 0.0))
 
@@ -139,13 +145,9 @@ func _leg(side: String, turned: float, hips: float, lifted: float) -> void:
 	var shin := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(foot)).basis.orthonormalized()
 	var sole: Basis = _yaw(turned) * Basis(Vector3.RIGHT, 0.35 * lifted) * _rest["Foot" + side].basis.orthonormalized()
 	_skeleton.set_bone_pose_rotation(foot, (shin.inverse() * sole).get_rotation_quaternion())
-	# The hem goes where the foot goes.
-	var top := _skeleton.get_bone_global_pose(_skeleton.find_bone("Skirt" + side)).origin
-	var hem: Vector3 = ankle * Vector3(STANCE, 1.0, 1.0) - _rest["Skirt" + side].origin
-	_point("Skirt" + side, hem, to - top, ahead)
 
 
-## Swings a bone of the leg or the skirt from its rest direction to a new one, with the knee to the front.
+## Swings a bone of the leg from its rest direction to a new one, with the knee to the front.
 func _point(called: String, rest_along: Vector3, along: Vector3, ahead: Vector3) -> void:
 	var bone := _skeleton.find_bone(called)
 	var parent := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(bone)).basis.orthonormalized()

@@ -4,23 +4,22 @@
 # scene 0.9 m past city_level.roof_throw_origin() along roof_throw_direction() (+Z), so she stands
 # at the parapet, and 0.27 m lower (the throw origin floats above the roof deck). Roof deck z = 0,
 # roof edge y = -0.35, the HOSPITAL sign hangs on the facade just below it, street z = -29.83. Godot maps (x, y, z) -> (x, z, -y).
-# Her body comes from the RoofThrow clip baked by RefMatch/scripts/throw/throw_anim.py, retimed;
-# the jaw is re-keyed so she bares the teeth from lady_teeth.py at the player's face.
-import bpy, math, sys, os
+# Her body comes from the RoofThrow clip of BlenderSource/Screaming/scripts/clips.py, retimed; the jaw
+# is re-keyed so she bares her teeth at the player's face. lady_face.gd shapes her face to the jaw.
+import bpy, json, math, sys, os
+import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 REPO = ARGS[0] if ARGS else r"C:\Users\ognje\Documents\balkan-urban-legends"
 MODE = ARGS[1] if len(ARGS) > 1 else "all"
 SRC = ARGS[2] if len(ARGS) > 2 else REPO
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lady_teeth
 
 HERE = os.path.join(SRC, "Models", "SerbianDancingLady", "BlenderSource", "RoofCutscene")
-LADY_BLEND = os.path.join(SRC, "Models", "SerbianDancingLady", "BlenderSource", "RefMatch", "data", "stage6_mcp.blend")
+LADY_DATA = os.path.join(SRC, "Models", "SerbianDancingLady", "BlenderSource", "Screaming", "data")
+LADY_BLEND = os.path.join(LADY_DATA, "s7_rig.blend")
 CARETAKER_BLEND = os.path.join(SRC, "Models", "Player", "BlenderSource", "PlayableCharacter.blend")
 OUT_STAGE = os.path.join(REPO, "Models", "SerbianDancingLady", "LadyRoofThrow_Cutscene.glb")
-OUT_TEETH = os.path.join(REPO, "Models", "SerbianDancingLady", "LadyTeeth.glb")
 
 FPS = 30
 CLIP_FPS = 60
@@ -143,12 +142,13 @@ for o in dst.objects:
         keep_lady.append(o)
     else:
         bpy.data.objects.remove(o)
-throw = bpy.data.actions["RoofThrow"]
+throw = np.load(os.path.join(LADY_DATA, "clip_RoofThrow.npz"))
+BONES = [b.name for b in lady.data.bones]
+MOVED = {"Pelvis", "Jaw"}
 lady_root = empty("LadyRoot")
 lady.parent = lady_root
-lady.animation_data_create()
-for track in list(lady.animation_data.nla_tracks):
-    lady.animation_data.nla_tracks.remove(track)
+lady.animation_data_clear()
+lady.data.pose_position = 'POSE'
 
 with bpy.data.libraries.load(CARETAKER_BLEND, link=False) as (src, dst):
     care_names = [n for n in src.objects if not n.startswith(("Camera", "Key", "Fill", "Rim", "Eye light", "Studio"))]
@@ -174,7 +174,7 @@ LB = {b.name: b for b in lady.data.bones}
 VR = {b.name: b for b in vic.data.bones}
 VIC_REST_ROOT = VR["root"].head_local.copy() + vic_loc
 EYE = Vector((0.0, -0.17, 1.55))            # just in front of the Caretaker's face, rest space
-MOUTH = Vector((0.0, -0.088, 1.50))         # the Lady's lips, rest space
+MOUTH = Vector((0.0, -0.085, 1.498))         # the Lady's lips, rest space
 # She holds him up by the ribs, his chest at her hands and his feet off the roof: pelvis offset.
 HOLD = Vector((0.0, -0.24, -0.48))
 
@@ -201,31 +201,42 @@ def jaw_deg(T):
 
 
 # ---------------------------------------------------------------- lady: retime the clip
-FRAMES = None
-lady.animation_data.action = throw
+def face_shape(degrees):
+    """How much snarl and scream goes with this jaw. lady_face.gd has the same sum."""
+    snarl = min(1.0, max(0.0, degrees / 6.5)) * (1.0 - smooth((degrees - 10.0) / 18.0))
+    return snarl, min(1.1, max(0.0, (degrees - 6.5 * snarl) / 33.0))
+
+
 for pb in lady.pose.bones:
     pb.rotation_mode = 'QUATERNION'
+turns = [[Matrix(m.tolist()).to_quaternion() for m in frame] for frame in throw["q"]]
+JAW_POSES = json.loads(lady["jaw_poses"])
+JAW_REST = LB["Jaw"].matrix_local.to_3x3().inverted()
 pre_end = int(round((RELEASE + 3.2) * FPS))
-poses = []
+before = {}
 for f in range(pre_end + 1):
     T = f / FPS
-    x = 1.0 + clip_time(T) * CLIP_FPS
-    scene.frame_set(int(x), subframe=x - int(x))
-    poses.append({pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in lady.pose.bones})
-lady.animation_data.action = None
-for f, pose in enumerate(poses):
-    T = f / FPS
-    for pb in lady.pose.bones:
-        loc, rot = pose[pb.name]
-        if pb.name == "Jaw":
+    x = min(clip_time(T) * CLIP_FPS, len(turns) - 1.0)
+    i = min(int(x), len(turns) - 2)
+    for k, name in enumerate(BONES):
+        pb = lady.pose.bones[name]
+        rot = turns[i][k].slerp(turns[i + 1][k], x - i)
+        if name == "Jaw":
             rot = arm_quat(lady, "Jaw", rx(math.radians(jaw_deg(T))))
-        elif pb.name in ("Head", "Neck"):
-            share = 0.6 if pb.name == "Head" else 0.4
-            rot = rot @ arm_quat(lady, pb.name, rx(-sample(HEAD_UP, T) * share))
-        pb.location = loc
+            snarl, scream = face_shape(jaw_deg(T))
+            pb.location = JAW_REST @ (Vector(JAW_POSES["Snarl"][1]) * snarl + Vector(JAW_POSES["Scream"][1]) * scream)
+        elif name == "Pelvis":
+            pb.location = Vector(throw["loc_Pelvis"][i]).lerp(Vector(throw["loc_Pelvis"][i + 1]), x - i)
+        elif name in ("Head", "Neck"):
+            share = 0.6 if name == "Head" else 0.4
+            rot = rot @ arm_quat(lady, name, rx(-sample(HEAD_UP, T) * share))
+        if name in before and rot.dot(before[name]) < 0:
+            rot.negate()
+        before[name] = rot.copy()
         pb.rotation_quaternion = rot
-        pb.keyframe_insert("location", frame=f)
         pb.keyframe_insert("rotation_quaternion", frame=f)
+        if name in MOVED:
+            pb.keyframe_insert("location", frame=f)
 linear_all(lady)
 lady.animation_data.action.name = "RoofThrowCutscene_Lady"
 
@@ -422,23 +433,6 @@ for name, start in order:
     m.camera = cams[name]
 scene.camera = cams["Cam_Street"]
 
-# Teeth: one unparented pair in rest space for the game, one riding the bones for the stills.
-teeth_export = lady_teeth.build_teeth(lady, parent_to_bones=False)
-teeth_show = lady_teeth.build_teeth(lady, parent_to_bones=False)
-for o, bone in zip(teeth_show, ("Head", "Jaw")):
-    o.name = o.name + "_Preview"
-    scene.frame_set(0)
-    saved = lady.data.pose_position
-    lady.data.pose_position = 'REST'
-    bpy.context.view_layer.update()
-    mw = o.matrix_world.copy()
-    o.parent = lady
-    o.parent_type = 'BONE'
-    o.parent_bone = bone
-    bpy.context.view_layer.update()
-    o.matrix_world = mw
-    lady.data.pose_position = saved
-bpy.context.view_layer.update()
 for o in MESHES:
     o.hide_viewport = False
 
@@ -505,16 +499,7 @@ def export_glb(path):
     print("INFO_EXPORT", path, os.path.getsize(path))
 
 
-def export_teeth(path):
-    for o in bpy.context.view_layer.objects:
-        o.select_set(o in teeth_export)
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_animations=False,
-                              export_materials='EXPORT')
-    print("INFO_EXPORT", path, os.path.getsize(path))
-
-
 if MODE in ("export", "all"):
-    export_teeth(OUT_TEETH)
     export_glb(OUT_STAGE)
 if MODE in ("stills", "all"):
     stills([0.5, 1.2, 2.0, 3.2, 4.3, 4.86, 5.1, 5.8, 6.8], "s")

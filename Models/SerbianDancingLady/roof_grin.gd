@@ -25,10 +25,10 @@ func configure(rig: Skeleton3D) -> void:
 	mesh.radial_segments = 12
 	mesh.rings = 6
 	mesh.material = ruby
-	for x in [-0.035, 0.035]:
+	for x in [-0.0344, 0.0344]:
 		var eye := MeshInstance3D.new()
 		eye.mesh = mesh
-		eye.position = Vector3(x, 1.586, 0.066)
+		eye.position = Vector3(x, 1.5774, 0.0615)
 		eye.scale = EYE_DIMENSIONS
 		_eyes.add_child(eye)
 	hide()

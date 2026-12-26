@@ -172,6 +172,8 @@ func _lady() -> void:
 		var moving := 0
 		for track in clip.get_track_count():
 			var first: Variant = clip.track_get_key_value(track, 0)
+			if first is float:
+				continue  # the shape of her face, not a bone
 			for key in clip.track_get_key_count(track):
 				if not first.is_equal_approx(clip.track_get_key_value(track, key)):
 					moving += 1

@@ -11,15 +11,14 @@ const WALK: StringName = &"StreetWalk"
 ## speed / WALK_CLIP_SPEED keeps her planted foot still on the ground.
 const WALK_CLIP_SPEED := 1.2
 const RUN_CLIP_SPEED := 6.45
-const HURRY: StringName = &"Locomotion/StreetRun"
-const RUN: StringName = &"StreetRun"
-const STARE: StringName = &"Locomotion/Stare"
+const HURRY: StringName = &"StreetRun"
+const STARE: StringName = &"Stare"
+const SCREAM: StringName = &"Scream"
 const ROOF_THROW: StringName = &"RoofThrow"
 const RoofGrin = preload("res://Models/SerbianDancingLady/roof_grin.gd")
 const RoofCutscene = preload("res://Models/SerbianDancingLady/roof_throw_cutscene.gd")
 const Aura = preload("res://Models/SerbianDancingLady/lady_aura.gdshader")
 const StepUp := preload("res://Models/step_up.gd")
-const Stride := preload("res://Models/Player/sprint_stride.gd")
 const INDOOR_ATTACK: StringName = &"GrabShakeEat"
 const WORLD_SOLIDS := 1
 const DANCE_UPLIGHT_LAYER := 1 << 11
@@ -34,8 +33,6 @@ const FRENZY_COOLDOWN := 6.0
 const WATCH_NEAREST := 20.0
 const WATCH_FARTHEST := 32.0
 const WATCH_TIME := 14.0
-const STARE_ARMS_IN := 14.0
-const STARE_TILT := 16.0
 ## How long she lets the player stare back before she leaves for another corner.
 const WATCH_STARED_AT := 3.0
 const CHASE_CATCH_DISTANCE := 0.55
@@ -58,10 +55,12 @@ const ROOF_RELEASE_TIME := 2.76
 const ROOF_GRIP_FORWARD := 0.05
 const ROOF_GRIP_DROP := 0.70
 ## The beat between "she sees me" and "she runs": she freezes, the song stops,
-## her head turns to the player, then one hard step and the chase.
+## her head turns to the player and she screams, then one hard step and the chase.
 const NOTICE_TIME := 1.05
 const NOTICE_STOMP := 0.78
 const NOTICE_HEAD_TURN := 0.32
+## When the Scream clip opens her mouth.
+const NOTICE_SCREAM := 0.28
 const MAX_HEAD_YAW := 1.15
 const STOMP := preload("res://SFX/Footsteps/stone.res")
 const Tones := preload("res://SFX/ambience_tones.gd")
@@ -86,6 +85,7 @@ const CALL_SPEED := 4.4
 var scripted := false
 var _notice_time := 0.0
 var _notice_stomped := false
+var _notice_screamed := false
 var _gaze_rest := Quaternion.IDENTITY
 var _neck_rest := Quaternion.IDENTITY
 var _neck_bone := -1
@@ -137,7 +137,7 @@ func _ready() -> void:
 	_head_bone = _skeleton.find_bone("Head")
 	_neck_bone = _skeleton.find_bone("Neck")
 	_chest_bone = _skeleton.find_bone("Chest")
-	_mouth_offset = _skeleton.get_bone_global_rest(_head_bone).affine_inverse() * Vector3(0.0, 1.50, 0.088)
+	_mouth_offset = _skeleton.get_bone_global_rest(_head_bone).affine_inverse() * Vector3(0.0, 1.498, 0.085)
 	if patrol_waypoints.is_empty():
 		animation_player.get_animation(DANCE).loop_mode = Animation.LOOP_LINEAR
 		animation_player.play(DANCE)
@@ -147,8 +147,7 @@ func _ready() -> void:
 	animation_player.get_animation(DANCE).loop_mode = Animation.LOOP_NONE
 	animation_player.animation_finished.connect(_on_animation_finished)
 	animation_player.get_animation(WALK).loop_mode = Animation.LOOP_LINEAR
-	_prepare_run()
-	_prepare_stare()
+	animation_player.get_animation(HURRY).loop_mode = Animation.LOOP_LINEAR
 	animation_player.animation_started.connect(_on_animation_started)
 	_city = get_parent_node_3d()
 	_sight.index_buildings(get_parent())
@@ -340,11 +339,14 @@ func _begin_noticing() -> void:
 	_state = State.NOTICING
 	_notice_time = 0.0
 	_notice_stomped = false
+	_notice_screamed = false
 	velocity = Vector3.ZERO
 	_set_dance_glow(false)
 	_cut_music()
-	animation_player.pause()
-	_begin_gaze()
+	# Moved on by hand, so that her head can be turned after the clip has placed it.
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	animation_player.speed_scale = 1.0
+	animation_player.play(SCREAM, 0.12)
 	get_tree().call_group("world_audio", "play_effect_at", &"hiss", global_position + Vector3.UP * EYE_HEIGHT,
 		&"Voice/Monster", -9.0, 26.0)
 
@@ -358,8 +360,14 @@ func _update_noticing(delta: float) -> void:
 		_resume_patrol()
 		_cooldown_left = 2.5
 		return
+	animation_player.advance(delta)
+	_gazing = false
 	var head_turn := smoothstep(0.0, NOTICE_HEAD_TURN, _notice_time)
 	gaze_at(_camera.global_position, head_turn)
+	if _notice_time >= NOTICE_SCREAM and not _notice_screamed:
+		_notice_screamed = true
+		get_tree().call_group("world_audio", "play_effect_at", &"screech", global_position + Vector3.UP * EYE_HEIGHT,
+			&"Voice/Monster", -3.0, 38.0)
 	if _notice_time >= NOTICE_STOMP:
 		# The body squares up to the player just before the stride.
 		_face(feet - global_position, 1.0 - exp(-16.0 * delta))
@@ -450,6 +458,7 @@ func _start_chase() -> void:
 	_cooldown_left = 0.0
 	_route_refresh_left = 0.0
 	dance_music.stop()
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	animation_player.speed_scale = 1.0
 	animation_player.play(HURRY, 0.16)
 
@@ -652,100 +661,6 @@ func _visible_to_player(feet: Vector3) -> bool:
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(_camera.global_position, point, WORLD_SOLIDS, _excluded)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
-
-
-## Points each side of the skirt at that calf, so the running legs stay under the dress.
-func _drape_skirt(clip: Animation, rig_path: NodePath, suffix: String) -> void:
-	var track := clip.find_track(NodePath("%s:Skirt%s" % [rig_path, suffix]), Animation.TYPE_ROTATION_3D)
-	if track == -1:
-		return
-	var skirt := _skeleton.get_bone_rest(_skeleton.find_bone("Skirt" + suffix))
-	for key in range(clip.track_get_key_count(track) - 1, -1, -1):
-		clip.track_remove_key(track, key)
-	var back := _skeleton.get_bone_global_rest(_skeleton.find_bone("Pelvis")).basis.inverse() * Vector3.FORWARD
-	for sample in 19:
-		var time := float(sample) / 18.0 * clip.length
-		var leg: Array[Transform3D] = []
-		for bone_name: String in ["Thigh", "Shin", "Foot"]:
-			var rest := _skeleton.get_bone_rest(_skeleton.find_bone(bone_name + suffix))
-			var bone_track := clip.find_track(NodePath("%s:%s%s" % [rig_path, bone_name, suffix]), Animation.TYPE_ROTATION_3D)
-			rest.basis = Basis(clip.rotation_track_interpolate(bone_track, time))
-			leg.append(rest if leg.is_empty() else leg[-1] * rest)
-		var calf := leg[1].origin.lerp(leg[2].origin, 0.85)
-		var reach := (calf - skirt.origin).dot(back)
-		# The cloth is shared between both legs, so it has to lead each calf to cover it.
-		calf += back * (reach * (0.8 if reach > 0.0 else 0.24 * smoothstep(0.2, 0.42, -reach)))
-		var turn := Quaternion(skirt.basis.y.normalized(), skirt.origin.direction_to(calf))
-		clip.rotation_track_insert_key(track, time, turn * skirt.basis.get_rotation_quaternion())
-
-
-func _prepare_run() -> void:
-	var clip := animation_player.get_animation(RUN).duplicate() as Animation
-	clip.loop_mode = Animation.LOOP_LINEAR
-	var root := animation_player.get_node(animation_player.root_node)
-	var rig_path := root.get_path_to(_skeleton)
-	for side in 2:
-		var suffix := ".L" if side == 0 else ".R"
-		var bones := ["Thigh", "Shin", "Foot", "UpperArm", "Forearm"]
-		for joint in bones.size():
-			var bone_name: String = bones[joint] + suffix
-			var bone := _skeleton.find_bone(bone_name)
-			var track := clip.find_track(NodePath("%s:%s" % [rig_path, bone_name]), Animation.TYPE_ROTATION_3D)
-			if track == -1:
-				continue
-			for key in range(clip.track_get_key_count(track) - 1, -1, -1):
-				clip.track_remove_key(track, key)
-			for sample in 19:
-				var t := float(sample) / 18.0
-				var phase := t + side * 0.5
-				var leg := Stride.leg(phase)
-				var arm := Stride.arm(phase + 0.5)
-				var angle: float = leg[joint] if joint < 3 else arm[joint - 3]
-				# A sprinter's high knees and heel kick would throw her calves right out of the dress.
-				if joint == 0:
-					angle *= 0.6 if angle > 0.0 else 0.7
-				elif joint == 1:
-					angle *= 0.42
-				var turn := Stride.pitch(_skeleton, bone, angle)
-				if joint == 3:
-					var parent := _skeleton.get_bone_global_rest(_skeleton.get_bone_parent(bone)).basis
-					var axis := (parent.inverse() * Vector3.BACK).normalized()
-					turn = Quaternion(axis, deg_to_rad(8.0 if side == 0 else -8.0)) * turn
-				clip.rotation_track_insert_key(track, t * clip.length, turn)
-		_drape_skirt(clip, rig_path, suffix)
-	var library := AnimationLibrary.new()
-	library.add_animation(RUN, clip)
-	animation_player.add_animation_library(&"Locomotion", library)
-
-
-## The pose her dance begins in, but with her arms hanging as in her walk and her head tipped to one side.
-func _prepare_stare() -> void:
-	var dance := animation_player.get_animation(DANCE)
-	var walk := animation_player.get_animation(WALK)
-	var clip := dance.duplicate() as Animation
-	clip.loop_mode = Animation.LOOP_NONE
-	for track in clip.get_track_count():
-		var bone := _skeleton.find_bone(clip.track_get_path(track).get_concatenated_subnames())
-		for key in range(clip.track_get_key_count(track) - 1, 0, -1):
-			clip.track_remove_key(track, key)
-		if bone < 0 or clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
-			continue
-		var bone_name := _skeleton.get_bone_name(bone)
-		var turn: Quaternion = clip.track_get_key_value(track, 0)
-		if bone_name.begins_with("UpperArm") or bone_name.begins_with("Forearm"):
-			turn = walk.rotation_track_interpolate(walk.find_track(clip.track_get_path(track), Animation.TYPE_ROTATION_3D), 0.25)
-		if bone_name.begins_with("UpperArm"):
-			turn = _roll(bone, -STARE_ARMS_IN if bone_name.ends_with("L") else STARE_ARMS_IN) * turn
-		elif bone == _head_bone:
-			turn = _roll(bone, STARE_TILT) * turn
-		clip.track_set_key_value(track, 0, turn)
-	animation_player.get_animation_library(&"Locomotion").add_animation(&"Stare", clip)
-
-
-## A turn in the plane that faces the viewer, in the space of the bone's parent.
-func _roll(bone: int, degrees: float) -> Quaternion:
-	var parent := _skeleton.get_bone_global_rest(_skeleton.get_bone_parent(bone)).basis
-	return Quaternion((parent.inverse() * Vector3.BACK).normalized(), deg_to_rad(degrees))
 
 
 func _update_indoor_sighting(building: Node3D) -> void:
@@ -1046,5 +961,6 @@ func _resume_patrol() -> void:
 	_state = State.PATROL
 	_route_refresh_left = 0.0
 	dance_music.stop()
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	animation_player.play(WALK, 0.20)
 	animation_player.speed_scale = 1.0

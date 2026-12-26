@@ -10,8 +10,8 @@ const Player := preload("res://character_body_3d.gd")
 const STAGE := preload("res://Models/SerbianDancingLady/LadyRoofThrow_Cutscene.glb")
 const LADY := preload("res://Models/SerbianDancingLady/serbian_dancing_lady_animated.glb")
 const VICTIM := preload("res://Models/Player/Caretaker.glb")
-const TEETH := preload("res://Models/SerbianDancingLady/LadyTeeth.glb")
 const RoofGrin := preload("res://Models/SerbianDancingLady/roof_grin.gd")
+const LadyFace := preload("res://Models/SerbianDancingLady/lady_face.gd")
 const Tones := preload("res://SFX/ambience_tones.gd")
 const STOMP := preload("res://SFX/Footsteps/stone.res")
 const LAUGH := preload("res://SFX/SerbianDancingLadySFX/creepy_laugh_mirror.mp3")
@@ -110,7 +110,7 @@ func _build_stage() -> void:
 		cameras.append(camera)
 	add_child(stage)
 	var skeleton := actor.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	_attach_teeth(skeleton)
+	(skeleton.get_node(^"Lady body") as LadyFace).follow_jaw = true
 	_grin = RoofGrin.new()
 	_grin.configure(skeleton)
 	_carry_light(victim.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
@@ -134,21 +134,6 @@ func _carry_light(skeleton: Skeleton3D) -> void:
 	lamp.light_volumetric_fog_energy = 0.0
 	lamp.position = Vector3(0.0, 0.4, 0.6)
 	holder.add_child(lamp)
-
-
-func _attach_teeth(skeleton: Skeleton3D) -> void:
-	var teeth := TEETH.instantiate()
-	for mesh: MeshInstance3D in teeth.find_children("*", "MeshInstance3D", true, false):
-		var bone := skeleton.find_bone(&"Head" if String(mesh.name).contains("Upper") else &"Jaw")
-		var holder := BoneAttachment3D.new()
-		holder.name = "Teeth_" + skeleton.get_bone_name(bone)
-		skeleton.add_child(holder)
-		holder.bone_idx = bone
-		var copy := MeshInstance3D.new()
-		copy.mesh = mesh.mesh
-		copy.transform = skeleton.get_bone_global_rest(bone).affine_inverse() * mesh.transform
-		holder.add_child(copy)
-	teeth.free()
 
 
 func _lamp(at: Vector3, color: Color, energy: float, reach: float, shadows: bool) -> void:
