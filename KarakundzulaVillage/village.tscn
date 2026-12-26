@@ -644,6 +644,7 @@ road = PackedVector3Array(-4, 1.381, 236, -3.8, 1.313, 234.999, -3.588, 1.244, 2
 data_directory = "res://KarakundzulaVillage/TerrainData"
 material = SubResource("Terrain3DMaterial_ym5ll")
 assets = ExtResource("2_6exfd")
+collision_mode = 3
 displacement_sharpness = 0.5
 top_level = true
 metadata/_edit_lock_ = true

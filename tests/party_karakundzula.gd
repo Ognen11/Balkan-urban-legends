@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --headless --script res://tests/party_karakundzula.gd -- host|guest <folder> <port>
 
 const Relay := preload("res://Multiplayer/party_relay.gd")
-const Clearing := preload("res://tests/karakundzula_clearing.gd")
+const Level := preload("res://tests/karakundzula_level.gd")
 
 var party: Node
 var failures := 0
@@ -20,7 +20,6 @@ func run() -> void:
 	party = root.get_node("Party")
 	party.port = arguments[2].to_int()
 	root.get_node("AdventureInventory")._checkpoint_store.directory = "user://party_karakundzula_%d" % OS.get_process_id()
-	Clearing.fill(self)
 	var note := arguments[1].path_join("room_%s.txt" % arguments[2])
 	if hosting:
 		party.create_game()
@@ -46,14 +45,15 @@ func run() -> void:
 	var monster: CharacterBody3D = online.monster
 	_check(monster != null and friend != null, "each game has the friend and the monster")
 	monster.respite = 4.0
+	monster.global_position = Level.NEAR
 	if hosting:
-		me.global_position = Clearing.REFUGE + Vector3.UP  # it leaves anyone in a refuge alone
+		me.global_position = Level.HEARTH  # it leaves anyone in a refuge alone
 		await _as_friend(monster, friend, "the guest")
 		# Its peace is over once it hunts again, and the guest is the one who is safe now.
-		me.global_position = Vector3(2, 1, -4)
+		me.global_position = monster.global_position + Vector3(0, 1.5, 6)
 		await _as_carrier(monster, me, "the host")
 	else:
-		me.global_position = Vector3(4, 1, -6)
+		me.global_position = Level.ROAD
 		await _as_carrier(monster, me, "the guest")
 		await _as_friend(monster, friend, "the host")
 	await create_timer(1.0).timeout
@@ -71,7 +71,7 @@ func _as_carrier(monster: CharacterBody3D, me: CharacterBody3D, who: String) -> 
 	var sanity: float = me.mental_health
 	await create_timer(3.0).timeout
 	_check(me.rider == monster and me.mental_health < sanity, who + " loses sanity in their own game")
-	me.global_position = Clearing.REFUGE + Vector3.UP
+	me.global_position = Level.HEARTH
 	await _wait(func(): return me.rider == null, 5.0)
 	_check(me.rider == null and monster.model.get_parent() == monster and not monster.whispers.playing, who + " shakes it off at the refuge")
 

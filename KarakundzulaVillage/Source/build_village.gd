@@ -173,7 +173,7 @@ func _terrain(from: String, layout: Dictionary) -> void:
 	terrain.assets = assets
 	terrain.material = Terrain3DMaterial.new()
 	terrain.material.world_background = 0
-	terrain.collision_mode = 1
+	terrain.collision_mode = 3  # all of it, because the Karakundzula walks far from any camera
 	var height := Image.create_from_data(512, 512, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(from + "/height.bin"))
 	var control := Image.create_from_data(512, 512, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(from + "/control.bin"))
 	terrain.data.import_images([height, control, null], Vector3(-256, 0, -256), 0.0, 1.0)

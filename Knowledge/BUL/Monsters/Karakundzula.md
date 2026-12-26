@@ -1,6 +1,6 @@
 # Karakundzula
 
-A starved, corpse-like creature 2.2 m tall that rides people: skin stretched over bone, patchy matted hair, a torn grin and frostbitten hands. It is not in the [[Karakundzula level]] yet: try it in `tests/karakundzula_yard.tscn`, a flat test yard.
+A starved, corpse-like creature 2.2 m tall that rides people: skin stretched over bone, patchy matted hair, a torn grin and frostbitten hands. It hunts in the [[Karakundzula level]]. `tests/karakundzula_yard.tscn` is a flat yard for trying it.
 
 - **Hunting:** it wanders, sees 24 m, runs faster than you walk and slower than you sprint, and jumps from 3.4 m. The end of the jump does not follow you, so sprinting aside dodges it.
 - **Riding:** being caught does not hurt. It sits on your back with its claws over your eyes. You keep control but walk at about half speed, cannot sprint, jump or hide, and stagger. It drags you and turns your head away from the nearest refuge, harder every few seconds.
@@ -14,6 +14,6 @@ A refuge is a `Marker3D` in the group `karakundzula_refuge` with its reach in me
 - Model: `karakundzula_model.py` in `tools/blender` sculpts it (shapes in `karakundzula_sculpt.py`), paints the skin and adds teeth, eyes, claws and hair. Then `karakundzula_rig.py` gives it bones and `karakundzula_clips.py` the clips Idle, Walk, Run, Leap, Ride, Shaken. All of it is generated, with no outside assets
 - In Godot: `karakundzula_import.gd` puts back the colours Godot drops from the glb, and `karakundzula_fur.gdshader` lights the hair
 - Pictures of it in the game's renderer: `tools/karakundzula_shots.gd`
-- **In [[Co-op]]** only the carrier sees and hears it while it rides. Friends hear them breathe heavily within 18 m and find deeper footprints, once the level has snow that takes prints. It lets go if the carrier hides, dies or leaves the game
+- **In [[Co-op]]** only the carrier sees and hears it while it rides. Friends hear them breathe heavily within 18 m and find deeper footprints. It lets go if the carrier hides, dies or leaves the game
 
 Related: [[Blender models]], [[What is left]]

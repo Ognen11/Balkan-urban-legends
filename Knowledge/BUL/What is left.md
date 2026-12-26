@@ -3,7 +3,7 @@
 As of 2026-12-23.
 
 ## Unfinished chapter
-- [ ] Build the Karakundzula chapter: the [[Karakundzula]] is animated and rides a player in a test yard and in co-op; goals and a real level are left. A temporary sign in the [[Karakundzula level]] leads past it for now.
+- [ ] Finish the Karakundzula chapter: the [[Karakundzula]] hunts in its village, alone and in co-op. Goals, houses to enter, checkpoints and a real ending are left. A temporary sign by the church in the [[Karakundzula level]] leads on for now.
 
 ## In progress
 - [ ] Blender models for the props in Baba Roga's house: potion shelf, cake table, clothing cabinet, candles. See [[Blender models]].

@@ -202,13 +202,13 @@ func _mount(player: CharacterBody3D) -> void:
 	animation_player.seek(LEAP_TIME * 0.55)
 	animation_player.queue(&"Ride")
 	_climb_on(player)
-	mounted.emit(player)
 
 
 ## What a ride looks and sounds like in this game: full on for its own player, only hints for a friend's.
 func _climb_on(player: CharacterBody3D) -> void:
 	carrier = player
 	hide()
+	mounted.emit(player)
 	get_tree().call_group(&"snow_footprints", &"set_weight", player, CARRIED_WEIGHT)
 	if player.online_replica:
 		breathing.play()
@@ -230,6 +230,7 @@ func _climb_off(at: Vector3) -> void:
 	if is_instance_valid(carrier):  # not when a friend has left the game
 		carrier.end_riding()
 		get_tree().call_group(&"snow_footprints", &"set_weight", carrier, 1.0)
+		shaken_off.emit(carrier)
 	carrier = null
 	claw_light.hide()
 	whispers.stop()
@@ -261,8 +262,6 @@ func _shake_off() -> void:
 	body_shape.disabled = false
 	_respite_left = respite
 	_enter(State.SHAKEN)
-	if player:
-		shaken_off.emit(player)
 
 
 ## Sent by the leader with every position, so a lost packet mends itself: what it does, and whom it rides (0 is nobody).

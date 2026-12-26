@@ -3,7 +3,7 @@ extends "res://tests/party_tasks.gd"
 ## ignores a second press at the exit and drops connections that join no room.
 ## Run: godot --headless --script res://tests/party_monsters.gd -- relay|drekavac|lady|karakundzula
 
-const Clearing := preload("res://tests/karakundzula_clearing.gd")
+const Level := preload("res://tests/karakundzula_level.gd")
 
 var pose: Array
 var held := &""
@@ -142,12 +142,12 @@ func _lady() -> void:
 
 
 func _karakundzula() -> void:
-	Clearing.fill(self)
 	var online := await _start(Relay.Chapter.KARAKUNDZULA)
 	var friend: CharacterBody3D = online.replicas[guest.get_unique_id()]
 	var monster: Node3D = online.monster
-	online.local.global_position = Clearing.REFUGE + Vector3.UP
-	pose[0] = Transform3D(Basis.IDENTITY, Vector3(4, 1, -6))
+	online.local.global_position = Level.HEARTH
+	pose[0] = Transform3D(Basis.IDENTITY, Level.ROAD)
+	monster.global_position = Level.NEAR
 	await _until(func(): return monster.state == monster.State.RIDE, 30000)
 	_check(monster.carrier == friend and online.local.rider == null, "it climbs on a friend")
 	_check(not monster.visible and monster.model.get_parent() == monster and not monster.whispers.playing, "the host neither sees nor hears it")
@@ -161,7 +161,7 @@ func _karakundzula() -> void:
 	pose[9] = false
 	monster._respite_left = 0.0
 	monster._enter(monster.State.ROAM)
-	monster.global_position = Vector3(8, 0.05, -8)
+	monster.global_position = Level.NEAR
 	await _until(func(): return monster.state == monster.State.RIDE, 30000)
 	_check(monster.carrier == friend, "and can catch them again")
 	guest.close()

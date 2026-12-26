@@ -1,58 +1,73 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://KarakundzulaVillage/night.gd" id="Night"]
+[ext_resource type="Environment" path="res://KarakundzulaVillage/night_environment.tres" id="Env"]
+[ext_resource type="PackedScene" path="res://KarakundzulaVillage/village.tscn" id="Village"]
+[ext_resource type="NavigationMesh" path="res://KarakundzulaVillage/paths.res" id="Paths"]
+[ext_resource type="PackedScene" path="res://Models/Karakundzula/karakundzula_monster.tscn" id="Monster"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="Player"]
-[ext_resource type="PackedScene" path="res://Models/Karakundzula/Karakundzula.glb" id="KarakundzulaModel"]
 [ext_resource type="PackedScene" path="res://Items/city_trail_exit.tscn" id="TrailExit"]
 [ext_resource type="Script" path="res://Multiplayer/karakundzula_placeholder.gd" id="Placeholder"]
 
-[sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(60, 1, 60)
+[sub_resource type="WorldBoundaryShape3D" id="West"]
+plane = Plane(1, 0, 0, -250)
 
-[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
-albedo_color = Color(0.16, 0.16, 0.15, 1)
-roughness = 1.0
+[sub_resource type="WorldBoundaryShape3D" id="East"]
+plane = Plane(-1, 0, 0, -250)
 
-[sub_resource type="PlaneMesh" id="GroundMesh"]
-material = SubResource("GroundMaterial")
-size = Vector2(60, 60)
+[sub_resource type="WorldBoundaryShape3D" id="North"]
+plane = Plane(0, 0, 1, -250)
 
-[sub_resource type="Environment" id="Env"]
-background_mode = 1
-background_color = Color(0.03, 0.035, 0.045, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.35, 0.38, 0.45, 1)
-ambient_light_energy = 0.6
-tonemap_mode = 2
+[sub_resource type="WorldBoundaryShape3D" id="South"]
+plane = Plane(0, 0, -1, -250)
 
 [node name="Karakundzula" type="Node3D"]
+script = ExtResource("Night")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Env")
+environment = ExtResource("Env")
 
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 8, 0)
-light_energy = 0.8
+transform = Transform3D(-0.61566144, -0.42918143, 0.66088146, 0, 0.83867055, 0.54463905, -0.7880108, 0.33531326, -0.5163371, 0, 0, 0)
+light_color = Color(0.8, 0.87, 1, 1)
+light_energy = 0.36
+light_specular = 0.4
 shadow_enabled = true
+shadow_blur = 1.4
+directional_shadow_mode = 1
+directional_shadow_max_distance = 75.0
 
-[node name="Ground" type="StaticBody3D" parent="."]
+[node name="Village" parent="." instance=ExtResource("Village")]
 
-[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-shape = SubResource("GroundShape")
+[node name="ValleyEdge" type="StaticBody3D" parent="."]
 
-[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
-mesh = SubResource("GroundMesh")
+[node name="West" type="CollisionShape3D" parent="ValleyEdge"]
+shape = SubResource("West")
 
-[node name="Karakundzula" parent="." instance=ExtResource("KarakundzulaModel")]
+[node name="East" type="CollisionShape3D" parent="ValleyEdge"]
+shape = SubResource("East")
+
+[node name="North" type="CollisionShape3D" parent="ValleyEdge"]
+shape = SubResource("North")
+
+[node name="South" type="CollisionShape3D" parent="ValleyEdge"]
+shape = SubResource("South")
+
+[node name="Paths" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("Paths")
+
+[node name="KarakundzulaMonster" parent="." instance=ExtResource("Monster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.291, 0.1, 97.993)
+roam_radius = 28.0
 
 [node name="TownExit" parent="." instance=ExtResource("TrailExit")]
-position = Vector3(2.2, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 45.2, -54)
 script = ExtResource("Placeholder")
 
 [node name="TrailLabel" parent="TownExit" index="2"]
 text = "TO THE TOWN"
 
-[node name="Player" parent="." instance=ExtResource("Player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+[node name="Player" parent="." groups=["player"] instance=ExtResource("Player")]
+transform = Transform3D(0.9799409, 0, 0.19928825, 0, 1, 0, -0.19928825, 0, 0.9799409, 3, 0.601, 200)
 
 [editable path="TownExit"]
