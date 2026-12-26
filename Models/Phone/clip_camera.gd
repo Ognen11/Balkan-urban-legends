@@ -319,7 +319,6 @@ func _place_lady() -> void:
 	_lady.global_position = _lady_place(_eye, _subject())
 	_lady.rotation.y = _yaw_to(_lady.global_position, _subject())
 	if shot == Shot.FAR:
-		body.get_animation(&"SerbianDance").loop_mode = Animation.LOOP_LINEAR
 		body.play(&"SerbianDance")
 	else:
 		body.play(&"StreetWalk")

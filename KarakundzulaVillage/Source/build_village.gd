@@ -1,0 +1,464 @@
+extends SceneTree
+## Puts the village together: terrain, houses, trees, lights and snowfall, saved as village.tscn.
+## godot --path . --windowed --resolution 320x180 --position 5000,5000 -s res://KarakundzulaVillage/Source/build_village.gd -- <folder with height.bin, control.bin, layout.json>
+## It needs a window: without one Godot forgets where the fences stand. Run village_layout.py and build_village_models.py first. Overwrites the generated files.
+
+const HOME := "res://KarakundzulaVillage/"
+const G := "res://Textures/ground/"
+const SNOW_TILE := 0.28
+
+var town: Node3D
+var mats := {}
+var meshes := {}
+var trunks := PackedVector3Array()
+
+
+func _initialize() -> void:
+	await process_frame  # Terrain3D needs a running tree
+	var from: String = OS.get_cmdline_user_args()[0]
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(from + "/layout.json"))
+	var boxes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HOME + "Source/collision.json"))
+	town = Node3D.new()
+	town.name = "KarakundzulaVillage"
+	get_root().add_child(town)
+	_materials()
+	_meshes()
+	_terrain(from, layout)
+	_houses(layout, boxes)
+	_fences(layout, boxes)
+	_snowfall()
+	var prints: Node3D = load(HOME + "footprints.gd").new()
+	prints.print_mesh = _print_mesh()
+	_add(town, prints, "Footprints")
+	prints.terrain = town.get_node("Terrain3D")
+	town.set_script(load(HOME + "village.gd"))  # last, so it does not start here
+	town.trunks = trunks
+	town.road = PackedVector3Array(layout.road.map(func(p: Array) -> Vector3: return Vector3(p[0], p[1], p[2])))
+	var scene := PackedScene.new()
+	scene.pack(town)
+	print("SAVED ", error_string(ResourceSaver.save(scene, HOME + "village.tscn")))
+	_preview(layout)
+	town.free()
+	quit()
+
+
+func _add(parent: Node, child: Node, label: String) -> Node:
+	child.name = label
+	parent.add_child(child, true)
+	child.owner = town
+	return child
+
+
+func _keep(resource: Resource, path: String) -> Resource:
+	ResourceSaver.save(resource, HOME + path)
+	resource.take_over_path(HOME + path)
+	return resource
+
+
+# ---------- surfaces ----------
+func _surface(folder: String, id: String, tint: Color, depth := 0.0, normal := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var path := "res://Textures/%s/%s_%%s_1k.jpg" % [folder, id]
+	m.albedo_texture = load(path % "diff")
+	m.albedo_color = tint
+	m.vertex_color_use_as_albedo = true
+	m.normal_enabled = true
+	m.normal_scale = normal
+	m.normal_texture = load(path % "nor_gl")
+	if ResourceLoader.exists(path % "arm"):
+		m.roughness_texture = load(path % "arm")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.ao_enabled = true
+		m.ao_texture = load(path % "arm")
+		m.ao_light_affect = 0.4
+	m.metallic_specular = 0.25
+	if depth > 0.0:
+		m.heightmap_enabled = true
+		m.heightmap_scale = depth
+		m.heightmap_deep_parallax = false
+		m.heightmap_texture = load(path % "disp")
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+func _materials() -> void:
+	mats.Logs = _surface("wood", "wood_trunk_wall", Color(1.6, 1.5, 1.42), 0.0, 1.3)
+	mats.Boards = _surface("wood", "old_planks_02", Color(0.95, 0.9, 0.86), 0.0, 1.2)
+	mats.Stone = _surface("walls", "broken_wall", Color(1.0, 1.0, 1.0), 2.0, 1.4)
+	mats.Plaster = _surface("walls", "white_rough_plaster", Color(0.95, 0.92, 0.86), 0.0, 1.2)
+	mats.Shingles = _surface("roof", "roof_slates_02", Color(0.62, 0.58, 0.55), 0.0, 1.5)
+	mats.Hay = _surface("roof", "reed_roof_04", Color(0.95, 0.82, 0.6), 0.0, 1.4)
+	mats.Hay.roughness = 1.0
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.09, 0.085, 0.08)
+	iron.metallic = 0.7
+	iron.roughness = 0.6
+	mats.Iron = iron
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.012, 0.014, 0.018)
+	glass.roughness = 0.12
+	glass.metallic_specular = 0.6
+	mats.Glass = glass
+	# The same snow, at the same size, as the ground around it.
+	var snow := StandardMaterial3D.new()
+	snow.albedo_texture = load(G + "snow_02_albedo_height.png")
+	snow.normal_enabled = true
+	snow.normal_texture = load(G + "snow_02_normal_roughness.png")
+	snow.roughness_texture = load(G + "snow_02_normal_roughness.png")
+	snow.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_ALPHA
+	snow.metallic_specular = 0.35
+	snow.uv1_triplanar = true
+	snow.uv1_world_triplanar = true
+	snow.uv1_scale = Vector3.ONE * SNOW_TILE
+	snow.vertex_color_use_as_albedo = true
+	mats.Snow = snow
+	var lit := ShaderMaterial.new()
+	lit.shader = load(HOME + "window_glow.gdshader")
+	mats.Lit = lit
+	DirAccess.make_dir_recursive_absolute(HOME + "Materials")
+	for key: String in mats:
+		mats[key].resource_name = key
+		_keep(mats[key], "Materials/%s.tres" % key.to_lower())
+
+
+func _meshes() -> void:
+	for file in DirAccess.get_files_at(HOME + "Models"):
+		if not file.ends_with(".glb"):
+			continue
+		var scene: Node = load(HOME + "Models/" + file).instantiate()
+		var found: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
+		var mesh: ArrayMesh = found.mesh.duplicate()
+		for i in mesh.get_surface_count():
+			mesh.surface_set_material(i, mats[mesh.surface_get_material(i).resource_name.get_slice(".", 0)])
+		meshes[file.get_basename()] = _keep(mesh, "Models/%s.res" % file.get_basename())
+		scene.free()
+
+
+# ---------- ground and forest ----------
+func _terrain(from: String, layout: Dictionary) -> void:
+	var assets := Terrain3DAssets.new()
+	var list: Array[Terrain3DTextureAsset] = []
+	for row: Array in [["snow_02", 0.7, 0.55], ["rock_face_04", 0.22, 1.0], ["snow_03", 0.5, 0.9]]:
+		var t := Terrain3DTextureAsset.new()
+		t.name = row[0]
+		t.id = list.size()
+		t.albedo_texture = load(G + row[0] + "_albedo_height.png")
+		t.normal_texture = load(G + row[0] + "_normal_roughness.png")
+		t.uv_scale = SNOW_TILE if list.is_empty() else row[1]
+		t.normal_depth = row[2]
+		t.displacement_scale = 1.0
+		list.append(t)
+	assets.texture_list = list
+	var trees: Array[Terrain3DMeshAsset] = []
+	for kind in ["a", "b", "c"]:
+		var a := Terrain3DMeshAsset.new()
+		a.name = "snowy_fir_" + kind
+		a.id = trees.size()
+		a.scene_file = _snowy_fir(kind)
+		a.last_lod = 2
+		a.last_shadow_lod = 2
+		a.shadow_impostor = 1
+		a.lod0_range = 16.0
+		a.lod1_range = 40.0
+		a.lod2_range = 260.0
+		trees.append(a)
+	assets.mesh_list = trees
+	_keep(assets, "TerrainData/assets.tres")
+	for file in DirAccess.get_files_at(HOME + "TerrainData"):
+		if file.begins_with("terrain3d"):
+			DirAccess.remove_absolute(HOME + "TerrainData/" + file)
+	var terrain := Terrain3D.new()
+	terrain.data_directory = HOME + "TerrainData"  # now, while it is empty: a reload later crashes
+	_add(town, terrain, "Terrain3D")
+	terrain.assets = assets
+	terrain.material = Terrain3DMaterial.new()
+	terrain.material.world_background = 0
+	terrain.collision_mode = 1
+	var height := Image.create_from_data(512, 512, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(from + "/height.bin"))
+	var control := Image.create_from_data(512, 512, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(from + "/control.bin"))
+	terrain.data.import_images([height, control, null], Vector3(-256, 0, -256), 0.0, 1.0)
+	var placed := [[], [], []]
+	for t: Array in layout.trees:
+		var foot := Vector3(t[0], t[1], t[2])
+		placed[int(t[5])].append(Transform3D(Basis(Vector3.UP, deg_to_rad(t[3])).scaled(Vector3.ONE * t[4]), foot))
+		trunks.append(foot)
+	for k in 3:
+		var list_k: Array[Transform3D] = []
+		list_k.assign(placed[k])
+		var colors := PackedColorArray()
+		colors.resize(list_k.size())
+		colors.fill(Color.WHITE)
+		terrain.instancer.add_transforms(k, list_k, colors)
+	terrain.data.save_directory(HOME + "TerrainData")
+	print("TERRAIN regions ", terrain.data.region_locations, " trees ", trunks.size())
+
+
+func _snowy_fir(kind: String) -> PackedScene:
+	var tree: Node3D = load("res://Models/Vegetation/FirTree01/fir_%s_lods.scn" % kind).instantiate()
+	for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+		part.mesh = part.mesh.duplicate()
+		for i in part.mesh.get_surface_count():
+			var old: StandardMaterial3D = part.mesh.surface_get_material(i)
+			var label := old.resource_name.to_snake_case().replace(" ", "_")
+			var key: String = label + ("_" + kind if "distant" in label else "")
+			if not mats.has(key):
+				var m := ShaderMaterial.new()
+				m.shader = load(HOME + "snowy_fir.gdshader")
+				m.set_shader_parameter("albedo_map", old.albedo_texture)
+				m.set_shader_parameter("normal_map", old.normal_texture)
+				m.set_shader_parameter("has_normal", old.normal_texture != null)
+				m.set_shader_parameter("tint", old.albedo_color)
+				m.set_shader_parameter("cutout", old.alpha_scissor_threshold if old.transparency else 0.0)
+				m.set_shader_parameter("snow_amount", 0.92 if "twig" in label else (0.7 if "distant" in label else 0.35))
+				m.set_shader_parameter("flat_card", 1.0 if "distant" in label else 0.0)
+				mats[key] = _keep(m, "Materials/%s.tres" % key)
+			part.mesh.surface_set_material(i, mats[key])
+	var packed := PackedScene.new()
+	packed.pack(tree)
+	tree.free()
+	return _keep(packed, "Models/fir_%s_snow.scn" % kind)
+
+
+# ---------- buildings ----------
+func _houses(layout: Dictionary, boxes: Dictionary) -> void:
+	var homes := _add(town, Node3D.new(), "Houses")
+	var things := _add(town, Node3D.new(), "Props")
+	var lights := _add(town, Node3D.new(), "Lights")
+	var safe := _add(town, Node3D.new(), "Refuges")
+	var cabins := 0
+	for h: Dictionary in layout.houses:
+		var kind: String = h.kind
+		if kind == "cabin":
+			kind = ["cabin_a", "cabin_b"][cabins % 2]
+			cabins += 1
+		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(h.yaw)), Vector3(h.x, h.y, h.z))
+		var body := _solid(homes, kind, where, boxes[kind])
+		if not h.lit:
+			continue
+		var shown: MeshInstance3D = body.get_child(0)
+		for i in shown.mesh.get_surface_count():
+			if shown.mesh.surface_get_material(i) == mats.Glass:
+				shown.set_surface_override_material(i, mats.Lit)
+		# Light from the windows falls on the snow. No shadows: it starts outside the wall.
+		var spots: Array = {"cabin_a": [Vector3(1.35, 2.3, 3.5)], "cabin_b": [Vector3(-1.35, 2.3, 3.5)], "stone": [Vector3(0, 3.9, 5.2), Vector3(2.5, 1.5, 3.6)],
+			"church": [Vector3(4.1, 2.7, 2.0), Vector3(-4.1, 2.7, 2.0), Vector3(0, 2.6, 8.9)]}[kind]
+		for at: Vector3 in spots:
+			var lamp := OmniLight3D.new()
+			lamp.light_color = Color(1.0, 0.56, 0.24)
+			lamp.light_energy = 1.7
+			lamp.omni_range = 8.5
+			lamp.omni_attenuation = 1.3
+			lamp.light_specular = 0.1
+			lamp.distance_fade_enabled = true
+			lamp.distance_fade_begin = 90.0
+			lamp.distance_fade_length = 30.0
+			lamp.position = where * at
+			_add(lights, lamp, kind.capitalize().replace(" ", "") + "Window")
+		var mark := Marker3D.new()
+		mark.position = where.origin
+		mark.set_meta(&"kind", "church" if kind == "church" else "hearth")
+		mark.set_meta(&"radius", 13.0 if kind == "church" else 6.5)
+		_add(safe, mark, "Church" if kind == "church" else "Hearth")
+		mark.add_to_group(&"karakundzula_refuge", true)
+		if kind != "church":
+			_smoke(lights, where * ({"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
+	for p: Dictionary in layout.props:
+		_solid(things, p.kind, Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw)), Vector3(p.x, p.y, p.z)), boxes[p.kind])
+
+
+func _solid(parent: Node, kind: String, where: Transform3D, boxes: Array) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.transform = where
+	_add(parent, body, kind.capitalize().replace(" ", ""))
+	var shown := MeshInstance3D.new()
+	shown.mesh = meshes[kind]
+	_add(body, shown, "Mesh")
+	for b: Array in boxes:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(b[3], b[4], b[5])
+		shape.shape = box
+		shape.position = Vector3(b[0], b[1], b[2])
+		_add(body, shape, "Shape")
+	return body
+
+
+func _fences(layout: Dictionary, boxes: Dictionary) -> void:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = meshes.fence
+	many.instance_count = layout.fences.size()
+	var body := StaticBody3D.new()
+	_add(town, body, "Fences")
+	var b: Array = boxes.fence[0]
+	var box := BoxShape3D.new()
+	box.size = Vector3(b[3], b[4], b[5])
+	for i in layout.fences.size():
+		var f: Array = layout.fences[i]
+		var turn := Basis(Vector3.UP, deg_to_rad(f[3])) * Basis(Vector3.BACK, deg_to_rad(f[4]))
+		var where := Transform3D(turn, Vector3(f[0], f[1], f[2]))
+		many.set_instance_transform(i, where)
+		var shape := CollisionShape3D.new()
+		shape.shape = box
+		shape.transform = where.translated_local(Vector3(b[0], b[1], b[2]))
+		_add(body, shape, "Shape")
+	var shown := MultiMeshInstance3D.new()
+	shown.multimesh = many
+	_add(body, shown, "Rails")
+
+
+# ---------- air ----------
+func _soft_dot() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = [Color.WHITE, Color(1, 1, 1, 0)]
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 32
+	t.height = 32
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
+
+
+func _flake(size: float, color: Color) -> QuadMesh:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_texture = _soft_dot()
+	m.albedo_color = color
+	m.vertex_color_use_as_albedo = true
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * size
+	q.material = m
+	return q
+
+
+func _snowfall() -> void:
+	var p := ParticleProcessMaterial.new()
+	p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(17, 5, 17)
+	p.direction = Vector3(0.35, -1, 0.15)
+	p.spread = 9.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.9
+	p.initial_velocity_max = 1.7
+	p.scale_min = 0.5
+	p.scale_max = 1.3
+	p.turbulence_enabled = true
+	p.turbulence_noise_strength = 0.35
+	p.turbulence_noise_scale = 3.0
+	p.turbulence_influence_min = 0.02
+	p.turbulence_influence_max = 0.06
+	var fall := GPUParticles3D.new()
+	fall.amount = 2600
+	fall.lifetime = 6.5
+	fall.preprocess = 6.0
+	fall.local_coords = false
+	fall.process_material = p
+	fall.draw_pass_1 = _flake(0.05, Color(0.66, 0.70, 0.78, 0.9))
+	fall.visibility_aabb = AABB(Vector3(-24, -16, -24), Vector3(48, 24, 48))
+	fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(town, fall, "Snowfall")
+
+
+func _smoke(parent: Node, at: Vector3) -> void:
+	var p := ParticleProcessMaterial.new()
+	p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.15
+	p.direction = Vector3(0.35, 1, 0.1)
+	p.spread = 8.0
+	p.gravity = Vector3(0.12, 0.05, 0.03)
+	p.initial_velocity_min = 0.7
+	p.initial_velocity_max = 1.0
+	p.angle_max = 360.0
+	var grow := Curve.new()
+	grow.max_value = 6.0
+	grow.add_point(Vector2(0, 0.8))
+	grow.add_point(Vector2(1, 5.5))
+	var size := CurveTexture.new()
+	size.curve = grow
+	p.scale_curve = size
+	var fade := Gradient.new()
+	fade.offsets = [0.0, 0.15, 1.0]
+	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	p.color_ramp = ramp
+	var smoke := GPUParticles3D.new()
+	smoke.amount = 18
+	smoke.lifetime = 7.0
+	smoke.preprocess = 7.0
+	smoke.process_material = p
+	smoke.draw_pass_1 = _flake(0.7, Color(0.30, 0.32, 0.36, 0.20))
+	smoke.position = at
+	smoke.visibility_aabb = AABB(Vector3(-3, -1, -3), Vector3(12, 13, 8))
+	smoke.visibility_range_end = 150.0
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(parent, smoke, "Smoke")
+
+
+# ---------- one boot print ----------
+func _print_mesh() -> Mesh:
+	var m := ShaderMaterial.new()
+	m.shader = load(HOME + "footprint.gdshader")
+	var card := PlaneMesh.new()
+	card.size = Vector2(0.30, 0.52)
+	card.material = m
+	return _keep(card, "Models/footprint.res")
+
+
+# ---------- a scene to walk around in ----------
+func _preview(layout: Dictionary) -> void:
+	var env := Environment.new()
+	var sky := Sky.new()
+	var night := ShaderMaterial.new()
+	night.shader = load(HOME + "night_sky.gdshader")
+	sky.sky_material = night
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.50, 0.56, 0.68)
+	env.ambient_light_energy = 0.17
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.15
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.115, 0.135, 0.175)
+	env.fog_light_energy = 1.0
+	env.fog_density = 0.0075
+	env.fog_sky_affect = 0.0
+	_keep(env, "night_environment.tres")
+	var scene := Node3D.new()
+	scene.name = "VillagePreview"
+	var put := func(node: Node, label: String) -> void:
+		node.name = label
+		scene.add_child(node)
+		node.owner = scene
+	var world := WorldEnvironment.new()
+	world.environment = env
+	put.call(world, "WorldEnvironment")
+	var moon := DirectionalLight3D.new()
+	moon.rotation_degrees = Vector3(-33, 128, 0)
+	moon.light_color = Color(0.80, 0.87, 1.0)
+	moon.light_energy = 0.36
+	moon.light_specular = 0.4
+	moon.shadow_enabled = true
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	moon.directional_shadow_max_distance = 75.0
+	moon.shadow_blur = 1.4
+	put.call(moon, "MoonLight")
+	put.call((load(HOME + "village.tscn") as PackedScene).instantiate(), "Village")
+	var player: Node3D = load("res://player.tscn").instantiate()
+	var a: Array = layout.road[36]
+	var b: Array = layout.road[46]
+	player.position = Vector3(a[0], a[1] + 1.2, a[2])
+	player.rotation.y = atan2(a[0] - b[0], a[2] - b[2])
+	put.call(player, "CharacterBody3D")
+	var packed := PackedScene.new()
+	packed.pack(scene)
+	print("PREVIEW ", error_string(ResourceSaver.save(packed, HOME + "village_preview.tscn")))
+	scene.free()

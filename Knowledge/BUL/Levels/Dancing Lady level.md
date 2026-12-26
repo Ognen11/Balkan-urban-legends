@@ -35,8 +35,10 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - `town_landmarks.gd` builds it. Bake it with a window open: a headless bake saves the manholes and drains without their positions.
 
 ## Sidewalks
-`town_sidewalks.gd` swaps the plain concrete of the sidewalks and kerbs for worn paving when the level loads. Shapes and collision stay the same.
-- Each block has its own: patched asphalt, hexagons, small slabs, bricks or poured concrete. `PAVING` in `CityAssets/Streets/town_walk.gdshader` sets which, by position in the town.
+`town_sidewalks.gd` replaces the plain sidewalks and kerbs with photo-scanned paving and worn kerb stones when the level loads. Only the look changes: the collision stays the same, and nothing may stand higher than its top at 0.30 m.
+- Each block has its own: red or grey behaton, small squares, big slabs or asphalt. `PAVING` in `CityAssets/Streets/town_walk.gdshader` sets which, by position in the town.
+- The seven scans are packed into `paving_color_height.png` and `paving_normal_rough_shade.png`, two across and four down.
+- Patterns drawn in code were tried first and looked like toys. Use scans for surfaces seen up close.
 - It finds the pieces by the names of their old materials, so a new sidewalk piece needs one of those names.
 
 ## Ground around the buildings
@@ -53,6 +55,22 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 - Balconies outside real landing windows always have open rails, so the street can be photographed from there.
 - Shops keep clear of the notices on the walls. The lamps and lit windows on the restaurant and the motel go out for the last dance.
 - Its shaders are in `CityAssets/Fronts/`.
+
+## Insides of the buildings
+`building_interiors.gd` redoes the rooms, halls and stairs of every building when the level loads: worn two-colour paint, old tile or terrazzo floors, parquet and patterned walls in the flats. It must run after `city_optimizer.gd`.
+- Each building is a line in `STYLES`: upper wall, painted band and hall floor. The look is in `CityAssets/Interiors/interior_surface.gdshader`, which works out the room from the place and gives each flat its own colours.
+- Flats are numbered floor by floor, left to right, and the mailboxes in the entrance hall carry the same numbers. Motel rooms have two digits. Names and numbers are the same for everyone in co-op.
+- The doors keep their old collision and hinges, only the leaf is swapped. Nothing added is solid, and the hall lamps are dead, so the flashlight is still the only light.
+- The hospital gets the paint, floors and stairs, but keeps its own doors and has no mailboxes.
+
+## How players find the gramophones
+`gramophone_clues.gd` marks every flat that still has one, in co-op too. There are no signs over the doors any more.
+- **From the street:** its windows glow orange, with the Lady's shadow dancing on the widest one. Nobody is there when you go in.
+- **In the entrance hall:** its mailbox has the name scratched out and a red ribbon.
+- **On the landing:** light leaks out under the door, and feet cross it. It stops once the door is open.
+- **Inside:** a candle burns next to the gramophone.
+- Breaking the gramophone puts out the candle, the windows and the door light. The ribbon stays.
+- It runs after `building_interiors.gd`, which gives those flats their doors and mailboxes. The pictures come from `CityAssets/Interiors/BlenderSource/bake_gramophone_clues.gd`.
 
 ## Where it lives
 All in `Models/SerbianDancingLady/`:

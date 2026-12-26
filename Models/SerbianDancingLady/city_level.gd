@@ -11,6 +11,8 @@ const TownRefuges = preload("res://Models/SerbianDancingLady/town_refuges.gd")
 const TownNotes = preload("res://Models/SerbianDancingLady/town_notes.gd")
 const HerSong = preload("res://Models/SerbianDancingLady/her_song.gd")
 const BuildingFronts = preload("res://Models/SerbianDancingLady/building_fronts.gd")
+const BuildingInteriors = preload("res://Models/SerbianDancingLady/building_interiors.gd")
+const GramophoneClues = preload("res://Models/SerbianDancingLady/gramophone_clues.gd")
 const TownSidewalks = preload("res://Models/SerbianDancingLady/town_sidewalks.gd")
 const PlotGround = preload("res://Models/SerbianDancingLady/plot_ground.gd")
 const PhoneClips = preload("res://Models/Phone/phone_clips.gd")
@@ -95,24 +97,13 @@ func _enter_tree() -> void:
 
 
 ## Runs before the scenery is batched, so nothing of a spare gramophone is left behind.
-## The music-note plaques by the doors stay only on the buildings that still hold one.
 func _remove_spare_gramophones() -> void:
 	var friends := maxi(Party.chapter_player_count - 1, 0)
 	var count := SOLO_GRAMOPHONES + GRAMOPHONES_PER_FRIEND * friends
-	var marked := {}
-	for path in GRAMOPHONES.slice(0, count):
-		marked[path.get_name(0)] = true
 	for path in GRAMOPHONES.slice(count):
 		var spare := get_node(path)
 		spare.get_parent().remove_child(spare)
 		spare.queue_free()
-	for plaque: Node in find_children("DancingLadyCarving*", "", true, false):
-		var building := plaque
-		while building.get_parent() != self:
-			building = building.get_parent()
-		if not marked.has(StringName(building.name)):
-			plaque.get_parent().remove_child(plaque)
-			plaque.queue_free()
 
 
 func _ready() -> void:
@@ -277,6 +268,11 @@ func _ready() -> void:
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
 	# After the optimizer, which needs the walls' own materials.
 	BuildingFronts.new().build(self)
+	BuildingInteriors.new().build(self)
+	var clues := GramophoneClues.new()
+	clues.name = "GramophoneClues"
+	add_child(clues)
+	clues.populate(self)
 	TownSidewalks.new().build(self)
 	var plots := PlotGround.new()
 	plots.name = "PlotGround"

@@ -16,8 +16,8 @@ $repo = Split-Path -Parent $PSScriptRoot
 $logs = Join-Path $env:TEMP "bul-tests\$PID"  # its own folder, so two runs at once do not collide
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 
-# Name, what goes after "--", and extra Godot options. hiding_items, karakundzula_ride, book_of_legends and the lady_phone tests need a
-# real window, because they capture the mouse; leave the mouse alone while it is open. building_fronts needs one
+# Name, what goes after "--", and extra Godot options. hiding_items, karakundzula_ride, karakundzula_village, book_of_legends and
+# the lady_phone tests need a real window, because they capture the mouse; leave the mouse alone while it is open. building_fronts needs one
 # to see where the wall notices hang.
 $tests = @(
     @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hands_one_item'),
@@ -26,7 +26,8 @@ $tests = @(
     @('lady_phone_video', '', '--windowed --resolution 640x360'),
     @('lady_phone_clips', '', '--windowed --resolution 640x360'),
     @('building_fronts', '', '--windowed --resolution 640x360'),
-    @('town_sidewalks'), @('plot_ground'), @('street_lamps', '', '--fixed-fps 60'),
+    @('karakundzula_village', '', '--windowed --resolution 640x360'),
+    @('town_sidewalks'), @('plot_ground'), @('building_interiors'), @('gramophone_clues'), @('street_lamps', '', '--fixed-fps 60'),
     @('baba_roga_bedroom_stairs'), @('baba_roga_stuck', '', '--fixed-fps 60'), @('baba_roga_pot_death'),
     @('gameplay_smoke', '', '--fixed-fps 60'),
     @('level_fairness', 'baba'), @('level_fairness', 'lady'),

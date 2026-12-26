@@ -1,6 +1,6 @@
 extends SceneTree
 ## The painted fronts, balconies, shops and roofs of the Dancing Lady's town: every building has them,
-## and they keep clear of doors, plaques, wall notices and real windows.
+## and they keep clear of doors, wall notices and real windows.
 ## Run: godot --windowed --script res://tests/building_fronts.gd   (headless loses the notices' positions)
 
 const LADY := "res://SerbianDancingLady.tscn"

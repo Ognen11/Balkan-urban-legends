@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://KarakundzulaVillage/snowy_fir.gdshader" id="1_5yjq3"]
+[ext_resource type="Texture2D" path="res://Models/Vegetation/FirTree01/fir_trees_fir_tree_01_twig_diff-fir_tree_01_twig_alpha.png" id="2_jbmyp"]
+[ext_resource type="Texture2D" path="res://Models/Vegetation/FirTree01/fir_trees_fir_tree_01_twig_nor_gl.png" id="3_txsgy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5yjq3")
+shader_parameter/albedo_map = ExtResource("2_jbmyp")
+shader_parameter/normal_map = ExtResource("3_txsgy")
+shader_parameter/has_normal = true
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/cutout = 0.33
+shader_parameter/snow_amount = 0.92
+shader_parameter/flat_card = 0.0

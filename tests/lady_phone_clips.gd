@@ -57,6 +57,7 @@ func _run() -> void:
 		await _test_arrival()
 		await _test_near()
 		await _test_watching()
+		await _test_her_dance_ends()
 		await _test_folding()
 	inventory.close_campaign()
 	for folder in [directory.path_join("campaigns"), directory]:
@@ -134,6 +135,17 @@ func _test_watching() -> void:
 	_check(_count_nodes() == before, "nothing is left in the level")
 	_check(_bones() == bones, "the player's body stands as it did")
 	_check(_player.camera.cull_mask & _clips._camera.LAYER == 0, "the player cannot see what is only in the videos")
+
+
+## The videos film a copy of her that shares its clips with the real one.
+func _test_her_dance_ends() -> void:
+	_lady._hunt(_player)
+	_lady.set_stage(0, 6)
+	_lady._start_dance(Vector3.FORWARD, false)
+	_lady.animation_player.speed_scale = 10.0
+	await create_timer(2.0).timeout
+	_check(_lady._state == _lady.State.PATROL, "her own dance still ends after the videos")
+	await _take_out()  # her dance puts the phone away
 
 
 func _test_folding() -> void:

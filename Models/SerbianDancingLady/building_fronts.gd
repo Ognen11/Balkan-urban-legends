@@ -140,7 +140,7 @@ func _dress(building: Node3D, style: Array) -> void:
 		_blank_wall(building, runs[run], style)
 	_lamp(building, Transform3D(Basis.IDENTITY, Vector3(1.75, 2.45, 0)), Color(1, 0.72, 0.42), 1.0)
 	for height in bays:
-		# The first one is raised a little, off the music-note plaque over the front door.
+		# The first one is raised a little, clear of the front door.
 		var lift := Vector3(0, 0.2 if height == roundi(STOREY) else 0.0, 0)
 		_balcony(building, bays[height].translated(lift), 3.5, style, false)
 	var box := _measure(building.get_node(^"Exterior"), home)

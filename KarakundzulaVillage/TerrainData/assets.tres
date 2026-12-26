@@ -1,0 +1,75 @@
+[gd_resource type="Terrain3DAssets" format=3]
+
+[ext_resource type="PackedScene" path="res://KarakundzulaVillage/Models/fir_a_snow.scn" id="1_5vxok"]
+[ext_resource type="PackedScene" path="res://KarakundzulaVillage/Models/fir_b_snow.scn" id="2_43e18"]
+[ext_resource type="PackedScene" path="res://KarakundzulaVillage/Models/fir_c_snow.scn" id="3_hs1uf"]
+[ext_resource type="Texture2D" path="res://Textures/ground/snow_02_albedo_height.png" id="4_aflds"]
+[ext_resource type="Texture2D" path="res://Textures/ground/snow_02_normal_roughness.png" id="5_1udxv"]
+[ext_resource type="Texture2D" path="res://Textures/ground/rock_face_04_albedo_height.png" id="6_jmw7i"]
+[ext_resource type="Texture2D" path="res://Textures/ground/rock_face_04_normal_roughness.png" id="7_hassw"]
+[ext_resource type="Texture2D" path="res://Textures/ground/snow_03_albedo_height.png" id="8_jxnh0"]
+[ext_resource type="Texture2D" path="res://Textures/ground/snow_03_normal_roughness.png" id="9_troyx"]
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_wg6eu"]
+name = "snowy_fir_a"
+scene_file = ExtResource("1_5vxok")
+density = 0.01
+last_lod = 2
+last_shadow_lod = 2
+shadow_impostor = 1
+lod0_range = 16.0
+lod1_range = 40.0
+lod2_range = 260.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_qj72k"]
+name = "snowy_fir_b"
+id = 1
+scene_file = ExtResource("2_43e18")
+density = 0.020151602
+last_lod = 2
+last_shadow_lod = 2
+shadow_impostor = 1
+lod0_range = 16.0
+lod1_range = 40.0
+lod2_range = 260.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_75yv5"]
+name = "snowy_fir_c"
+id = 2
+scene_file = ExtResource("3_hs1uf")
+density = 0.017236235
+last_lod = 2
+last_shadow_lod = 2
+shadow_impostor = 1
+lod0_range = 16.0
+lod1_range = 40.0
+lod2_range = 260.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_d0cp5"]
+name = "snow_02"
+albedo_texture = ExtResource("4_aflds")
+normal_texture = ExtResource("5_1udxv")
+normal_depth = 0.55
+displacement_scale = 1.0
+uv_scale = 0.28
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_g1p11"]
+name = "rock_face_04"
+id = 1
+albedo_texture = ExtResource("6_jmw7i")
+normal_texture = ExtResource("7_hassw")
+displacement_scale = 1.0
+uv_scale = 0.22
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_3y577"]
+name = "snow_03"
+id = 2
+albedo_texture = ExtResource("8_jxnh0")
+normal_texture = ExtResource("9_troyx")
+normal_depth = 0.9
+displacement_scale = 1.0
+uv_scale = 0.5
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_wg6eu"), SubResource("Terrain3DMeshAsset_qj72k"), SubResource("Terrain3DMeshAsset_75yv5")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_d0cp5"), SubResource("Terrain3DTextureAsset_g1p11"), SubResource("Terrain3DTextureAsset_3y577")])
