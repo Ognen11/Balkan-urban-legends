@@ -2,8 +2,8 @@ extends CharacterBody3D
 ## The Karakundzula hunts a player, jumps on their back and rides them. It never kills: it blinds, slows and
 ## steers its carrier away from safety until they stagger into a refuge, which throws it off.
 ##
-## A refuge is an Area3D in the group "karakundzula_refuge" (a church, a hearth). Turn its `monitoring` off
-## while it gives no safety, such as when the hearth is out.
+## A refuge is a Marker3D in the group "karakundzula_refuge" with its reach in metres as meta "radius" (a church,
+## a hearth). Hide it while it gives no safety, such as when the hearth is out.
 
 signal mounted(carrier: CharacterBody3D)
 signal shaken_off(carrier: CharacterBody3D)
@@ -276,15 +276,15 @@ func _can_hunt(player: CharacterBody3D) -> bool:
 
 
 func _in_refuge(player: CharacterBody3D) -> bool:
-	return get_tree().get_nodes_in_group("karakundzula_refuge").any(
-		func(refuge: Area3D) -> bool: return refuge.monitoring and refuge.overlaps_body(player))
+	return get_tree().get_nodes_in_group("karakundzula_refuge").any(func(refuge: Marker3D) -> bool:
+		return refuge.is_visible_in_tree() and refuge.global_position.distance_to(_feet(player)) < refuge.get_meta("radius"))
 
 
 ## Vector3.INF when nowhere is safe.
 func _nearest_refuge(from: Vector3) -> Vector3:
 	var nearest := Vector3.INF
-	for refuge: Area3D in get_tree().get_nodes_in_group("karakundzula_refuge"):
-		if refuge.monitoring and from.distance_squared_to(refuge.global_position) < from.distance_squared_to(nearest):
+	for refuge: Marker3D in get_tree().get_nodes_in_group("karakundzula_refuge"):
+		if refuge.is_visible_in_tree() and from.distance_squared_to(refuge.global_position) < from.distance_squared_to(nearest):
 			nearest = refuge.global_position
 	return nearest
 

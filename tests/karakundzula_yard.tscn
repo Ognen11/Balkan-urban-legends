@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://tests/karakundzula_ride_scene.gd" id="Script"]
+[ext_resource type="Script" path="res://tests/karakundzula_yard.gd" id="Script"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="Player"]
 [ext_resource type="PackedScene" path="res://Models/Karakundzula/karakundzula_monster.tscn" id="Monster"]
 

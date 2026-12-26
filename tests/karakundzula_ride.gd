@@ -35,7 +35,7 @@ func _start() -> void:
 	seed(7)
 	if _world:
 		_world.free()
-	_world = load("res://tests/karakundzula_ride.tscn").instantiate()
+	_world = load("res://tests/karakundzula_yard.tscn").instantiate()
 	root.add_child(_world)
 	current_scene = _world
 	_player = _world.player
@@ -122,6 +122,9 @@ func _test_safe_inside() -> void:
 	_monster.global_position = Vector3(0, 0.05, -14)
 	await _seconds(6.0)
 	_check(_monster.state == _monster.State.ROAM and _player.rider == null, "it does not hunt a player inside a refuge")
+	for refuge: Marker3D in get_nodes_in_group("karakundzula_refuge"):
+		refuge.hide()
+	_check(await _until(func() -> bool: return _monster.state == _monster.State.HUNT, 12.0), "but a refuge that has gone out is no help")
 
 
 func _until(condition: Callable, limit: float) -> bool:
