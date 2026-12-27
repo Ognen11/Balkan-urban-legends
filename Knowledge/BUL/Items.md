@@ -22,6 +22,12 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 
 The camcorder and the [[Flip phone]] are always with you.
 
+## Looking at things
+- What you can pick up or use glows faintly while you look at it from close enough. In [[Co-op]] only you see your glow.
+- Notes, drawers, chests and puzzle pieces glow too. Doors, hiding spots, vehicles and level exits do not: something that big looks painted.
+- It glows only when the prompt offers something, so not with a full inventory or on an empty chest.
+- The strength is in `Items/focus_glow.gdshader` (in light) and `focus_glow_dark.gdshader` (in the dark). A thing can name its glowing parts in `glow_parts()`.
+
 ## In the hand
 - The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.
 - Left click with the birthday card, the photo or the world map in the hand opens it full screen.

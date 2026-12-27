@@ -23,6 +23,11 @@ func _ready() -> void:
 	_animator = get_node_or_null("../SecretShelfAnimation") as AnimationPlayer
 
 
+## As big as a wall, and only there to be examined.
+func glow_parts() -> Array:
+	return []
+
+
 func interaction_prompt(key_label: String) -> String:
 	if is_open:
 		return ""

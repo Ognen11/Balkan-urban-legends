@@ -31,6 +31,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `lady_phone_clips.gd` | The three later videos on the [[Flip phone]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `hands_one_item.gd` | One item in the hands | |
 | `held_quest_items.gd` | Every quest item in the hand | |
+| `item_glow.gd` | The faint glow on [[Items]] the player looks at. Without a level it needs a window: `--windowed`, not `--headless`. | `baba`, `drekavac`, `karakundzula` or `lady`, then a picture folder, optional (then also a window) |
 | `house_props.gd` | Small props in Baba Roga's house: door, pictures, chair, battery | |
 | `house_inside.gd` | Stairs, railings and round windows of her house, and the ritual hollow | |
 | `house_outside.gd` | Outside of her house: models, what is solid, well rope, weeds | |

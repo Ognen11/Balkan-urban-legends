@@ -15,6 +15,10 @@ func _ready() -> void:
 	_update_rope()
 
 
+func glow_parts() -> Array:
+	return [key, rope]
+
+
 func interaction_prompt(key_label: String) -> String:
 	if key.collected:
 		return "The well rope is empty."

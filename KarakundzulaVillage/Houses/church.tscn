@@ -227,15 +227,13 @@ distance_fade_begin = 20.0
 distance_fade_length = 4.0
 omni_attenuation = 1.2
 
-[node name="ChurchBell" type="Area3D" parent="Room" unique_id=1828788544 node_paths=PackedStringArray("outline_model") groups=["pickup"]]
+[node name="ChurchBell" type="Area3D" parent="Room" unique_id=1828788544 groups=["pickup"]]
 transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 0.07, 1.1600001, -3.1)
 collision_mask = 0
 monitoring = false
 script = ExtResource("8_iewqm")
 item_id = &"church_bell"
 display_name = "Bell"
-outline_model = NodePath("Model")
-outline_width = 0.004
 
 [node name="Model" type="Node3D" parent="Room/ChurchBell" unique_id=1573416559 instance=ExtResource("9_ws00p")]
 

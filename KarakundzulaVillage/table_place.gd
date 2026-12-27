@@ -10,6 +10,11 @@ func _ready() -> void:
 	add_to_group(&"party_quest")
 
 
+## Its candle, as the thing itself is only there once it is placed.
+func glow_parts() -> Array:
+	return [table.get_node("Candle%d" % seat)]
+
+
 func interaction_prompt(key_label: String) -> String:
 	return table.prompt(seat, key_label)
 

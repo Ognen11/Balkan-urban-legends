@@ -9,6 +9,9 @@ class Drawer extends AnimatableBody3D:
 	var opened := false
 	var motion: Tween
 
+	func glow_parts() -> Array:
+		return [visual]
+
 	func interaction_prompt(key_label: String) -> String:
 		return "%s  %s drawer" % [key_label, "Close" if opened else "Open"]
 

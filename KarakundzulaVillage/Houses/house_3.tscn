@@ -510,15 +510,13 @@ max_distance = 14.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.365, 0)
 size = Vector3(8, 3.2, 6.2)
 
-[node name="WoodenHorse" type="Area3D" parent="Room" unique_id=1460445254 node_paths=PackedStringArray("outline_model") groups=["pickup"]]
+[node name="WoodenHorse" type="Area3D" parent="Room" unique_id=1460445254 groups=["pickup"]]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 1.75, 0.765, -2.05)
 collision_mask = 0
 monitoring = false
 script = ExtResource("38_s57qv")
 item_id = &"wooden_horse"
 display_name = "Wooden horse"
-outline_model = NodePath("Model")
-outline_width = 0.004
 
 [node name="Model" type="Node3D" parent="Room/WoodenHorse" unique_id=1540296993 instance=ExtResource("39_paulo")]
 

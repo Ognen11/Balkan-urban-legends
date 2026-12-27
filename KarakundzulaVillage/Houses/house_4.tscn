@@ -564,15 +564,13 @@ max_distance = 14.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.365, 0)
 size = Vector3(8, 3.2, 6.2)
 
-[node name="FamilyPipe" type="Area3D" parent="Room" unique_id=1758250943 node_paths=PackedStringArray("outline_model") groups=["pickup"]]
+[node name="FamilyPipe" type="Area3D" parent="Room" unique_id=1758250943 groups=["pickup"]]
 transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, 2.24, 1.125, -2.5)
 collision_mask = 0
 monitoring = false
 script = ExtResource("45_t85hj")
 item_id = &"family_pipe"
 display_name = "Pipe"
-outline_model = NodePath("Model")
-outline_width = 0.004
 
 [node name="Model" type="Node3D" parent="Room/FamilyPipe" unique_id=173588992 instance=ExtResource("46_0sqhi")]
 

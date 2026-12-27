@@ -316,9 +316,7 @@ func _pickup(parent: Node, thing: StringName, where: Transform3D) -> void:
 	pickup.display_name = THINGS[thing][0]
 	pickup.add_to_group(&"pickup", true)
 	_add(parent, pickup, String(thing).to_pascal_case())
-	var model := _add(pickup, load(HOME + "Items/%s.tscn" % thing).instantiate(), "Model")
-	pickup.outline_model = model
-	pickup.outline_width = 0.004
+	_add(pickup, load(HOME + "Items/%s.tscn" % thing).instantiate(), "Model")
 	_shapes(pickup, [[0, 0.1, 0, 0.34, 0.26, 0.34]])
 
 

@@ -534,15 +534,13 @@ max_distance = 14.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.365, 0)
 size = Vector3(8, 3.2, 6.2)
 
-[node name="RedScarf" type="Area3D" parent="Room" unique_id=1015324836 node_paths=PackedStringArray("outline_model") groups=["pickup"]]
+[node name="RedScarf" type="Area3D" parent="Room" unique_id=1015324836 groups=["pickup"]]
 transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, -2.16, 1.125, -2.55)
 collision_mask = 0
 monitoring = false
 script = ExtResource("39_k7hfo")
 item_id = &"red_scarf"
 display_name = "Red scarf"
-outline_model = NodePath("Model")
-outline_width = 0.004
 
 [node name="Model" type="Node3D" parent="Room/RedScarf" unique_id=123512973 instance=ExtResource("40_bqgss")]
 

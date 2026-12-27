@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="Reach"]
 size = Vector3(0.24, 0.34, 0.11)
 
-[node name="AltarCross" type="Area3D" groups=["pickup"] node_paths=PackedStringArray("outline_model")]
+[node name="AltarCross" type="Area3D" groups=["pickup"]]
 collision_layer = 128
 collision_mask = 0
 monitoring = false
@@ -14,7 +14,6 @@ script = ExtResource("1")
 item_id = &"drekavac_cross"
 display_name = "Metal Cross"
 pickup_message = "Metal cross collected. Equip it and aim at Drekavac."
-outline_model = NodePath("Model")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 

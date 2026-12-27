@@ -28,15 +28,7 @@ const WHISTLE_COOLDOWN := 1.6
 var health := MAX_HEALTH
 var mental_health := 50.0
 var aimed_door: Node3D
-var aimed_pickup: Area3D:
-	set(value):
-		if aimed_pickup == value:
-			return
-		if is_instance_valid(aimed_pickup) and aimed_pickup.has_method("set_pickup_focus"):
-			aimed_pickup.set_pickup_focus(false)
-		aimed_pickup = value
-		if is_instance_valid(aimed_pickup) and aimed_pickup.has_method("set_pickup_focus"):
-			aimed_pickup.set_pickup_focus(true)
+var aimed_pickup: Area3D
 var aimed_interaction: Node3D
 var hiding_spot: Node3D
 var hiding_collision_layer := 0
@@ -208,6 +200,7 @@ var _descent_camera_offset := 0.0
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
+var _focus_glow := preload("res://Items/focus_glow.gd").new()
 ## The Karakundzula while it is on this player's back. It slows and steers them, see carry().
 var rider: Node3D
 var online_replica := false
@@ -448,6 +441,8 @@ func _apply_look(turn: Vector2, invert_y: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_gameplay_input_available():
+		_focus_glow.show_on(null)
 	_update_mental_health_damage(delta)
 	_whistle_left = maxf(0.0, _whistle_left - delta)
 	if health == 0:
@@ -1505,6 +1500,7 @@ func _update_pickup_target() -> void:
 		return
 	var target := _interaction_probe.target(camera, PICKUP_DISTANCE)
 	if not target:
+		_focus_glow.show_on(null)
 		aimed_pickup = null
 		return
 	var key := _interact_key_label()
@@ -1519,6 +1515,8 @@ func _update_pickup_target() -> void:
 		else:
 			aimed_door = target
 		pickup_prompt.text = target.interaction_prompt(key)
+	# Every prompt that offers something names the key; "The chest is empty" does not.
+	_focus_glow.show_on(target if pickup_prompt.text.contains(key + "  ") else null)
 	pickup_prompt.show()
 
 
