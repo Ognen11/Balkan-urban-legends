@@ -22,23 +22,23 @@ size = Vector2(0.048, 0.071)
 [sub_resource type="BoxShape3D" id="BoxShape3D_hgs5x"]
 size = Vector3(0.34, 0.26, 0.34)
 
-[node name="ChurchBell" type="StaticBody3D" unique_id=2139578518]
+[node name="ChurchBell" type="StaticBody3D" unique_id=1113738094]
 
-[node name="Stool" type="MeshInstance3D" parent="." unique_id=680567025]
+[node name="Stool" type="MeshInstance3D" parent="." unique_id=93185328]
 visibility_range_end = 24.0
 mesh = ExtResource("1_63haw")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=46632523]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1571429927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21871312, 0)
 shape = SubResource("BoxShape3D_igi54")
 
-[node name="Candle" type="MeshInstance3D" parent="." unique_id=950332607]
+[node name="Candle" type="MeshInstance3D" parent="." unique_id=1418418078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.44, 0.02)
 cast_shadow = 0
 visibility_range_end = 24.0
 mesh = ExtResource("2_xat4d")
 
-[node name="CandleFlame" parent="." unique_id=1718725143 instance=ExtResource("3_wy610")]
+[node name="CandleFlame" parent="." unique_id=153575873 instance=ExtResource("3_wy610")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07000001, 0.625, 0.02)
 script = ExtResource("4_r54p6")
 lights_surroundings = true
@@ -60,7 +60,7 @@ distance_fade_begin = 20.0
 distance_fade_length = 4.0
 omni_attenuation = 1.2
 
-[node name="ChurchBell" type="Area3D" parent="." unique_id=1123597792 node_paths=PackedStringArray("outline_model") groups=["pickup"]]
+[node name="ChurchBell" type="Area3D" parent="." unique_id=1004642916 node_paths=PackedStringArray("outline_model") groups=["pickup"]]
 transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 0.07, 0.44, 0)
 collision_mask = 0
 monitoring = false
@@ -70,9 +70,9 @@ display_name = "Bell"
 outline_model = NodePath("Model")
 outline_width = 0.004
 
-[node name="Model" type="Node3D" parent="ChurchBell" unique_id=262646843 instance=ExtResource("7_nakto")]
+[node name="Model" type="Node3D" parent="ChurchBell" unique_id=1957462296 instance=ExtResource("7_nakto")]
 
-[node name="Shape" type="CollisionShape3D" parent="ChurchBell" unique_id=1544117165]
+[node name="Shape" type="CollisionShape3D" parent="ChurchBell" unique_id=744064145]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("BoxShape3D_hgs5x")
 

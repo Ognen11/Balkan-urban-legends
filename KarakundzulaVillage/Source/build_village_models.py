@@ -427,14 +427,17 @@ def stove(m, x, z, y):
             bump = 1 + .025 * fbm(c * 2 + up * 2, q * 2)
             row.append(V((x - .3 * (1 - size) + .3 * size * c * squash * bump, y + up, z + .75 * size * q * squash * bump)))
         rows.append(row)
+    along = [0]  # measured along the surface, so the plaster is not stretched over the ledges
+    for a, b in zip(prof, prof[1:]):
+        along.append(along[-1] + math.hypot((b[0] - a[0]) * .55, b[1] - a[1]))
     for j in range(len(rows) - 1):
         for k in range(n):
             pts = [rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]]
-            m.face("Limewash", pts, [(k * .11, prof[j][1]), (k * .11 + .11, prof[j][1]), (k * .11 + .11, prof[j + 1][1]), (k * .11, prof[j + 1][1])], .9, True)
+            m.face("Limewash", pts, [(k * .11, along[j]), (k * .11 + .11, along[j]), (k * .11 + .11, along[j + 1]), (k * .11, along[j + 1])], .9, True)
     for r in range(2):  # clay pots set in the wall of the stove
         for q in range(3):
             c = V((x + (.285, .155)[r], y + (.45, 1.22)[r], z + (q - 1) * (.42, .34)[r]))
-            rows = [[c + V((dx, rr * math.sin(-t * math.pi / 6), rr * math.cos(t * math.pi / 6))) for t in range(13)] for dx, rr in ((0, .13), (.025, .125), (.02, .1), (-.05, .06), (-.07, .001))]
+            rows = [[c + V((dx, rr * math.sin(-t * math.pi / 14), rr * math.cos(t * math.pi / 14))) for t in range(29)] for dx, rr in ((0, .13), (.025, .125), (.02, .1), (-.05, .06), (-.07, .001))]
             m.grid("Bread", rows, .8)
     m.solid((x, y + .85, z), (.6, 1.7, 1.5))
 
