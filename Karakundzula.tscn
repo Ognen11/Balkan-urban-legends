@@ -28,7 +28,7 @@ environment = ExtResource("Env")
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.61566144, -0.42918143, 0.66088146, 0, 0.83867055, 0.54463905, -0.7880108, 0.33531326, -0.5163371, 0, 0, 0)
 light_color = Color(0.8, 0.87, 1, 1)
-light_energy = 0.36
+light_energy = 0.11
 light_specular = 0.4
 shadow_enabled = true
 shadow_blur = 1.4

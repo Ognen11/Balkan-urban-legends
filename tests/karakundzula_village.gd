@@ -42,6 +42,36 @@ func _run() -> void:
 		if run > 1.0:
 			_check(absf(rad_to_deg(atan2(ground.get_height(road[i]) - ground.get_height(before), run))) < 32.0, "The road is too steep at %s" % road[i])
 
+	# Everything that stands in the village reaches down to the ground on every side.
+	for thing in village.get_node("Houses").get_children() + village.get_node("Props").get_children() + [village.get_node("Fences")]:
+		var lowest := INF
+		var feet := []
+		for shape: CollisionShape3D in thing.find_children("*", "CollisionShape3D", false, false):
+			var low: Vector3 = shape.global_transform * Vector3(0, -shape.shape.size.y / 2, 0)
+			lowest = minf(lowest, low.y)
+			feet.append([shape, low.y])
+		for foot: Array in feet:
+			if thing.name != &"Fences" and foot[1] > lowest + 0.05:
+				continue
+			for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				var size: Vector3 = foot[0].shape.size / 2
+				var at: Vector3 = foot[0].global_transform * Vector3(corner.x * size.x, -size.y, corner.y * size.z)
+				_check(ground.get_height(at) > at.y - (0.45 if thing.name == &"Fences" else 0.0), "%s floats at %s" % [thing.name, at])
+
+	# The way from the road to the door of every open house is free, up to the door itself.
+	for house in village.get_node("Houses").get_children():
+		if house.has_node("Door"):
+			var door: Vector3 = house.global_transform * (house.get_node("Door").transform * Vector3(0.645, 0, 0) + Vector3(0, 0, 1.6))
+			var from := road[0]
+			for p in road:
+				if p.distance_squared_to(door) < from.distance_squared_to(door):
+					from = p
+			for k in 21:
+				var at := from.lerp(door, k / 20.0)
+				body.transform.origin = Vector3(at.x, ground.get_height(at) + 1.75, at.z)
+				for hit in space.intersect_shape(body, 4):
+					_check(hit.collider is Terrain3D, "%s stands in the way to %s" % [hit.collider.name, house.name])
+
 	var start := player.global_position
 	for i in 240:
 		Input.action_press("move_forward")  # each frame, because losing the window's focus lets go of it

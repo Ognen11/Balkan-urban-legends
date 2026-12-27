@@ -87,7 +87,7 @@ func _initialize() -> void:
 		mats[key] = load(HOME + "Materials/%s.tres" % key)
 	_new_materials()
 	DirAccess.make_dir_recursive_absolute(HOME + "Houses/Furniture")
-	for kind in ["cabin_a_open", "cabin_b_open", "stone_open", "door_leaf", "table", "bench", "bed", "bed_messy", "cot", "loaf", "photo", "wall_shelf", "pipe", "scarf", "wooden_horse", "hand_bell", "plate_full", "plate_empty", "fire", "straw"]:
+	for kind in ["church", "cabin_a_open", "cabin_b_open", "stone_open", "door_leaf", "table", "bench", "bed", "bed_messy", "cot", "loaf", "photo", "wall_shelf", "pipe", "scarf", "wooden_horse", "hand_bell", "plate_full", "plate_empty", "fire", "straw"]:
 		var scene: Node = load(HOME + "Models/%s.glb" % kind).instantiate()
 		var mesh: ArrayMesh = scene.find_children("*", "MeshInstance3D", true, false)[0].mesh.duplicate()
 		for i in mesh.get_surface_count():
@@ -100,7 +100,7 @@ func _initialize() -> void:
 		_thing_scene(thing)
 	for title: String in ROOMS:
 		_build(title, boxes)
-	_church_bell()
+	_church(boxes)
 	quit()
 
 
@@ -237,6 +237,11 @@ func _build(title: String, boxes: Dictionary) -> void:
 	dry.size = Vector3(8.0, 3.2, 6.2) if cabin else Vector3(8.2, 2.8, 6.6)
 	dry.position = Vector3(0, floor_y + dry.size.y / 2, 0)
 	_add(room, dry, "NoSnow")
+	if not cabin:
+		var below := GPUParticlesCollisionBox3D.new()  # nor under the balcony
+		below.size = Vector3(6.7, 2.7, 1.7)
+		below.position = Vector3(0, 1.4, 4.1)
+		_add(room, below, "NoSnow")
 
 	if LEFT_BEHIND.has(title):
 		var left: Array = LEFT_BEHIND[title]
@@ -366,23 +371,55 @@ func _christmas_table(floor_y: float, boxes: Dictionary) -> void:
 	_add(table, picture, "Picture")
 
 
-## The bell on a stool with a candle, to stand by the church door.
-func _church_bell() -> void:
+## The church: always open, with the bell on a stool straight ahead of the door.
+func _church(boxes: Dictionary) -> void:
 	house = StaticBody3D.new()
-	house.name = "ChurchBell"
+	house.name = "Church"
 	root.add_child(house)
-	_thing(house, "stool", Transform3D.IDENTITY, {})
-	_thing(house, "candle", Transform3D(Basis.IDENTITY, Vector3(-0.09, 0.44, 0.02)), {})
-	_pickup(house, &"church_bell", Transform3D(Basis(Vector3.UP, 0.5), Vector3(0.07, 0.44, 0.0)))
+	var shell := MeshInstance3D.new()
+	shell.mesh = meshes.church
+	for i in shell.mesh.get_surface_count():
+		if shell.mesh.surface_get_material(i) == mats.glass:
+			shell.set_surface_override_material(i, mats.lit)
+	_add(house, shell, "Mesh")
+	_shapes(house, boxes.church)
+	var room := _add(house, Node3D.new(), "Room")
+	var at := Vector3(0, 0.72, -3.1)
+	_thing(room, "stool", Transform3D(Basis.IDENTITY, at), boxes)
+	_thing(room, "candle", Transform3D(Basis.IDENTITY, at + Vector3(-0.09, 0.44, 0.02)), boxes)
+	_pickup(room, &"church_bell", Transform3D(Basis(Vector3.UP, 0.5), at + Vector3(0.07, 0.44, 0.0)))
+	for side: float in [-1.45, 1.45]:
+		for spot: Vector3 in [Vector3(-0.12, 1.06, 0.1), Vector3(0.13, 1.1, 0.02), Vector3(0.0, 1.08, -0.14)]:
+			_flame(room, Vector3(side, 0.72, -3.55) + spot, "Flame", false)
+	for spot: Vector3 in [Vector3(0, 2.7, -2.6), Vector3(0, 2.9, 2.6)]:
+		var glow := OmniLight3D.new()
+		glow.set_script(load(HOME + "hearth_light.gd"))
+		glow.position = spot
+		glow.light_color = Color(1.0, 0.64, 0.36)
+		glow.light_energy = 1.8 if spot.z < 0.0 else 0.9
+		glow.omni_range = 7.5
+		glow.omni_attenuation = 1.1
+		glow.shadow_enabled = spot.z < 0.0
+		glow.shadow_blur = 1.6
+		glow.distance_fade_enabled = true
+		glow.distance_fade_begin = 34.0
+		glow.distance_fade_shadow = 24.0
+		glow.distance_fade_length = 6.0
+		_add(room, glow, "Candlelight")
+	for part: Array in [[Vector3(5.9, 5.2, 15.4), Vector3(0, 3.3, -1.1)], [Vector3(4.6, 3.6, 2.7), Vector3(0, 2.5, 7.95)]]:
+		var dry := GPUParticlesCollisionBox3D.new()  # inside, and under the porch
+		dry.size = part[0]
+		dry.position = part[1]
+		_add(room, dry, "NoSnow")
 	var scene := PackedScene.new()
 	scene.pack(house)
-	print("BELL ", error_string(ResourceSaver.save(scene, HOME + "Items/church_bell_stool.tscn")))
+	print("HOUSE church ", error_string(ResourceSaver.save(scene, HOME + "Houses/church.tscn")))
 	house.free()
 
 
-func _flame(parent: Node, at: Vector3, label: String) -> void:
+func _flame(parent: Node, at: Vector3, label: String, lights := true) -> void:
 	var flame: Node3D = load("res://Models/DrekavacCamp/candle_flame.tscn").instantiate()
-	flame.lights_surroundings = true
+	flame.lights_surroundings = lights
 	flame.position = at
 	_add(parent, flame, label)
 	house.set_editable_instance(flame, true)

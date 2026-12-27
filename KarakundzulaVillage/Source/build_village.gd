@@ -236,44 +236,36 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 			kind = ["cabin_a", "cabin_b"][cabins % 2]
 			cabins += 1
 		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(h.yaw)), Vector3(h.x, h.y, h.z))
-		if h.lit and kind != "church":  # you can go in, see build_houses.gd
+		if kind == "church":  # you can go in there too
+			var church: Node3D = load(HOME + "Houses/church.tscn").instantiate()
+			church.transform = where
+			_add(homes, church, "Church")
+			_light_house(kind, where, lights, safe)
+		elif h.lit:  # you can go in, see build_houses.gd
 			opened += 1
 			var home: Node3D = load(HOME + "Houses/house_%d.tscn" % opened).instantiate()
 			home.transform = where
 			_add(homes, home, "House%d" % opened)
 			_light_house(kind, where, lights, safe)
-			continue
-		var body := _solid(homes, kind, where, boxes[kind])
-		if not h.lit:
-			continue
-		var shown: MeshInstance3D = body.get_child(0)
-		for i in shown.mesh.get_surface_count():
-			if shown.mesh.surface_get_material(i) == mats.Glass:
-				shown.set_surface_override_material(i, mats.Lit)
-		_light_house(kind, where, lights, safe)
-		var bell: Node3D = load(HOME + "Items/church_bell_stool.tscn").instantiate()
-		bell.transform = where * Transform3D(Basis.IDENTITY, Vector3(1.9, 0.8, 7.6))
-		_add(homes, bell, "ChurchBell")
+		else:
+			_solid(homes, kind, where, boxes[kind])
 	for p: Dictionary in layout.props:
-		_solid(things, p.kind, Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw)), Vector3(p.x, p.y, p.z)), boxes[p.kind])
+		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw)), Vector3(p.x, p.y, p.z))
+		var body := _solid(things, p.kind, where, boxes[p.kind])
+		if p.kind == "lantern":
+			var shown: MeshInstance3D = body.get_child(0)
+			for i in shown.mesh.get_surface_count():
+				if shown.mesh.surface_get_material(i) == mats.Glass:
+					shown.set_surface_override_material(i, mats.Lit)
+			_lamp(lights, where * Vector3(0.5, 1.7, 0), "LanternLight", 1.1, 6.5)
 
 
 func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node) -> void:
 	# Light from the windows falls on the snow. No shadows: it starts outside the wall.
-	var spots: Array = {"cabin_a": [Vector3(1.35, 2.3, 3.5)], "cabin_b": [Vector3(-1.35, 2.3, 3.5)], "stone": [Vector3(0, 3.9, 5.2), Vector3(2.5, 1.5, 3.6)],
-		"church": [Vector3(4.1, 2.7, 2.0), Vector3(-4.1, 2.7, 2.0), Vector3(0, 2.6, 8.9)]}[kind]
+	var spots: Array = {"cabin_a": [Vector3(0.3, 2.3, 4.0)], "cabin_b": [Vector3(-0.3, 2.3, 4.0)], "stone": [Vector3(0, 3.9, 5.2), Vector3(0.9, 1.9, 4.3)],
+		"church": [Vector3(4.4, 2.7, 2.0), Vector3(-4.4, 2.7, 2.0), Vector3(0, 3.0, 8.0), Vector3(0, 9.4, 7.6)]}[kind]
 	for at: Vector3 in spots:
-		var lamp := OmniLight3D.new()
-		lamp.light_color = Color(1.0, 0.56, 0.24)
-		lamp.light_energy = 1.7
-		lamp.omni_range = 8.5
-		lamp.omni_attenuation = 1.3
-		lamp.light_specular = 0.1
-		lamp.distance_fade_enabled = true
-		lamp.distance_fade_begin = 90.0
-		lamp.distance_fade_length = 30.0
-		lamp.position = where * at
-		_add(lights, lamp, kind.capitalize().replace(" ", "") + "Window")
+		_lamp(lights, where * at, kind.capitalize().replace(" ", "") + "Window", 1.7, 8.5)
 	var mark := Marker3D.new()
 	mark.position = where.origin
 	mark.set_meta(&"kind", "church" if kind == "church" else "hearth")
@@ -282,6 +274,20 @@ func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node) ->
 	mark.add_to_group(&"karakundzula_refuge", true)
 	if kind != "church":
 		_smoke(lights, where * ({"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
+
+
+func _lamp(parent: Node, at: Vector3, label: String, energy: float, reach: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.56, 0.24)
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.omni_attenuation = 1.3
+	lamp.light_specular = 0.1
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 90.0
+	lamp.distance_fade_length = 30.0
+	lamp.position = at
+	_add(parent, lamp, label)
 
 
 func _solid(parent: Node, kind: String, where: Transform3D, boxes: Array) -> StaticBody3D:
@@ -302,27 +308,38 @@ func _solid(parent: Node, kind: String, where: Transform3D, boxes: Array) -> Sta
 
 
 func _fences(layout: Dictionary, boxes: Dictionary) -> void:
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = meshes.fence
-	many.instance_count = layout.fences.size()
 	var body := StaticBody3D.new()
 	_add(town, body, "Fences")
 	var b: Array = boxes.fence[0]
-	var box := BoxShape3D.new()
-	box.size = Vector3(b[3], b[4], b[5])
-	for i in layout.fences.size():
-		var f: Array = layout.fences[i]
-		var turn := Basis(Vector3.UP, deg_to_rad(f[3])) * Basis(Vector3.BACK, deg_to_rad(f[4]))
-		var where := Transform3D(turn, Vector3(f[0], f[1], f[2]))
-		many.set_instance_transform(i, where)
+	var pieces: Array[Transform3D] = []
+	for f: Array in layout.fences:
+		var from := Vector3(f[0], f[1], f[2])
+		var run := Vector3(f[3], f[4], f[5]) - from
+		var out := run.cross(Vector3.UP).normalized()
+		pieces.append(Transform3D(Basis(run / 2.0, Vector3.UP, out), from))  # sheared, so the posts stay upright on a slope
 		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(run.length(), b[4], b[5])
 		shape.shape = box
-		shape.transform = where.translated_local(Vector3(b[0], b[1], b[2]))
+		shape.transform = Transform3D(Basis(run.normalized(), out.cross(run).normalized(), out), from + run / 2.0 + Vector3.UP * b[1])
 		_add(body, shape, "Shape")
+	_many(body, meshes.fence, pieces, "Rails")
+	var ends: Array[Transform3D] = []
+	for p: Array in layout.posts:
+		ends.append(Transform3D(Basis.IDENTITY, Vector3(p[0], p[1], p[2])))
+	_many(body, meshes.fence_post, ends, "LastPosts")
+
+
+func _many(parent: Node, mesh: Mesh, places: Array[Transform3D], label: String) -> void:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = mesh
+	many.instance_count = places.size()
+	for i in places.size():
+		many.set_instance_transform(i, places[i])
 	var shown := MultiMeshInstance3D.new()
 	shown.multimesh = many
-	_add(body, shown, "Rails")
+	_add(parent, shown, label)
 
 
 # ---------- air ----------
@@ -441,12 +458,12 @@ func _preview(layout: Dictionary) -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.50, 0.56, 0.68)
-	env.ambient_light_energy = 0.17
+	env.ambient_light_energy = 0.06
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.15
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.115, 0.135, 0.175)
+	env.fog_light_color = Color(0.045, 0.054, 0.074)
 	env.fog_light_energy = 1.0
 	env.fog_density = 0.0075
 	env.fog_sky_affect = 0.0
@@ -463,7 +480,7 @@ func _preview(layout: Dictionary) -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-33, 128, 0)
 	moon.light_color = Color(0.80, 0.87, 1.0)
-	moon.light_energy = 0.36
+	moon.light_energy = 0.11
 	moon.light_specular = 0.4
 	moon.shadow_enabled = true
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

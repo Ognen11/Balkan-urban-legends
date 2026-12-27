@@ -70,7 +70,7 @@ func _run() -> void:
 	await _seconds(0.5)
 	_check(not monster.model.visible, "and the chair is empty after they have gone")
 	_check(current_scene == level, "the night goes on until they reach the church")
-	player.global_position = church + Vector3.UP * 1.2
+	player.global_position = church + Vector3(0, 1.8, -13)  # inside, by the bell
 	await scene_changed
 	_check(current_scene.scene_file_path == "res://SerbianDancingLady.tscn", "where it ends, and the town comes next")
 	print("Karakundzula ending: %d failures" % failures)

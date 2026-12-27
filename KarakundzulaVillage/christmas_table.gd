@@ -129,7 +129,7 @@ func goal() -> Array:
 			var count := placed.count(true)
 			return ["Set the table like the photo: %d/3" % count, count / 3.0, "Their things are in other houses with lit windows"]
 		Stage.READY:
-			return ["Bring the bell to the fourth place", -1.0, "It is by the church door. Keep a candle burning"]
+			return ["Bring the bell to the fourth place", -1.0, "It is inside the church. Keep a candle burning"]
 		Stage.OUT:
 			return ["Light the three candles again", lit.count(true) / 3.0, "It gets up when they are all out"]
 	return ["Stay away from the fire", -1.0, ""]

@@ -108,7 +108,8 @@ H = H * (1 - w) + road_h * w
 H += .55 * noise(9, 3) * smooth(2.5, 7, road_d) + .22 * noise(4, 4) * smooth(2.2, 5, road_d)
 H += -.20 * (1 - smooth(1.3, 2.4, road_d)) + .20 * np.exp(-((road_d - 3.2) / .8) ** 2)
 pad_near = np.full((SIZE, SIZE), 1e9, np.float32)
-for h in houses:
+well = dict(zip("xz", beside(np.array([0., 16.]), -1, 6.6)[0]), kind="well", pad=2.6)
+for h in houses + [well]:
     d = np.hypot(X - h["x"], Z - h["z"])
     # The pad sits between the slope and the road, so the door is never far above or below it.
     k = np.argmin(((road - [h["x"], h["z"]]) ** 2).sum(1))
@@ -117,19 +118,22 @@ for h in houses:
         level = road_y[-1] + .25
     if h["kind"] == "belltower":
         level = float(at(H, h["x"], h["z"]))
-    q = (1 - smooth(h["pad"], h["pad"] + 9, d)) * smooth(1.5, 4.0, road_d)
+    q = (1 - smooth(h["pad"], h["pad"] + (4 if h["kind"] == "well" else 9), d)) * smooth(1.5, 4.0, road_d)
     H = H * (1 - q) + level * q
     h["y"] = level
-    pad_near = np.minimum(pad_near, d - h["pad"])
+    if h["kind"] != "well":
+        pad_near = np.minimum(pad_near, d - h["pad"])
 
 # A trodden way from the road to every door.
 walk = np.full((SIZE, SIZE), 1e6, np.float32)
+cabins = 0
 for h in houses:
     if h["kind"] == "belltower":
         continue
+    cabins += h["kind"] == "cabin"  # every second cabin is mirrored, see build_village.gd
     a = np.radians(h["yaw"])
     reach_out = 10.5 if h["kind"] == "church" else 4.6
-    door = np.array([h["x"], h["z"]]) + reach_out * np.array([np.sin(a), np.cos(a)]) + (-1.0 if h["kind"] == "cabin" else .4 if h["kind"] == "stone" else 0) * np.array([np.cos(a), -np.sin(a)])
+    door = np.array([h["x"], h["z"]]) + reach_out * np.array([np.sin(a), np.cos(a)]) + ((-1.0 if cabins % 2 else 1.0) if h["kind"] == "cabin" else .4 if h["kind"] == "stone" else 0) * np.array([np.cos(a), -np.sin(a)])
     k = np.argmin(((road - door) ** 2).sum(1))
     d = road[k] - door
     t = np.clip(((X - door[0]) * d[0] + (Z - door[1]) * d[1]) / (d @ d), 0, 1)
@@ -138,6 +142,7 @@ for h in houses:
     ramp = h["y"] * (1 - smooth(0, 1, t)) + (road_y[k] - .15) * smooth(0, 1, t)
     H = H * (1 - q) + (ramp - .08) * q
     walk = np.minimum(walk, off)
+    h["gate"] = road[k] - d / np.hypot(*d) * 3.6  # where the way to the door leaves the road
 
 gz, gx = np.gradient(H)
 slope = np.degrees(np.arctan(np.hypot(gx, gz)))
@@ -145,7 +150,7 @@ slope = np.degrees(np.arctan(np.hypot(gx, gz)))
 # Paint: 0 snow, 1 bare rock on the steep faces, 2 trodden snow with earth showing through.
 rock = smooth(42, 54, slope + 12 * noise(7, 5)) * smooth(9, 16, pad_near) * smooth(10, 16, road_d)
 trod = (1 - smooth(.9, 2.3, road_d + 1.4 * noise(3, 6))) * (.72 + .5 * noise(5, 7))
-trod = np.maximum(trod, (1 - smooth(.3, 1.3, walk + noise(3, 6))) * (.5 + .5 * noise(4, 7)))
+trod = np.maximum(trod, (1 - smooth(.3, 1.3, walk + noise(3, 6))) * (.72 + .5 * noise(4, 7)))
 over = np.where(rock > trod, 1, 2).astype(np.uint32)
 blend = (np.clip(np.maximum(rock, trod), 0, 1) * 255).astype(np.uint32)
 control = (over << 22) | (blend << 14)
@@ -169,18 +174,26 @@ for x, z in spots[free & (rng.random(len(spots)) < chance)]:
     cell.setdefault(key, []).append((x, z))
     trees.append([round(float(v), 3) for v in (x, float(at(H, x, z)) - .12, z, rng.uniform(0, 360), rng.uniform(.62, 1.12))] + [int(rng.integers(0, 3))])
 
-# Fences on the downhill side of the road, broken up by gaps at the houses.
-fences = []
-for start in range(70, len(road) - 30, 2):
-    for side in (-1, 1):
-        k = start
-        n = np.array([-tangent[k][1], tangent[k][0]]) * side
-        p = road[k] + n * 3.5
-        if at(road_d, *p) < 3.2 or not (1.0 < at(pad_near, *p) < 9) or at(noise(26, 20 + side), *p) < -.02:
+# Fences beside the road, broken up by noise and always open where a way leads to a door. Each piece runs from post to
+# post, so the rails of neighbours meet on any slope and in any bend.
+fences, posts = [], []
+for side in (-1, 1):
+    line = road + np.stack([-tangent[:, 1], tangent[:, 0]], 1) * 3.5 * side
+    near = at(pad_near, *line.T)
+    good = (at(road_d, *line.T) > 3.2) & (near > 1) & (near < 9) & (at(walk, *line.T) > 3.0) & (at(noise(26, 20 + side), *line.T) > -.02)
+    good[:70] = good[-30:] = False
+    good[1:] &= (np.diff(line, axis=0) * tangent[1:]).sum(1) > .2  # not where the inside of a bend folds back
+    edges = np.flatnonzero(np.diff(good.astype(int))) + 1
+    for a, b in zip(edges[::2], edges[1::2]):
+        run = line[a:b]
+        along = np.r_[0, np.cumsum(np.hypot(*np.diff(run, axis=0).T))]
+        if along[-1] < 5:
             continue
-        a, b = p - tangent[k], p + tangent[k]
-        ya, yb = float(at(H, *a)), float(at(H, *b))
-        fences.append([round(float(v), 3) for v in (p[0], (ya + yb) / 2, p[1], np.degrees(np.arctan2(-tangent[k][1], tangent[k][0])), np.degrees(np.arctan2(yb - ya, 2)))])
+        stops = np.linspace(0, along[-1], round(along[-1] / 2) + 1)
+        px, pz = np.interp(stops, along, run[:, 0]), np.interp(stops, along, run[:, 1])
+        p = np.round(np.stack([px, at(H, px, pz), pz], 1).astype(float), 3).tolist()
+        fences += [q + w for q, w in zip(p, p[1:])]
+        posts.append(p[-1])
 
 props = []
 def prop(kind, x, z, yaw):
@@ -192,14 +205,18 @@ for k, h in enumerate(houses):
     c = np.array([h["x"], h["z"]])
     if h["kind"] != "barn":
         prop("woodpile", *(c + right * 5.1 * (1 if k % 2 else -1) - front * .6), h["yaw"] + 90)
-    if k % 3 != 1:
-        prop("haystack", *(c - front * 8.2 + right * 3.5), k * 47)
-prop("well", *beside(np.array([0., 16.]), -1, 5.4)[0], 20)
+    if h["lit"]:  # a lantern by the road says you can go in
+        to_door = c - h["gate"]
+        to_door /= np.hypot(*to_door)
+        prop("lantern", *(h["gate"] + np.array([-to_door[1], to_door[0]]) * 1.5), np.degrees(np.arctan2(-to_door[0], -to_door[1])))
+for x in (-2.6, 2.6):
+    prop("lantern", x, -52.6, 0)
+prop("well", well["x"], well["z"], 20)
 
 H.astype("<f4").tofile(sys.argv[1] + "/height.bin")
 control.astype("<u4").tofile(sys.argv[1] + "/control.bin")
 num = lambda o: float(o) if isinstance(o, np.floating) else o
-json.dump(dict(houses=[{k: num(v) for k, v in h.items()} for h in houses], trees=trees, fences=fences, props=props,
+json.dump(dict(houses=[{k: num(v) for k, v in h.items() if k != "gate"} for h in houses], trees=trees, fences=fences, posts=posts, props=props,
                road=[[round(float(p[0]), 3), round(float(at(H, *p)), 3), round(float(p[1]), 3)] for p in road]),
           open(sys.argv[1] + "/layout.json", "w"))
 grade = np.degrees(np.arctan(np.abs(np.gradient(road_y))))

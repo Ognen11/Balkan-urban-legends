@@ -1,8 +1,9 @@
 extends Node3D
 ## The Karakundzula chapter: says what to do next, and ends the night once the Karakundzula has burned at the Christmas
-## table and everyone still alive stands together in front of the church.
+## table and everyone still alive is together in front of the church or in it.
 
 const CHURCH_REACH := 7.0
+const INTO_CHURCH := Vector3(0, 0, -17)  # from the marker in front to the altar screen
 
 var _over := false  # the monster is dead and the church is the way out
 var _left := false
@@ -26,7 +27,7 @@ func _process(_delta: float) -> void:
 		return
 	var living := get_tree().get_nodes_in_group(&"player").filter(func(one: CharacterBody3D) -> bool: return one.health > 0)
 	var here := living.filter(func(one: CharacterBody3D) -> bool:
-		return one.global_position.distance_to(church.global_position) < CHURCH_REACH).size()
+		return Geometry3D.get_closest_point_to_segment(one.global_position, church.global_position, church.global_position + INTO_CHURCH).distance_to(one.global_position) < CHURCH_REACH).size()
 	if here != _here:
 		_here = here
 		if living.size() > 1:

@@ -26,11 +26,15 @@ func _run() -> void:
 		house.name = "House%d" % i
 		house.position.x = i * 30.0
 		world.add_child(house)
+	var church: Node3D = load("res://KarakundzulaVillage/Houses/church.tscn").instantiate()
+	church.position.x = 240.0
+	world.add_child(church)
 	_player = load("res://player.tscn").instantiate()
 	world.add_child(_player)
 	await _ticks(5)
 	for i in range(1, 7):
 		await _enter(world.get_node("House%d" % i), i)
+	await _church(church)
 	await _puzzle(world.get_node("House5"))
 	print("Karakundzula table test finished with %d failures." % _failures)
 	quit(1 if _failures else 0)
@@ -59,6 +63,18 @@ func _enter(house: Node3D, number: int) -> void:
 		await _ticks(3)
 		_check(_aimed() == pickup, "house %d: the %s can be reached" % [number, pickup.display_name])
 		_check(pickup.collect(_player) and _inventory.find(THINGS[number]) >= 0, "house %d: it goes into the bag" % number)
+
+
+## Up the steps from the lowest one, over the porch and in to the bell.
+func _church(church: Node3D) -> void:
+	_player.global_position = church.to_global(Vector3(0, 1.22, 10.05))
+	_check(await _walk(church, Vector3(0, 0, 8)), "church: you can climb the steps to the porch")
+	_check(await _walk(church, Vector3(0, 0, -2.2)), "church: you can walk in")
+	_check(absf(_player.global_position.y - 0.72 - 1.0) < 0.12, "church: you stand on its floor")
+	var bell: Area3D = church.get_node("Room/ChurchBell")
+	_look_at(bell.global_position + Vector3.UP * 0.1)
+	await _ticks(3)
+	_check(_aimed() == bell, "church: the bell can be reached")
 
 
 func _puzzle(house: Node3D) -> void:
@@ -148,6 +164,7 @@ func _walk(house: Node3D, to: Vector3) -> bool:
 		if way.length() < 0.12:
 			return true
 		_player.velocity = way.normalized() * 3.0 + Vector3.DOWN * 2.0
+		_player._steps.climb(_player, way.normalized() * 3.0 / Engine.physics_ticks_per_second, _player.STEP_HEIGHT)
 		_player.move_and_slide()
 		await physics_frame
 	print("  stuck at ", house.to_local(_player.global_position), " on the way to ", to, " by ", range(_player.get_slide_collision_count()).map(func(i: int) -> String: return str(_player.get_slide_collision(i).get_position() - house.global_position)))

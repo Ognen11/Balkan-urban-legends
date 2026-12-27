@@ -1,4 +1,4 @@
-"""Models the village: houses, barn, church, bell tower, fence, woodpile, haystack and well.
+"""Models the village: houses, barn, church, bell tower, fence, lantern, woodpile and well.
 
 blender -b --factory-startup --python build_village_models.py -- <output folder> [preview.png]
 Everything is written in Godot space: x right, y up, the front looks along +z, metres.
@@ -281,7 +281,7 @@ def drift(m, hx, hz, gaps, seed=0, tall=.42):
     """Snow banked against the walls. gaps: (side, from, to) stay clear, such as doors."""
     rows = []
     ring = []
-    n = 14
+    n = 26
     for side, (ax, az), (bx, bz) in (("front", (-hx, hz), (hx, hz)), ("right", (hx, hz), (hx, -hz)), ("back", (hx, -hz), (-hx, -hz)), ("left", (-hx, -hz), (-hx, hz))):
         for k in range(n):
             t = k / n
@@ -289,7 +289,8 @@ def drift(m, hx, hz, gaps, seed=0, tall=.42):
             clear = 1.0
             for s, a, b in gaps:
                 if s == side:
-                    clear = min(clear, max(0, min(1, max(a - along, along - b) / .7)))
+                    clear = min(clear, max(0, min(1, max(a - along, along - b) / 1.1)))
+                    clear *= clear * (3 - 2 * clear)
             nx, nz = {"front": (0, 1), "right": (1, 0), "back": (0, -1), "left": (-1, 0)}[side]
             if k == 0:
                 px, pz = {"front": (-1, 0), "right": (0, 1), "back": (1, 0), "left": (0, -1)}[side]
@@ -304,7 +305,7 @@ def drift(m, hx, hz, gaps, seed=0, tall=.42):
             y = tall * h * wob * clear - (.12 * (1 - clear)) if h > 0 else -.45
             row.append(V((x + nx * w, y, z + nz * w)))
         rows.append(row)
-    m.grid("Snow", rows)
+    m.grid("Snow", rows[::-1])
 
 
 def chimney(m, x, z, y0, y1):
@@ -916,63 +917,233 @@ def cross(m, x, y, z, h):
     m.box("Iron", (x, y + h * .68, z), (h * .55, .07, .05), None, 0, .5)
 
 
+def block(m, P, u0, u1, y0, y1, d0, d1, tint=None, mat="Stone"):
+    """Box in a wall: u along it, y up, d outwards. Straight in the model's axes, so the stones run on from box to box."""
+    p, q = P(u0, y0, d0), P(u1, y1, d1)
+    m.box(mat, (p + q) / 2, [abs(a - b) for a, b in zip(p, q)], None, None, tint)
+
+
+def slab(m, mat, P, lower, upper, t, tint=1.0):
+    """Upright piece of wall between two lines [(u, y)...] running the same way, t thick, with every side closed."""
+    along = 0 if abs((P(1, 0, 0) - P(0, 0, 0)).x) > .5 else 2
+    uv = lambda p: (p[along], p[1])
+    def quad(pts, uvs=None):
+        m.face(mat, pts, uvs or [uv(p) for p in pts], tint)
+    for (a, b), (c, d) in zip(zip(lower, lower[1:]), zip(upper, upper[1:])):
+        quad([P(*a, 0), P(*b, 0), P(*d, 0), P(*c, 0)])
+        quad([P(*b, -t), P(*a, -t), P(*c, -t), P(*d, -t)])
+        quad([P(*c, 0), P(*d, 0), P(*d, -t), P(*c, -t)], [(c[0], 0), (d[0], 0), (d[0], t), (c[0], t)])
+        L = math.dist(a, b)
+        quad([P(*a, -t), P(*b, -t), P(*b, 0), P(*a, 0)], [(a[0], t), (a[0] + L, t), (a[0] + L, 0), (a[0], 0)])
+    for (a, c), flip in (((lower[0], upper[0]), False), ((lower[-1], upper[-1]), True)):
+        pts = [P(*a, -t), P(*a, 0), P(*c, 0), P(*c, -t)]
+        uvs = [(t, a[1]), (0, a[1]), (0, c[1]), (t, c[1])]
+        quad(pts[::-1] if flip else pts, uvs[::-1] if flip else uvs)
+
+
+def arched(m, P, u0, u1, lo, hi, holes, t):
+    """Wall from u0 to u1 with round-headed openings (middle, width, sill, spring), edged with paler cut stone."""
+    at = u0
+    for c, w, sill, spring in holes:
+        r, n = w / 2, 12
+        block(m, P, at, c - r, lo, hi, -t, 0, 1.0)
+        if sill > lo:
+            block(m, P, c - r, c + r, lo, sill, -t, 0, 1.0)
+        arc = [(c - r * math.cos(math.pi * k / n), spring + r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        slab(m, "Stone", P, arc, [(u, hi) for u, _ in arc], t)
+        # cut stones: two jambs and a ring, a little proud of the wall
+        e = min(.24, .12 + w * .08)
+        rows = max(3, round((spring - sill) / .38))
+        for k in range(rows):
+            for s in (-1, 1):
+                wide = e * (1.35 if k % 2 else 1)
+                y = sill + (spring - sill) * k / rows
+                block(m, P, c + s * (r - .012), c + s * (r + wide), y + .006, y + (spring - sill) / rows - .006, -.2, .045, m.rng.uniform(1.12, 1.25))
+        for k in range(9):
+            a0, a1 = math.pi * k / 9 + .012, math.pi * (k + 1) / 9 - .012
+            ring = lambda q, a: (c - q * math.cos(a), spring + q * math.sin(a))
+            far = r + e * (1.25 if k == 4 else 1)
+            sub = lambda u, y, d: P(u, y, d + .045)
+            slab(m, "Stone", sub, [ring(r - .012, a0), ring(r - .012, a1)], [ring(far, a0), ring(far, a1)], .245, m.rng.uniform(1.12, 1.25))
+        at = c + r
+    block(m, P, at, u1, lo, hi, -t, 0, 1.0)
+
+
+def arched_glass(m, P, c, w, sill, spring, d):
+    r, n = w / 2, 10
+    top = spring + r
+    pts = [(c - r, sill), (c + r, sill)] + [(c + r * math.cos(math.pi * k / n), spring + r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    m.face("Glass", [P(u, y, d) for u, y in pts], [((u - c) / w + .5, (top - y) / (top - sill)) for u, y in pts])
+    block(m, P, c - .02, c + .02, sill, top, d, d + .05, .5, "Iron")
+    for k in range(1, 5):
+        y = sill + (spring - sill) * k / 4
+        block(m, P, c - r, c + r, y - .014, y + .014, d, d + .04, .5, "Iron")
+    block(m, P, c - r - .1, c + r + .1, sill - .09, sill, d - .1, .11, 1.2)
+
+
+def seat(m, x, z, y, s):
+    """One of the tall wooden seats along a church wall. s: which way the wall is."""
+    P = lambda a, b, c: (x + a, y + b, z + s * c)
+    m.box("Boards", P(0, .85, .2), (.62, 1.7, .05), None, 1); m.box("Boards", P(0, .5, 0), (.6, .05, .42), None, 0)
+    m.box("Boards", P(0, .25, -.15), (.6, .5, .04), None, 0); m.box("Boards", P(0, 1.74, .16), (.72, .1, .16), None, 0)
+    for a in (-1, 1):
+        m.box("Boards", P(a * .33, .52, .0), (.05, 1.04, .46), None, 1); m.box("Boards", P(a * .33, 1.06, -.02), (.09, .05, .5), None, 2)
+
+
+def candle_stand(m, x, z, y):
+    """An iron tray of sand with thin candles. The flames are added in build_houses.gd."""
+    lathe(m, "Iron", [(.001, 0), (.24, 0), (.22, .04), (.05, .07), (.025, .12), (.025, .8), (.06, .84), (.3, .88), (.3, .95), (.28, .95), (.28, .92), (.001, .92)], (x, y, z), 20, .7)
+    for k in range(11):
+        a, q = k * 2.4, .24 * math.sqrt((k + .5) / 11)
+        h = m.rng.uniform(.1, .26)
+        lathe(m, "Limewash", [(.011, .9), (.011, .9 + h), (.001, .905 + h)], (x + q * math.cos(a), y, z + q * math.sin(a)), 6, 1.15)
+
+
 def church(seed):
-    """Wooden village church: log walls on a stone footing, a steep shingle roof and a small turret."""
+    """Stone village church: a bell gable over the door, a round apse, and a porch with steps. You can go in."""
     m = Model("church", seed)
     # Modelled along x with the door at +x, then turned to face +z.
-    hx, hz, b, H = 6.6, 3.5, .8, 3.3
-    m.box("Stone", (0, b / 2 - .8, 0), (2 * hx + .4, b + 1.6, 2 * hz + .4))
-    ops = [("right", -.7, .7, b, b + 2.45)]
-    for s in ("front", "back"):
-        for x in (-3.3, 0, 3.3): ops.append((s, x - .32, x + .32, b + 1.25, b + 2.35))
-    log_walls(m, hx, hz, b, b + H, ops, .29, .27)
-    door(m, "right", 0, 1.4, 2.4, hx, hz, b)
-    for s in ("front", "back"):
-        for x in (-3.3, 0, 3.3): window(m, s, x, b + 1.8, .64, 1.1, hx, hz, False)
-    y, top = b + H - .06, b + H + 6.0
-    # The roof is hipped behind the altar and closed by a board gable above the door.
-    roof(m, hx + .95, hz + .95, y, top, hx - 1.5, seed=seed, thick=.34, bare=.04)
-    # porch
-    for z in (-2.3, 2.3):
-        m.box("Boards", (hx + 2.5, b + 1.0, z), (.22, 2.9, .22), None, 1)
-        m.box("Boards", (hx + 1.4, b + 2.45, z), (2.6, .2, .2), None, 0)
-        m.box("Boards", (hx + 1.6, b + .75, z), (1.9, .1, .1), None, 0)
-        for k in range(8): m.box("Boards", (hx + .75 + k * .24, b + .35, z), (.1, .8, .04), None, 1)
-    m.box("Boards", (hx + 2.5, b + 2.5, 0), (.2, .2, 5.0), None, 2)
-    m.box("Stone", (hx + 1.5, b / 2 - .85, 0), (2.7, b + 1.5, 5.2))
-    sub = Model("porch_roof", seed + 1)
-    roof(sub, 1.75, 2.95, b + 2.55, b + 4.3, 1.75, gable=True, seed=seed + 2, thick=.3, step=.26)
-    for k in range(14):
-        z = -2.6 + 5.2 * (k + .5) / 14
-        h = 1.75 * (1 - abs(z) / 2.95) - .04
-        sub.box("Boards", (1.62, b + 2.5 + h / 2, z), (.05, h, 5.2 / 14 - .012), None, 1)
-    sub.v = [(p[0] + hx + 1.45, p[1], p[2]) for p in sub.v]
+    hx, hz, t, b, top = 6.6, 3.6, .7, .72, 5.0
+    ridge, eave = 8.3, hz + .4
+    solid = lambda x0, x1, y0, y1, z0, z1: m.solid((-(z0 + z1) / 2, (y0 + y1) / 2, (x0 + x1) / 2), (z1 - z0, y1 - y0, x1 - x0))
+    slope = lambda z: top + (ridge - top) * (1 - abs(z) / eave)
+
+    # long walls
+    sill, spring, w = b + 1.15, b + 2.35, .62
+    for side in ("front", "back"):
+        P = side_frame(side, hx, hz)[1]
+        arched(m, P, -hx + t, hx - t, -1.6, top + .1, [(x, w, sill, spring) for x in (-3.4, 0, 3.4)], t)
+        for x in (-3.4, 0, 3.4): arched_glass(m, P, x, w, sill, spring, -.34)
+        block(m, P, -hx + t, hx - t, b - .16, b, 0, .07, 1.2)   # plinth line
+        block(m, P, -hx + t, hx - t, top - .22, top - .04, 0, .1, 1.2)   # cornice
+    # the wall with the door, its gable, and the bells above
+    P = side_frame("right", hx, hz)[1]
+    door_w, door_y = 1.7, b + 1.95
+    arched(m, P, -hz, hz, -1.6, top, [(0, door_w, b, door_y)], t)
+    B, foot, bell_y, bell_top = 1.75, 8.5, 9.5, 10.5
+    for s in (-1, 1):
+        us = [s * (B + (hz - B) * k / 6) for k in range(7)]
+        if s < 0: us.reverse()
+        slab(m, "Stone", P, [(u, top) for u in us], [(u, slope(u) + .32) for u in us], t)
+        # coping stones and snow on the shoulders
+        slab(m, "Stone", lambda u, y, d: P(u, y, d + .08), [(u, slope(u) + .32) for u in us], [(u, slope(u) + .44) for u in us], t + .16, 1.2)
+        m.grid("Snow", [[P(u, slope(u) + .43 + (.13 * (1 + .5 * fbm(u, j)) if 0 < j < 4 else 0), .1 - j * (t + .2) / 4) for u in us] for j in range(5)])
+    block(m, P, -B, B, top, foot, -t, 0, 1.0)
+    block(m, P, -B - .1, B + .1, foot - .14, foot, -t - .08, .08, 1.2)
+    arched(m, P, -B, 0, foot, bell_top + .15, [(-.83, .95, foot, bell_y)], t)
+    arched(m, P, 0, B, foot, bell_top + .15, [(.83, .95, foot, bell_y)], t)
+    peak = [(-B - .14, 0), (0, .95), (B + .14, 0)]
+    y = bell_top + .15
+    slab(m, "Stone", P, [(u, y) for u, _ in peak], [(u, y + .02 + h) for u, h in peak], t)
+    slab(m, "Stone", lambda u, y_, d: P(u, y_, d + .1), [(u, y + h) for u, h in peak], [(u, y + .13 + h) for u, h in peak], t + .2, 1.2)
+    us = [(-B - .14) + 2 * (B + .14) * k / 12 for k in range(13)]
+    m.grid("Snow", [[P(u, y + .12 + .95 * (1 - abs(u) / (B + .14)) + (.15 * (1 + .5 * fbm(u, j + 5)) if 0 < j < 4 else 0), .12 - j * (t + .24) / 4) for u in us] for j in range(5)])
+    prof = [(.02, .62), (.14, .6), (.2, .5), (.23, .3), (.28, .14), (.36, .0), (.33, -.02), (.3, .05)]
+    for u in (-.83, .83):
+        c = P(u, foot + .5, -t / 2)
+        m.grid("Brass", [[c + V((r * math.cos(k * math.pi / 8), q, r * math.sin(k * math.pi / 8))) for k in range(17)] for r, q in prof], .6)
+        block(m, P, u - .5, u + .5, foot + 1.1, foot + 1.22, -t / 2 - .06, -t / 2 + .06, .8, "Boards")
+    cross(m, hx - t / 2, y + 1.0, 0, 1.5)
+    # leaves of the door, standing open
+    for s in (-1, 1):
+        for k in range(5):
+            u = door_w / 2 * (k + .5) / 5
+            high = 1.95 + math.sqrt(max(0, (door_w / 2) ** 2 - (door_w / 2 - u) ** 2)) - .03
+            m.box("Boards", (hx - t - .02 - u, b + high / 2, s * (door_w / 2 + .04)), (door_w / 10 - .006, high, .06), None, 1)
+        for q in (.35, 1.1, 1.85): m.box("Iron", (hx - t - .42, b + q, s * (door_w / 2 + .0)), (.78, .06, .015), tint=.6)
+        solid(hx - t - .87, hx - t, b, b + 2.6, s * .92 - .05, s * .92 + .05)
+
+    # the end behind the altar, and the round apse
+    P = side_frame("left", hx, hz)[1]
+    arched(m, P, -hz, hz, -1.6, top, [(0, 3.4, b, b + 2.0)], t)
+    us = [-hz + 2 * hz * k / 8 for k in range(9)]
+    slab(m, "Stone", P, [(u, top) for u in us], [(u, slope(u) - .1) for u in us], t)
+    ro, ri, ah, n = 2.5, 1.95, b + 3.1, 16
+    ring = lambda r, y_: [V((-hx + .1 - r * math.sin(math.pi * k / n), y_, -r * math.cos(math.pi * k / n))) for k in range(n + 1)]
+    def round_(mat, lo, hi, up, tint=1.0, flip=False):
+        for k in range(n):
+            arc = ro * math.pi / n
+            pts, uvs = [lo[k], lo[k + 1], hi[k + 1], hi[k]], [(k * arc, up[0]), (k * arc + arc, up[0]), (k * arc + arc, up[1]), (k * arc, up[1])]
+            m.face(mat, pts if flip else pts[::-1], uvs if flip else uvs[::-1], tint, True)
+    round_("Stone", ring(ro, -1.6), ring(ro, ah), (-1.6, ah)); round_("Stone", ring(ri, b), ring(ri, ah), (b, ah), .9, True)
+    round_("Stone", ring(ro + .1, ah - .2), ring(ro + .1, ah), (0, .2), 1.2); round_("Stone", ring(ro, ah - .2), ring(ro + .1, ah - .2), (0, .1), .8)
+    for k in range(5):  # half a cone of shingles, and the snow on it
+        r0, r1 = (ro + .35) * (1 - k / 5), (ro + .35) * (1 - (k + 1) / 5)
+        y0, y1 = ah - .05 + 1.55 * k / 5, ah - .05 + 1.55 * (k + 1) / 5
+        round_("Shingles", ring(r0, y0 + .05), ring(max(r1, .02), y1), (y0, y0 + .6), m.rng.uniform(.75, 1))
+        round_("Shingles", ring(r0, y0 - .02), ring(r0, y0 + .05), (0, .07), .5)
+    snow = [[p + V((0, .16 * (1 + .6 * fbm(p.x, p.z)) if j < 5 else 0, 0)) for p in ring(max(.02, (ro + .38) * j / 5), ah + 1.5 - 1.55 * j / 5)] for j in range(6)]
+    m.grid("Snow", snow)
+    cross(m, -hx + .3, ridge - .05, 0, .8)
+
+    # roof between the two gables
+    sub = Model("roof", seed)
+    x0, x1 = -hx - .3, hx - t + .04
+    roof(sub, (x1 - x0) / 2, eave, top + .06, ridge, (x1 - x0) / 2, gable=True, seed=seed, thick=.34, bare=.02)
     k = len(m.v)
-    m.v += sub.v; m.f += [tuple(i + k for i in f) for f in sub.f]
+    m.v += [(p[0] + (x0 + x1) / 2, p[1], p[2]) for p in sub.v]; m.f += [tuple(i + k for i in f) for f in sub.f]
+    m.uv += sub.uv; m.mat += sub.mat; m.col += sub.col; m.smooth += sub.smooth
+
+    # inside: flags, a limewashed vault on two beams, seats, candles and a plain wooden screen
+    ix, iz, vy = hx - t, hz - t, b + 2.95
+    m.box("Stone", (0, b - .13, 0), (2 * ix, .2, 2 * iz), tint=.3)
+    for a in range(14):
+        for c in range(7):
+            sx, sz = 2 * ix / 14, 2 * iz / 7
+            m.box("Stone", (-ix + sx * (a + .5), b - .05 + m.rng.uniform(-.006, .004), -iz + sz * (c + .5)), (sx - .02, .1, sz - .02), tint=m.rng.uniform(.6, .95))
+    m.box("Stone", (-hx - .7, b - .1, 0), (2.9, .2, 3.6), tint=.6); m.box("Stone", (hx - t / 2, b - .1, 0), (t, .2, door_w), tint=.8)
+    vault = [[V((x, vy + iz * .82 * math.sin(math.pi * k / 16), -iz * math.cos(math.pi * k / 16))) for k in range(17)] for x in (-ix, 0, ix)]
+    for j in range(2):
+        for k in range(16):
+            pts = [vault[j][k], vault[j][k + 1], vault[j + 1][k + 1], vault[j + 1][k]]
+            m.face("Limewash", pts[::-1], [(q * .57, p.x) for q, p in zip((k, k + 1, k + 1, k), pts)][::-1], .85, True)
+    for x in (-2.2, 2.2):
+        m.log((x, vy, -iz - .1), (x, vy, iz + .1), .22, .22)
+    for s in (-1, 1):
+        for k in range(6): seat(m, -1.5 + k * .74, s * (iz - .26), b, s)
+        solid(-1.9, 2.6, b, b + 1.1, *sorted((s * iz, s * (iz - .5))))
+    screen = -hx + t + 1.25
+    for k in range(24):  # three doorways, the outer two shut
+        z = -iz + 2 * iz * (k + .5) / 24
+        if abs(z) > .62: m.box("Boards", (screen, b + 1.3, z), (.05, 2.6, 2 * iz / 24 - .006), None, 1, .8)
+    for z in (-iz + .06, -1.75, -.68, .68, 1.75, iz - .06): m.box("Boards", (screen + .05, b + 1.38, z), (.14, 2.76, .14), None, 1)
+    for y_, d in ((b + .12, .14), (b + 1.0, .1), (b + 2.62, .2), (b + 2.85, .3)):
+        for z0, z1 in (((-iz, -.62), (.62, iz)) if y_ < b + 2 else ((-iz, iz),)):
+            m.box("Boards", (screen + .03, y_, (z0 + z1) / 2), (d, .13, z1 - z0), None, 2)
+    m.grid("Scarf", [[V((screen + .04 * math.sin(j * 1.6), b + .06 + 2.5 * k / 4, .64 - 1.28 * j / 20)) for j in range(21)] for k in range(5)], .75)
+    solid(-hx - ro, screen + .12, b, top, -iz, iz)
+    for s in (-1, 1): candle_stand(m, screen + 1.1, s * 1.45, b); solid(screen + .85, screen + 1.35, b, b + 1.0, s * 1.45 - .25, s * 1.45 + .25)
+    m.box("Scarf", (.55, b + .008, 0), (2 * (ix - .6), .012, 1.1), tint=.55)   # a runner from the door to the screen
+
+    # porch: its floor is level with the church's
+    px = hx + 2.5
+    m.box("Stone", ((hx + px) / 2, b / 2 - .85, 0), (px - hx, b + 1.7, 4.4), tint=1.0)
+    for z in (-2.0, 2.0):
+        m.box("Boards", (px - .25, b + 1.5, z), (.22, 3.0, .22), None, 1); m.box("Boards", ((hx + px) / 2, b + 3.0, z), (px - hx, .2, .2), None, 0)
+        m.box("Boards", ((hx + px) / 2 - .1, b + .85, z), (px - hx - .3, .1, .1), None, 0)
+        for k in range(8): m.box("Boards", (hx + .18 + k * .26, b + .42, z), (.1, .8, .04), None, 1)
+        solid(hx, px, b, b + 1.0, z - .1, z + .1); solid(px - .36, px - .14, b, b + 3, z - .11, z + .11)
+    m.box("Boards", (px - .25, b + 3.02, 0), (.2, .2, 4.5), None, 2)
+    sub = Model("porch_roof", seed + 1)
+    roof(sub, 1.45, 2.6, b + 3.05, b + 4.2, 1.45, gable=True, seed=seed + 2, thick=.3, step=.26)
+    k = len(m.v)
+    m.v += [(p[0] + hx + 1.45, p[1], p[2]) for p in sub.v]; m.f += [tuple(i + k for i in f) for f in sub.f]
     m.uv += sub.uv; m.mat += sub.mat; m.col += sub.col; m.smooth += sub.smooth
     for k in range(3):
-        m.box("Stone", (hx + 2.95 + k * .34, b * (3 - k) / 4 - .4, 0), (.36, b * (3 - k) / 2 + .8 - k * .0, 2.6 + k * .3), tint=.9)
-    # turret
-    tx = hx - 2.6
-    m.box("Boards", (tx, top + .3, 0), (1.5, 2.4, 1.5), None, 1, .75)
-    for a in (-1, 1):
-        for c in (-1, 1): m.box("Boards", (tx + a * .72, top + .5, c * .72), (.16, 2.6, .16), None, 1)
-        for q in range(4):
-            m.box("Boards", (tx, top + .75 + q * .2, a * .77), (1.0, .05, .14), Matrix.Rotation(a * .6, 3, "X"), 0, .5)
-            m.box("Boards", (tx + a * .77, top + .75 + q * .2, 0), (.14, .05, 1.0), Matrix.Rotation(-a * .6, 3, "Z"), 2, .5)
-    sub = Model("cap", seed + 3)
-    roof(sub, 1.15, 1.15, top + 1.7, top + 4.3, .03, seed=seed + 5, thick=.2, step=.16, course=.3)
-    sub.v = [(p[0] + tx, p[1], p[2]) for p in sub.v]
-    k = len(m.v)
-    m.v += sub.v; m.f += [tuple(i + k for i in f) for f in sub.f]
-    m.uv += sub.uv; m.mat += sub.mat; m.col += sub.col; m.smooth += sub.smooth
-    cross(m, tx, top + 4.2, 0, 1.5)
-    cross(m, -hx + 1.5, top + .05, 0, .8)
-    drift(m, hx + .15, hz + .15, [("right", -2.8, 2.8)], seed, .6)
+        high, x = b * (3 - k) / 4, px + .38 * (k + .5)
+        m.box("Stone", (x, high / 2 - .3, 0), (.4, high + .6, 3.0 + k * .3), tint=.95)
+        for s in (-1, 1): dome(m, x, high - .01, s * (1.15 + k * .14), .17, .26, .05, 5)
+        solid(x - .19, x + .19, -.6, high, -1.5 - k * .15, 1.5 + k * .15)
+
+    drift(m, hx, hz, [("right", -3.2, 3.2)], seed, .5)
+    for s in (-1, 1):
+        solid(-hx, hx, b, 7.0, *sorted((s * hz, s * (hz - t))))
+        solid(hx - t, hx, b, 7.0, *sorted((s * door_w / 2, s * hz)))
+    solid(hx - t, hx, b + 2.75, 7.0, -door_w / 2, door_w / 2)
+    solid(-hx, px, -1.6, b, -2.2, 2.2); solid(-hx, hx, -1.6, b, -hz, hz)
+    solid(-hx - ro, -hx, -1.6, b + .01, -ro, ro); solid(-hx, hx, 7.0, 7.4, -hz, hz)
     R = Matrix.Rotation(math.radians(-90), 3, "Y")
     m.v = [tuple(R @ V(p)) for p in m.v]
-    m.solid((0, 3, 0), (2 * hz + .4, 7.5, 2 * hx + .4)); m.solid((0, 0, hx + 1.5), (5.2, 1.6, 2.7))
-    for k in range(3): m.solid((0, b * (3 - k) / 4 - .4, hx + 2.95 + k * .34), (2.6 + k * .3, b * (3 - k) / 2 + .8, .36))
     return m
 
 
@@ -1001,15 +1172,40 @@ def belltower(seed):
 
 
 def fence(seed):
-    """Two metres of split-rail fence, meant to repeat."""
+    """Split-rail fence from the post at x = 0 to where the next one stands, 2 m on. build_village.gd shears it along the slope."""
     m = Model("fence", seed)
-    m.log((0, -.6, 0), (.03, 1.2, .02), .13, .13)
+    post(m)
     for y in (.38, .7, 1.0):
-        m.log((-1.08, y + m.rng.uniform(-.05, .05), .1), (1.08, y + m.rng.uniform(-.05, .05), .08 + m.rng.uniform(-.03, .03)), .09, .07, True)
-    dome(m, 0, 1.17, .02, .1, .1, .08, 5)
-    rows = [[V((-1.05 + 2.1 * k / 14, 1.03 + (.07 * (1 + .7 * fbm(k * .5, 2)) if 0 < j < 3 and 0 < k < 14 else -.02), .045 + j * .03)) for k in range(15)] for j in range(4)]
+        m.log((-.02, y, .08), (2.02, y, .08), .09, .07, True)
+    rows = [[V((2 * k / 14, 1.03 + (.07 * (1 + .7 * fbm(k * .5, 2)) if 0 < j < 3 and 0 < k < 14 else -.02), .025 + j * .03)) for k in range(15)] for j in range(4)]
     m.grid("Snow", rows[::-1])
-    m.solid((0, .5, .05), (2.05, 1.3, .14))
+    m.solid((1, .5, .04), (2, 1.3, .14))
+    return m
+
+
+def post(m):
+    m.log((0, -.6, 0), (.03, 1.2, .02), .13, .13)
+    dome(m, 0, 1.17, .02, .1, .1, .08, 5)
+    return m
+
+
+def lantern(seed):
+    """Stands by the road where a way leads to an open house. Its arm hangs over the way, along x."""
+    m = Model("lantern", seed)
+    m.log((0, -.6, 0), (.02, 2.35, 0), .14, .14)
+    dome(m, .02, 2.33, 0, .11, .11, .08, 5)
+    m.box("Boards", (.27, 2.12, 0), (.62, .08, .08), None, 0)
+    m.box("Boards", (.17, 1.94, 0), (.42, .05, .05), Matrix.Rotation(math.radians(45), 3, "Z"), 0)
+    x, y = .5, 1.72
+    m.box("Iron", (x, y + .33, 0), (.015, .12, .015), tint=.7)
+    taper(m, "Iron", V((x, y + .17, 0)), (.27, .27), V((x, y + .28, 0)), (.05, .05), 1.0)
+    m.box("Iron", (x, y + .165, 0), (.27, .015, .27), tint=.7); m.box("Iron", (x, y - .17, 0), (.24, .03, .24), tint=.7)
+    for a in (-1, 1):
+        for c in (-1, 1): m.box("Iron", (x + a * .1, y, c * .1), (.018, .33, .018), tint=.7)
+    for yaw in range(4):
+        R = Matrix.Rotation(yaw * math.pi / 2, 3, "Y")
+        m.face("Glass", [V((x, y, 0)) + R @ V(p) for p in ((-.09, -.155, .09), (.09, -.155, .09), (.09, .155, .09), (-.09, .155, .09))], [(0, 1), (1, 1), (1, 0), (0, 0)])
+    m.solid((0, 1, 0), (.18, 3, .18))
     return m
 
 
@@ -1032,34 +1228,6 @@ def woodpile(seed):
     return m
 
 
-def haystack(seed):
-    """Stog: hay packed around a pole."""
-    m = Model("haystack", seed)
-    prof = [(1.5, -.3), (1.72, .3), (1.85, .95), (1.7, 1.6), (1.3, 2.3), (.8, 2.95), (.32, 3.45), (.09, 3.65)]
-    n = 22
-    rows, snow = [], []
-    for r, y in prof:
-        rows.append([V((r * (1 + .1 * fbm(math.cos(a) * 1.7, math.sin(a) * 1.7, y)) * math.cos(a), y, r * (1 + .1 * fbm(math.cos(a) * 1.7, math.sin(a) * 1.7, y)) * math.sin(a))) for a in (-2 * math.pi * (k % n) / n for k in range(n + 1))])
-    S = SIZE["Hay"]
-    for j in range(len(rows) - 1):
-        for k in range(n):
-            p = [rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]]
-            m.face("Hay", p[::-1], [(k * .5, prof[j + 1][1]), (k * .5 + .5, prof[j + 1][1]), (k * .5 + .5, prof[j][1]), (k * .5, prof[j][1])], .85, True)
-    for j, (r, y) in enumerate(prof[3:]):
-        row = []
-        for k in range(n + 1):
-            a = -2 * math.pi * (k % n) / n
-            low = .5 * fbm(math.cos(a) * 1.3, math.sin(a) * 1.3, seed)
-            grow = -.06 if j == 0 else .16 * (1 + .5 * fbm(math.cos(a) * 2, y, math.sin(a) * 2))
-            row.append(V(((r + grow) * math.cos(a), y + (low if j < 2 else low * .3) + (.1 if j else 0), (r + grow) * math.sin(a))))
-        snow.append(row)
-    m.grid("Snow", snow[::-1])
-    m.log((0, 3.3, 0), (.05, 4.4, .02), .09, .09, True)
-    drift(m, 1.25, 1.25, [], seed, .4)
-    m.solid((0, 1.5, 0), (2.9, 3.6, 2.9))
-    return m
-
-
 def well(seed):
     m = Model("well", seed)
     n = 12
@@ -1073,13 +1241,12 @@ def well(seed):
     m.log((-1.15, 1.75, 0), (1.15, 1.75, 0), .17, .17, True)
     m.box("Iron", (0, 1.4, 0), (.02, .6, .02), None, 1, .5)
     roof(m, 1.5, 1.05, 2.35, 3.2, 1.5, gable=True, seed=seed, thick=.24, step=.18, course=.28)
-    drift(m, .75, .75, [], seed, .3)
     m.solid((0, .6, 0), (2.1, 1.6, 1.9))
     return m
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-models = [cabin(3, "cabin_a"), cabin(8, "cabin_b", -1), stone_house(5, "stone"), barn(4), church(6), belltower(2), fence(1), woodpile(1), haystack(1), well(1),
+models = [cabin(3, "cabin_a"), cabin(8, "cabin_b", -1), stone_house(5, "stone"), barn(4), church(6), belltower(2), fence(1), lantern(1), post(Model("fence_post", 1)), woodpile(1), well(1),
           cabin(3, "cabin_a_open", 1, True), cabin(8, "cabin_b_open", -1, True), stone_house(5, "stone_open", True),
           leaf("door_leaf", 1.29, 2.1), table("table", 1.9, .82), bench("bench", 1.7), bed("bed", 1.95, 1.15, False), bed("bed_messy", 1.95, 1.15, True),
           bed("cot", 1.35, .75, False), loaf("loaf"), photo("photo"), wall_shelf("wall_shelf"), pipe("pipe"), scarf("scarf"), wooden_horse("wooden_horse"), hand_bell("hand_bell"), plate("plate_full", True), plate("plate_empty", False), fire("fire"), straw("straw", 1.5, 1.2, 900)]

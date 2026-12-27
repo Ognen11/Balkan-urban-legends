@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dniuvuenxnx5n"
-path="res://.godot/imported/haystack.glb-dad48c506981ff790604f79ff4a1b01a.scn"
+uid="uid://b4o2663n3fvmt"
+path="res://.godot/imported/lantern.glb-9b176eca32815900f94a4b95388a5e3b.scn"
 
 [deps]
 
-source_file="res://KarakundzulaVillage/Models/haystack.glb"
-dest_files=["res://.godot/imported/haystack.glb-dad48c506981ff790604f79ff4a1b01a.scn"]
+source_file="res://KarakundzulaVillage/Models/lantern.glb"
+dest_files=["res://.godot/imported/lantern.glb-9b176eca32815900f94a4b95388a5e3b.scn"]
 
 [params]
 
