@@ -6,10 +6,10 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 | --- | --- | --- |
 | Flashlight | [[Baba Roga level]], [[Drekavac level]] | Low and high beam. The high beam drains fast. |
 | Battery | Baba Roga | Recharges the flashlight fully |
-| Cigarettes | Baba Roga, Drekavac | +20 sanity each, 20 in a box |
+| Cigarettes | Every chapter | +5 sanity each, 20 in a box |
+| Rakija | Every chapter | Fills health and sanity to 100%, once. Put it in the hand, then left click to drink. |
 | House key | Baba Roga | Opens her front door |
 | Lighter, salt, birthday card, photo | Baba Roga | The four offerings |
-| Blinding Despair | Baba Roga | A potion to throw at [[Baba Roga]] |
 | Baba Roga's eye | Baba Roga | Trophy for defeating her |
 | World map | Drekavac | Opens with M |
 | Metal cross | Drekavac | Holds back the [[Drekavac]] |
@@ -18,8 +18,6 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 | Sledgehammer | Dancing Lady | Breaks gramophones |
 | Patient list | Dancing Lady | Needed for the last dance |
 
-| Rakija | Dancing Lady | A bottle to carry. No goal uses it yet. |
-
 The camcorder and the [[Flip phone]] are always with you.
 
 ## Looking at things
@@ -27,6 +25,20 @@ The camcorder and the [[Flip phone]] are always with you.
 - Notes, drawers, chests and puzzle pieces glow too. Doors, hiding spots, vehicles and level exits do not: something that big looks painted.
 - It glows only when the prompt offers something, so not with a full inventory or on an empty chest.
 - The strength is in `Items/focus_glow.gdshader` (in light) and `focus_glow_dark.gdshader` (in the dark). A thing can name its glowing parts in `glow_parts()`.
+
+## Rakija and cigarettes in the levels
+| Players | Cigarette boxes | Rakija |
+| --- | --- | --- |
+| 1 | 3 | 2 |
+| 2 | 4 | 3 |
+| 3 | 5 | 4 |
+| 4 | 6 | 5 |
+
+- The same in every chapter. A box or bottle goes to the one player who takes it, and does not come back once it is empty.
+- `party_size` on a pickup says how many players it takes for it to be there.
+- The places are listed in `Items/Supplies/place_supplies.gd`. Run it again when the furniture under one has moved. The old ones on the coffee table, the camp shelf and in the liquor store, the one on the potion shelf, and those in the palace drawer and crate stay in their own scenes.
+- Other rakija bottles, on village tables and in the distillery room, are only furniture.
+- Blinding Despair is not in any level since 2026-12-27, when rakija took its place on the potion shelf. Its code is still there.
 
 ## In the hand
 - The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.

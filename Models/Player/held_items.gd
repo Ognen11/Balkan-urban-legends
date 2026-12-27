@@ -36,6 +36,12 @@ const HOLDS := {
 		"bend": Vector3(0.40, 0.50, 0.40), "thumb": Vector3(0.10, 0.10, 0.20), "tuck": Vector2(0.0, 0.0),
 	},
 }
+## Where the arm that holds the bottle goes while drinking.
+const SIP := {
+	"forearm": Vector3(-0.42, 0.88, 0.22),
+	"fingers": Vector3(-0.86, 0.51, 0.01),
+	"across": Vector3(0.0, -0.17, 0.98),
+}
 const ITEMS := {
 	&"salt_jar": {"model": "res://Models/BabaRoga/Props/SaltJar.glb", "scale": 0.6, "hold": &"palm", "grip": Vector3(0, 0, 0), "at": Vector3(0.085, 0.0, -0.025), "turn": Vector3(0, 0, 0)},
 	&"lighter": {"model": "res://Models/QuestItems/Lighter.glb", "hold": &"fist", "forearm": Vector3(-0.30, 0.72, -0.63), "grip": Vector3(0, 0.010, 0), "at": Vector3(0.095, 0.032, -0.037), "turn": Vector3(0, 180, 0)},

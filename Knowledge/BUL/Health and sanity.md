@@ -10,7 +10,8 @@ Starts at 50 and goes from 0 to 100. Below 20 the picture blurs. At 0 you lose 5
 
 | Change | Amount |
 | --- | --- |
-| Smoking a cigarette | +20 |
+| Smoking a cigarette | +5 |
+| Drinking rakija | to 100, and health to 100 too |
 | Resting in the restaurant or motel in the [[Dancing Lady level]] | slowly, up to 65 |
 | Looking at [[Baba Roga]] | −2 per second |
 | Watching the [[Dancing Lady]] dance | −10 |

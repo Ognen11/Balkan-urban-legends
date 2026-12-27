@@ -450,6 +450,10 @@ func _prepare_building_lighting() -> void:
 				_isolate_facade_interior(facade, layer, split_facades, dark_materials)
 				if building == $Hospital and facade.layers != HOSPITAL_INTERIOR_LAYER:
 					facade.layers = HOSPITAL_EXTERIOR_LAYER
+	# Every bottle and pack stands indoors.
+	for geometry: GeometryInstance3D in $Supplies.find_children("*", "GeometryInstance3D", true, false):
+		var in_hospital := $Supplies/Hospital.is_ancestor_of(geometry)
+		_darken_geometry(geometry, HOSPITAL_INTERIOR_LAYER if in_hospital else CITY_INTERIOR_LAYER, dark_materials)
 
 
 func _darken_geometry(geometry: GeometryInstance3D, layer: int, dark_materials: Dictionary[BaseMaterial3D, BaseMaterial3D]) -> void:

@@ -126,6 +126,8 @@
 [ext_resource type="AudioStream" path="res://Models/DrekavacCamp/drekavacoldbigruin/audio/pr_creak_1.wav" id="124_pr_creak_1"]
 [ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/meshes/PR_DoorLeaf.res" id="125_PR_DoorLeaf"]
 [ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacoldbigruin/scripts/palace_compartment.gd" id="126_palace_compartment"]
+[ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="SupplyCigarettes"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="SupplyRakija"]
 [ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_crate_01/wooden_crate_01_1k.gltf" id="127_wooden_crate_01_1k"]
 [ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/meshes/PR_CompartmentPanel.res" id="128_PR_CompartmentPanel"]
 [ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_vial.tscn" id="129_drekavac_blood_vial"]
@@ -4590,8 +4592,9 @@ collision_mask = 0
 script = ExtResource("126_palace_compartment")
 is_correct = false
 object_name = "the cabinet drawers"
-decoy_message = "Cracked vials, every one of them. Whatever they held has dried to a black crust."
+decoy_message = "Cracked vials, every one of them. Behind them, somebody kept cigarettes."
 moving_part_path = NodePath("Model/painted_wooden_cabinet_drawer_01")
+bottle_path = NodePath("Model/painted_wooden_cabinet_drawer_01/Cigarettes")
 open_offset = Vector3(0, 0, 0.28)
 open_rotation_deg = Vector3(0, 0, 0)
 
@@ -4609,8 +4612,9 @@ collision_mask = 0
 script = ExtResource("126_palace_compartment")
 is_correct = false
 object_name = "the small crate"
-decoy_message = "Straw and broken glass. Brown sludge clings to every shard."
+decoy_message = "Straw and broken glass. Somebody packed this in a hurry."
 moving_part_path = NodePath("Model/wooden_crate_01_lid")
+bottle_path = NodePath("Rakija")
 open_offset = Vector3(0.18, 0.05, 0.32)
 open_rotation_deg = Vector3(0, 24, -8)
 
@@ -6248,3 +6252,13 @@ shape = SubResource("BoxShape3D_377")
 transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 33.02261, 0.46353, -36.07928)
 shape = SubResource("BoxShape3D_375")
 
+[node name="Cigarettes" parent="InteractableObjects/CabinetDrawer/Model/painted_wooden_cabinet_drawer_01" instance=ExtResource("SupplyCigarettes")]
+transform = Transform3D(0.94, 0.342, 0, 0, 0, 1, 0.342, -0.94, 0, 0, -0.097, -0.1)
+available = false
+
+[node name="Rakija" parent="InteractableObjects/StrawCrate" instance=ExtResource("SupplyRakija")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.17, 0.085, 0.02)
+available = false
+party_size = 2
+
+[editable path="InteractableObjects/CabinetDrawer/Model"]

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://Items/blinding_despair.tscn" id="Despair"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="Rakija"]
 [ext_resource type="PackedScene" path="res://Items/salt_jar.tscn" id="Salt"]
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/Props/PotionShelf.glb" id="Model"]
 
@@ -15,7 +15,7 @@ shape = SubResource("Collision")
 
 [node name="Model" parent="." instance=ExtResource("Model")]
 
-[node name="BlindingDespair" parent="." instance=ExtResource("Despair")]
+[node name="Rakija" parent="." instance=ExtResource("Rakija")]
 position = Vector3(0.19, 1.845, -0.23)
 
 [node name="SaltJar" parent="." instance=ExtResource("Salt")]

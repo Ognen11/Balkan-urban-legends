@@ -18,7 +18,6 @@ const SCROLL_QUESTS := {
 
 const CITY_QUESTS := {
 	&"patient_list": "Retrieve the hospital's patient list",
-	&"rakija": "Find the bottle labeled rakija",
 }
 
 var slots: Array[Dictionary] = []
@@ -162,24 +161,13 @@ func all_scroll_quests_complete() -> bool:
 	return scroll_quest_count() == SCROLL_QUESTS.size()
 
 
-func consume(index: int, respawn_source := false) -> void:
+func consume(index: int) -> void:
 	if item_at(index).is_empty():
 		return
 	var entry := slots[index]
 	entry["count"] -= 1
 	if entry["count"] > 0:
 		return
-	if respawn_source:
-		collected.erase(entry["key"])
-		var source: Node = entry["source"].get_ref() if entry["source"] else null
-		var scene := get_tree().current_scene
-		if not is_instance_valid(source) and scene:
-			var key: String = entry["key"]
-			var prefix := scene.scene_file_path + ":"
-			if key.begins_with(prefix):
-				source = scene.get_node_or_null(NodePath(key.trim_prefix(prefix)))
-		if is_instance_valid(source) and source.has_method("respawn"):
-			source.respawn()
 	slots[index] = {}
 	if equipped_slot == index:
 		equipped_slot = -1

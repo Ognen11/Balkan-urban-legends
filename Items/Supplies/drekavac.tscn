@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="1_rmjks"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="2_40mwc"]
+
+[node name="Supplies" type="Node3D" unique_id=2079241877]
+
+[node name="GuardTablePack" parent="." unique_id=68288718 instance=ExtResource("1_rmjks")]
+transform = Transform3D(0.8660254, -0.5, 0, 0, 0, 1, -0.5, -0.8660254, 0, 442.2, 11.3141, -381.95)
+
+[node name="CampCabinetPack" parent="." unique_id=1494312040 instance=ExtResource("1_rmjks")]
+transform = Transform3D(0.49999997, -0.86602545, 0, 0, 0, 1, -0.86602545, -0.49999997, 0, 202.25, 4.4768996, -42.500008)
+party_size = 2
+
+[node name="LabDeskPack" parent="." unique_id=1089204663 instance=ExtResource("1_rmjks")]
+transform = Transform3D(-0.34202012, -0.9396926, 0, 0, 0, 1, -0.9396926, 0.34202012, 0, 399.2, 11.595401, -397.2)
+party_size = 3
+
+[node name="PalaceCabinetPack" parent="." unique_id=137775113 instance=ExtResource("1_rmjks")]
+transform = Transform3D(0.49999997, -0.86602545, 0, 0, 0, 1, -0.86602545, -0.49999997, 0, 425.74997, 11.9468, -384.5)
+party_size = 4
+
+[node name="RakijaCampfire" parent="." unique_id=1713256594 instance=ExtResource("2_40mwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.8, 3.2499835, -37.2)
+
+[node name="RakijaBanquet" parent="." unique_id=935645818 instance=ExtResource("2_40mwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 413.50003, 11.2908, -387.4)
+
+[node name="RakijaStudyDesk" parent="." unique_id=70193410 instance=ExtResource("2_40mwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 437.95004, 11.566291, -386.35007)
+party_size = 3
+
+[node name="RakijaVault" parent="." unique_id=2078575172 instance=ExtResource("2_40mwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.11, 8.61745, -401.13998)
+party_size = 4

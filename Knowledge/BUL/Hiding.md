@@ -4,7 +4,7 @@ Press E to get in and out. Hold the right mouse button to peek. Code: `Items/hid
 
 | Works inside | Does not work inside |
 | --- | --- |
-| Flashlight, [[Flip phone]], inventory, cigarettes, reading the card, photo and map | Sledgehammer, Blinding Despair, metal cross, holding quest items |
+| Flashlight, [[Flip phone]], inventory, cigarettes, rakija, reading the card, photo and map | Sledgehammer, metal cross, holding quest items |
 | Camcorder, while peeking | Moving, crouching, whistling |
 
 ## How many fit

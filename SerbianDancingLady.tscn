@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://Models/SerbianDancingLady/Landmarks/StreetDetail.tscn" id="Town_StreetDetail"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/truck.tscn" id="Truck"]
 [ext_resource type="PackedScene" uid="uid://64g8rjmjufjt" path="res://Models/Buildings/ApartmentProps/television_01.glb" id="TV"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/dancing_lady.tscn" id="Supplies"]
 
 [sub_resource type="Gradient" id="Gradient_ahpwy"]
 offsets = PackedFloat32Array(0.2, 1)
@@ -288,6 +289,8 @@ patrol_waypoints = PackedVector3Array(-62.5, 0, 34, -62.5, 0, 0, -62.5, 0, -64.5
 [node name="CharacterBody3D2" parent="." unique_id=1147698803 instance=ExtResource("2_o6ney")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.817833, 0.98440164, 99.62239)
 uses_headlamp = true
+
+[node name="Supplies" parent="." instance=ExtResource("Supplies")]
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=714384211]
 data_directory = "res://SerbianDancingLadyTerrainData"

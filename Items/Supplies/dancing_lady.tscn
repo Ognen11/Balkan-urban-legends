@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="2_3ycfr"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="4_2l5p7"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/supply_cabinet.tscn" id="Cabinet"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/restaurant_table.tscn" id="Table"]
+
+[node name="Supplies" type="Node3D" unique_id=843441644]
+
+[node name="RestaurantTable" parent="." unique_id=1736407600 instance=ExtResource("Table")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -31.3, 0.0926, 46.6)
+
+[node name="Hospital" type="Node3D" parent="." unique_id=1623720834]
+
+[node name="ReceptionPack" parent="Hospital" unique_id=1540804225 instance=ExtResource("2_3ycfr")]
+transform = Transform3D(0.17364822, -0.9848077, 0, 0, 0, 1, -0.9848077, -0.17364822, 0, -28.600002, 1.1503, -46.8)
+
+[node name="KitchenCabinet" parent="." unique_id=23309647 instance=ExtResource("Cabinet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0.0926, 41.93)
+
+[node name="RepairmanPack" parent="." unique_id=430017488 instance=ExtResource("2_3ycfr")]
+transform = Transform3D(0.17364822, -0.9848077, 0, 0, 0, 1, -0.9848077, -0.17364822, 0, -76.16, 3.93641, -16.2)
+party_size = 2
+
+[node name="WatcherPack" parent="." unique_id=655442400 instance=ExtResource("2_3ycfr")]
+transform = Transform3D(-0.76604444, -0.64278764, 0, 0, 0, 1, -0.64278764, 0.76604444, 0, -34.3, 3.4434383, 24.97)
+party_size = 3
+
+[node name="MotelDeskPack" parent="." unique_id=1146050209 instance=ExtResource("2_3ycfr")]
+transform = Transform3D(0.9659258, -0.25881904, 0, 0, 0, 1, -0.25881904, -0.9659258, 0, 31.1, 0.89579993, 11.35)
+
+[node name="RakijaRestaurant" parent="." unique_id=250227172 instance=ExtResource("4_2l5p7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 0.83348, 46.6)
+
+[node name="RakijaDistillery" parent="." unique_id=1726510759 instance=ExtResource("4_2l5p7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.51, 3.4181232, 50.81)
+party_size = 2
+
+[node name="RakijaBride" parent="." unique_id=1557720874 instance=ExtResource("4_2l5p7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.35, 3.42016, -41)
+party_size = 3
+
+[node name="RakijaLibrary" parent="." unique_id=325478051 instance=ExtResource("4_2l5p7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.33, 3.434928, 54.12)
+party_size = 4
+
+[node name="HoarderPack" parent="." unique_id=846117675 instance=ExtResource("2_3ycfr")]
+transform = Transform3D(0.64278764, -0.76604444, 0, 0, 0, 1, -0.76604444, -0.64278764, 0, -76.3, 0.91940004, -83.75)
+party_size = 4

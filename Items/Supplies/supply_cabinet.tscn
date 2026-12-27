@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacoldbigruin/scripts/palace_compartment.gd" id="Compartment"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/painted_wooden_cabinet_1k.glb" id="Cabinet"]
+[ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="Cigarettes"]
+
+[sub_resource type="BoxShape3D" id="Drawers"]
+size = Vector3(1.1, 0.27, 0.5)
+
+[sub_resource type="BoxShape3D" id="Below"]
+size = Vector3(1.1, 0.88, 0.5)
+
+[node name="SupplyCabinet" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("Compartment")
+object_name = "the cabinet drawers"
+decoy_message = "Old bills, a dead lighter, and the cook's cigarettes."
+moving_part_path = NodePath("Model/painted_wooden_cabinet_drawer_01")
+open_offset = Vector3(0, 0, 0.28)
+bottle_path = NodePath("Model/painted_wooden_cabinet_drawer_01/Cigarettes")
+
+[node name="Model" parent="." instance=ExtResource("Cabinet")]
+
+[node name="DrawerShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.035, 0)
+shape = SubResource("Drawers")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 0.44, 0)
+shape = SubResource("Below")
+
+[node name="Cigarettes" parent="Model/painted_wooden_cabinet_drawer_01" instance=ExtResource("Cigarettes")]
+transform = Transform3D(0.94, 0.342, 0, 0, 0, 1, 0.342, -0.94, 0, 0, -0.097, -0.1)
+available = false
+
+[editable path="Model"]

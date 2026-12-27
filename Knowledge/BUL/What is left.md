@@ -11,6 +11,8 @@ As of 2026-12-23.
 ## For Ogi
 - [ ] Rework the [[Dancing Lady]]'s story in the town notes.
 - [ ] Confirm the defaults in [[Hiding]]: light inside a spot does not give you away, and big items do not work there.
+- [ ] Decide if [[Baba Roga]] should get a new way to be defeated, now that rakija has replaced Blinding Despair.
+- [ ] Rakija has no drinking sound, and friends do not see the bottle being tipped.
 
 ## Before Steam
 - [ ] Replace the room server with Steam's own networking. It is built on the test app ID 480 but not yet tried between two PCs, see [[Co-op]]. Our own app ID is still to come. The current server's certificate is not renewed by itself, and that stays so because Steam replaces it.
@@ -26,6 +28,4 @@ As of 2026-12-23.
 ## Small things found while writing these notes
 - [ ] The main menu says saves resume at the chapter entrance, but solo saves can resume mid-chapter.
 - [ ] The README says the ritual hollow leads to the city. It leads to the [[Drekavac level]].
-- [ ] The README says the photo unlocks Blinding Despair. The code has no such lock.
-- [ ] "Find the bottle labeled rakija" is still in the quest list, but no goal uses it.
 - [ ] Whistle and world map have no controller button. See [[Controls]].

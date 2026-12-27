@@ -4,6 +4,8 @@ extends Area3D
 @export var display_name := "Cigarettes"
 @export var pickup_message := ""
 @export var available := true
+## The smallest party this one is there for. Bigger parties find more.
+@export var party_size := 1
 @export var show_while_unavailable := false
 var collected := false
 
@@ -32,5 +34,6 @@ func set_available(value: bool) -> void:
 
 func _set_collected(value: bool) -> void:
 	collected = value
-	collision_layer = 128 if available and not collected else 0
-	visible = not collected and (available or show_while_unavailable)
+	var here := not collected and maxi(Party.chapter_player_count, 1) >= party_size
+	collision_layer = 128 if here and available else 0
+	visible = here and (available or show_while_unavailable)
