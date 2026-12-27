@@ -10,7 +10,7 @@ import bpy
 from mathutils import Matrix, Vector, noise
 
 OUT = sys.argv[sys.argv.index("--") + 1:]
-SIZE = {"Logs": 1.25, "Boards": 2.0, "Stone": 2.4, "Plaster": 2.2, "Shingles": 3.0, "Snow": 2.0, "Hay": 2.5, "Glass": 1.0, "Iron": 1.0, "Cloth": .8, "Linen": .7, "Bread": .5, "Embers": 1.0, "Limewash": 2.2, "Toy": .5, "Scarf": .45, "Brass": .5}
+SIZE = {"Logs": 1.25, "Boards": 2.0, "Stone": 2.4, "Plaster": 2.2, "Shingles": 3.0, "Snow": 2.0, "Hay": 2.5, "Glass": 1.0, "Iron": 1.0, "Cloth": .8, "Linen": .7, "Bread": .5, "Embers": 1.0, "Limewash": 2.2, "Toy": .5, "Scarf": .45, "Brass": .5, "Blue": 2.0, "Green": 2.0, "Red": 2.0}
 COLUMNS = [(.0, .132), (.142, .283), (.293, .418), (.425, .556), (.565, .708), (.718, .848), (.856, .995)]
 V = Vector
 
@@ -157,7 +157,7 @@ def side_frame(side, hx, hz):
     return R, lambda x, y, z: R @ V((x, y, out + z))
 
 
-def window(m, side, x, y, w, h, hx, hz, shutters=True, open_=True):
+def window(m, side, x, y, w, h, hx, hz, shutters=True, open_=True, paint="Boards"):
     R, P = side_frame(side, hx, hz)
     F = .1
     for sx in (-1, 1):
@@ -174,9 +174,9 @@ def window(m, side, x, y, w, h, hx, hz, shutters=True, open_=True):
             swing = Matrix.Rotation(math.radians(sx * (m.rng.uniform(8, 24))), 3, "Y")
             hinge = P(x + sx * (w / 2 + F), y, .17)
             for k in range(3):
-                m.box("Boards", hinge + R @ swing @ V((sx * w / 6 * (k + .5), 0, 0)), (w / 6 - .008, h + .08, .035), R @ swing, 1)
+                m.box(paint, hinge + R @ swing @ V((sx * w / 6 * (k + .5), 0, 0)), (w / 6 - .008, h + .08, .035), R @ swing, 1)
             for q in (-.32, .32):
-                m.box("Boards", hinge + R @ swing @ V((sx * w / 4, h * q, .03)), (w / 2 - .04, .08, .03), R @ swing, 0)
+                m.box(paint, hinge + R @ swing @ V((sx * w / 4, h * q, .03)), (w / 2 - .04, .08, .03), R @ swing, 0)
 
 
 def door(m, side, x, w, h, hx, hz, y0, leaf=True):
@@ -201,7 +201,7 @@ def door_frame(m, R, P, x, w, h, y0):
     m.box("Boards", P(x, y0 + h + .1, .06), (w + .55, .22, .34), R, 0)
 
 
-def roof(m, ex, ez, y, top, ridge, gable=False, thick=.3, seed=0, bare=.0, course=.36, step=.24):
+def roof(m, ex, ez, y, top, ridge, gable=False, thick=.3, seed=0, bare=.0, course=.36, step=.24, cover="Shingles"):
     """Shingled roof with stepped courses and a snow blanket. ridge is half its length, along x."""
     def height(x, z):
         a = (1 - abs(z) / ez)
@@ -227,8 +227,8 @@ def roof(m, ex, ez, y, top, ridge, gable=False, thick=.3, seed=0, bare=.0, cours
                 C, D = s.lerp(r, u1) + normal * .004, s.lerp(r, u0) + normal * .004
                 x0, x1, y0_, y1_ = [(w - a).dot((b - a).normalized()) + off for w in (A, B, C, D)], None, up.length * t0, up.length * t1
                 tint = m.rng.uniform(.7, 1.05)
-                m.face("Shingles", (A, B, C, D), [(x0[0], y0_), (x0[1], y0_), (x0[2], y1_), (x0[3], y1_)], tint)
-                m.face("Shingles", (A - lift[j] * 1.1, B - lift[j + 1] * 1.1, B, A), [(x0[0], y0_), (x0[1], y0_), (x0[1], y0_ + .06), (x0[0], y0_ + .06)], tint * .5)
+                m.face(cover, (A, B, C, D), [(x0[0], y0_), (x0[1], y0_), (x0[2], y1_), (x0[3], y1_)], tint)
+                m.face(cover, (A - lift[j] * 1.1, B - lift[j + 1] * 1.1, B, A), [(x0[0], y0_), (x0[1], y0_), (x0[1], y0_ + .06), (x0[0], y0_ + .06)], tint * .5)
     rx = ex if gable else ridge
     slope((-ex, y, ez), (ex, y, ez), (-rx, top, 0), (rx, top, 0))
     slope((ex, y, -ez), (-ex, y, -ez), (rx, top, 0), (-rx, top, 0))
@@ -332,8 +332,73 @@ def steps(m, x, z, w, n, rise, run=.32):
 
 
 # ---------- the models ----------
-def cabin(seed, name, mirror=1, open_=False):
-    """Brvnara: log house on a stone footing under a tall hipped shingle roof."""
+def gable_boards(m, x, hz, ez, y, top):
+    """Closes the triangle under a gable roof at x and -x."""
+    n = round(2 * hz / .24)
+    for s in (-1, 1):
+        for k in range(n):
+            z = -hz + 2 * hz * (k + .5) / n
+            h = (top - y) * (1 - abs(z) / ez) - .05
+            m.box("Boards", (s * x, y + h / 2 - .1, z), (.05, h, 2 * hz / n - .012), None, 1)
+
+
+def clad(m, mat, hx, hz, y0, y1, openings):
+    """A skin over the log walls: plaster, or upright boards. openings as in log_walls()."""
+    for side in ("front", "back", "left", "right"):
+        R, P = side_frame(side, hx, hz)
+        half = (hx if side in ("front", "back") else hz) + .13
+        cuts = sorted(((-b, -a) if side == "back" else (a, b)) + (lo, hi) for s, a, b, lo, hi in openings if s == side)  # x runs the other way on the back
+        def fill(a, b, lo, hi):
+            if mat != "Boards":
+                block(m, P, a, b, lo, hi, .1, .17, 1.05, mat)
+                return
+            n = max(1, round((b - a) / .22))
+            for k in range(n):
+                block(m, P, a + (b - a) * k / n + .005, a + (b - a) * (k + 1) / n - .005, lo, hi, .1, .15 + m.rng.uniform(0, .02), m.rng.uniform(.8, 1.05), "Boards")
+        at = -half
+        for a, b, lo, hi in cuts:
+            fill(at, a, y0, y1)
+            if lo > y0 + .01: fill(a, b, y0, lo)
+            if hi < y1 - .01: fill(a, b, hi, y1)
+            at = b
+        fill(at, half, y0, y1)
+    for x in (-1, 1):  # hides the ends of the logs
+        for z in (-1, 1):
+            m.box("Boards", (x * (hx + .1), (y0 + y1) / 2, z * (hz + .1)), (.44, y1 - y0, .44), None, 1)
+
+
+def shed(m, s, x, z0, z1, high, low, reach=2.2):
+    """Lean-to against the side wall at s * x: posts, a snowy roof, firewood underneath."""
+    n = 6
+    P = lambda out, y, z: V((s * (x + out), y, z))
+    for z in (z0 + .1, (z0 + z1) / 2, z1 - .1):
+        m.box("Boards", P(reach - .1, low / 2 - .35, z), (.15, low + .7, .15), None, 1)
+        a, b = P(0, high - .1, z), P(reach + .25, low - .22, z)
+        m.log(a, b, .13, .11, True)
+    m.box("Boards", P(reach - .1, low - .06, (z0 + z1) / 2), (.13, .13, z1 - z0), None, 2)
+    for k in range(n):
+        a, b = P((reach + .4) * k / n, 0, 0), P((reach + .4) * (k + 1) / n + .03, 0, 0)
+        ya, yb = (high + (low - .2 - high) * q / n for q in (k, k + 1))
+        pts = [V((a.x, ya, z1 + .2)), V((a.x, ya, z0 - .2)), V((b.x, yb + .04, z0 - .2)), V((b.x, yb + .04, z1 + .2))]
+        uvs = [(z1, k * .45), (z0, k * .45), (z0, k * .45 + .45), (z1, k * .45 + .45)]
+        flip = s > 0
+        t = m.rng.uniform(.7, 1.0)
+        m.face("Shingles", pts[::-1] if flip else pts, uvs[::-1] if flip else uvs, t)
+        m.face("Boards", [p - V((0, .05, 0)) for p in (pts if flip else pts[::-1])], uvs if flip else uvs[::-1], .45)
+    rows = []
+    for j in range(8):
+        o = (reach + .43) * j / 7
+        rows.append([V((s * (x + o), high + .03 + (low - .2 - high) * j / 7 + (.2 * (1 + .6 * fbm(o * .7, z0 + q * .4)) if 0 < j < 7 and 0 < q < 9 else (.1 if j == 0 and 0 < q < 9 else -.02)), z0 - .22 + (z1 - z0 + .44) * q / 9)) for q in range(10)])
+    m.grid("Snow", rows if s < 0 else rows[::-1])
+    for r in range(6):  # firewood against the wall
+        for k in range(int((z1 - z0 - .5) / .2)):
+            rad = m.rng.uniform(.16, .21)
+            m.log(P(.25, .1 + r * .17, z0 + .35 + k * .2 + (r % 2) * .1), P(1.05, .1 + r * .17, z0 + .35 + k * .2 + (r % 2) * .1), rad, rad, True)
+    m.solid((s * (x + reach / 2), low / 2, (z0 + z1) / 2), (reach, low + .8, z1 - z0))
+
+
+def cabin(seed, name, mirror=1, open_=False, skin=None, cover="Shingles", gable=False, top=7.3, paint="Boards", porch=False, side_shed=0):
+    """Brvnara: log house on a stone footing. The look can change; the room inside is always the same."""
     m = Model(name, seed)
     hx, hz, base = 3.9, 3.0, .75
     m.box("Stone", (0, base / 2 - .9, 0), (2 * hx + .3, base + 1.8, 2 * hz + .3))
@@ -342,22 +407,102 @@ def cabin(seed, name, mirror=1, open_=False):
     ops = [("front", dx - w / 2, dx + w / 2, base, base + h + .05), ("front", 1.35 * mirror - .42, 1.35 * mirror + .42, base + .95, base + 1.75),
            ("right", -.42, .42, base + .95, base + 1.75), ("left", .11, .95, base + .95, base + 1.75), ("back", .8, 1.64, base + 1., base + 1.75)]
     log_walls(m, hx, hz, base, base + 2.7, ops)
-    door(m, "front", dx, w, h, hx, hz, base, not open_)
-    window(m, "front", 1.35 * mirror, base + 1.35, .84, .8, hx, hz)
-    window(m, "right", 0, base + 1.35, .84, .8, hx, hz)
-    window(m, "left", .53, base + 1.35, .84, .8, hx, hz)
-    window(m, "back", -1.22, base + 1.37, .84, .75, hx, hz, False)
-    roof(m, hx + .85, hz + .85, base + 2.62, base + 7.3, 1.35, seed=seed, thick=.34)
-    chimney(m, 1.0 * mirror, -.75, base + 5.2, base + 7.5)
-    steps(m, dx, hz + .1, 1.5, 3, .25)
+    out = 0
+    if skin:
+        clad(m, skin, hx, hz, base, base + 2.66, ops)
+        out = .1
+    door(m, "front", dx, w, h, hx, hz + out, base, not open_)
+    window(m, "front", 1.35 * mirror, base + 1.35, .84, .8, hx, hz + out, paint=paint)
+    window(m, "right", 0, base + 1.35, .84, .8, hx + out, hz, paint=paint)
+    window(m, "left", .53, base + 1.35, .84, .8, hx + out, hz, side_shed >= 0, paint=paint)
+    window(m, "back", -1.22, base + 1.37, .84, .75, hx, hz + out, False)
+    deep = .85 + (.55 if porch else 0)  # the porch lies under deeper eaves
+    y1 = base + 2.62
+    if gable:
+        roof(m, hx + .7, hz + deep, y1, base + top, hx, gable=True, seed=seed, thick=.34, cover=cover)
+        gable_boards(m, hx + .02, hz + .12, hz + deep, y1, base + top)
+    else:
+        roof(m, hx + .85, hz + deep, y1, base + top, 1.35, seed=seed, thick=.34, cover=cover)
+    chimney(m, 1.0 * mirror, -.75, base + top - 2.1, base + top + .2)
+    steps(m, dx, hz + .1 + (1.15 if porch else 0), 1.5, 3, .25)
+    post_z = hz + (1.12 if porch else .62)
     for x in (-hx - .45, dx + 1.0 * mirror, hx + .45):  # posts that carry the eaves in front
-        m.box("Boards", (x, base / 2 + 1.2, hz + .62), (.17, base + 2.9, .17), None, 1)
-    m.box("Boards", (0, base + 2.5, hz + .62), (2 * hx + 1.2, .18, .18), None, 0)
-    drift(m, hx + .1, hz + .1, [("front", dx - 1.0, dx + 1.0)], seed)
+        m.box("Boards", (x, base / 2 + 1.2, post_z), (.17, base + 2.9, .17), None, 1)
+    m.box("Boards", (0, base + 2.5, post_z), (2 * hx + 1.2, .18, .18), None, 0)
+    if porch:  # a floor along the front with a railing, open at the steps
+        boards(m, -hx - .5, hx + .5, hz + .12, hz + 1.25, base + .01, "x")
+        m.box("Stone", (0, base / 2 - .75, hz + .68), (2 * hx + .9, base + 1.35, 1.05), tint=.8)
+        for a, b in ((-hx - .45, dx - .85), (dx + .85, hx + .45)):
+            m.box("Boards", ((a + b) / 2, base + .9, post_z), (b - a, .09, .1), None, 0)
+            n = max(2, round((b - a) / .2))
+            for k in range(n): m.box("Boards", (a + (b - a) * (k + .5) / n, base + .47, post_z), (.1, .8, .03), None, 1)
+            m.solid(((a + b) / 2, base + .5, post_z), (b - a, 1.0, .12))
+    if side_shed:
+        shed(m, side_shed, hx + .15, -hz, .9 if not gable else 1.6, base + 2.3, 1.9)
+    drift(m, hx + .1, hz + .1 + (1.1 if porch else 0), [("front", dx - 1.0, dx + 1.0)] + ([("left" if side_shed < 0 else "right", -9, 9)] if side_shed else []), seed)
     if open_:
-        cabin_inside(m, hx, hz, base, dx, w, h, mirror)
+        cabin_inside(m, hx, hz, base, dx, w, h, mirror, porch)
         return m
-    m.solid((0, 2, 0), (2 * hx + .5, 5.6, 2 * hz + .5)); m.solid((dx, .1, hz + .6), (1.7, .5, 1.0))
+    m.solid((0, 2, 0), (2 * hx + .5, 5.6, 2 * hz + .5)); m.solid((dx, .1, hz + .6 + (1.1 if porch else 0)), (1.7, .5, 1.0))
+    return m
+
+
+def ruin(seed, name, mirror=1):
+    """A house that burned down years ago: black walls, a chimney, and rafters that fell in."""
+    m = Model(name, seed)
+    hx, hz, base = 3.9, 3.0, .75
+    m.box("Stone", (0, base / 2 - .9, 0), (2 * hx + .3, base + 1.8, 2 * hz + .3), tint=.7)
+    dx, far = -mirror, 99
+    start = len(m.col)
+    log_walls(m, hx, hz, base, base + 2.7, [("front", dx - .6, dx + .6, base, far), ("front", -hx - 1, -1.9, base + 1.6, far), ("front", .4, hx + 1, base + 1.1, far), ("front", 2.4, hx + 1, base + .5, far),
+        ("right", -hz - 1, hz + 1, base + 2.1, far), ("right", -.2, hz + 1, base + .8, far), ("back", 1.2, hx + 1, base + 1.9, far), ("back", -1.6, -.8, base + 1., base + 1.75), ("left", .1, .95, base + .95, far)])
+    for a, b in (((-3.6, base + 2.6, -2.6), (1.9, base + .2, 1.2)), ((-2.2, base + 2.7, 2.9), (-1.2, base + 4.6, -.4)), ((-3.2, base + 2.7, 2.9), (-2.6, base + 4.9, -.2)), ((-3.5, base + 2.7, -2.9), (-2.7, base + 4.8, -.1)),
+                 ((3.6, base + 2.0, -2.7), (.4, base + .3, 1.8)), ((-1.2, base + .15, 2.2), (3.2, base + .9, -.6)), ((-3.9, base + 4.7, -.2), (-.6, base + 4.4, -.3)), ((.4, base + 2.6, -2.9), (1.3, base + 3.9, -1.5))):
+        m.log(a, b, .2, .19, True)
+    m.col[start:] = [[c * .3 for c in q] for q in m.col[start:]]  # charred
+    chimney(m, 1.0 * mirror, -.75, base, base + 5.2)
+    m.box("Stone", (1.0 * mirror, base + .5, -.7), (1.5, 1.1, 1.3), tint=.6)
+    rows = [[V((-hx + .15 + (2 * hx - .3) * i / 14, base + (.1 + .75 * max(0, fbm(i * .33 + seed, j * .4) + .45) if 0 < i < 14 and 0 < j < 10 else .0), -hz + .15 + (2 * hz - .3) * j / 10)) for i in range(15)] for j in range(11)]
+    m.grid("Snow", rows[::-1])  # it snowed in
+    steps(m, dx, hz + .1, 1.5, 3, .25)
+    drift(m, hx + .1, hz + .1, [("front", dx - 1.0, dx + 1.0)], seed, .6)
+    m.solid((0, 1.6, 0), (2 * hx + .4, 4.8, 2 * hz + .4)); m.solid((dx, .1, hz + .6), (1.7, .5, 1.0))
+    return m
+
+
+def tower(seed):
+    """Kula: a stone tower house with a wooden room jutting out at the top."""
+    m = Model("tower", seed)
+    h, t, u = 2.8, .5, 5.3
+    front = side_frame("front", h, h)[1]
+    for side in ("back", "left", "right"):
+        P = side_frame(side, h, h)[1]
+        slit = [(0, .36, 3.4, 4.05)]
+        arched(m, P, -h + (.0 if side == "back" else t), h - (0 if side == "back" else t), -1.6, u, slit, t)
+        block(m, P, -.18, .18, 3.4, 4.25, -.4, -.36, .1, "Iron")
+    arched(m, front, -h, h, -1.6, u, [(.5, 1.1, .12, 1.75)], t)
+    n = 5
+    for k in range(n): m.box("Boards", front(.5 - .55 + 1.1 * (k + .5) / n, 1.2, -.22), (1.1 / n - .008, 2.3, .06), None, 1)
+    m.box("Iron", front(.5, .8, -.17), (1.0, .06, .02), tint=.6); m.box("Iron", front(.5, 1.6, -.17), (1.0, .06, .02), tint=.6)
+    m.box("Stone", (.5, -.4, h + .3), (1.7, 1.02, .7))
+    o, H = h + .55, 2.3
+    for k in range(9):
+        m.box("Boards", (-o + 2 * o * (k + .5) / 9, u + .1, 0), (.2, .22, 2 * o + .15), None, 2, .7)
+    m.box("Boards", (0, u + .24, 0), (2 * o, .08, 2 * o), None, 0, .8)
+    m.box("Boards", (0, u + .2 + H / 2, 0), (2 * o - .2, H, 2 * o - .2), tint=.15)
+    for side in ("front", "back", "left", "right"):
+        R, P = side_frame(side, o - .08, o - .08)
+        n = 26
+        for k in range(n):
+            m.box("Boards", P(-o + .08 + (2 * o - .16) * (k + .5) / n, u + .2 + H / 2, m.rng.uniform(-.01, .01)), ((2 * o - .16) / n - .012, H, .05), R, 1)
+        for x in (-o + .1, o - .1): m.box("Boards", P(x, u + .2 + H / 2, .03), (.2, H, .16), R, 1)
+        for x in (-1.5, 1.5) if side in ("front", "back") else (0,): window(m, side, x, u + 1.45, .6, .75, o - .08, o - .08, True, paint="Green")
+        for x in (-2.2, 0, 2.2):  # brackets
+            m.log(P(x, u - .9, -.5), P(x, u + .02, .0), .15, .14)
+    roof(m, o + .6, o + .6, u + H + .15, u + H + 3.3, .05, seed=seed, thick=.34)
+    chimney(m, -1.2, -.9, u + H + 1.2, u + H + 3.0)
+    drift(m, h, h, [("front", -.5, 1.5)], seed)
+    m.solid((0, 3, 0), (2 * h + .1, 9, 2 * h + .1)); m.solid((.5, -.15, h + .3), (1.7, .5, .7))
     return m
 
 
@@ -457,7 +602,7 @@ def inner_frame(m, side, x, y, w, h, hx, hz, inside):
     m.box("Boards", P(x, y - h / 2 - .05, -inside / 2 - .04), (w + .36, .1, inside + .08), R, 0)
 
 
-def cabin_inside(m, hx, hz, base, dx, w, h, mirror):
+def cabin_inside(m, hx, hz, base, dx, w, h, mirror, porch=False):
     """Hearth room with the front door, and a bedroom behind the hearth."""
     ix, iz, top = hx - .1, hz - .1, base + 2.6
     boards(m, -ix, ix, -iz, iz, base + .015)
@@ -482,9 +627,11 @@ def cabin_inside(m, hx, hz, base, dx, w, h, mirror):
     m.solid((0, base / 2 - .9, 0), (2 * ox, base + 1.8, 2 * oz))
     for k in range(3):
         top_ = .25 * (3 - k)
-        m.solid((dx, top_ / 2 - .3, hz + .1 + .32 * (k + .5)), (1.7 + .16 * k, top_ + .6, .32))
+        m.solid((dx, top_ / 2 - .3, hz + .1 + (1.15 if porch else 0) + .32 * (k + .5)), (1.7 + .16 * k, top_ + .6, .32))
     for x in (-hx - .45, dx + 1.0 * mirror, hx + .45):
-        m.solid((x, base / 2 + 1.2, hz + .62), (.17, base + 2.9, .17))
+        m.solid((x, base / 2 + 1.2, hz + (1.12 if porch else .62)), (.17, base + 2.9, .17))
+    if porch:
+        m.solid((0, base / 2 - .75, hz + .68), (2 * hx + .9, base + 1.5, 1.15))
 
 
 def mirrored(m, build):
@@ -497,8 +644,8 @@ def mirrored(m, build):
     m.boxes += [[-b[0], *b[1:]] for b in sub.boxes]
 
 
-def stone_house(seed, name, open_=False):
-    """Two floors: stone below, plaster and timber above, with a wooden balcony over the door."""
+def stone_house(seed, name, open_=False, upper="Plaster", gable=False, paint="Boards", balcony=True):
+    """Two floors: stone below, plaster and timber above, with a wooden balcony over the door. upper and gable change the look."""
     m = Model(name, seed)
     hx, hz, g = 4.1, 3.3, 2.55
     # stone floor, built around the openings of the front
@@ -516,12 +663,19 @@ def stone_house(seed, name, open_=False):
     u, H, ux, uz = g + .22, 2.45, hx + .28, hz + .28
     for k in range(12):
         m.box("Boards", (-ux + 2 * ux * (k + .5) / 12, g + .11, 0), (.18, .2, 2 * uz + .3), None, 2, .7)
-    m.box("Plaster", (0, u + H / 2, 0), (2 * ux - .1, H, 2 * uz - .1), tint=1.05)
+    m.box(upper, (0, u + H / 2, 0), (2 * ux - .1, H, 2 * uz - .1), tint=.15 if upper == "Boards" else 1.05)
     for side in ("front", "back", "left", "right"):
         R, P = side_frame(side, ux - .05, uz - .05)
         half = (ux if side in ("front", "back") else uz) - .06
         for y in (u + .09, u + H - .09):
             m.box("Boards", P(0, y, .02), (2 * half + .1, .19, .1), R, 0)
+        if upper == "Boards":  # weatherboards instead of a timber frame
+            for k in range(11):
+                m.box("Boards", P(0, u + H * (k + .5) / 11, .0), (2 * half + .06, H / 11 + .02, .05), R @ Matrix.Rotation(math.radians(6), 3, "X"), 0)
+            for x in (-half, half): m.box("Boards", P(x, u + H / 2, .03), (.2, H, .16), R, 1)
+            continue
+        if upper == "Stone":
+            continue
         n = 5 if half > 4 else 4
         for k in range(n + 1):
             m.box("Boards", P(-half + 2 * half * k / n, u + H / 2, .02), (.17, H, .1), R, 1)
@@ -530,24 +684,33 @@ def stone_house(seed, name, open_=False):
             s = 1 if k == 0 else -1
             m.box("Boards", P(-half + w * (k + .5), u + H / 2, .015), (.13, math.hypot(w, H) - .25, .08), R @ Matrix.Rotation(-s * math.atan2(w - .1, H - .3), 3, "Z"), 1)
     for x in (-1.72, 1.72):
-        window(m, "front", x, u + 1.3, .72, .95, ux, uz - .1, True)
-    window(m, "left", 0, u + 1.3, .72, .95, ux - .1, uz); window(m, "right", 0, u + 1.3, .72, .95, ux - .1, uz)
-    window(m, "back", 0, u + 1.3, .72, .95, ux, uz - .1)
-    door(m, "front", 0, .85, 1.9, ux, uz - .06, u + .03)
-    # balcony on posts
+        window(m, "front", x, u + 1.3, .72, .95, ux, uz - .1, True, paint=paint)
+    window(m, "left", 0, u + 1.3, .72, .95, ux - .1, uz, paint=paint); window(m, "right", 0, u + 1.3, .72, .95, ux - .1, uz, paint=paint)
+    window(m, "back", 0, u + 1.3, .72, .95, ux, uz - .1, paint=paint)
     d = 1.35
-    for k in range(9):
-        m.box("Boards", (0, u - .02, uz + d * (k + .5) / 9), (3.3 * 2, .05, d / 9 - .012), None, 0)
-    for x in (-3.2, -1.1, 1.5, 3.2):
-        m.box("Boards", (x, (u + H) / 2 - .5, uz + d - .1), (.16, u + H + 1.0, .16), None, 1)
-    for y in (u + .12, u + .95):
-        m.box("Boards", (0, y, uz + d - .1), (6.5, .09, .1), None, 0)
-        for s in (-1, 1): m.box("Boards", (s * 3.2, y, uz + d / 2), (.1, .09, d), None, 2)
-    for k in range(27):
-        m.box("Boards", (-3.05 + 6.1 * k / 26, u + .53, uz + d - .1), (.09, .78, .035), None, 1)
-    dome(m, 0, u + .99, uz + d - .1, 3.2, .07, .07, 14)
-    dome(m, 1.9, u, uz + d - .42, 1.2, .35, .12); dome(m, -1.9, u, uz + d - .42, 1.2, .35, .14)
-    roof(m, ux + .75, uz + 1.35, u + H - .02, u + H + 2.9, 1.5, seed=seed, thick=.4, bare=-.05)
+    if balcony:
+        door(m, "front", 0, .85, 1.9, ux, uz - .06, u + .03)
+        # balcony on posts
+        d = 1.35
+        for k in range(9):
+            m.box("Boards", (0, u - .02, uz + d * (k + .5) / 9), (3.3 * 2, .05, d / 9 - .012), None, 0)
+        for x in (-3.2, -1.1, 1.5, 3.2):
+            m.box("Boards", (x, (u + H) / 2 - .5, uz + d - .1), (.16, u + H + 1.0, .16), None, 1)
+        for y in (u + .12, u + .95):
+            m.box("Boards", (0, y, uz + d - .1), (6.5, .09, .1), None, 0)
+            for s in (-1, 1): m.box("Boards", (s * 3.2, y, uz + d / 2), (.1, .09, d), None, 2)
+        for k in range(27):
+            m.box("Boards", (-3.05 + 6.1 * k / 26, u + .53, uz + d - .1), (.09, .78, .035), None, 1)
+        dome(m, 0, u + .99, uz + d - .1, 3.2, .07, .07, 14)
+        dome(m, 1.9, u, uz + d - .42, 1.2, .35, .12); dome(m, -1.9, u, uz + d - .42, 1.2, .35, .14)
+    else:
+        window(m, "front", 0, u + 1.3, .72, .95, ux, uz - .1, True, paint=paint)
+    if gable:
+        ey = uz + (1.35 if balcony else .6)
+        roof(m, ux + .55, ey, u + H - .02, u + H + 2.9, ux, gable=True, seed=seed, thick=.4, bare=-.05)
+        gable_boards(m, ux - .02, uz, ey, u + H, u + H + 2.9)
+    else:
+        roof(m, ux + .75, uz + 1.35, u + H - .02, u + H + 2.9, 1.5, seed=seed, thick=.4, bare=-.05)
     chimney(m, -1.6, -.9, u + H + 1.2, u + H + 3.3)
     drift(m, hx, hz, [("front", -.5, 1.5)], seed)
     m.box("Stone", (.5, -.4, hz + .3), (1.7, 1.02, .7))
@@ -556,7 +719,7 @@ def stone_house(seed, name, open_=False):
     else:
         m.solid((0, 2.5, 0), (2 * hx + .1, 6.5, 2 * hz + .1))
     m.solid((.5, -.15, hz + .3), (1.7, .5, .7))
-    for x in (-3.2, -1.1, 1.5, 3.2): m.solid((x, 1.2, uz + d - .1), (.2, 3.4, .2))
+    for x in (-3.2, -1.1, 1.5, 3.2) if balcony else (): m.solid((x, 1.2, uz + d - .1), (.2, 3.4, .2))
     return m
 
 
@@ -568,7 +731,7 @@ def stone_inside(m, hx, hz, g, t, w, h):
             sx, sz = 2 * ix / 9, 2 * iz / 7
             m.box("Stone", (-ix + sx * (a + .5), .07 + m.rng.uniform(-.006, .004), -iz + sz * (b + .5)), (sx - .02, .1, sz - .02), tint=m.rng.uniform(.6, .95))
     m.box("Stone", (0, .0, 0), (2 * ix, .2, 2 * iz), tint=.3)
-    m.box("Boards", (0, g + .235, 0), (2 * ix, .02, 2 * iz), None, 2, .7)
+    m.box("Boards", (0, g + .205, 0), (2 * ix, .02, 2 * iz), None, 2, .7)
     m.log((-ix, g - .1, .3), (ix, g - .1, .3), .24, .24)  # the beam that carries the floor above
     inner_frame(m, "front", 2.5, 1.42, .8, .66, hx, hz - .12, .4)
     for q in (-1, 1):  # closes the gap between the walls and the ceiling
@@ -875,8 +1038,53 @@ def straw(name, rx, rz, n):
     return m
 
 
-def barn(seed):
-    m = Model("barn", seed)
+def crib(seed):
+    """Kos: a narrow crib of woven sticks on high stones, where the corn dries."""
+    m = Model("crib", seed)
+    hx, hz, b, H = 2.7, .75, .9, 2.0
+    for x in (-hx + .2, 0, hx - .2):
+        for z in (-hz + .1, hz - .1):
+            m.box("Stone", (x, b / 2 - .6, z), (.4, b + 1.2, .4)); m.log((x, b, z), (x, b + H + .1, z), .15, .15)
+    m.box("Boards", (0, b + .05, 0), (2 * hx + .2, .12, 2 * hz + .3), None, 0)
+    m.box("Hay", (0, b + .95, 0), (2 * hx - .3, 1.7, 2 * hz - .3), tint=.55)
+    for side in ("front", "back", "left", "right"):
+        R, P = side_frame(side, hx, hz)
+        half = hx if side in ("front", "back") else hz
+        for k in range(15):
+            y = b + .18 + k * .13
+            m.log(P(-half - .08, y, .03 * (-1) ** k), P(half + .08, y + m.rng.uniform(-.03, .03), .03 * (-1) ** (k + 1)), .07, .05, True)
+        for k in range(round(half / .35)):
+            m.log(P(-half + .35 + k * .7, b, 0), P(-half + .35 + k * .7, b + H, 0), .07, .07, True)
+    roof(m, hx + .5, hz + .6, b + H, b + H + 1.5, hx, gable=True, seed=seed, thick=.3, cover="Hay")
+    gable_boards(m, hx, hz, hz + .6, b + H, b + H + 1.5)
+    m.solid((0, 1.6, 0), (2 * hx + .3, 4.2, 2 * hz + .4))
+    return m
+
+
+def granary(seed):
+    """Ambar: a small log store on stones, with a gallery in front."""
+    m = Model("granary", seed)
+    hx, hz, b, H = 2.3, 1.7, .7, 2.1
+    for x in (-hx + .2, hx - .2):
+        for z in (-hz + .2, hz + .9):
+            m.box("Stone", (x, b / 2 - .7, z), (.6, b + 1.4, .6))
+    boards(m, -hx - .1, hx + .1, -hz - .1, hz + 1.2, b + .08)
+    m.box("Boards", (0, b - .04, .55), (2 * hx, .16, 2 * hz + 1.1), None, 0, .5)
+    log_walls(m, hx, hz, b + .08, b + H, [("front", -.55, .55, b, b + 1.85)])
+    door(m, "front", 0, 1.1, 1.75, hx, hz, b + .08)
+    for x in (-hx, -.75, .75, hx): m.box("Boards", (x, b + H / 2 + .1, hz + 1.1), (.13, H, .13), None, 1)
+    for s in (-1, 1):
+        m.box("Boards", (s * (hx + .75) / 2, b + .85, hz + 1.1), (hx - .75, .08, .08), None, 0)
+        for k in range(8): m.box("Boards", (s * (.85 + (hx - .85) * k / 8), b + .45, hz + 1.1), (.09, .75, .03), None, 1)
+    y = b + H + .02
+    roof(m, hx + .55, hz + 1.45, y, y + 2.7, .9, seed=seed, thick=.34)
+    drift(m, hx, hz, [("front", -9, 9)], seed, .4)
+    m.solid((0, 1.5, .55), (2 * hx + .3, 4.4, 2 * hz + 1.3))
+    return m
+
+
+def barn(seed, name="barn", cover="Shingles"):
+    m = Model(name, seed)
     hx, hz, b, H = 3.4, 2.5, .55, 2.5
     for x in (-hx + .2, 0, hx - .2):
         for z in (-hz + .2, hz - .2):
@@ -904,7 +1112,7 @@ def barn(seed):
             z = -hz - .1 + (2 * hz + .2) * (k + .5) / n
             h = (top - y) * (1 - abs(z) / (hz + .7)) - .05
             m.box("Boards", (s * hx, y + h / 2 - .1, z), (.05, h, (2 * hz + .2) / n - .012), None, 1)
-    roof(m, hx + .5, hz + .7, y - .08, top, hx, gable=True, seed=seed, thick=.36)
+    roof(m, hx + .5, hz + .7, y - .08, top, hx, gable=True, seed=seed, thick=.36, cover=cover)
     for k in range(3):
         m.box("Boards", (0, b * (2 - k) / 3 + .02, hz + .3 + k * .33), (1.5, .07, .3), None, 0)
     drift(m, hx, hz, [("front", -1, 1)], seed, .5)
@@ -1177,7 +1385,7 @@ def fence(seed):
     post(m)
     for y in (.38, .7, 1.0):
         m.log((-.02, y, .08), (2.02, y, .08), .09, .07, True)
-    rows = [[V((2 * k / 14, 1.03 + (.07 * (1 + .7 * fbm(k * .5, 2)) if 0 < j < 3 and 0 < k < 14 else -.02), .025 + j * .03)) for k in range(15)] for j in range(4)]
+    rows = [[V((2 * k / 14, 1.03 + (max(.075, .09 * (1 + .7 * fbm(k * .5, 2))) if 0 < j < 3 else -.02), .02 + j * .04)) for k in range(15)] for j in range(4)]
     m.grid("Snow", rows[::-1])
     m.solid((1, .5, .04), (2, 1.3, .14))
     return m
@@ -1246,8 +1454,12 @@ def well(seed):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-models = [cabin(3, "cabin_a"), cabin(8, "cabin_b", -1), stone_house(5, "stone"), barn(4), church(6), belltower(2), fence(1), lantern(1), post(Model("fence_post", 1)), woodpile(1), well(1),
-          cabin(3, "cabin_a_open", 1, True), cabin(8, "cabin_b_open", -1, True), stone_house(5, "stone_open", True),
+models = [cabin(8, "cottage", -1, skin="Plaster", cover="Hay", top=6.4, paint="Green"), ruin(21, "ruin", -1), cabin(14, "longhouse", -1, gable=True, top=6.0, side_shed=-1), cabin(17, "boarded", 1, skin="Boards", gable=True, top=6.9, paint="Blue"),
+          tower(9), stone_house(12, "stone_plain", upper="Stone", gable=True, paint="Red", balcony=False), barn(4), barn(11, "barn_thatched", "Hay"), crib(3), granary(5),
+          church(6), belltower(2), fence(1), lantern(1), post(Model("fence_post", 1)), woodpile(1), well(1),
+          cabin(3, "cabin_a_open", 1, True), cabin(23, "cabin_white_open", 1, True, skin="Plaster", cover="Hay", gable=True, top=6.2, paint="Blue"),
+          cabin(31, "cabin_porch_open", 1, True, top=6.6, paint="Red", porch=True, side_shed=-1), cabin(8, "cabin_b_open", -1, True, skin="Boards", top=8.0, paint="Green", side_shed=1),
+          stone_house(5, "stone_open", True), stone_house(15, "stone_family_open", True, upper="Boards", gable=True, paint="Red"),
           leaf("door_leaf", 1.29, 2.1), table("table", 1.9, .82), bench("bench", 1.7), bed("bed", 1.95, 1.15, False), bed("bed_messy", 1.95, 1.15, True),
           bed("cot", 1.35, .75, False), loaf("loaf"), photo("photo"), wall_shelf("wall_shelf"), pipe("pipe"), scarf("scarf"), wooden_horse("wooden_horse"), hand_bell("hand_bell"), plate("plate_full", True), plate("plate_empty", False), fire("fire"), straw("straw", 1.5, 1.2, 900)]
 objects = [m.object() for m in models]

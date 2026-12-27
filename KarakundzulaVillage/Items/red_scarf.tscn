@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Models/scarf.res" id="1_sdifp"]
 
-[node name="RedScarf" type="Node3D" unique_id=1453332641]
+[node name="RedScarf" type="Node3D" unique_id=123512973]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1771362226]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1184947976]
 mesh = ExtResource("1_sdifp")

@@ -88,19 +88,19 @@ def beside(where, side, offset):
     return p, np.degrees(np.arctan2(-n[0], -n[1]))  # the front (+Z) looks back at the road
 
 
-# kind, a point on the road, side, distance from the road, extra turn, lit
-PLAN = [("cabin", (3, 142), -1, 11, 14, True), ("barn", (30, 116), 1, 11, -20, False),
-        ("stone", (36, 70), 1, 11.5, 6, True), ("cabin", (10, 65), 1, 11, -8, False), ("cabin", (-14, 64), 1, 11.5, 5, True),
-        ("barn", (-36, 60), 1, 10.5, -12, False), ("cabin", (14, 65), -1, 10.5, 10, False), ("stone", (-34, 61), -1, 11.5, -6, False),
-        ("stone", (-40, 18), -1, 11.5, -5, False), ("cabin", (-22, 17), -1, 11, 9, True), ("stone", (16, 14), -1, 11.5, -7, True),
-        ("cabin", (34, 9), -1, 11.5, 6, False), ("cabin", (-2, 15), 1, 10.5, -5, False), ("barn", (30, 11), 1, 10, 15, False),
-        ("cabin", (36, -31), 1, 11, 6, True), ("barn", (18, -35), -1, 10, 0, False)]
+# kind, a point on the road, side, distance from the road, extra turn, lit, model (the lit ones are made in build_houses.gd)
+PLAN = [("cabin", (3, 142), -1, 11, 14, True), ("barn", (30, 116), 1, 11, -20, False, "barn"),
+        ("stone", (36, 70), 1, 11.5, 6, True), ("cabin", (10, 65), 1, 11, -8, False, "cottage"), ("cabin", (-14, 64), 1, 11.5, 5, True),
+        ("barn", (-36, 60), 1, 10.5, -12, False, "granary"), ("cabin", (14, 65), -1, 10.5, 10, False, "ruin"), ("stone", (-34, 61), -1, 11.5, -6, False, "tower"),
+        ("stone", (-40, 18), -1, 11.5, -5, False, "stone_plain"), ("cabin", (-22, 17), -1, 11, 9, True), ("stone", (16, 14), -1, 11.5, -7, True),
+        ("cabin", (34, 9), -1, 11.5, 6, False, "longhouse"), ("cabin", (-2, 15), 1, 10.5, -5, False, "boarded"), ("barn", (30, 11), 1, 10, 15, False, "crib"),
+        ("cabin", (36, -31), 1, 11, 6, True), ("barn", (18, -35), -1, 10, 0, False, "barn_thatched")]
 houses = []
-for kind, where, side, offset, turn, lit in PLAN:
+for kind, where, side, offset, turn, lit, *model in PLAN:
     p, yaw = beside(np.array(where, float), side, offset)
-    houses.append(dict(kind=kind, x=p[0], z=p[1], yaw=yaw + turn, lit=lit, pad=6.8))
+    houses.append(dict(kind=kind, x=p[0], z=p[1], yaw=yaw + turn, lit=lit, pad=6.8, model=(model + [""])[0]))
 houses.append(dict(kind="church", x=0., z=-66., yaw=0., lit=True, pad=11.5))
-houses.append(dict(kind="belltower", x=12.5, z=-55., yaw=-12., lit=False, pad=3.5))
+houses.append(dict(kind="belltower", x=12.5, z=-55., yaw=-12., lit=False, pad=3.5, model="belltower"))
 
 # Road: trodden about 20 cm into the snow with a soft bank at both edges.
 w = 1 - smooth(2.2, 9.5, road_d)
