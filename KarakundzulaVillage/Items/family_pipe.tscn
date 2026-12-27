@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Models/pipe.res" id="1_8j7ua"]
 
-[node name="FamilyPipe" type="Node3D" unique_id=229363027]
+[node name="FamilyPipe" type="Node3D" unique_id=1930010156]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=694912570]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=662622280]
 mesh = ExtResource("1_8j7ua")

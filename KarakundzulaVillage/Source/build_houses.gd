@@ -105,7 +105,7 @@ func _initialize() -> void:
 
 
 func _new_materials() -> void:
-	for row: Array in [["cloth", "cloth/poly_wool_herringbone", Color(1.0, 0.92, 0.8)], ["scarf", "cloth/poly_wool_herringbone", Color(1.0, 0.07, 0.05)], ["linen", "cloth/rough_linen", Color(0.95, 0.9, 0.8)], ["bread", "walls/white_rough_plaster", Color(0.62, 0.34, 0.14)], ["toy", "wood/old_planks_02", Color(1.5, 1.05, 0.62)]]:
+	for row: Array in [["cloth", "cloth/poly_wool_herringbone", Color(1.0, 0.92, 0.8)], ["scarf", "cloth/poly_wool_herringbone", Color(1.0, 0.07, 0.05)], ["linen", "cloth/rough_linen", Color(0.95, 0.9, 0.8)], ["bread", "walls/white_rough_plaster", Color(0.80, 0.60, 0.36)], ["toy", "wood/old_planks_02", Color(1.5, 1.05, 0.62)]]:
 		var m := StandardMaterial3D.new()
 		m.resource_name = row[0].capitalize()
 		m.albedo_texture = load("res://Textures/%s_diff_1k.jpg" % row[1])

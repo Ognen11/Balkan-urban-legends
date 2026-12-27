@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Models/wooden_horse.res" id="1_i3vhr"]
 
-[node name="WoodenHorse" type="Node3D" unique_id=1402757901]
+[node name="WoodenHorse" type="Node3D" unique_id=646821643]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2092200149]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1409097375]
 mesh = ExtResource("1_i3vhr")
