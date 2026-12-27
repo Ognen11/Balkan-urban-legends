@@ -33,7 +33,7 @@ func _run() -> void:
 	player.set_physics_process(false)
 	player.global_position = seat.to_global(Vector3(0, 0.55, -2.2))
 	player.rotation.y = seat.global_rotation.y + PI
-	table._enter(table.Stage.READY)
+	_light(table)
 	await _seconds(5.0)
 	_check(monster.state != monster.State.SIT, "it does not appear while somebody looks at the chair")
 	player.rotation.y += PI
@@ -42,7 +42,7 @@ func _run() -> void:
 	await _seconds(2.0)
 	_check(monster.animation_player.current_animation == "Sit" and player.rider == null, "and stays there, harmless")
 
-	table._enter(table.Stage.OUT)
+	table.lit = [false, false, false]
 	await _seconds(1.0)
 	_check(monster.state != monster.State.SIT and not monster.body_shape.disabled, "it gets up when the candles are out")
 	_check(monster.global_position.distance_to(seat.global_position) > 5.0 and monster.is_on_floor(), "and hunts again from outside")
@@ -51,7 +51,7 @@ func _run() -> void:
 	monster.global_position = Level.NEAR
 	player.global_position = Level.ROAD
 	_check(await _until(func() -> bool: return player.rider == monster, 20.0), "it still catches people")
-	table._enter(table.Stage.READY)
+	_light(table)
 	await _seconds(0.2)
 	_check(player.rider == null, "it lets go of its carrier when the table is ready again")
 	_check(await _until(func() -> bool: return monster.state == monster.State.SIT, 14.0), "and goes to its chair, even if watched")
@@ -75,6 +75,12 @@ func _run() -> void:
 	_check(current_scene.scene_file_path == "res://SerbianDancingLady.tscn", "where it ends, and the town comes next")
 	print("Karakundzula ending: %d failures" % failures)
 	quit(1 if failures else 0)
+
+
+func _light(table: Node3D) -> void:
+	table.placed = [true, true, true]
+	table.lit = [true, true, true]
+	table._enter(table.Stage.READY)
 
 
 func _until(condition: Callable, limit: float) -> bool:

@@ -97,6 +97,8 @@ func _the_end(monster: CharacterBody3D, me: CharacterBody3D, hosting: bool) -> v
 	me.global_position = table.seat.to_global(Vector3(0.6 if hosting else -0.6, 0.6, -2.4))
 	if hosting:
 		await create_timer(2.0).timeout
+		table.placed = [true, true, true]
+		table.lit = [true, true, true]
 		table._enter(table.Stage.READY)
 	await _wait(func(): return monster.state == monster.State.SIT, 20.0)
 	await create_timer(1.0).timeout
