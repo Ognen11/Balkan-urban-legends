@@ -64,6 +64,9 @@ const ROOMS := {
 		["bed_messy", 3.15, -1.8, 0], ["cot", 3.33, 0.6, 0], ["stool", 2.95, 2.3, 0], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.36]]],
 }
 
+## The outside of each house. A room fits any shell of its kind: cabin_a, cabin_b or stone.
+const SHELLS := {"house_1": "cabin_a_open", "house_2": "stone_open", "house_3": "cabin_white_open", "house_4": "cabin_porch_open", "house_5": "stone_family_open", "house_6": "cabin_b_open"}
+
 ## What the family left in other houses, each by the candle in the bedroom: house, thing, x, z, turn, height.
 const LEFT_BEHIND := {
 	"house_4": [&"family_pipe", 2.24, -2.5, 25, 0.36],
@@ -83,11 +86,11 @@ var meshes := {}
 
 func _initialize() -> void:
 	var boxes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HOME + "Source/collision.json"))
-	for key in ["logs", "boards", "stone", "plaster", "shingles", "hay", "iron", "glass", "snow", "lit"]:
+	for key in ["logs", "boards", "stone", "plaster", "blue", "green", "red", "shingles", "hay", "iron", "glass", "snow", "lit"]:
 		mats[key] = load(HOME + "Materials/%s.tres" % key)
 	_new_materials()
 	DirAccess.make_dir_recursive_absolute(HOME + "Houses/Furniture")
-	for kind in ["church", "cabin_a_open", "cabin_b_open", "stone_open", "door_leaf", "table", "bench", "bed", "bed_messy", "cot", "loaf", "photo", "wall_shelf", "pipe", "scarf", "wooden_horse", "hand_bell", "plate_full", "plate_empty", "fire", "straw"]:
+	for kind in ["church", "cabin_a_open", "cabin_white_open", "cabin_porch_open", "cabin_b_open", "stone_open", "stone_family_open", "door_leaf", "table", "bench", "bed", "bed_messy", "cot", "loaf", "photo", "wall_shelf", "pipe", "scarf", "wooden_horse", "hand_bell", "plate_full", "plate_empty", "fire", "straw"]:
 		var scene: Node = load(HOME + "Models/%s.glb" % kind).instantiate()
 		var mesh: ArrayMesh = scene.find_children("*", "MeshInstance3D", true, false)[0].mesh.duplicate()
 		for i in mesh.get_surface_count():
@@ -166,12 +169,12 @@ func _build(title: String, boxes: Dictionary) -> void:
 	house.name = title.to_pascal_case()
 	root.add_child(house)
 	var shell := MeshInstance3D.new()
-	shell.mesh = meshes[kind + "_open"]
+	shell.mesh = meshes[SHELLS[title]]
 	for i in shell.mesh.get_surface_count():
 		if shell.mesh.surface_get_material(i) == mats.glass:
 			shell.set_surface_override_material(i, mats.lit)
 	_add(house, shell, "Mesh")
-	_shapes(house, boxes[kind + "_open"])
+	_shapes(house, boxes[SHELLS[title]])
 	_door(Vector3((1.0 if flip else -1.0) if cabin else 0.5, 0.76 if cabin else 0.12, 3.0 if cabin else 3.12), flip)
 
 	var room := _add(house, Node3D.new(), "Room")

@@ -13,6 +13,7 @@ A snowed-in Christmas village on a hill at night, with the [[Karakundzula]] loos
 It is `KarakundzulaVillage/village.tscn`, placed in `Karakundzula.tscn`. The six houses with lit windows can be entered (`Houses/`), and so can the stone church at the top; the others stay shut. A lantern by the road marks the way to each open house, and two stand before the church. The Karakundzula never comes inside on its own.
 
 - The road climbs from the forest in the south, past the houses, to the church at the top.
+- **Every house looks different.** `village_layout.py` says which look stands where, `build_village_models.py` makes the looks, and `SHELLS` in `build_houses.gd` picks the six that open. The rooms keep the same shape whatever the outside looks like.
 - **Safe places:** markers in the group `karakundzula_refuge`, with `kind` (`church` or `hearth`) and `radius`. The six houses with lit windows are the hearths.
 - **Footprints:** `footprints.gd` keeps every print of every player for the whole night, friends in [[Co-op]] included. The [[Karakundzula]] follows them; the top of the file shows how to read them. House floors take no prints.
 - **Rebuilding:** the scripts in `KarakundzulaVillage/Source` make everything. `build_houses.gd` makes the rooms, the things in them and the table. `build_village.gd` overwrites `village.tscn`, so change the scripts, not the scene. Then run `bake_paths.gd`, which makes the map the Karakundzula walks by.

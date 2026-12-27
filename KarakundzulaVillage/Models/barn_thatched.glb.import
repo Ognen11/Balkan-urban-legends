@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bywk3gbnthjaj"
-path="res://.godot/imported/cabin_a.glb-b9984e895853fda103ca3a145cc41757.scn"
+uid="uid://chb11ai1cnapd"
+path="res://.godot/imported/barn_thatched.glb-ed9c5ffcc2396e90c256b699de2ca5d3.scn"
 
 [deps]
 
-source_file="res://KarakundzulaVillage/Models/cabin_a.glb"
-dest_files=["res://.godot/imported/cabin_a.glb-b9984e895853fda103ca3a145cc41757.scn"]
+source_file="res://KarakundzulaVillage/Models/barn_thatched.glb"
+dest_files=["res://.godot/imported/barn_thatched.glb-ed9c5ffcc2396e90c256b699de2ca5d3.scn"]
 
 [params]
 

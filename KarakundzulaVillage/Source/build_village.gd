@@ -6,6 +6,8 @@ extends SceneTree
 const HOME := "res://KarakundzulaVillage/"
 const G := "res://Textures/ground/"
 const SNOW_TILE := 0.28
+## How much higher or lower the smoke starts than on the first house, for each open house.
+const CHIMNEYS := {3: -1.1, 4: -0.7, 6: 0.7}
 
 var town: Node3D
 var mats := {}
@@ -84,6 +86,8 @@ func _surface(folder: String, id: String, tint: Color, depth := 0.0, normal := 1
 func _materials() -> void:
 	mats.Logs = _surface("wood", "wood_trunk_wall", Color(1.6, 1.5, 1.42), 0.0, 1.3)
 	mats.Boards = _surface("wood", "old_planks_02", Color(0.95, 0.9, 0.86), 0.0, 1.2)
+	for paint: Array in [["Blue", Color(0.30, 0.47, 0.72)], ["Green", Color(0.30, 0.52, 0.36)], ["Red", Color(0.72, 0.22, 0.17)]]:
+		mats[paint[0]] = _surface("wood", "old_planks_02", paint[1], 0.0, 1.2)
 	mats.Stone = _surface("walls", "broken_wall", Color(1.0, 1.0, 1.0), 2.0, 1.4)
 	mats.Plaster = _surface("walls", "white_rough_plaster", Color(0.95, 0.92, 0.86), 0.0, 1.2)
 	mats.Shingles = _surface("roof", "roof_slates_02", Color(0.62, 0.58, 0.55), 0.0, 1.5)
@@ -246,9 +250,9 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 			var home: Node3D = load(HOME + "Houses/house_%d.tscn" % opened).instantiate()
 			home.transform = where
 			_add(homes, home, "House%d" % opened)
-			_light_house(kind, where, lights, safe)
+			_light_house(kind, where, lights, safe, CHIMNEYS.get(opened, 0.0))
 		else:
-			_solid(homes, kind, where, boxes[kind])
+			_solid(homes, h.model, where, boxes[h.model])
 	for p: Dictionary in layout.props:
 		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw)), Vector3(p.x, p.y, p.z))
 		var body := _solid(things, p.kind, where, boxes[p.kind])
@@ -260,7 +264,7 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 			_lamp(lights, where * Vector3(0.5, 1.7, 0), "LanternLight", 1.1, 6.5)
 
 
-func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node) -> void:
+func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node, lower := 0.0) -> void:
 	# Light from the windows falls on the snow. No shadows: it starts outside the wall.
 	var spots: Array = {"cabin_a": [Vector3(0.3, 2.3, 4.0)], "cabin_b": [Vector3(-0.3, 2.3, 4.0)], "stone": [Vector3(0, 3.9, 5.2), Vector3(0.9, 1.9, 4.3)],
 		"church": [Vector3(4.4, 2.7, 2.0), Vector3(-4.4, 2.7, 2.0), Vector3(0, 3.0, 8.0), Vector3(0, 9.4, 7.6)]}[kind]
@@ -273,7 +277,7 @@ func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node) ->
 	_add(safe, mark, "Church" if kind == "church" else "Hearth")
 	mark.add_to_group(&"karakundzula_refuge", true)
 	if kind != "church":
-		_smoke(lights, where * ({"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
+		_smoke(lights, where * (Vector3.UP * lower + {"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
 
 
 func _lamp(parent: Node, at: Vector3, label: String, energy: float, reach: float) -> void:

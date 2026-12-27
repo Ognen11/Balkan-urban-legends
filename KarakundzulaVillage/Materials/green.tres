@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_diff_1k.jpg" id="1_kkd21"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_arm_1k.jpg" id="2_drcs3"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_nor_gl_1k.jpg" id="3_yp2s2"]
+
+[resource]
+resource_name = "Green"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.3, 0.52, 0.36, 1)
+albedo_texture = ExtResource("1_kkd21")
+metallic_specular = 0.25
+roughness_texture = ExtResource("2_drcs3")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("3_yp2s2")
+ao_enabled = true
+ao_light_affect = 0.4
+ao_texture = ExtResource("2_drcs3")
+texture_filter = 5

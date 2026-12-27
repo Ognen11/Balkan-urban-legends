@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ci3ec203sqnp1"
-path="res://.godot/imported/stone.glb-eb65863d1d1b18f095a50d39fae09b93.scn"
+uid="uid://d1ufuvlokqpja"
+path="res://.godot/imported/stone_plain.glb-c14f1b259c16b3b81cab4d790140273f.scn"
 
 [deps]
 
-source_file="res://KarakundzulaVillage/Models/stone.glb"
-dest_files=["res://.godot/imported/stone.glb-eb65863d1d1b18f095a50d39fae09b93.scn"]
+source_file="res://KarakundzulaVillage/Models/stone_plain.glb"
+dest_files=["res://.godot/imported/stone_plain.glb-c14f1b259c16b3b81cab4d790140273f.scn"]
 
 [params]
 
