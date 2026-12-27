@@ -49,8 +49,10 @@ func run() -> void:
 	if hosting:
 		me.global_position = Level.HEARTH  # it leaves anyone in a refuge alone
 		await _as_friend(monster, friend, "the guest")
-		# Its peace is over once it hunts again, and the guest is the one who is safe now.
-		me.global_position = monster.global_position + Vector3(0, 1.5, 6)
+		# Back to where it caught the guest, who is the one who is safe now. Left to wander, it may take minutes.
+		await _wait(func(): return monster.state == monster.State.ROAM, 15.0)
+		monster.global_position = Level.NEAR
+		me.global_position = Level.ROAD
 		await _as_carrier(monster, me, "the host")
 	else:
 		me.global_position = Level.ROAD

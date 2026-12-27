@@ -36,7 +36,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `hiding_items.gd` | [[Hiding]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `baba_roga_pot_death.tscn` | Pot death, alone (a scene, not a script) | |
 | `baba_roga_bedroom_stairs.gd` | Baba Roga on the stairs and in the bedroom | |
-| `karakundzula_level.gd` | The [[Karakundzula level]]: walking map, the hunt and ride in the village, safe houses, the way out (add `--fixed-fps 60`) | picture folder, optional; then it needs a window |
+| `karakundzula_level.gd` | The [[Karakundzula level]]: walking map, following footprints, the hunt and ride in the village, safe houses, the way out (add `--fixed-fps 60`) | picture folder, optional; then it needs a window |
 | `karakundzula_ride.gd` | The [[Karakundzula]] catching, riding and leaving a player (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | |
 | `party_steam.gd` | A room with players from two connections; with `live`, a real room on Steam (needs a window and Steam signed in) | `live`, optional |
 | `party_smoke.gd` | [[Co-op]] rooms, voice and calls | |

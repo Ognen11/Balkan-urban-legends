@@ -3,6 +3,7 @@
 A starved, corpse-like creature 2.2 m tall that rides people: skin stretched over bone, patchy matted hair, a torn grin and frostbitten hands. It hunts in the [[Karakundzula level]]. `tests/karakundzula_yard.tscn` is a flat yard for trying it.
 
 - **Hunting:** it wanders, sees 24 m, runs faster than you walk and slower than you sprint, and jumps from 3.4 m. The end of the jump does not follow you, so sprinting aside dodges it.
+- **Footprints:** within 6 m of prints less than a minute old, it follows them at 2.6 m/s until it sees someone. You walk at 4 m/s, so keep moving and it falls behind. It also tracks you after losing sight of you. The trail breaks at a refuge, on a floor, or at a gap over 8 m, and a noise draws it off.
 - **Riding:** being caught does not hurt. It sits on your back with its claws over your eyes. You keep control but walk at about half speed, cannot sprint, jump or hide, and stagger. It drags you and turns your head away from the nearest refuge, harder every few seconds.
 - **Sanity** drains while you carry it, down to 20 and no further ([[Health and sanity]]).
 - **Refuge:** a church or a lit hearth throws it off. It covers its face, runs, and leaves everyone alone for 25 seconds. It never hunts someone inside one.

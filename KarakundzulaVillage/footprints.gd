@@ -6,8 +6,9 @@ extends Node3D
 ##   var snow := get_tree().get_first_node_in_group(&"snow_footprints") as SnowFootprints
 ##   snow.trail(player)               every print of that walker, oldest first
 ##   snow.newest_near(point, 12.0)    the freshest print within 12 m, or an empty dictionary
+##   snow.next_after(a_print, point)  where that walker went next, or an empty dictionary
 ##   snow.set_weight(player, 1.8)     deeper prints, for a player who carries the monster
-## A print is {position, forward, walker, weight, time}; time is in seconds, walker is an instance id.
+## A print is {position, forward, walker, weight, time}; time is on snow.clock, in seconds of play, walker is an instance id.
 
 signal pressed(print_made: Dictionary)
 
@@ -21,6 +22,7 @@ const LIFT := 0.014  # keeps the card above the ground's small bumps
 @export var terrain: Terrain3D
 
 var prints: Array[Dictionary] = []
+var clock := 0.0  # stands still while the game is paused
 var _batches := {}  # cell -> the MultiMesh being filled
 var _walkers := {}  # instance id -> {from, left, weight}
 
@@ -29,7 +31,8 @@ func _ready() -> void:
 	add_to_group(&"snow_footprints")
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	clock += delta
 	for walker: Node3D in get_tree().get_nodes_in_group(&"player"):
 		var state: Dictionary = _walkers.get_or_add(walker.get_instance_id(), {"from": walker.global_position, "left": false, "weight": 1.0})
 		var step: Vector3 = (walker.global_position - state.from).slide(Vector3.UP)
@@ -60,11 +63,18 @@ func press(walker: Node3D, point: Vector3, forward: Vector3, left: bool, weight 
 			feet = shape[0].global_position.y - shape[0].shape.height * 0.5
 	if is_nan(ground) or absf(feet - ground) > 0.22:
 		return false
+	# A house floor or a step lies just above the snow: feet on it leave nothing below.
+	var under := PhysicsRayQueryParameters3D.create(Vector3(spot.x, feet + 0.3, spot.z), Vector3(spot.x, feet - 0.4, spot.z), 1)
+	if body:
+		under.exclude = [body.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(under)
+	if hit and not hit.collider is Terrain3D:
+		return false
 	spot.y = ground
 	var up := terrain.data.get_normal(spot)
 	var pose := Basis.looking_at(forward.slide(up).normalized(), up)
 	_draw(Transform3D(pose, spot + up * LIFT), Color(weight, 1.0 if left else 0.0, 0))
-	var made := {"position": spot, "forward": forward, "walker": walker.get_instance_id(), "weight": weight, "time": Time.get_ticks_msec() / 1000.0}
+	var made := {"position": spot, "forward": forward, "walker": walker.get_instance_id(), "weight": weight, "time": clock}
 	prints.append(made)
 	pressed.emit(made)
 	return true
@@ -75,11 +85,27 @@ func trail(walker: Node3D) -> Array[Dictionary]:
 	return prints.filter(func(p: Dictionary) -> bool: return p.walker == id)
 
 
-func newest_near(point: Vector3, radius: float) -> Dictionary:
+## Only prints made after `since` count.
+func newest_near(point: Vector3, radius: float, since := -1.0) -> Dictionary:
 	for i in range(prints.size() - 1, -1, -1):
+		if prints[i].time <= since:
+			break
 		if prints[i].position.distance_to(point) <= radius:
 			return prints[i]
 	return {}
+
+
+## The same walker's next print. Where their trail comes back past `point`, the freshest one there, to skip the loop.
+func next_after(made: Dictionary, point: Vector3) -> Dictionary:
+	var next := {}
+	for i in range(prints.size() - 1, -1, -1):
+		if prints[i].time <= made.time:
+			break
+		if prints[i].walker == made.walker:
+			next = prints[i]
+			if next.position.distance_to(point) < 1.5:
+				break
+	return next
 
 
 ## One draw call per 16 m square and 128 prints, and nothing for squares that are far away.

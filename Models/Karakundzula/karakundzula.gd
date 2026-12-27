@@ -5,13 +5,15 @@ extends CharacterBody3D
 ## A refuge is a Marker3D in the group "karakundzula_refuge" with its reach in metres as meta "radius" (a church,
 ## a hearth). Hide it while it gives no safety, such as when the hearth is out.
 ##
+## It follows footprints in the snow (KarakundzulaVillage/footprints.gd) until it sees who made them or they end.
+##
 ## In co-op the leader's game hunts and decides, see party_state(). Only the carrier sees and hears it while it rides.
 ## Their friends hear heavy breathing and find deeper footprints.
 
 signal mounted(carrier: CharacterBody3D)
 signal shaken_off(carrier: CharacterBody3D)
 
-enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE }
+enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE, TRACK }
 
 ## Ground speeds the clips were made for, from tools/blender/karakundzula_clips.py.
 const CLIP_SPEEDS := {&"Walk": 1.35, &"Run": 5.2}
@@ -20,6 +22,9 @@ const RIDE_EYE := Vector3(0.0, 1.505, 0.14)
 const LEAP_TIME := 0.7
 ## How much deeper than usual the carrier's footprints are.
 const CARRIED_WEIGHT := 1.8
+## How close it must come to footprints to notice them, and the widest gap in a trail it can follow across.
+const SNIFF_RANGE := 6.0
+const TRAIL_GAP := 8.0
 const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 
 @export_group("Hunting")
@@ -29,6 +34,10 @@ const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 @export var roam_radius := 16.0
 ## How long it keeps coming after losing sight of its prey.
 @export var memory := 6.0
+## How fast it follows footprints: slower than a walk, so whoever keeps moving stays ahead.
+@export var track_speed := 2.6
+## Footprints older than this, in seconds, no longer interest it.
+@export var trail_age := 60.0
 @export var leap_range := 3.4
 ## A jump lands if the player is still this close to where it comes down.
 @export var landing_reach := 1.3
@@ -58,11 +67,15 @@ var _goal := Vector3.INF
 var _home := Vector3.INF
 ## Ground the carrier walked over a moment ago: always a safe place to be thrown.
 var _trail := Vector3.INF
+## The footprint it is walking to, and the time of the last one it is done with.
+var _print := {}
+var _done_with := -1.0
 var _ride_time := 0.0
 var _yank_left := 0.0
 var _yank_wait := 1.5
 var _yank_side := 1.0
 
+@onready var snow: SnowFootprints = get_tree().get_first_node_in_group(&"snow_footprints")
 @onready var model: Node3D = $Model
 @onready var animation_player: AnimationPlayer = $Model.find_child("AnimationPlayer")
 ## Lets the carrier make out the claws over their eyes, even in the dark.
@@ -93,6 +106,8 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.ROAM:
 			_roam(delta)
+		State.TRACK:
+			_track(delta)
 		State.HUNT:
 			_hunt(delta)
 		State.LEAP:
@@ -137,15 +152,8 @@ func _enter(next: State) -> void:
 
 
 func _roam(delta: float) -> void:
-	if _respite_left <= 0.0:
-		_look_left -= delta
-		if _look_left <= 0.0:
-			_look_left = 0.2
-			for player: CharacterBody3D in get_tree().get_nodes_in_group("player"):
-				if _can_hunt(player) and _sees(player):
-					prey = player
-					_enter(State.HUNT)
-					return
+	if _respite_left <= 0.0 and _search(delta):
+		return
 	if not _goal.is_finite():
 		_stand(delta)
 		_play(&"Idle", 0.4)
@@ -160,6 +168,58 @@ func _roam(delta: float) -> void:
 		_state_time = 0.0
 
 
+## Looks around a few times a second. True once it has found a player or a fresh trail.
+func _search(delta: float) -> bool:
+	_look_left -= delta
+	if _look_left > 0.0:
+		return false
+	_look_left = 0.2
+	for player: CharacterBody3D in get_tree().get_nodes_in_group("player"):
+		if _can_hunt(player) and _sees(player):
+			prey = player
+			_enter(State.HUNT)
+			return true
+	return state != State.TRACK and _pick_up_trail()
+
+
+func _pick_up_trail() -> bool:
+	if not snow:
+		return false
+	return _follow(snow.newest_near(global_position, SNIFF_RANGE, maxf(_done_with, snow.clock - trail_age)))
+
+
+func _follow(made: Dictionary) -> bool:
+	if made.is_empty() or _is_refuge(made.position):
+		return false
+	_print = made
+	_goal = made.position
+	_enter(State.TRACK)
+	return true
+
+
+func _track(delta: float) -> void:
+	if _search(delta):
+		return
+	if (_goal - global_position).slide(Vector3.UP).length() < 1.0:
+		var next := snow.next_after(_print, global_position)
+		if next.is_empty() or next.time < snow.clock - trail_age or next.position.distance_to(_print.position) > TRAIL_GAP or not _follow(next):
+			_lose_trail()
+			return
+	elif _state_time > 4.0:  # the prints lead where it cannot go
+		_lose_trail()
+		return
+	_travel(_goal, track_speed, delta)
+
+
+## It searches on from here, but goes home when the trail ends at a refuge, so it does not wait at the door.
+func _lose_trail() -> void:
+	_done_with = _print.time
+	var next := snow.next_after(_print, global_position)
+	if next.is_empty() or not _is_refuge(next.position):
+		_home = global_position
+	_enter(State.ROAM)
+
+
 func _hunt(delta: float) -> void:
 	if not is_instance_valid(prey) or not _can_hunt(prey):
 		_enter(State.ROAM)
@@ -169,7 +229,8 @@ func _hunt(delta: float) -> void:
 	if sees or not _goal.is_finite():
 		_goal = _feet(prey)
 	if _unseen_time > memory:
-		_enter(State.ROAM)
+		if not _pick_up_trail():
+			_enter(State.ROAM)
 		return
 	if sees and global_position.distance_to(_feet(prey)) < leap_range:
 		_enter(State.LEAP)
@@ -314,9 +375,11 @@ func carry(wanted: Vector3, delta: float) -> Vector3:
 
 
 func hear_noise(origin: Vector3, radius: float) -> void:
-	if state == State.ROAM and _respite_left <= 0.0 and global_position.distance_to(origin) < radius:
+	if state in [State.ROAM, State.TRACK] and _respite_left <= 0.0 and global_position.distance_to(origin) < radius:
+		_enter(State.ROAM)
+		if snow:
+			_done_with = snow.clock  # the noise is more interesting than old prints
 		_goal = _on_ground(origin)
-		_state_time = 0.0
 
 
 func hear_voice(origin: Vector3, radius: float) -> void:
@@ -333,8 +396,12 @@ func _can_hunt(player: CharacterBody3D) -> bool:
 
 
 func _in_refuge(player: CharacterBody3D) -> bool:
+	return _is_refuge(_feet(player))
+
+
+func _is_refuge(point: Vector3) -> bool:
 	return get_tree().get_nodes_in_group("karakundzula_refuge").any(func(refuge: Marker3D) -> bool:
-		return refuge.is_visible_in_tree() and refuge.global_position.distance_to(_feet(player)) < refuge.get_meta("radius"))
+		return refuge.is_visible_in_tree() and refuge.global_position.distance_to(point) < refuge.get_meta("radius"))
 
 
 ## Vector3.INF when nowhere is safe.

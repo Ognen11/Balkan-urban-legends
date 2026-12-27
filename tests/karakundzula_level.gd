@@ -1,6 +1,6 @@
 extends SceneTree
-## The Karakundzula chapter: the monster can walk to everywhere the road goes, catches a player in the village and is
-## thrown off at a house with lit windows, and the way out stands where the church keeps them safe.
+## The Karakundzula chapter: the monster can walk to everywhere the road goes, follows footprints, catches a player in
+## the village and is thrown off at a house with lit windows, and the way out stands where the church keeps them safe.
 ## godot --headless --fixed-fps 60 --script res://tests/karakundzula_level.gd [-- <folder for pictures, needs a window>]
 
 ## Beside the first house with lit windows, and on the road below it.
@@ -47,6 +47,8 @@ func _run() -> void:
 	var ground: float = level.get_node("Village/Terrain3D").data.get_height(sign_post.global_position)
 	_check(absf(ground - sign_post.global_position.y) < 0.25, "and stands on the ground (%.2f m off)" % (sign_post.global_position.y - ground))
 
+	await _test_footprints(player, monster, road)
+
 	monster.global_position = NEAR
 	player.global_position = ROAD
 	player.look_at(Vector3(NEAR.x, ROAD.y, NEAR.z))
@@ -73,6 +75,52 @@ func _run() -> void:
 	_check(player.global_position.x < 250.5, "nobody can walk out of the valley")
 	print("Karakundzula level: %d failures" % failures)
 	quit(1 if failures else 0)
+
+
+## Someone else makes the prints, so the trail is the same in every run.
+func _test_footprints(player: CharacterBody3D, monster: CharacterBody3D, road: PackedVector3Array) -> void:
+	var snow: SnowFootprints = get_first_node_in_group(&"snow_footprints")
+	_leave_trail(snow, PackedVector3Array([NEAR, ROAD, HEARTH]))
+	monster.global_position = NEAR
+	_check(await _until(func() -> bool: return monster.state == monster.State.TRACK, 3.0), "it notices footprints")
+	var went_in := false
+	for frame in 900:
+		await physics_frame
+		went_in = went_in or monster._is_refuge(monster.global_position)
+		if monster.state == monster.State.ROAM:
+			break
+	_check(monster.state == monster.State.ROAM and not went_in, "but does not follow them into a refuge")
+
+	var from := 0
+	while road[from].distance_to(player.global_position) < 45.0:
+		from += 1
+	var way := road.slice(0, from + 1)
+	way.reverse()
+	_leave_trail(snow, way)
+	snow.clock += monster.trail_age + 1.0
+	monster.global_position = road[from]
+	await _seconds(2.0)
+	_check(monster.state == monster.State.ROAM, "old footprints do not interest it")
+	_leave_trail(snow, way)
+	monster.global_position = road[from]
+	_check(await _until(func() -> bool: return monster.state == monster.State.TRACK, 1.0), "fresh ones do")
+	_check(await _until(func() -> bool: return monster.state != monster.State.TRACK, 40.0) and monster.state == monster.State.HUNT, "and lead it to the player")
+	print("  it followed them for %.0f m" % monster.global_position.distance_to(road[from]))
+	_check(monster.global_position.distance_to(road[from]) > 10.0, "from far out of sight")
+	monster._enter(monster.State.ROAM)
+
+
+func _leave_trail(snow: SnowFootprints, way: PackedVector3Array) -> void:
+	var walker := Node3D.new()
+	root.add_child(walker)
+	var at := way[0]
+	for corner: Vector3 in way.slice(1):
+		while at.distance_to(corner) > SnowFootprints.STRIDE:
+			var next := at.move_toward(corner, SnowFootprints.STRIDE)
+			at = Vector3(next.x, snow.terrain.data.get_height(next), next.z)
+			corner.y = at.y
+			snow.clock += 0.2
+			snow.press(walker, at, (corner - at).normalized() if at.distance_to(corner) > 0.01 else Vector3.FORWARD, false)
 
 
 func _shot(title: String, wait: float) -> void:
