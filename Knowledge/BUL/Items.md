@@ -8,6 +8,7 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 | Battery | Baba Roga | Recharges the flashlight fully |
 | Cigarettes | Every chapter | +5 sanity each, 20 in a box |
 | Rakija | Every chapter | Fills health and sanity to 100%, once. Put it in the hand, then left click to drink. |
+| Blinding Despair | Baba Roga | A potion to throw at [[Baba Roga]] |
 | House key | Baba Roga | Opens her front door |
 | Lighter, salt, birthday card, photo | Baba Roga | The four offerings |
 | Baba Roga's eye | Baba Roga | Trophy for defeating her |
@@ -32,7 +33,7 @@ The camcorder and the [[Flip phone]] are always with you.
 - `party_size` on a pickup says how many players it takes for it to be there.
 - The places are listed in `Items/Supplies/place_supplies.gd`. Run it again when the furniture under one has moved. The old ones on the coffee table, the camp shelf and in the liquor store, the one on the potion shelf, and those in the palace drawer and crate stay in their own scenes.
 - Other rakija bottles, on village tables and in the distillery room, are only furniture.
-- Blinding Despair is not in any level since 2026-12-27, when rakija took its place on the potion shelf. Its code is still there.
+- On 2026-12-27 rakija took the place of Blinding Despair on the potion shelf in the basement. The potion now stands on the steel shelf in her bedroom.
 
 ## In the hand
 - The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.

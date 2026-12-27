@@ -20,6 +20,8 @@ func _run() -> void:
 	for title: String in Placing.LEVELS:
 		if only.is_empty() or title in only:
 			await _check_level(title)
+			if title == "baba_roga":
+				await _check_witch()
 	await _check_use()
 	print("Supplies finished with %d failures." % failures)
 	quit(1 if failures else 0)
@@ -57,6 +59,36 @@ func _check_level(title: String) -> void:
 		var ground := Placing.surface_under(level, pickup.global_position + Vector3.UP * 0.1)
 		_check(absf(pickup.global_position.y - ground.y) < 0.04, "%s: %s rests on something" % [title, pickup.name])
 	party.chapter_player_count = 0
+
+
+## Taking the potion from the bedroom shelf, blinding her with it and winning her eye.
+func _check_witch() -> void:
+	var level := current_scene
+	var inventory := root.get_node("AdventureInventory")
+	var potion: Area3D = level.get_node("Supplies/BlindingDespair")
+	_check(_reachable(potion), "the potion can be picked up")
+	var player: CharacterBody3D = get_first_node_in_group(&"player")
+	var witch: CharacterBody3D = get_first_node_in_group(&"baba_roga")
+	var photo := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGB8))
+	inventory.take(inventory.PHOTO_QUEST, "Photo", "", null, photo)
+	inventory.complete_quest(inventory.PHOTO_QUEST)
+	_check(potion.collect(player), "the potion goes into the bag")
+	witch.global_position = player.global_position - player.global_basis.z * 3.0
+	player.look_at(witch.global_position * Vector3(1, 0, 1) + player.global_position * Vector3.UP)
+	player.use_inventory_slot(inventory.find(&"blinding_despair"))
+	player.head.rotation.x = 0.0
+	player._throw_equipped_potion()
+	for i in 90:
+		await physics_frame
+	_check(witch.state == witch.State.BLINDED, "a thrown potion blinds her")
+	inventory.has_flashlight = true
+	player.flashlight.recharge()
+	player.flashlight._set_mode(player.flashlight.Mode.HIGH)
+	for i in 420:
+		player.flashlight.look_at(witch.global_position + Vector3.UP * 1.2)
+		await physics_frame
+	_check(inventory.baba_roga_defeated, "the high beam then defeats her")
+	_check(witch.get_parent().has_node("BabaRogasEye"), "she drops her eye")
 
 
 ## Whether someone standing or crouching around it can aim at it, with the same ray the game uses.

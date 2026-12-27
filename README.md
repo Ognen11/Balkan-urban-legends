@@ -74,7 +74,7 @@ Run the save flow and smoke checks with `godot --headless --script res://tests/c
 
 Open the summit chest for the flashlight. Hold **E** at the well to raise the key, then use it to unlock the house. Collect the salt in the basement, the lighter from the campsite crate, and the birthday card from the cake in the upstairs bedroom. Photograph Baba Roga while she stirs her pot. The objectives are on the phone (**T**). After all four are complete, go to the glowing hollow on the western mountain. Aim at each labeled recess and press **E** to place the lighter, salt, birthday card, and photo. Then press **E** at the center to enter the city and start Serbian Dancing Lady.
 
-Baba Roga patrols the rock trail, searches around the campsite, and visits the ritual site. She senses when you enter the house and can open the house door while it is locked to you. Every minute she heads for the basement to stir the pot, where she focuses on cooking. Photograph her and the pot while she's stirring. You can shoot from anywhere with a clear view or hide in the basement crate, hold **RMB** to peek, and press **C** to use the camcorder. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry. The flashlight's high beam can also help you survive.
+Baba Roga patrols the rock trail, searches around the campsite, and visits the ritual site. She senses when you enter the house and can open the house door while it is locked to you. Every minute she heads for the basement to stir the pot, where she focuses on cooking. Photograph her and the pot while she's stirring to unlock the use of Blinding Despair. You can shoot from anywhere with a clear view or hide in the basement crate, hold **RMB** to peek, and press **C** to use the camcorder. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry. The flashlight's high beam can also help you survive.
 
 Two trash cans sit in front of the house, one at the campsite, and one along the trail. Each has one seat. The house wardrobe has two seats. Hold the right mouse button to peek while hiding. Baba Roga can spot you peeking at close range.
 
@@ -143,7 +143,7 @@ GitHub Actions refreshes the list below after pushes to main. Each entry links t
 | Tab | Open or close the 15-slot inventory |
 | Drag and drop in inventory | Move or swap items between slots |
 | 1–5 | Use or equip the item in that hotbar slot |
-| Left mouse button | Drink the rakija in your hand, or open the paper you hold |
+| Left mouse button | Drink the rakija in your hand, open the paper you hold, or hold to preview and release to throw the potion |
 | A / D or ← / → | Alternate directions to break free when grabbed |
 | F | Cycle the flashlight through close range, far range, and off |
 | F1 | Thumbs-up gesture, restores 0.1 sanity on completion |

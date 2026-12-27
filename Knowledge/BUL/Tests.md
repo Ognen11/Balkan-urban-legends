@@ -31,7 +31,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `lady_phone_clips.gd` | The three later videos on the [[Flip phone]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `hands_one_item.gd` | One item in the hands | |
 | `held_quest_items.gd` | Every quest item in the hand | |
-| `supplies.gd` | Rakija and cigarettes: how many for 1 to 4 players, that each rests on something and can be reached, and what they do | `baba_roga`, `drekavac`, `dancing_lady` or `karakundzula`, optional |
+| `supplies.gd` | Rakija and cigarettes: how many for 1 to 4 players, that each rests on something and can be reached, and what they do. With `baba_roga` also the potion, up to her eye | `baba_roga`, `drekavac`, `dancing_lady` or `karakundzula`, optional |
 | `house_props.gd` | Small props in Baba Roga's house: door, pictures, chair, battery | |
 | `house_inside.gd` | Stairs, railings and round windows of her house, and the ritual hollow | |
 | `house_outside.gd` | Outside of her house: models, what is solid, well rope, weeds | |
