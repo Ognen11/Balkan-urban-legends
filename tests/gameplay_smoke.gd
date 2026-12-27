@@ -94,7 +94,8 @@ func _run() -> void:
 	current_scene.get_node("CityTrailExit").interact(current_scene.get_node("CharacterBody3D"))
 	await _ticks(60)
 	_check(current_scene and current_scene.scene_file_path == "res://Karakundzula.tscn", "the trail opens Karakundzula")
-	current_scene.get_node("TownExit").interact(current_scene.get_node("Player"))
+	current_scene._on_finished()  # the Karakundzula has burned
+	current_scene.get_node("Player").global_position = current_scene.get_node("ChurchExit").global_position + Vector3.UP
 	await _ticks(60)
 	_check(current_scene and current_scene.scene_file_path == "res://SerbianDancingLady.tscn", "Karakundzula leads on to the town")
 	for filename in DirAccess.get_files_at(checkpoint_directory):

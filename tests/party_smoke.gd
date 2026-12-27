@@ -112,7 +112,9 @@ func run() -> void:
 	await _packet(first, "load")
 	var clearing: String = Relay.CHAPTERS[Relay.Chapter.KARAKUNDZULA]
 	await _wait(func(): return current_scene != null and current_scene.scene_file_path == clearing, 20000)
-	current_scene.get_node("TownExit").interact(current_scene.get_node("Player"))
+	current_scene._on_finished()  # the Karakundzula has burned
+	for player in get_nodes_in_group("player"):
+		player.global_position = current_scene.get_node("ChurchExit").global_position + Vector3.UP
 	await _wait(func(): return current_scene != null and current_scene.scene_file_path == city, 20000)
 	_check(current_scene != null and current_scene.scene_file_path == city, "the party goes on through Karakundzula to the city")
 	var city_load := await _packet(first, "load")
