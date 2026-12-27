@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_diff_1k.jpg" id="1_7jnr1"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_nor_gl_1k.jpg" id="2_lh041"]
+[ext_resource type="Texture2D" path="res://Textures/wood/old_planks_02_arm_1k.jpg" id="3_p0snj"]
+
+[resource]
+resource_name = "Toy"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.5, 1.05, 0.62, 1)
+albedo_texture = ExtResource("1_7jnr1")
+metallic_specular = 0.2
+roughness_texture = ExtResource("3_p0snj")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_lh041")

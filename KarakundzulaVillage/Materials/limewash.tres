@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/walls/white_rough_plaster_arm_1k.jpg" id="1_xuvcl"]
+[ext_resource type="Texture2D" path="res://Textures/walls/white_rough_plaster_nor_gl_1k.jpg" id="2_wjmyq"]
+
+[resource]
+resource_name = "Limewash"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.86, 0.82, 0.74, 1)
+metallic_specular = 0.25
+roughness_texture = ExtResource("1_xuvcl")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("2_wjmyq")
+ao_enabled = true
+ao_light_affect = 0.4
+ao_texture = ExtResource("1_xuvcl")
+texture_filter = 5

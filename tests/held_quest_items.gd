@@ -8,6 +8,7 @@ const QUEST_ITEMS := {
 	&"salt_jar": "Salt", &"lighter": "Lighter", &"cake_note": "Birthday Card", &"baba_roga_photo": "Photo of Baba Roga",
 	&"house_key": "House Key", &"baba_roga_eye": "Baba Roga's Eye", &"drekavac_blood": "Blood of a Dead Drekavac",
 	&"drekavac_world_map": "World Map", &"patient_list": "Patient list", &"rakija": "Rakija bottle",
+	&"family_pipe": "Pipe", &"red_scarf": "Red scarf", &"wooden_horse": "Wooden horse", &"church_bell": "Bell",
 }
 
 var _failures := 0

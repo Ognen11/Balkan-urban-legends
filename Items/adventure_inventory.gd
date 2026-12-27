@@ -305,7 +305,7 @@ func restore_checkpoint() -> void:
 
 
 func is_party_item(item: StringName) -> bool:
-	return item in [&"house_key", &"baba_roga_eye"] or SCROLL_QUESTS.has(item) or CITY_QUESTS.has(item)
+	return item in [&"house_key", &"baba_roga_eye", &"family_pipe", &"red_scarf", &"wooden_horse", &"church_bell"] or SCROLL_QUESTS.has(item) or CITY_QUESTS.has(item)
 
 
 func list_campaigns() -> Array[Dictionary]:

@@ -54,7 +54,7 @@ func interact(player: CharacterBody3D) -> void:
 		return
 	if locked:
 		if unlock_item == &"" or not player.has_inventory_item(unlock_item):
-			player.show_interaction_message("The door is locked. You need the house key.")
+			player.show_interaction_message("The door will not open." if unlock_item == &"" else "The door is locked. You need the house key.")
 			return
 		locked = false
 		AdventureInventory.unlocked_doors[AdventureInventory.source_key(self)] = true

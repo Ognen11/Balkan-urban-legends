@@ -28,6 +28,12 @@ func _initialize() -> void:
 		for corner in 6:
 			around.append(foot + Vector3.RIGHT.rotated(Vector3.UP, -corner * TAU / 6.0) * 0.75)
 		source.add_projected_obstruction(around, foot.y - 1.0, 4.0, true)
+	for home: Node3D in village.get_node("Houses").get_children():  # it does not come in, only up to the wall
+		if home.has_node("Door"):
+			var walls := PackedVector3Array()
+			for corner: Vector3 in [Vector3(-4.5, 0, -3.9), Vector3(-4.5, 0, 3.9), Vector3(4.5, 0, 3.9), Vector3(4.5, 0, -3.9)]:
+				walls.append(home.transform * corner)
+			source.add_projected_obstruction(walls, home.position.y - 1.0, 5.0, true)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 
 	# Roofs and woodpiles look like floor to the baker.
