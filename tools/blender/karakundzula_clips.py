@@ -4,6 +4,7 @@
 
 Idle, Walk and Run stand on the ground. Leap ends where Ride begins. Ride is posed round a player whose feet
 are at the origin and who faces the way the model faces, so the game can put the model at the player's feet.
+Sit and Death belong to the fourth chair of the Christmas table.
 """
 import bpy
 import math
@@ -178,12 +179,101 @@ def shaken(P, p):
         stand(P, side, s, .24, s * .22 * hit)
 
 
+# The table's fourth place, from the middle of the floor under the seat. The game puts the model there.
+TABLE = .76
+BELL = Vector((-.27, -.50, TABLE))
+CANDLE = Vector((.27, -.50, TABLE))
+DEATH = 26.0
+
+
+def seated(P, lean=.12, spine=.36, head=-.42, turn=0.0, tilt=0.0, shake=0.0, back=0.0):
+    """On the chair, feet on the floor. turn twists the back and head to its left (+), tilt drops an ear."""
+    body(P, .36, .05 + back, lean, spine, head, 0, shake * .4, shake * .02)
+    P.rot('Spine', Quaternion(Z, turn * .12))
+    P.rot('Chest', Quaternion(Z, turn * .2))
+    P.rot('Neck', Quaternion(Z, turn * .28))
+    P.rot('Head', Quaternion(Z, turn * .4) @ Quaternion(Y, tilt + shake))
+    for side, s in SIDES:
+        P.leg('Thigh' + side, 'Shin' + side, 'Foot' + side, Vector((s * .19, -.30, .115)), 0, Vector((s * .25, -1, .5)))
+
+
+def grip(s):
+    """Wrist, fingers and palm of a hand holding the table's edge."""
+    return Vector((s * .36, -.24, TABLE + .075)), Vector((-s * .15, -1, -.18)), Vector((0, .1, -1))
+
+
+def reach_for(P, side, s, poses, fists):
+    """Blend an arm through (weight, wrist, along, palm), later ones over earlier ones, and curl its fingers."""
+    wrist, along, palm = grip(s)
+    for weight, w, a, n in poses:
+        wrist, along, palm = wrist.lerp(w, weight), along.lerp(a, weight), palm.lerp(n, weight)
+    over = arm(P, side, wrist, (s, .35, -.45), along, palm)
+    curl(P, side, fists, .1)
+    return over
+
+
+def sit(P, p):
+    w = 2 * math.pi * p
+    breath = math.sin(2 * w)
+    seated(P, .12 + .008 * breath, .36 + .025 * breath, -.44 - .02 * breath, 0, .10 + .04 * math.sin(w))
+    worst = 0
+    for side, s in SIDES:
+        tap = max(0, math.sin(6 * w)) * ss(.55, .6, p) * (1 - ss(.85, .9, p)) * (s < 0)  # one hand drums its claws
+        worst = max(worst, reach_for(P, side, s, [], [.22 - .2 * tap, .24, .26 - .12 * tap, .28]))
+    return worst
+
+
+def death(P, p):
+    """Stillness, the photo behind it, its claws, one ring of the bell, the candle to its own arm, the fire, the plate."""
+    t = p * DEATH
+
+    def hold(a, b, c, d):
+        return ss(a, b, t) * (1 - ss(c, d, t))
+
+    breath = math.sin(2 * math.pi * t / 2) * (1 - ss(0, 1.2, t))
+    photo, claws = hold(2.4, 3.8, 5.0, 6.0), hold(5.6, 6.6, 8.0, 8.8)
+    bell, candle, arm_out = hold(8.5, 9.3, 10.9, 11.6), hold(11.5, 12.4, 17.0, 17.6), hold(12.6, 13.8, 16.2, 17.2)
+    to_arm = hold(12.7, 14.0, 15.6, 16.7)
+    pain = hold(14.8, 17.0, 21.6, 23.0)
+    arch = hold(18.2, 19.0, 20.4, 21.4)
+    fall = ss(23.0, 23.7, t) ** 1.6
+    shiver = (math.sin(t * 41) + .6 * math.sin(t * 67 + 1)) * pain * .022
+    look_down = max(claws * .55, bell * .30, candle * .35 * (1 - ss(15.0, 16.0, t)))
+    seated(P, .12 + .008 * breath - .26 * arch + .08 * fall, .36 + .025 * breath - .22 * arch + .74 * fall,
+           -.44 + look_down - .30 * arch + .94 * fall + .30 * photo, 3.0 * photo,
+           .10 * (1 - photo) * (1 - ss(0, 2, t)) + .35 * fall - .12 * claws + .10 * bell, shiver, .06 * fall)
+    worst = 0
+    ring = math.sin((t - 9.9) * 11) * math.exp(-(t - 9.9) * 3.5) if t > 9.9 else 0
+    lift = hold(9.3, 9.8, 10.4, 10.9)
+    for side, s in SIDES:
+        turn_over = .10 * math.sin(t * 1.7) * claws
+        poses = [(claws, Vector((s * .15, -.40, 1.12)), Vector((s * .1, -.35 + turn_over, 1)), Vector((-s * .2, 1, .3)))]
+        fist = lerp(.24, -.02, claws)
+        if s < 0:
+            poses += [(bell, BELL + Vector((.0, .09, .20 + .13 * lift)), Vector((.35 * ring, -.45, -1)), Vector((.25, 1, -.4))),
+                      (arm_out, Vector((-.06, -.46, 1.02)), Vector((1, -.25, -.05)), Vector((0, .3, 1)))]
+            fist = lerp(fist, .42, max(bell, arm_out * .3))
+        else:
+            up = CANDLE + Vector((.075, .115, .055))
+            poses += [(candle, up.lerp(Vector((-.10, -.36, .80)), to_arm) + Vector((0, 0, .10 * hold(12.4, 13.0, 16.4, 16.9))),
+                       Vector((-.35, -1, .05)), Vector((-1, .35, 0)))]
+            fist = lerp(fist, .52, candle)
+        fist = lerp(fist, .46, pain * (1 - candle) * (1 - arm_out))
+        limp, along, palm = grip(s)
+        poses.append((fall, limp + Vector((s * .04, -.05, -.02)), along, palm))
+        fist = lerp(fist, .12, fall)
+        worst = max(worst, reach_for(P, side, s, poses, [fist + .02 * i + shiver for i in range(4)]))
+    return worst
+
+
 bake(rig, 'Idle', 180, idle, KEYED, ('Hips',))
 gait('Walk', 1.15, 1.35, .62, .10, .10, .26, .40, -.52, .018, .035, .10, .26, .35)
 gait('Run', .50, 5.2, .34, .20, .20, .62, .46, -.86, .035, .03, .16, .75, .85)
 bake(rig, 'Ride', 240, ride, KEYED, ('Hips',))
 bake(rig, 'Leap', 42, leap, KEYED, ('Hips',), loop=False)
 bake(rig, 'Shaken', 90, shaken, KEYED, ('Hips',), loop=False)
+bake(rig, 'Sit', 360, sit, KEYED, ('Hips',))
+bake(rig, 'Death', round(DEATH * FPS), death, KEYED, ('Hips',), loop=False)
 
 for o in meshes:
     o.hide_viewport = False

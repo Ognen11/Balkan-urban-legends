@@ -6,6 +6,51 @@
 [ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/whispers.mp3" id="Whispers"]
 [ext_resource type="AudioStream" path="res://SFX/player_exertion.res" id="Breathing"]
 
+[ext_resource type="Script" path="res://Models/Karakundzula/karakundzula_table.gd" id="Table"]
+[ext_resource type="Shader" path="res://Models/Karakundzula/karakundzula_flame.gdshader" id="FlameShader"]
+[ext_resource type="Shader" path="res://Models/Karakundzula/karakundzula_smoke.gdshader" id="SmokeShader"]
+[ext_resource type="AudioStream" path="res://SFX/KarakundzulaSFX/fire.wav" id="FireSound"]
+[ext_resource type="AudioStream" path="res://SFX/KarakundzulaSFX/bell.wav" id="BellSound"]
+[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="BeastSound"]
+[ext_resource type="AudioStream" path="res://SFX/BabaRogaSFX/PotCutscene/victim_voice.wav" id="HumanSound"]
+
+[sub_resource type="ParticleProcessMaterial" id="FlameMotion"]
+lifetime_randomness = 0.4
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.7
+gravity = Vector3(0, 0.7, 0)
+scale_min = 0.6
+scale_max = 1.25
+
+[sub_resource type="ShaderMaterial" id="FlameLook"]
+shader = ExtResource("FlameShader")
+
+[sub_resource type="QuadMesh" id="FlameCard"]
+material = SubResource("FlameLook")
+size = Vector2(0.34, 0.5)
+
+[sub_resource type="ParticleProcessMaterial" id="SmokeMotion"]
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0, 1, 0)
+spread = 15.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.6
+gravity = Vector3(0, 0.1, 0)
+scale_min = 0.7
+scale_max = 1.6
+
+[sub_resource type="ShaderMaterial" id="SmokeLook"]
+shader = ExtResource("SmokeShader")
+
+[sub_resource type="QuadMesh" id="SmokeCard"]
+material = SubResource("SmokeLook")
+size = Vector2(0.6, 0.6)
+
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.45
 height = 2.0
@@ -51,3 +96,54 @@ max_distance = 18.0
 stream = ExtResource("Whispers")
 volume_db = -10.0
 pitch_scale = 0.85
+
+[node name="AtTable" type="Node3D" parent="."]
+script = ExtResource("Table")
+
+[node name="Flame" type="GPUParticles3D" parent="AtTable"]
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 0.75
+visibility_aabb = AABB(-1, -1, -1, 2, 3, 2)
+process_material = SubResource("FlameMotion")
+draw_pass_1 = SubResource("FlameCard")
+
+[node name="Smoke" type="GPUParticles3D" parent="AtTable"]
+cast_shadow = 0
+emitting = false
+amount = 28
+lifetime = 2.6
+visibility_aabb = AABB(-1.5, -1, -1.5, 3, 4, 3)
+process_material = SubResource("SmokeMotion")
+draw_pass_1 = SubResource("SmokeCard")
+
+[node name="Glow" type="OmniLight3D" parent="AtTable"]
+visible = false
+light_color = Color(1, 0.5, 0.16, 1)
+light_energy = 0.0
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Fire" type="AudioStreamPlayer3D" parent="AtTable"]
+stream = ExtResource("FireSound")
+volume_db = -20.0
+unit_size = 4.0
+max_distance = 30.0
+
+[node name="BeastScream" type="AudioStreamPlayer3D" parent="AtTable"]
+stream = ExtResource("BeastSound")
+pitch_scale = 0.62
+unit_size = 6.0
+max_distance = 60.0
+
+[node name="HumanScream" type="AudioStreamPlayer3D" parent="AtTable"]
+stream = ExtResource("HumanSound")
+pitch_scale = 0.9
+unit_size = 6.0
+max_distance = 60.0
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="AtTable"]
+stream = ExtResource("BellSound")
+unit_size = 4.0
+max_distance = 40.0

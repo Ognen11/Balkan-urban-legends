@@ -3,9 +3,9 @@
 A snowed-in Christmas village on a hill at night, with the [[Karakundzula]] loose in it. You start in the forest and follow the road up to the church.
 
 - **Way in:** the trail sign in the [[Drekavac level]].
-- **Way out:** a temporary sign beside the church leads to the [[Dancing Lady level]] (`Multiplayer/karakundzula_placeholder.gd`). In [[Co-op]] only the leader can use it. Remove it once the chapter has a real ending.
+- **Way out:** once the [[Karakundzula]] has burned at the Christmas table, the chapter ends when everyone still alive stands in front of the church (`ChurchExit`, 7 m). It leads to the [[Dancing Lady level]] (`KarakundzulaVillage/night.gd`).
 - **The Karakundzula** starts by the road below the first houses and wanders 28 m from there. After it is thrown off, it settles where it fled to.
-- **Goals:** only "Follow the road up to the church", and where to shake it off. There are no items or checkpoints yet (`KarakundzulaVillage/night.gd`).
+- **Goals:** the Christmas table says what to do (`christmas_table.gd`), then "Go to the church". There are no checkpoints yet.
 - **Edge:** invisible walls 250 m from the middle keep players in the valley.
 
 ## The village

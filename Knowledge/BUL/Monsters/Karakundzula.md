@@ -8,11 +8,14 @@ A starved, corpse-like creature 2.2 m tall that rides people: skin stretched ove
 - **Sanity** drains while you carry it, down to 20 and no further ([[Health and sanity]]).
 - **Refuge:** a church or a lit hearth throws it off. It covers its face, runs, and leaves everyone alone for 25 seconds. It never hunts someone inside one.
 
+- **The end:** once the Christmas table has its three candles lit, it lets go of anyone it rides and takes the fourth chair: when nobody looks, or after 12 seconds, in a blink of darkness. It is harmless there and stares at you. If the candles go out it screams, is gone, and hunts again from outside the house. When the bell is on its plate it looks round at the photo and at its claws, rings the bell once and holds the candle to its own arm. Its fur burns off with a person's skin beneath, and its scream turns into a person's. The body is gone once you are 12 m away.
+
 A refuge is a `Marker3D` in the group `karakundzula_refuge` with its reach in metres as meta `radius`. Hide it when it is not safe, such as when the fire is out. The level also needs a navigation mesh.
 
 - Behaviour: `Models/Karakundzula/karakundzula.gd`, in `karakundzula_monster.tscn`
+- At the table: `karakundzula_table.gd`, with `karakundzula_burn.gdshaderinc` (how the fire spreads) shared by the fur and the burning skin
 - In the player: `rider`, `begin_riding()` and `end_riding()` in `character_body_3d.gd`
-- Model: `karakundzula_model.py` in `tools/blender` sculpts it (shapes in `karakundzula_sculpt.py`), paints the skin and adds teeth, eyes, claws and hair. Then `karakundzula_rig.py` gives it bones and `karakundzula_clips.py` the clips Idle, Walk, Run, Leap, Ride, Shaken. All of it is generated, with no outside assets
+- Model: `karakundzula_model.py` in `tools/blender` sculpts it (shapes in `karakundzula_sculpt.py`), paints the skin and adds teeth, eyes, claws and hair. Then `karakundzula_rig.py` gives it bones and `karakundzula_clips.py` the clips Idle, Walk, Run, Leap, Ride, Shaken, Sit, Death. Sit and Death expect the bell, candle and plate where the top of that part of the script says. All of it is generated, with no outside assets
 - In Godot: `karakundzula_import.gd` puts back the colours Godot drops from the glb, and `karakundzula_fur.gdshader` lights the hair
 - Pictures of it in the game's renderer: `tools/karakundzula_shots.gd`
 - **In [[Co-op]]** only the carrier sees and hears it while it rides. Friends hear them breathe heavily within 18 m and find deeper footprints. It lets go if the carrier hides, dies or leaves the game

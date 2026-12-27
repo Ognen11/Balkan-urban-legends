@@ -3,7 +3,7 @@
 As of 2026-12-23.
 
 ## Unfinished chapter
-- [ ] Finish the Karakundzula chapter: the [[Karakundzula]] hunts in its village, alone and in co-op. Goals, houses to enter, checkpoints and a real ending are left. A temporary sign by the church in the [[Karakundzula level]] leads on for now.
+- [ ] Finish the Karakundzula chapter: the [[Karakundzula]] hunts in its village, alone and in co-op. It ends at the Christmas table and the church. Checkpoints in the [[Karakundzula level]] are left.
 
 ## In progress
 - [ ] Blender models for the props in Baba Roga's house: potion shelf, cake table, clothing cabinet, candles. See [[Blender models]].

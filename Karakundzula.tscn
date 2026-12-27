@@ -6,8 +6,6 @@
 [ext_resource type="NavigationMesh" path="res://KarakundzulaVillage/paths.res" id="Paths"]
 [ext_resource type="PackedScene" path="res://Models/Karakundzula/karakundzula_monster.tscn" id="Monster"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="Player"]
-[ext_resource type="PackedScene" path="res://Items/city_trail_exit.tscn" id="TrailExit"]
-[ext_resource type="Script" path="res://Multiplayer/karakundzula_placeholder.gd" id="Placeholder"]
 
 [sub_resource type="WorldBoundaryShape3D" id="West"]
 plane = Plane(1, 0, 0, -250)
@@ -60,14 +58,8 @@ navigation_mesh = ExtResource("Paths")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.291, 0.1, 97.993)
 roam_radius = 28.0
 
-[node name="TownExit" parent="." instance=ExtResource("TrailExit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 45.2, -54)
-script = ExtResource("Placeholder")
-
-[node name="TrailLabel" parent="TownExit" index="2"]
-text = "TO THE TOWN"
+[node name="ChurchExit" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 45.3, -53)
 
 [node name="Player" parent="." groups=["player"] instance=ExtResource("Player")]
 transform = Transform3D(0.9799409, 0, 0.19928825, 0, 1, 0, -0.19928825, 0, 0.9799409, 3, 0.601, 200)
-
-[editable path="TownExit"]

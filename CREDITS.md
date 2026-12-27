@@ -113,6 +113,10 @@ Each recording was edited into individual footsteps for the game under the [Pixa
 
 The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and textured for this project in Blender. It uses no third-party assets. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`. The video message that opens the Dancing Lady chapter was filmed in the game itself; apart from her song and scream, which the chapter already used, its sounds and `SFX/Phone/static.wav` are synthesized by `tools/video/lady_phone_video.py`. The sounds of the three later videos (`SFX/Phone/clip_*.ogg`) are made the same way by `tools/video/phone_clip_sounds.py`.
 
+## Karakundzula's death
+
+The fire and the bell in `SFX/KarakundzulaSFX/` are synthesized by `tools/audio/karakundzula_table_sounds.py`. Its scream there mixes the monster scream listed above with the synthesized voice from Baba Roga's pot cutscene.
+
 ## Book of legends
 
 The film that opens the game (`Models/BookOfLegends/Videos/book_of_legends.ogv`) was made for this project with the scripts in `tools/video/book_of_legends/`. Its drawings are inked from the game's own models and level, its table and props are ones already used in the game, and its writing uses Kurale and Marck Script, listed below. The candle, pages, pen, ink and low strings are synthesized; the wind, Baba Roga's laugh, the Drekavac's scream, the roar, the Dancing Lady's song, the whispers, the breath and the latch are sounds the game already uses.

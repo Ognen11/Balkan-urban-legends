@@ -42,10 +42,8 @@ func _run() -> void:
 		var way := NavigationServer3D.map_get_path(map, road[i], road[i + 12], true)
 		joined = joined and not way.is_empty() and way[-1].slide(Vector3.UP).distance_to(road[i + 12].slide(Vector3.UP)) < 1.0
 	_check(joined, "and joins up from the forest to the church")
-	var sign_post: Node3D = level.get_node("TownExit")
-	_check(monster._nearest_refuge(sign_post.global_position).distance_to(sign_post.global_position) < 13.0, "the sign to the town is in the church's reach")
-	var ground: float = level.get_node("Village/Terrain3D").data.get_height(sign_post.global_position)
-	_check(absf(ground - sign_post.global_position.y) < 0.25, "and stands on the ground (%.2f m off)" % (sign_post.global_position.y - ground))
+	var way_out: Vector3 = level.get_node("ChurchExit").global_position
+	_check(monster._nearest_refuge(way_out).distance_to(way_out) < 13.0 + level.CHURCH_REACH, "the way out is by the church")
 
 	await _test_footprints(player, monster, road)
 
@@ -63,7 +61,7 @@ func _run() -> void:
 	_check(get_first_node_in_group(&"snow_footprints").trail(player).any(func(p: Dictionary) -> bool: return p.weight > 1.5), "their footprints are deeper")
 	player.global_position = HEARTH
 	_check(await _until(func() -> bool: return player.rider == null, 3.0), "the house with lit windows throws it off")
-	_check(tracker.text == "Follow the road up to the church", "and the phone goes back to the road")
+	_check(tracker.text == get_first_node_in_group(&"christmas_table").goal()[0], "and the phone goes back to the table")
 	await _shot("shaken", 0.5)
 	from = monster.global_position
 	await _seconds(6.0)

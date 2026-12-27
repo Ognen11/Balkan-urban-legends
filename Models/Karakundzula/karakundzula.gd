@@ -7,13 +7,16 @@ extends CharacterBody3D
 ##
 ## It follows footprints in the snow (KarakundzulaVillage/footprints.gd) until it sees who made them or they end.
 ##
+## The Christmas table (group "christmas_table") is where it ends: with three candles lit it must sit there, and when the
+## bell is on its plate it burns itself. karakundzula_table.gd shows that.
+##
 ## In co-op the leader's game hunts and decides, see party_state(). Only the carrier sees and hears it while it rides.
 ## Their friends hear heavy breathing and find deeper footprints.
 
 signal mounted(carrier: CharacterBody3D)
 signal shaken_off(carrier: CharacterBody3D)
 
-enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE, TRACK }
+enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE, TRACK, SIT, BURN, DEAD }
 
 ## Ground speeds the clips were made for, from tools/blender/karakundzula_clips.py.
 const CLIP_SPEEDS := {&"Walk": 1.35, &"Run": 5.2}
@@ -25,6 +28,9 @@ const CARRIED_WEIGHT := 1.8
 ## How close it must come to footprints to notice them, and the widest gap in a trail it can follow across.
 const SNIFF_RANGE := 6.0
 const TRAIL_GAP := 8.0
+## How long it waits for a moment when nobody looks before it takes its seat anyway.
+const SHY_TIME := 12.0
+const SEAT_HEIGHT := 0.46
 const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 
 @export_group("Hunting")
@@ -71,11 +77,15 @@ var _trail := Vector3.INF
 var _print := {}
 var _done_with := -1.0
 var _ride_time := 0.0
+var _table: Node3D
+var _called_to_table := false
+var _called_time := 0.0
 var _yank_left := 0.0
 var _yank_wait := 1.5
 var _yank_side := 1.0
 
 @onready var snow: SnowFootprints = get_tree().get_first_node_in_group(&"snow_footprints")
+@onready var at_table: Node3D = $AtTable
 @onready var model: Node3D = $Model
 @onready var animation_player: AnimationPlayer = $Model.find_child("AnimationPlayer")
 ## Lets the carrier make out the claws over their eyes, even in the dark.
@@ -91,18 +101,34 @@ var _yank_side := 1.0
 func _ready() -> void:
 	_home = global_position
 	navigation.target_position = global_position  # it starts at the origin, where prey may stand
-	for clip in [&"Idle", &"Walk", &"Run", &"Ride"]:
+	for clip in [&"Idle", &"Walk", &"Run", &"Ride", &"Sit"]:
 		animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	for mesh: MeshInstance3D in model.find_children("KK_Fur*", "MeshInstance3D"):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	whispers.finished.connect(whispers.play)
 	breathing.finished.connect(breathing.play)
 	_play(&"Idle")
+	at_table.died.connect(_on_died)
+	_find_table.call_deferred()
+
+
+func _find_table() -> void:
+	_table = get_tree().get_first_node_in_group(&"christmas_table")
+	if not _table or Party.in_game() and not Party.is_leader():  # a guest's follows the leader's
+		return
+	_table.wrong_place.connect(hear_call)
+	_table.table_ready.connect(_on_table_ready)
+	_table.candles_out.connect(_on_candles_out)
+	_table.bell_placed.connect(_on_bell_placed)
 
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_respite_left = maxf(0.0, _respite_left - delta)
+	if _called_to_table:
+		_called_time += delta
+		if _called_time > SHY_TIME or not _is_watched():
+			_take_seat()
 	match state:
 		State.ROAM:
 			_roam(delta)
@@ -149,6 +175,12 @@ func _enter(next: State) -> void:
 		State.FLEE:
 			var away := (global_position - _nearest_refuge(global_position)).slide(Vector3.UP).normalized()
 			_goal = _on_ground(global_position + away * 24.0)
+		State.SIT:
+			_play(&"Sit", 0.0)
+			at_table.sit(_table)
+		State.BURN:
+			_play(&"Death", 0.4)
+			at_table.burn(_table)
 
 
 func _roam(delta: float) -> void:
@@ -325,6 +357,61 @@ func _shake_off() -> void:
 	_enter(State.SHAKEN)
 
 
+func _on_table_ready() -> void:
+	if state == State.RIDE:
+		_shake_off()
+	_called_to_table = true
+	_called_time = 0.0
+
+
+func _take_seat() -> void:
+	_called_to_table = false
+	velocity = Vector3.ZERO
+	body_shape.disabled = true
+	global_transform = Transform3D(Basis(Vector3.UP, _table.seat.global_rotation.y), _table.seat.global_position + Vector3.DOWN * SEAT_HEIGHT)
+	reset_physics_interpolation()
+	_enter(State.SIT)
+
+
+## In the dark it is gone from the chair, and hunts again from outside the house.
+func _on_candles_out() -> void:
+	_called_to_table = false
+	if state != State.SIT:
+		return
+	get_tree().call_group("world_audio", "play_at", SCREAM, global_position + Vector3.UP * 1.4, &"Voice/Monster", -2.0, 50.0, 0.62)
+	at_table.get_up()
+	global_position = _on_ground(global_position - global_basis.z * 10.0)
+	reset_physics_interpolation()
+	body_shape.disabled = false
+	_home = global_position
+	_respite_left = 0.0
+	_enter(State.ROAM)
+
+
+func _on_bell_placed() -> void:
+	if state != State.SIT:
+		_take_seat()
+	_enter(State.BURN)
+
+
+func _on_died() -> void:
+	if state == State.BURN and is_physics_processing():
+		_enter(State.DEAD)
+		_table.monster_burned()
+
+
+## Whether anyone alive would see it leave where it is or appear on the chair.
+func _is_watched() -> bool:
+	return get_tree().get_nodes_in_group("player").any(func(player: CharacterBody3D) -> bool:
+		if player.health <= 0:
+			return false
+		var ahead: Vector3 = -player.head.global_basis.z
+		var to_seat: Vector3 = _table.seat.global_position - player.head.global_position
+		var to_me: Vector3 = global_position + Vector3.UP - player.head.global_position
+		return (to_seat.length() < 12.0 and ahead.dot(to_seat.normalized()) > 0.4
+				or ahead.dot(to_me.normalized()) > 0.4 and _sees(player)))
+
+
 ## Sent by the leader with every position, so a lost packet mends itself: what it does, and whom it rides (0 is nobody).
 func party_state() -> Array:
 	if not is_instance_valid(carrier):
@@ -336,6 +423,19 @@ func party_state() -> Array:
 func apply_party_state(next: State, player: CharacterBody3D, at: Vector3) -> void:
 	if next == State.HUNT and state != State.HUNT:
 		growl.play()
+	if next != state:
+		if State.SIT in [next, state]:  # it is there at once, it does not glide across the room
+			global_position = at
+			reset_physics_interpolation()
+		match next:
+			State.SIT:
+				at_table.sit(_table)
+			State.BURN:
+				at_table.burn(_table)
+			_:
+				if state == State.SIT:
+					at_table.get_up()
+					get_tree().call_group("world_audio", "play_at", SCREAM, _table.seat.global_position + Vector3.UP, &"Voice/Monster", -2.0, 50.0, 0.62)
 	state = next
 	if not is_same(player, carrier):
 		if state != State.RIDE or is_instance_valid(carrier):
