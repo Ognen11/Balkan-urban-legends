@@ -17,7 +17,7 @@ It is `KarakundzulaVillage/village.tscn`, placed in `Karakundzula.tscn`. The six
 - **Footprints:** `footprints.gd` keeps every print of every player for the whole night, friends in [[Co-op]] included. The [[Karakundzula]] follows them; the top of the file shows how to read them. House floors take no prints.
 - **Rebuilding:** the scripts in `KarakundzulaVillage/Source` make everything. `build_houses.gd` makes the rooms, the things in them and the table. `build_village.gd` overwrites `village.tscn`, so change the scripts, not the scene. Then run `bake_paths.gd`, which makes the map the Karakundzula walks by.
 - The whole ground is solid, not only the part near the player, or the Karakundzula falls through it.
-- **Speed** (2026-12-27, RTX 3050 laptop, 1080p, Medium with 4x MSAA, no vsync, nothing else on the card): 185 FPS at the start, 234 by the first houses, 213 with the monster 4 m away, 199 while it rides you. The slowest 1% of frames stay above 160.
+- **Speed** (2026-12-27, RTX 3050 laptop, 1080p, Medium with 4x MSAA, no vsync, nothing else on the card): 185 FPS at the start, 234 by the first houses, 213 with the monster 4 m away, 199 while it rides you. In the house with the table: 199 empty, 140 with the monster on its chair, 119 while it burns (the slowest 1% stay above 109). Running up the whole road averages about 210, with a worst single frame of 26 ms.
 
 ## The Christmas table
 

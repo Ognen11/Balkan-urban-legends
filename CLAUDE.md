@@ -60,11 +60,10 @@ knowledge system, and its files are intentionally excluded from version control.
 
 ## Progress
 
-As of 2026-12-23:
+As of 2026-12-27:
 
-- Playable: Baba Roga, Drekavac and Serbian Dancing Lady, with the ending and credits.
-- Half built: the Karakundzula hunts in its village, alone and in co-op. No goals or ending yet; a temporary
-  sign by the church leads on to the Dancing Lady.
+- Playable: Baba Roga, Drekavac, Karakundzula and Serbian Dancing Lady, with the ending and credits.
+- Karakundzula ends at a Christmas table puzzle and the church. It has no checkpoints yet.
 - In progress: Blender models for the props in Baba Roga's house.
 - Full list: `Knowledge/BUL/What is left.md`.
 
