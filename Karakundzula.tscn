@@ -6,6 +6,7 @@
 [ext_resource type="NavigationMesh" path="res://KarakundzulaVillage/paths.res" id="Paths"]
 [ext_resource type="PackedScene" path="res://Models/Karakundzula/karakundzula_monster.tscn" id="Monster"]
 [ext_resource type="PackedScene" uid="uid://i5avv3fex3h4" path="res://player.tscn" id="Player"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/karakundzula.tscn" id="Supplies"]
 
 [sub_resource type="WorldBoundaryShape3D" id="West"]
 plane = Plane(1, 0, 0, -250)
@@ -36,6 +37,8 @@ directional_shadow_mode = 1
 directional_shadow_max_distance = 75.0
 
 [node name="Village" parent="." instance=ExtResource("Village")]
+
+[node name="Supplies" parent="." instance=ExtResource("Supplies")]
 
 [node name="ValleyEdge" type="StaticBody3D" parent="."]
 

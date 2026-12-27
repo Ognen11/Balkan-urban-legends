@@ -84,6 +84,7 @@ var held_weight := 0.0
 var _held_pitch := 0.0
 var _held_target_pitch := 0.0
 var _held_node: Node3D
+var _sip_weight := 0.0
 const HELD_RAISE_TIME := 0.28
 ## Faint light on the holding hand alone (layer 4), so an item can be made out in the dark levels.
 var _held_light: OmniLight3D
@@ -560,9 +561,22 @@ func _process(delta: float) -> void:
 	_pose_held_item()
 
 
+## Tips the bottle in the hand to the mouth and back. Returns once it has been lowered again.
+func drink() -> void:
+	var sip := create_tween()
+	sip.tween_property(self, "_sip_weight", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
+	sip.tween_interval(1.0)
+	sip.tween_property(self, "_sip_weight", 0.0, 0.45).set_trans(Tween.TRANS_SINE)
+	await sip.finished
+
+
 func _pose_held_item() -> void:
 	var item: Dictionary = HeldItems.ITEMS[held_item]
 	var hold: Dictionary = item.merged(HeldItems.HOLDS[item.hold])
+	var frame_in_hand := _hand_frame(hold.fingers, hold.across)
+	if held_item == &"rakija" and _sip_weight > 0.0:
+		for part: String in HeldItems.SIP:
+			hold[part] = (hold[part] as Vector3).slerp(HeldItems.SIP[part], _sip_weight)
 	var rig: Dictionary = cross_rigs[".R"]
 	var weight := smoothstep(0.0, 1.0, held_weight)
 	_raise_arm(rig, weight, _held_pitch, hold.upper, hold.forearm, hold.fingers, hold.across)
@@ -575,7 +589,7 @@ func _pose_held_item() -> void:
 	# The item is fixed to the hand, so it follows the hand while the arm comes up.
 	var wrist_pose := skeleton.get_bone_global_pose(rig.wrist)
 	var hand := (skeleton.global_transform * wrist_pose).basis.orthonormalized() * Basis(Quaternion(rig.wrist_rotation).inverse()) * Basis(rig.hand_frame)
-	var turn_in_hand := _hand_frame(hold.fingers, hold.across).transposed() * Basis.from_euler(item.turn * (PI / 180.0))
+	var turn_in_hand := frame_in_hand.transposed() * Basis.from_euler(item.turn * (PI / 180.0))
 	var size := _held_node.scale
 	var basis_now := global_basis.inverse() * hand * turn_in_hand
 	_held_node.basis = basis_now.orthonormalized().scaled_local(size)

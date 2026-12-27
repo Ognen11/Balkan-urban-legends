@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="1_v5gjx"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="2_lde1d"]
+
+[node name="Supplies" type="Node3D" unique_id=845797456]
+
+[node name="CampTablePack" parent="." unique_id=2084869205 instance=ExtResource("1_v5gjx")]
+transform = Transform3D(0.90630776, -0.42261827, 0, 0, 0, 1, -0.42261827, -0.90630776, 0, -31.9, 0.7465495, 22.2)
+
+[node name="BedsidePack" parent="." unique_id=462603003 instance=ExtResource("1_v5gjx")]
+transform = Transform3D(0.34202015, -0.9396926, 0, 0, 0, 1, -0.9396926, -0.34202015, 0, -35.93, 5.314528, -55.66)
+
+[node name="BedroomShelfPack" parent="." unique_id=1786177303 instance=ExtResource("1_v5gjx")]
+transform = Transform3D(-0.1736482, -0.9848077, 0, 0, 0, 1, -0.9848077, 0.1736482, 0, -30.45, 6.5261908, -62.2)
+party_size = 2
+
+[node name="StumpPack" parent="." unique_id=2061050985 instance=ExtResource("1_v5gjx")]
+transform = Transform3D(-0.9396926, 0.34202015, 0, 0, 0, 1, 0.34202015, 0.9396926, 0, -42.1, 0.5578591, -47.9)
+party_size = 3
+
+[node name="YardBarrelPack" parent="." unique_id=740809612 instance=ExtResource("1_v5gjx")]
+transform = Transform3D(0.9848077, -0.17364818, 0, 0, 0, 1, -0.17364818, -0.9848077, 0, -42, 1.207173, -53.35)
+party_size = 4
+
+[node name="RakijaCakeTable" parent="." unique_id=944367942 instance=ExtResource("2_lde1d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.72, 5.725, -56.1)
+
+[node name="RakijaCamp" parent="." unique_id=1791092161 instance=ExtResource("2_lde1d")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -31.200003, 0.72263885, 23.4)
+party_size = 2
+
+[node name="RakijaParlor" parent="." unique_id=1305809993 instance=ExtResource("2_lde1d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.66, 1.2752225, -57.1)
+party_size = 3
+
+[node name="RakijaHangedMan" parent="." unique_id=175682670 instance=ExtResource("2_lde1d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 20.443127, -19)
+party_size = 4

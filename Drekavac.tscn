@@ -90,6 +90,7 @@
 [ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/scenes/PalaceRuins.tscn" id="PalaceRuins_oldbigruin"]
 [ext_resource type="Script" uid="uid://crr803pfcww5s" path="res://DrekavacTerrainData/rock_scatter.gd" id="RockScatter"]
 [ext_resource type="Script" uid="uid://c7wvmw1w7qmjt" path="res://DrekavacTerrainData/short_grass.gd" id="ShortGrass"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/drekavac.tscn" id="Supplies"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_night_sky"]
 shader = ExtResource("11_night_sky")
@@ -2649,6 +2650,8 @@ shape = ExtResource("39_cabinet_shape")
 
 [node name="WorldMap" parent="Campside/EastHouseRuin/painted_wooden_cabinet_1k" unique_id=362467626 instance=ExtResource("45_world_map")]
 transform = Transform3D(0.9872272, 0, -0.159318, 0, 1, 0, 0.159318, 0, 0.9872272, -0.17298889, 1.1878622, -0.011199951)
+
+[node name="Supplies" parent="." instance=ExtResource("Supplies")]
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=2025053587]
 data_directory = "res://DrekavacTerrainData"

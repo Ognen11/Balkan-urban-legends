@@ -126,7 +126,7 @@ func smoke_from_slot(slot: int) -> bool:
 		return false
 	if not owner.consume_cigarette(slot):
 		return false
-	mental_health_reward = 20.0
+	mental_health_reward = 5.0
 	_smoke_cigarette()
 	return true
 

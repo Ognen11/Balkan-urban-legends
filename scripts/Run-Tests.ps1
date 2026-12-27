@@ -21,7 +21,7 @@ New-Item -ItemType Directory -Path $logs -Force | Out-Null
 # to see where the wall notices hang.
 $tests = @(
     @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hanged_body'), @('hands_one_item'),
-    @('held_quest_items'), @('house_props'), @('house_outside'), @('house_inside'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
+    @('held_quest_items'), @('supplies', 'baba_roga'), @('supplies', 'drekavac'), @('supplies', 'dancing_lady'), @('supplies', 'karakundzula'), @('house_props'), @('house_outside'), @('house_inside'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
     @('book_of_legends', '', '--windowed --resolution 640x360'),
     @('lady_phone_video', '', '--windowed --resolution 640x360'),
     @('lady_phone_clips', '', '--windowed --resolution 640x360'),

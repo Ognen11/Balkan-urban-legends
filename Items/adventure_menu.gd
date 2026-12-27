@@ -481,6 +481,10 @@ func refresh() -> void:
 		detail_label.text = "Drag items to rearrange them. Click an item to select it."
 	elif item == &"blinding_despair":
 		detail_label.text = "Blinding Despair  ·  Equip, then %s to throw." % Controller.pick("left-click", "RT")
+	elif item == &"rakija":
+		detail_label.text = "Rakija  ·  Equip, then %s to drink. Restores all health and sanity." % Controller.pick("left-click", "RT")
+	elif item == &"cigarette_box":
+		detail_label.text = "Cigarettes  ·  Each one smoked restores 5 sanity."
 	elif item == &"baba_roga_eye":
 		detail_label.text = "Baba Roga's Eye  ·  A trophy from defeating her."
 	elif item == &"drekavac_blood":

@@ -46,6 +46,7 @@ var peek_amount := 0.0
 var peek_exposed := false
 var captor: Node3D
 var pot_cutscene: Node3D
+var _drinking := false
 var struggle_progress := 0.0
 var struggle_time := 0.0
 var struggle_drain_delay := 0.0
@@ -1145,7 +1146,7 @@ func consume_cigarette(slot: int = -1) -> bool:
 		slot = AdventureInventory.find(&"cigarette_box")
 	if AdventureInventory.item_at(slot) != &"cigarette_box":
 		return false
-	AdventureInventory.consume(slot, true)
+	AdventureInventory.consume(slot)
 	_refresh_inventory()
 	return true
 
@@ -1769,12 +1770,42 @@ func _toggle_equipped(slot: int) -> bool:
 	return true
 
 
-## Left click with a paper in the hand opens it full screen. False when there is nothing to open.
+## Left click opens a paper in the hand full screen, or drinks the rakija. False when it does neither.
 func use_held_item() -> bool:
+	if caretaker.held_item == &"rakija":
+		_drink_rakija()
+		return true
 	if not HeldItems.can_read(caretaker.held_item):
 		return false
 	read_document(caretaker.held_item)
 	return true
+
+
+func _drink_rakija() -> void:
+	if _drinking or not _needs_rakija():
+		return
+	_drinking = true
+	await caretaker.drink()
+	_drinking = false
+	# A monster or another item may have emptied the hand halfway.
+	if caretaker.held_item == &"rakija":
+		_swallow_rakija(AdventureInventory.equipped_slot)
+
+
+func _needs_rakija() -> bool:
+	if health < MAX_HEALTH or mental_health < 100.0:
+		return true
+	show_interaction_message("You feel fine. Save it for later.")
+	return false
+
+
+func _swallow_rakija(slot: int) -> void:
+	AdventureInventory.consume(slot)
+	health = MAX_HEALTH
+	health_changed.emit(health)
+	change_mental_health(100.0)
+	_refresh_inventory()
+	show_interaction_message("The rakija burns all the way down. Health and sanity are full.")
 
 
 func read_document(item: StringName) -> void:
@@ -1806,6 +1837,12 @@ func use_inventory_slot(slot: int) -> void:
 				show_interaction_message("Blinding Despair equipped. Hold and release %s to throw." % throw_button if show_potion_arc else "Blinding Despair equipped. %s to throw." % (throw_button.left(1).to_upper() + throw_button.substr(1)))
 		&"sledgehammer":
 			_toggle_equipped(slot)
+		&"rakija":
+			if is_hiding():
+				if _needs_rakija():
+					_swallow_rakija(slot)
+			elif _toggle_equipped(slot):
+				show_interaction_message("%s to drink. It restores all health and sanity." % Controller.pick("Left-click", "RT"))
 		DREKAVAC_CROSS:
 			if _toggle_equipped(slot):
 				show_interaction_message("Aim the cross at Drekavac to hold it back.")

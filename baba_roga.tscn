@@ -85,6 +85,7 @@
 [ext_resource type="PackedScene" uid="uid://k6fm4mvdhtwa" path="res://Models/BabaRoga/Props/RightBrokenFence.glb" id="yard_RightBrokenFence"]
 [ext_resource type="PackedScene" uid="uid://c808tqu43yve8" path="res://Models/BabaRoga/Props/StoneWell.glb" id="yard_StoneWell"]
 [ext_resource type="ArrayMesh" uid="uid://bgmwd2w45juc8" path="res://Models/BabaRoga/Props/WeedTuft.res" id="yard_WeedTuft"]
+[ext_resource type="PackedScene" path="res://Items/Supplies/baba_roga.tscn" id="Supplies"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_6w4q7"]
 _shader_parameters = {
@@ -619,6 +620,8 @@ script = ExtResource("Level")
 dust = NodePath("BabaRogasHouse/InteriorDust")
 breath = NodePath("CharacterBody3D/Head/Camera3D/ColdBreath")
 post = NodePath("DreadOverlay/DreadPostProcess")
+
+[node name="Supplies" parent="." instance=ExtResource("Supplies")]
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=1630732883]
 data_directory = "res://BabaRogaTerrainData"

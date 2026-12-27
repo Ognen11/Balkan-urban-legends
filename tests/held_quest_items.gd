@@ -47,7 +47,7 @@ func _run() -> void:
 		var held: Node3D = _player.caretaker.held_item_node()
 		_check(_player.item_in_hands() == item and held != null and held.is_visible_in_tree(), "%s is taken in hand" % item)
 		if not held:
-			_inventory.consume(_inventory.find(item), true)
+			_inventory.consume(_inventory.find(item))
 			continue
 		var wrist: Vector3 = _player.caretaker.skeleton.to_global(_player.caretaker.skeleton.get_bone_global_pose(_player.caretaker.wrist).origin)
 		_check(_nearest(held, wrist) < 0.16, "%s sits in the hand, not beside it" % item)
@@ -57,7 +57,7 @@ func _run() -> void:
 		_player.use_inventory_slot(_inventory.find(item))
 		await _ticks(3)
 		_check(_player.item_in_hands() == &"" and _player.caretaker.held_item_node() == null and arm.layers & 4 == 0, "%s is put away again" % item)
-		_inventory.consume(_inventory.find(item), true)
+		_inventory.consume(_inventory.find(item))
 	_check(_inventory.equipped_slot == -1, "nothing stays equipped")
 
 	# One thing at a time.
