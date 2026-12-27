@@ -1177,7 +1177,7 @@ def fence(seed):
     post(m)
     for y in (.38, .7, 1.0):
         m.log((-.02, y, .08), (2.02, y, .08), .09, .07, True)
-    rows = [[V((2 * k / 14, 1.03 + (.07 * (1 + .7 * fbm(k * .5, 2)) if 0 < j < 3 and 0 < k < 14 else -.02), .025 + j * .03)) for k in range(15)] for j in range(4)]
+    rows = [[V((2 * k / 14, 1.03 + (max(.075, .09 * (1 + .7 * fbm(k * .5, 2))) if 0 < j < 3 else -.02), .02 + j * .04)) for k in range(15)] for j in range(4)]
     m.grid("Snow", rows[::-1])
     m.solid((1, .5, .04), (2, 1.3, .14))
     return m
