@@ -11,7 +11,6 @@ As of 2026-12-23.
 ## For Ogi
 - [ ] Rework the [[Dancing Lady]]'s story in the town notes.
 - [ ] Confirm the defaults in [[Hiding]]: light inside a spot does not give you away, and big items do not work there.
-- [ ] Decide if [[Baba Roga]] should get a new way to be defeated, now that rakija has replaced Blinding Despair.
 - [ ] Rakija has no drinking sound, and friends do not see the bottle being tipped.
 
 ## Before Steam

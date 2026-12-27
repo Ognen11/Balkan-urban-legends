@@ -17,7 +17,8 @@ Hunts in the [[Baba Roga level]]. Code: `Models/BabaRoga/baba_roga.gd`.
 
 ## How to fight her
 - The flashlight's high beam makes her flee for 3.6 s.
-- She can no longer be blinded or defeated: that took Blinding Despair, which made way for rakija on 2026-12-27. The code for both is still there, and so is the eye she drops.
+- The potion Blinding Despair stands on the steel shelf in her bedroom, above the batteries. It only works once you have photographed her at her pot. Thrown at her, it blinds her, for a while or for good, depending on how well it hits.
+- While she is blind, hold the high beam on her to defeat her: 3 s if blinded for good, 4.4 s if not. She drops her eye.
 
 ## Finding her way
 - She walks by two saved maps: `house_navigation.tres` indoors and `woods_navigation.res` outside.

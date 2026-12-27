@@ -32,7 +32,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `hands_one_item.gd` | One item in the hands | |
 | `held_quest_items.gd` | Every quest item in the hand | |
 | `item_glow.gd` | The faint glow on [[Items]] the player looks at. Without a level it needs a window: `--windowed`, not `--headless`. | `baba`, `drekavac`, `karakundzula` or `lady`, then a picture folder, optional (then also a window) |
-| `supplies.gd` | Rakija and cigarettes: how many for 1 to 4 players, that each rests on something and can be reached, and what they do | `baba_roga`, `drekavac`, `dancing_lady` or `karakundzula`, optional |
+| `supplies.gd` | Rakija and cigarettes: how many for 1 to 4 players, that each rests on something and can be reached, and what they do. With `baba_roga` also the potion, up to her eye | `baba_roga`, `drekavac`, `dancing_lady` or `karakundzula`, optional |
 | `house_props.gd` | Small props in Baba Roga's house: door, pictures, chair, battery | |
 | `house_inside.gd` | Stairs, railings and round windows of her house, and the ritual hollow | |
 | `house_outside.gd` | Outside of her house: models, what is solid, well rope, weeds | |

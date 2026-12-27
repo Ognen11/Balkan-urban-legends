@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="1_v5gjx"]
 [ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="2_lde1d"]
+[ext_resource type="PackedScene" path="res://Items/blinding_despair.tscn" id="Despair"]
 
 [node name="Supplies" type="Node3D" unique_id=845797456]
 
@@ -37,3 +38,6 @@ party_size = 3
 [node name="RakijaHangedMan" parent="." unique_id=175682670 instance=ExtResource("2_lde1d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 20.443127, -19)
 party_size = 4
+
+[node name="BlindingDespair" parent="." instance=ExtResource("Despair")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.42, 6.072, -61.3)
