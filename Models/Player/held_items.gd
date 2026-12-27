@@ -46,6 +46,10 @@ const ITEMS := {
 	&"drekavac_blood": {"model": "res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_vial.tscn", "part": "Model", "hold": &"around", "grip": Vector3(0, 0.045, 0), "at": Vector3(0.082, 0.0, -0.063), "turn": Vector3(0, 0, 0)},
 	&"drekavac_world_map": {"model": "res://Models/QuestItems/WorldMap.glb", "scale": 0.62, "hold": &"pinch", "forearm": Vector3(-0.14, 0.46, -0.88), "fingers": Vector3(-0.72, 0.46, -0.56), "grip": Vector3(0.150, -0.135, 0), "at": Vector3(0.105, 0.015, -0.036), "turn": Vector3(-18, 0, 0), "read": true},
 	&"patient_list": {"model": "res://Models/QuestItems/PatientList.glb", "scale": 0.8, "hold": &"pinch", "forearm": Vector3(-0.14, 0.46, -0.88), "fingers": Vector3(-0.72, 0.46, -0.56), "grip": Vector3(0.100, 0.0, 0.10), "at": Vector3(0.105, 0.015, -0.032), "turn": Vector3(68, 0, 0)},
+	&"family_pipe": {"model": "res://KarakundzulaVillage/Items/family_pipe.tscn", "hold": &"fist", "grip": Vector3(0.03, 0.036, 0), "at": Vector3(0.09, 0.015, -0.03), "turn": Vector3(0, 35, 12)},
+	&"red_scarf": {"model": "res://KarakundzulaVillage/Items/red_scarf.tscn", "scale": 0.8, "hold": &"palm", "grip": Vector3(0, 0, 0), "at": Vector3(0.085, 0.0, -0.035), "turn": Vector3(0, 25, 0)},
+	&"wooden_horse": {"model": "res://KarakundzulaVillage/Items/wooden_horse.tscn", "scale": 0.8, "hold": &"palm", "grip": Vector3(0, 0, 0), "at": Vector3(0.085, 0.0, -0.035), "turn": Vector3(0, 200, 0)},
+	&"church_bell": {"model": "res://KarakundzulaVillage/Items/church_bell.tscn", "hold": &"fist", "grip": Vector3(0, 0.125, 0), "at": Vector3(0.09, 0.0, -0.03), "turn": Vector3(0, 0, 0)},
 	&"rakija": {"model": "res://Models/QuestItems/RakijaBottle.glb", "hold": &"fist", "forearm": Vector3(-0.30, 0.80, -0.52), "grip": Vector3(0, 0.285, 0), "at": Vector3(0.09, 0.0, -0.03), "turn": Vector3(0, 0, 0)},
 }
 

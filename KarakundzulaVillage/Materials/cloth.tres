@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/cloth/poly_wool_herringbone_diff_1k.jpg" id="1_qnjxj"]
+[ext_resource type="Texture2D" path="res://Textures/cloth/poly_wool_herringbone_nor_gl_1k.jpg" id="2_puh6b"]
+[ext_resource type="Texture2D" path="res://Textures/cloth/poly_wool_herringbone_arm_1k.jpg" id="3_m87c2"]
+
+[resource]
+resource_name = "Cloth"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.92, 0.8, 1)
+albedo_texture = ExtResource("1_qnjxj")
+metallic_specular = 0.2
+roughness_texture = ExtResource("3_m87c2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_puh6b")

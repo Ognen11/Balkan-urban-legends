@@ -15,6 +15,10 @@ const ICONS := {
 	&"cake_note": preload("res://Items/cake_note_icon.svg"),
 	&"patient_list": preload("res://Items/patient_list_icon.png"),
 	&"rakija": preload("res://Items/rakija_icon.png"),
+	&"family_pipe": preload("res://KarakundzulaVillage/Items/family_pipe_icon.png"),
+	&"red_scarf": preload("res://KarakundzulaVillage/Items/red_scarf_icon.png"),
+	&"wooden_horse": preload("res://KarakundzulaVillage/Items/wooden_horse_icon.png"),
+	&"church_bell": preload("res://KarakundzulaVillage/Items/church_bell_icon.png"),
 	&"drekavac_blood": preload("res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_icon.png"),
 }
 const HeldItems := preload("res://Models/Player/held_items.gd")

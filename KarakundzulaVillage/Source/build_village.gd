@@ -1,7 +1,7 @@
 extends SceneTree
 ## Puts the village together: terrain, houses, trees, lights and snowfall, saved as village.tscn.
 ## godot --path . --windowed --resolution 320x180 --position 5000,5000 -s res://KarakundzulaVillage/Source/build_village.gd -- <folder with height.bin, control.bin, layout.json>
-## It needs a window: without one Godot forgets where the fences stand. Run village_layout.py and build_village_models.py first. Overwrites the generated files.
+## It needs a window: without one Godot forgets where the fences stand. Run village_layout.py, build_village_models.py and build_houses.gd first. Overwrites the generated files.
 
 const HOME := "res://KarakundzulaVillage/"
 const G := "res://Textures/ground/"
@@ -128,6 +128,9 @@ func _meshes() -> void:
 		var scene: Node = load(HOME + "Models/" + file).instantiate()
 		var found: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
 		var mesh: ArrayMesh = found.mesh.duplicate()
+		if not range(mesh.get_surface_count()).all(func(i: int) -> bool: return mats.has(mesh.surface_get_material(i).resource_name.get_slice(".", 0))):
+			scene.free()  # belongs to the rooms: build_houses.gd
+			continue
 		for i in mesh.get_surface_count():
 			mesh.surface_set_material(i, mats[mesh.surface_get_material(i).resource_name.get_slice(".", 0)])
 		meshes[file.get_basename()] = _keep(mesh, "Models/%s.res" % file.get_basename())
@@ -226,12 +229,20 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 	var lights := _add(town, Node3D.new(), "Lights")
 	var safe := _add(town, Node3D.new(), "Refuges")
 	var cabins := 0
+	var opened := 0
 	for h: Dictionary in layout.houses:
 		var kind: String = h.kind
 		if kind == "cabin":
 			kind = ["cabin_a", "cabin_b"][cabins % 2]
 			cabins += 1
 		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(h.yaw)), Vector3(h.x, h.y, h.z))
+		if h.lit and kind != "church":  # you can go in, see build_houses.gd
+			opened += 1
+			var home: Node3D = load(HOME + "Houses/house_%d.tscn" % opened).instantiate()
+			home.transform = where
+			_add(homes, home, "House%d" % opened)
+			_light_house(kind, where, lights, safe)
+			continue
 		var body := _solid(homes, kind, where, boxes[kind])
 		if not h.lit:
 			continue
@@ -239,31 +250,38 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 		for i in shown.mesh.get_surface_count():
 			if shown.mesh.surface_get_material(i) == mats.Glass:
 				shown.set_surface_override_material(i, mats.Lit)
-		# Light from the windows falls on the snow. No shadows: it starts outside the wall.
-		var spots: Array = {"cabin_a": [Vector3(1.35, 2.3, 3.5)], "cabin_b": [Vector3(-1.35, 2.3, 3.5)], "stone": [Vector3(0, 3.9, 5.2), Vector3(2.5, 1.5, 3.6)],
-			"church": [Vector3(4.1, 2.7, 2.0), Vector3(-4.1, 2.7, 2.0), Vector3(0, 2.6, 8.9)]}[kind]
-		for at: Vector3 in spots:
-			var lamp := OmniLight3D.new()
-			lamp.light_color = Color(1.0, 0.56, 0.24)
-			lamp.light_energy = 1.7
-			lamp.omni_range = 8.5
-			lamp.omni_attenuation = 1.3
-			lamp.light_specular = 0.1
-			lamp.distance_fade_enabled = true
-			lamp.distance_fade_begin = 90.0
-			lamp.distance_fade_length = 30.0
-			lamp.position = where * at
-			_add(lights, lamp, kind.capitalize().replace(" ", "") + "Window")
-		var mark := Marker3D.new()
-		mark.position = where.origin
-		mark.set_meta(&"kind", "church" if kind == "church" else "hearth")
-		mark.set_meta(&"radius", 13.0 if kind == "church" else 6.5)
-		_add(safe, mark, "Church" if kind == "church" else "Hearth")
-		mark.add_to_group(&"karakundzula_refuge", true)
-		if kind != "church":
-			_smoke(lights, where * ({"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
+		_light_house(kind, where, lights, safe)
+		var bell: Node3D = load(HOME + "Items/church_bell_stool.tscn").instantiate()
+		bell.transform = where * Transform3D(Basis.IDENTITY, Vector3(1.9, 0.8, 7.6))
+		_add(homes, bell, "ChurchBell")
 	for p: Dictionary in layout.props:
 		_solid(things, p.kind, Transform3D(Basis(Vector3.UP, deg_to_rad(p.yaw)), Vector3(p.x, p.y, p.z)), boxes[p.kind])
+
+
+func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node) -> void:
+	# Light from the windows falls on the snow. No shadows: it starts outside the wall.
+	var spots: Array = {"cabin_a": [Vector3(1.35, 2.3, 3.5)], "cabin_b": [Vector3(-1.35, 2.3, 3.5)], "stone": [Vector3(0, 3.9, 5.2), Vector3(2.5, 1.5, 3.6)],
+		"church": [Vector3(4.1, 2.7, 2.0), Vector3(-4.1, 2.7, 2.0), Vector3(0, 2.6, 8.9)]}[kind]
+	for at: Vector3 in spots:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color(1.0, 0.56, 0.24)
+		lamp.light_energy = 1.7
+		lamp.omni_range = 8.5
+		lamp.omni_attenuation = 1.3
+		lamp.light_specular = 0.1
+		lamp.distance_fade_enabled = true
+		lamp.distance_fade_begin = 90.0
+		lamp.distance_fade_length = 30.0
+		lamp.position = where * at
+		_add(lights, lamp, kind.capitalize().replace(" ", "") + "Window")
+	var mark := Marker3D.new()
+	mark.position = where.origin
+	mark.set_meta(&"kind", "church" if kind == "church" else "hearth")
+	mark.set_meta(&"radius", 13.0 if kind == "church" else 6.5)
+	_add(safe, mark, "Church" if kind == "church" else "Hearth")
+	mark.add_to_group(&"karakundzula_refuge", true)
+	if kind != "church":
+		_smoke(lights, where * ({"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
 
 
 func _solid(parent: Node, kind: String, where: Transform3D, boxes: Array) -> StaticBody3D:
@@ -351,6 +369,7 @@ func _snowfall() -> void:
 	p.turbulence_noise_scale = 3.0
 	p.turbulence_influence_min = 0.02
 	p.turbulence_influence_max = 0.06
+	p.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT  # none falls inside the houses
 	var fall := GPUParticles3D.new()
 	fall.amount = 2600
 	fall.lifetime = 6.5

@@ -59,6 +59,10 @@ const HeldItems := preload("res://Models/Player/held_items.gd")
 const HELD_ITEM_HINTS := {
 	&"house_key": "Use this at Baba Roga's front door.",
 	&"baba_roga_eye": "A trophy from defeating Baba Roga.",
+	&"family_pipe": "Somebody at the Christmas table smoked this.",
+	&"red_scarf": "Somebody at the Christmas table wore this.",
+	&"wooden_horse": "Somebody at the Christmas table played with this.",
+	&"church_bell": "For the one who is missing at the Christmas table.",
 	&"drekavac_blood": "Blood of a Dead Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh.",
 }
 const TOO_BIG_TO_HIDE_WITH: Array[StringName] = [&"sledgehammer", &"blinding_despair", DREKAVAC_CROSS]

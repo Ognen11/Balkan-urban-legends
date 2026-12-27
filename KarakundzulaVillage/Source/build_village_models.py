@@ -10,7 +10,7 @@ import bpy
 from mathutils import Matrix, Vector, noise
 
 OUT = sys.argv[sys.argv.index("--") + 1:]
-SIZE = {"Logs": 1.25, "Boards": 2.0, "Stone": 2.4, "Plaster": 2.2, "Shingles": 3.0, "Snow": 2.0, "Hay": 2.5, "Glass": 1.0, "Iron": 1.0}
+SIZE = {"Logs": 1.25, "Boards": 2.0, "Stone": 2.4, "Plaster": 2.2, "Shingles": 3.0, "Snow": 2.0, "Hay": 2.5, "Glass": 1.0, "Iron": 1.0, "Cloth": .8, "Linen": .7, "Bread": .5, "Embers": 1.0, "Limewash": 2.2, "Toy": .5, "Scarf": .45, "Brass": .5}
 COLUMNS = [(.0, .132), (.142, .283), (.293, .418), (.425, .556), (.565, .708), (.718, .848), (.856, .995)]
 V = Vector
 
@@ -179,19 +179,26 @@ def window(m, side, x, y, w, h, hx, hz, shutters=True, open_=True):
                 m.box("Boards", hinge + R @ swing @ V((sx * w / 4, h * q, .03)), (w / 2 - .04, .08, .03), R @ swing, 0)
 
 
-def door(m, side, x, w, h, hx, hz, y0):
+def door(m, side, x, w, h, hx, hz, y0, leaf=True):
     R, P = side_frame(side, hx, hz)
+    if not leaf:
+        door_frame(m, R, P, x, w, h, y0)
+        return
     n = max(4, round(w / .2))
     for k in range(n):
         m.box("Boards", P(x - w / 2 + w * (k + .5) / n, y0 + h / 2, -.02 + m.rng.uniform(-.006, .006)), (w / n - .008, h, .06), R, 1)
     for q in (.2, .52, .84):
         m.box("Boards", P(x, y0 + h * q, .035), (w - .08, .12, .05), R, 0)
     m.box("Boards", P(x, y0 + h * .36, .03), (.1, h * .52, .04), R @ Matrix.Rotation(math.radians(38), 3, "Z"), 1)
+    door_frame(m, R, P, x, w, h, y0)
+    m.box("Iron", P(x + w * .36, y0 + h * .48, .05), (.03, .2, .05), R, 1, .5)
+    m.box("Iron", P(x + w * .30, y0 + h * .48, .09), (.14, .025, .025), R, 0, .5)
+
+
+def door_frame(m, R, P, x, w, h, y0):
     for sx in (-1, 1):
         m.box("Boards", P(x + sx * (w / 2 + .08), y0 + h / 2, .05), (.17, h + .1, .32), R, 1)
     m.box("Boards", P(x, y0 + h + .1, .06), (w + .55, .22, .34), R, 0)
-    m.box("Iron", P(x + w * .36, y0 + h * .48, .05), (.03, .2, .05), R, 1, .5)
-    m.box("Iron", P(x + w * .30, y0 + h * .48, .09), (.14, .025, .025), R, 0, .5)
 
 
 def roof(m, ex, ez, y, top, ridge, gable=False, thick=.3, seed=0, bare=.0, course=.36, step=.24):
@@ -324,16 +331,17 @@ def steps(m, x, z, w, n, rise, run=.32):
 
 
 # ---------- the models ----------
-def cabin(seed, name, mirror=1):
+def cabin(seed, name, mirror=1, open_=False):
     """Brvnara: log house on a stone footing under a tall hipped shingle roof."""
     m = Model(name, seed)
     hx, hz, base = 3.9, 3.0, .75
     m.box("Stone", (0, base / 2 - .9, 0), (2 * hx + .3, base + 1.8, 2 * hz + .3))
     dx = -1.0 * mirror
-    ops = [("front", dx - .5, dx + .5, base, base + 2.0), ("front", 1.35 * mirror - .42, 1.35 * mirror + .42, base + .95, base + 1.75),
-           ("right", -.42, .42, base + .95, base + 1.75), ("left", -.95, -.11, base + .95, base + 1.75), ("back", .8, 1.64, base + 1., base + 1.75)]
+    w, h = (1.3, 2.12) if open_ else (1.0, 1.95)  # an open door has to let a player through, who is 1 m wide
+    ops = [("front", dx - w / 2, dx + w / 2, base, base + h + .05), ("front", 1.35 * mirror - .42, 1.35 * mirror + .42, base + .95, base + 1.75),
+           ("right", -.42, .42, base + .95, base + 1.75), ("left", .11, .95, base + .95, base + 1.75), ("back", .8, 1.64, base + 1., base + 1.75)]
     log_walls(m, hx, hz, base, base + 2.7, ops)
-    door(m, "front", dx, 1.0, 1.95, hx, hz, base)
+    door(m, "front", dx, w, h, hx, hz, base, not open_)
     window(m, "front", 1.35 * mirror, base + 1.35, .84, .8, hx, hz)
     window(m, "right", 0, base + 1.35, .84, .8, hx, hz)
     window(m, "left", .53, base + 1.35, .84, .8, hx, hz)
@@ -345,11 +353,147 @@ def cabin(seed, name, mirror=1):
         m.box("Boards", (x, base / 2 + 1.2, hz + .62), (.17, base + 2.9, .17), None, 1)
     m.box("Boards", (0, base + 2.5, hz + .62), (2 * hx + 1.2, .18, .18), None, 0)
     drift(m, hx + .1, hz + .1, [("front", dx - 1.0, dx + 1.0)], seed)
+    if open_:
+        cabin_inside(m, hx, hz, base, dx, w, h, mirror)
+        return m
     m.solid((0, 2, 0), (2 * hx + .5, 5.6, 2 * hz + .5)); m.solid((dx, .1, hz + .6), (1.7, .5, 1.0))
     return m
 
 
-def stone_house(seed, name):
+def walls_solid(m, hx, hz, y0, y1, t, dx, w, h, ox, oz):
+    """Collision for four walls with a gap for the door in front. ox, oz: outer half sizes."""
+    y, H = (y0 + y1) / 2, y1 - y0
+    for s in (-1, 1):
+        m.solid((s * (ox - t / 2), y, 0), (t, H, 2 * oz))
+    m.solid((0, y, -oz + t / 2), (2 * ox, H, t))
+    for a, b in ((-ox, dx - w / 2), (dx + w / 2, ox)):
+        m.solid(((a + b) / 2, y, oz - t / 2), (b - a, H, t))
+    m.solid((dx, (y0 + h + y1) / 2, oz - t / 2), (w, y1 - y0 - h, t))
+    m.solid((0, y1 + .1, 0), (2 * ox, .2, 2 * oz))
+
+
+def boards(m, x0, x1, z0, z1, y, along="z", w=.24, tint=None, mat="Boards"):
+    """A floor of planks, top at y."""
+    span = (x1 - x0) if along == "z" else (z1 - z0)
+    n = max(1, round(span / w))
+    for k in range(n):
+        q = (k + .5) / n
+        lift = m.rng.uniform(-.004, .002)
+        if along == "z":
+            m.box(mat, (x0 + span * q, y - .03 + lift, (z0 + z1) / 2), (span / n - .006, .06, z1 - z0), None, 2, tint)
+        else:
+            m.box(mat, ((x0 + x1) / 2, y - .03 + lift, z0 + span * q), (x1 - x0, .06, span / n - .006), None, 0, tint)
+
+
+def taper(m, mat, a, sa, b, sb, tint=1.0):
+    """Four sloping sides from a rectangle at a up to one at b."""
+    ring = lambda c, s: [V((c[0] + i * s[0] / 2, c[1], c[2] + j * s[1] / 2)) for i, j in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+    lo, hi = ring(a, sa), ring(b, sb)
+    for k in range(4):
+        i = (k + 1) % 4
+        pts = [lo[k], lo[i], hi[i], hi[k]]
+        L = (lo[i] - lo[k]).length; up = ((hi[k] + hi[i]) / 2 - (lo[k] + lo[i]) / 2).length
+        m.face(mat, pts, [(0, 0), (L, 0), (L, up), (0, up)], [tint * .45, tint * .45, tint, tint])
+
+
+def hearth(m, x, z, y, top, face):
+    """Open fireplace with its back to -face. The fire burns at (x + face * .1, y + .3, z)."""
+    R = Matrix.Rotation(math.radians(90 if face > 0 else -90), 3, "Y")  # local +z looks into the room
+    P = lambda a, b, c: R @ V((a, b, c)) + V((x, y, z))
+    B = lambda mat, c, s, t=None: m.box(mat, P(*c), s, R, None, t)
+    B("Stone", (0, .13, .12), (1.75, .26, 1.05), .85)          # raised slab
+    B("Stone", (0, .85, -.32), (1.5, 1.7, .16), .22)           # sooty back
+    for s in (-1, 1):
+        B("Stone", (s * .66, .75, 0), (.26, 1.5, .8), .9)
+        for q in range(3):  # uneven stones along the edge
+            B("Stone", (s * (.55 + m.rng.uniform(-.02, .02)), .42 + q * .36, .38), (.12, .3, .1), m.rng.uniform(.6, .95))
+    m.log(P(-.85, 1.34, .34), P(.85, 1.34, .34), .22, .22)     # oak beam over the opening
+    taper(m, "Limewash", P(0, 1.42, 0), (.84, 1.6), P(0, top - y, -.08), (.6, .85), .9)
+    B("Boards", (0, 1.49, .43), (1.72, .05, .2))               # shelf on the beam
+    B("Iron", (0, 1.05, .02), (.02, .75, .02), .5)             # chain for the kettle
+    m.solid(P(0, (top - y) / 2, -.0), (.84, top - y, 1.6)); m.solid(P(0, .1, .45), (.45, .26, 1.75))
+
+
+def stove(m, x, z, y):
+    """Clay stove behind the hearth that keeps the bedroom warm."""
+    rows, n = [], 40
+    prof = [(1.0, 0), (1.0, .06), (.96, .1), (.95, .78), (1.02, .84), (1.02, .9), (.84, .95), (.78, 1.0), (.74, 1.45), (.79, 1.5), (.78, 1.56), (.6, 1.64), (.3, 1.7), (.001, 1.72)]
+    for size, up in prof:
+        row = []
+        for k in range(n + 1):
+            a = -2 * math.pi * k / n
+            c, q = math.cos(a), math.sin(a)
+            squash = (abs(c) ** 6 + abs(q) ** 6) ** (-1 / 6)  # a rounded block, smoothed by hand
+            bump = 1 + .025 * fbm(c * 2 + up * 2, q * 2)
+            row.append(V((x - .3 * (1 - size) + .3 * size * c * squash * bump, y + up, z + .75 * size * q * squash * bump)))
+        rows.append(row)
+    for j in range(len(rows) - 1):
+        for k in range(n):
+            pts = [rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]]
+            m.face("Limewash", pts, [(k * .11, prof[j][1]), (k * .11 + .11, prof[j][1]), (k * .11 + .11, prof[j + 1][1]), (k * .11, prof[j + 1][1])], .9, True)
+    for r in range(2):  # clay pots set in the wall of the stove
+        for q in range(3):
+            c = V((x + (.285, .155)[r], y + (.45, 1.22)[r], z + (q - 1) * (.42, .34)[r]))
+            rows = [[c + V((dx, rr * math.sin(-t * math.pi / 6), rr * math.cos(t * math.pi / 6))) for t in range(13)] for dx, rr in ((0, .13), (.025, .125), (.02, .1), (-.05, .06), (-.07, .001))]
+            m.grid("Bread", rows, .8)
+    m.solid((x, y + .85, z), (.6, 1.7, 1.5))
+
+
+def beams(m, xs, z0, z1, y, d=.2):
+    for x in xs:
+        m.log((x, y - d / 2, z0), (x, y - d / 2, z1), d, d)
+
+
+def inner_frame(m, side, x, y, w, h, hx, hz, inside):
+    """Boards around a window on the room side, inside metres in from the wall's middle."""
+    R, P = side_frame(side, hx, hz)
+    for s in (-1, 1):
+        m.box("Boards", P(x + s * (w / 2 + .05), y, -inside / 2), (.13, h + .24, inside), R, 1)
+    m.box("Boards", P(x, y + h / 2 + .06, -inside / 2), (w + .3, .13, inside), R, 0)
+    m.box("Boards", P(x, y - h / 2 - .05, -inside / 2 - .04), (w + .36, .1, inside + .08), R, 0)
+
+
+def cabin_inside(m, hx, hz, base, dx, w, h, mirror):
+    """Hearth room with the front door, and a bedroom behind the hearth."""
+    ix, iz, top = hx - .1, hz - .1, base + 2.6
+    boards(m, -ix, ix, -iz, iz, base + .015)
+    m.box("Boards", (dx, base - .02, hz + .02), (w, .07, .34), None, 0)
+    for side, x, y, tall in (("front", 1.35 * mirror, 1.35, .8), ("right", 0, 1.35, .8), ("left", .53, 1.35, .8), ("back", -1.22, 1.37, .75)):
+        inner_frame(m, side, x, base + y, .84, tall, hx, hz, .16)
+    beams(m, [-3.0, -1.5, 0, 1.5, 3.0], -iz, iz, top + .02)
+    px = .7 * mirror                      # the wall between the rooms, with a gap to walk through
+    gap0, gap1 = 1.25, 2.5
+    for a, b, lo, hi in ((-iz, gap0, base, top), (gap1, iz, base, top), (gap0, gap1, base + 2.15, top)):
+        n = max(1, round((b - a) / .23))
+        for k in range(n):
+            m.box("Boards", (px + m.rng.uniform(-.006, .006), (lo + hi) / 2, a + (b - a) * (k + .5) / n), (.07, hi - lo, (b - a) / n - .006), None, 1)
+        m.solid((px, (lo + hi) / 2, (a + b) / 2), (.12, hi - lo, b - a))
+    for z in (gap0, gap1):
+        m.box("Boards", (px, base + 1.12, z), (.16, 2.24, .13), None, 1)
+    m.box("Boards", (px, base + 2.2, (gap0 + gap1) / 2), (.16, .14, gap1 - gap0 + .2), None, 2)
+    hearth(m, px - .46 * mirror, -1.0, base, top, -mirror)
+    stove(m, px + .36 * mirror, -1.0, base) if mirror > 0 else mirrored(m, lambda s: stove(s, .36 - px, -1.0, base))
+    ox, oz = hx + .25, hz + .25
+    walls_solid(m, hx, hz, base, base + 2.75, .5, dx, w, h, ox, oz)
+    m.solid((0, base / 2 - .9, 0), (2 * ox, base + 1.8, 2 * oz))
+    for k in range(3):
+        top_ = .25 * (3 - k)
+        m.solid((dx, top_ / 2 - .3, hz + .1 + .32 * (k + .5)), (1.7 + .16 * k, top_ + .6, .32))
+    for x in (-hx - .45, dx + 1.0 * mirror, hx + .45):
+        m.solid((x, base / 2 + 1.2, hz + .62), (.17, base + 2.9, .17))
+
+
+def mirrored(m, build):
+    """Adds what build() makes, flipped left to right."""
+    sub = Model("sub", 1); sub.rng = m.rng
+    build(sub)
+    k = len(m.v)
+    m.v += [(-p[0], p[1], p[2]) for p in sub.v]; m.f += [tuple(i + k for i in f)[::-1] for f in sub.f]
+    m.uv += [u[::-1] for u in sub.uv]; m.mat += sub.mat; m.col += [c[::-1] for c in sub.col]; m.smooth += sub.smooth
+    m.boxes += [[-b[0], *b[1:]] for b in sub.boxes]
+
+
+def stone_house(seed, name, open_=False):
     """Two floors: stone below, plaster and timber above, with a wooden balcony over the door."""
     m = Model(name, seed)
     hx, hz, g = 4.1, 3.3, 2.55
@@ -358,9 +502,11 @@ def stone_house(seed, name):
     for c, s in (((0, g / 2 - .8, -hz + t / 2), (2 * hx, g + 1.6, t)), ((-hx + t / 2, g / 2 - .8, 0), (t, g + 1.6, 2 * hz - .02)), ((hx - t / 2, g / 2 - .8, 0), (t, g + 1.6, 2 * hz - .02))):
         m.box("Stone", c, s)
     z = hz - t / 2
-    for a, b, lo, hi in ((-hx, -.1, -1.6, g), (-.1, 1.1, 2.1, g), (-.1, 1.1, -1.6, .12), (1.1, 2.1, -1.6, g), (2.1, 2.9, -1.6, 1.1), (2.1, 2.9, 1.75, g), (2.9, hx, -1.6, g)):
+    w, h = (1.3, 2.12) if open_ else (1.2, 1.98)
+    for a, b, lo, hi in ((-hx, .5 - w / 2, -1.6, g), (.5 - w / 2, .5 + w / 2, .12 + h, g), (.5 - w / 2, .5 + w / 2, -1.6, .12), (.5 + w / 2, 2.1, -1.6, g), (2.1, 2.9, -1.6, 1.1), (2.1, 2.9, 1.75, g), (2.9, hx, -1.6, g)):
         m.box("Stone", ((a + b) / 2, (lo + hi) / 2, z), (b - a, hi - lo, t - .001 * (hi - lo)))
-    door(m, "front", .5, 1.2, 1.98, hx, hz - .18, .12)
+    door(m, "front", .5, w, h, hx, hz - .18, .12, not open_)
+    door_w, door_h = w, h
     window(m, "front", 2.5, 1.42, .8, .66, hx, hz - .12, False)
     # upper floor
     u, H, ux, uz = g + .22, 2.45, hx + .28, hz + .28
@@ -401,8 +547,327 @@ def stone_house(seed, name):
     chimney(m, -1.6, -.9, u + H + 1.2, u + H + 3.3)
     drift(m, hx, hz, [("front", -.5, 1.5)], seed)
     m.box("Stone", (.5, -.4, hz + .3), (1.7, 1.02, .7))
-    m.solid((0, 2.5, 0), (2 * hx + .1, 6.5, 2 * hz + .1)); m.solid((.5, -.15, hz + .3), (1.7, .5, .7))
+    if open_:
+        stone_inside(m, hx, hz, g, t, door_w, door_h)
+    else:
+        m.solid((0, 2.5, 0), (2 * hx + .1, 6.5, 2 * hz + .1))
+    m.solid((.5, -.15, hz + .3), (1.7, .5, .7))
     for x in (-3.2, -1.1, 1.5, 3.2): m.solid((x, 1.2, uz + d - .1), (.2, 3.4, .2))
+    return m
+
+
+def stone_inside(m, hx, hz, g, t, w, h):
+    """One big room with the hearth against the left wall. The ladder leads to a closed hatch."""
+    ix, iz = hx - t, hz - t
+    for a in range(9):  # stone flags
+        for b in range(7):
+            sx, sz = 2 * ix / 9, 2 * iz / 7
+            m.box("Stone", (-ix + sx * (a + .5), .07 + m.rng.uniform(-.006, .004), -iz + sz * (b + .5)), (sx - .02, .1, sz - .02), tint=m.rng.uniform(.6, .95))
+    m.box("Stone", (0, .0, 0), (2 * ix, .2, 2 * iz), tint=.3)
+    m.box("Boards", (0, g + .235, 0), (2 * ix, .02, 2 * iz), None, 2, .7)
+    m.log((-ix, g - .1, .3), (ix, g - .1, .3), .24, .24)  # the beam that carries the floor above
+    inner_frame(m, "front", 2.5, 1.42, .8, .66, hx, hz - .12, .4)
+    for q in (-1, 1):  # closes the gap between the walls and the ceiling
+        m.log((-hx + .3, g + .02, q * (hz - .56)), (hx - .3, g + .02, q * (hz - .56)), .2, .18)
+    hearth(m, -ix + .42, -.5, .12, g, 1)
+    lx, foot, head = 2.9, V((2.9, .12, -1.35)), V((2.9, g + .05, -2.35))
+    for s in (-.26, .26):
+        m.log(foot + V((s, 0, 0)), head + V((s, 0, 0)), .09, .07, True)
+    for k in range(7):
+        c = foot.lerp(head, (k + .7) / 7.4)
+        m.log(c + V((-.3, 0, 0)), c + V((.3, 0, 0)), .05, .05, True)
+    m.box("Boards", (lx, g - .0, -2.3), (.95, .05, .85), None, 2, .8)
+    m.box("Iron", (lx + .3, g - .04, -2.0), (.12, .03, .03), tint=.5)
+    m.solid((lx, 1.3, -1.95), (.7, 2.4, 1.0))
+    ox, oz = hx + .05, hz + .05
+    walls_solid(m, hx, hz, .1, g + .1, t + .05, .5, w, h, ox, oz)
+    m.solid((0, -.75, 0), (2 * ox, 1.7, 2 * oz)); m.solid((0, 4.2, 0), (2 * ox, 3.1, 2 * oz))
+
+
+# ---------- things in the rooms ----------
+def leaf(name, w, h):
+    """A plank door that turns around x = 0. Both sides show."""
+    m = Model(name, 7)
+    n = 6
+    for k in range(n):
+        m.box("Boards", (w * (k + .5) / n, h / 2, m.rng.uniform(-.004, .004)), (w / n - .007, h - .02, .05), None, 1)
+    for q in (.16, .52, .86):
+        m.box("Boards", (w / 2, h * q, .045), (w - .1, .13, .045), None, 0)
+        m.box("Iron", (w * .22, h * q, -.032), (w * .42, .05, .012), tint=.6)
+    m.box("Boards", (w / 2, h * .34, .04), (.11, h * .46, .035), Matrix.Rotation(math.radians(-48), 3, "Z"), 1)
+    for s in (-1, 1):
+        m.box("Iron", (w - .12, 1.0, s * .05), (.04, .24, .03), tint=.7)
+        m.box("Iron", (w - .12, 1.0, s * .085), (.03, .15, .03), tint=.8)
+    return m
+
+
+def table(name, L, W, H=.76):
+    m = Model(name, 11)
+    for k in range(4):
+        m.box("Boards", (0, H - .03 + m.rng.uniform(-.003, .003), -W / 2 + W * (k + .5) / 4), (L + m.rng.uniform(-.03, .03), .055, W / 4 - .005), None, 0)
+    for s in (-1, 1):
+        for q in (-1, 1):
+            m.log((s * (L / 2 - .2), 0, q * (W / 2 - .06)), (s * (L / 2 - .26), H - .06, q * (W / 2 - .16)), .1, .1)
+        m.box("Boards", (s * (L / 2 - .23), H - .12, 0), (.09, .11, W - .16), None, 2)
+    m.box("Boards", (0, .2, 0), (L - .44, .09, .07), None, 0)
+    m.solid((0, H / 2, 0), (L, H, W))
+    return m
+
+
+def bench(name, L):
+    m = Model(name, 5)
+    m.log((-L / 2, .43, 0), (L / 2, .43, 0), .07, .32)
+    for s in (-1, 1):
+        for q in (-1, 1):
+            m.log((s * (L / 2 - .1), 0, q * .16), (s * (L / 2 - .2), .41, q * .07), .06, .06, True)
+    m.solid((0, .24, 0), (L, .48, .32))
+    return m
+
+
+def bed(name, L, W, messy):
+    """Plank bed with a straw mattress, a linen sheet and a wool blanket. The head is at -z."""
+    m = Model(name, 9)
+    for s in (-1, 1):
+        m.box("Boards", (s * W / 2, .36, 0), (.05, .26, L), None, 2)
+        for z, h in ((-L / 2, 1.0), (L / 2, .66)):
+            m.log((s * W / 2, 0, z), (s * W / 2, h, z), .1, .1)
+    for z, h in ((-L / 2, .85), (L / 2, .55)):
+        for k in range(3):
+            m.box("Boards", (0, .3 + (h - .3) * (k + .5) / 3, z), (W, (h - .3) / 3 - .01, .04), None, 0)
+    def top(x, z):
+        return .5 + .05 * (1 - (2 * x / W) ** 4) + .03 * fbm(x * 3, z * 2.5)
+    def sheet(mat, x0, x1, z0, z1, off, wrinkle, n=26, k=26, drop=0.0):
+        rows = []
+        for j in range(k + 1):
+            z = z0 + (z1 - z0) * j / k
+            row = []
+            for i in range(n + 1):
+                x = x0 + (x1 - x0) * i / n
+                over = max(0, abs(x) - W / 2 + .02)
+                xx = max(-W / 2 + .02, min(W / 2 - .02, x)) + math.copysign(min(over, .055), x)
+                fold = wrinkle * (abs(fbm(x * 4.5 + z * 2, z * 3.2 + off * 90)) + .35 * abs(fbm(x * 11, z * 9)))
+                row.append(V((xx, top(min(W / 2, max(-W / 2, x)), z) + off + fold - max(0, over - .04) * 1.0 - (.0 if 0 < j < k else .02), z)))
+            rows.append(row)
+        for a in range(k):
+            for b in range(n):
+                p = [rows[a][b], rows[a + 1][b], rows[a + 1][b + 1], rows[a][b + 1]]
+                f = lambda i, j: (x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * j / k)
+                m.face(mat, p, [f(b, a), f(b, a + 1), f(b + 1, a + 1), f(b + 1, a)], .95, True)
+    sheet("Linen", -W / 2 + .02, W / 2 - .02, -L / 2 + .03, L / 2 - .03, 0, .02)
+    if messy:  # thrown back, as if someone got up in a hurry
+        sheet("Cloth", -W / 2 - .3, W * .25, -L * .02, L / 2 - .05, .035, .16)
+    else:
+        sheet("Cloth", -W / 2 - .22, W / 2 + .22, -L * .24, L / 2 - .05, .03, .05)
+    rows = []
+    for j in range(13):  # pillow
+        row = []
+        for i in range(17):
+            u, v = i / 8 - 1, j / 6 - 1
+            puff = (max(0, 1 - u ** 4) * max(0, 1 - v ** 4)) ** .5
+            row.append(V((u * W * .36 * (1 - .06 * v * v), .54 + .13 * puff * (1 + .35 * fbm(u * 2, v * 2)), -L / 2 + .3 + v * .2 * (1 - .06 * u * u))))
+        rows.append(row)
+    m.grid("Linen", rows[::-1], 1.0, 1.0)
+    m.solid((0, .3, 0), (W + .1, .6, L + .1))
+    return m
+
+
+def loaf(name):
+    """Round Christmas bread with a cross cut into it."""
+    m = Model(name, 3)
+    n, rows = 24, []
+    for r, y in ((0, .105), (.05, .104), (.09, .097), (.125, .078), (.145, .045), (.14, .012), (.12, 0)):
+        rows.append([V((r * math.cos(a), y - (.016 if min(abs(math.sin(2 * a)), 1) < .18 and r < .12 else 0) + .008 * fbm(r * 20 * math.cos(a), r * 20 * math.sin(a)), r * math.sin(a))) for a in (2 * math.pi * k / n for k in range(n + 1))])
+    m.grid("Bread", rows, .9)
+    return m
+
+
+def photo(name):
+    """A family photo in a plank frame, hung on a wall behind it. The table hangs the picture in it."""
+    m = Model(name, 4)
+    W, H = .92, .66
+    for s in (-1, 1):
+        m.box("Boards", (s * (W / 2 - .035), 0, .02), (.07, H, .04), None, 1, .9)
+        m.box("Boards", (0, s * (H / 2 - .035), .022), (W, .07, .044), None, 0, .9)
+    m.box("Linen", (0, 0, .008), (W - .1, H - .1, .012), tint=.32)
+    return m
+
+
+def wall_shelf(name):
+    m = Model(name, 5)
+    m.box("Boards", (0, .015, .095), (.3, .028, .19), None, 0, .9)
+    m.box("Boards", (0, -.05, .025), (.05, .1, .05), None, 1, .8)
+    m.box("Boards", (0, -.03, .09), (.04, .06, .1), None, 2, .75)
+    return m
+
+
+def lathe(m, mat, prof, at=(0, 0, 0), n=24, tint=1.0, R=None):
+    """Turned shape: prof is a list of (radius, height), from the bottom up on the outside."""
+    R, at = R or Matrix.Identity(3), V(at)
+    along = [0.0]
+    for (r0, y0), (r1, y1) in zip(prof, prof[1:]):
+        along.append(along[-1] + math.hypot(r1 - r0, y1 - y0))
+    big = max(r for r, _ in prof)
+    for j in range(len(prof) - 1):
+        for k in range(n):
+            a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            p = [at + R @ V((r * math.cos(t), y, r * math.sin(t))) for (r, y), t in ((prof[j], a), (prof[j + 1], a), (prof[j + 1], b), (prof[j], b))]
+            m.face(mat, p, [(a * big, along[j]), (a * big, along[j + 1]), (b * big, along[j + 1]), (b * big, along[j])], tint, True)
+
+
+def tube(m, mat, pts, radii, tint=1.0, n=10, flat=1.0):
+    pts, rows = [V(p) for p in pts], []
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        side = d.cross(V((0, 0, 1))).normalized()
+        up = side.cross(d)
+        rows.append([p + side * (radii[i] * math.cos(a)) + up * (radii[i] * flat * math.sin(a)) for a in (2 * math.pi * k / n for k in range(n + 1))])
+    for i in range(len(rows) - 1):
+        for k in range(n):
+            m.face(mat, [rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1]], [(k * .01, i * .02), (k * .01, i * .02 + .02), (k * .01 + .01, i * .02 + .02), (k * .01 + .01, i * .02)], tint, True)
+    m.face(mat, rows[0], [(p.x, p.y) for p in rows[0]], tint)
+    m.face(mat, rows[-1][::-1], [(p.x, p.y) for p in rows[-1]], tint)
+
+
+def pipe(name):
+    """A bent briar pipe lying on its side of the table, 17 cm long, a little larger than life so it is seen."""
+    m = Model(name, 6)
+    bowl = [(.001, -.026), (.012, -.025), (.0195, -.017), (.0225, -.002), (.0225, .014), (.0205, .029), (.0195, .031), (.0145, .031), (.013, .027), (.012, .005), (.001, .003)]
+    lathe(m, "Toy", bowl, (-.06, .027, 0), 24, .34)
+    path = [(-.047, .012, 0), (-.03, .017, 0), (-.01, .025, 0), (.008, .031, 0)]
+    tube(m, "Toy", path, [.0125, .0105, .0092, .0088], .34)
+    tube(m, "Brass", [(.006, .0303, 0), (.016, .0335, 0)], [.0098, .0096])
+    tube(m, "Iron", [(.014, .033, 0), (.04, .0385, 0), (.066, .039, 0), (.09, .0355, 0), (.107, .031, 0)], [.0082, .007, .0058, .0056, .0075], .6, 10, .7)
+    return m
+
+
+def scarf(name):
+    """A red woollen headscarf, folded, with its fringe hanging out."""
+    m = Model(name, 9)
+    layers = 5
+    for q in range(layers):
+        y, w, d = .004 + q * .0105, .125 - .006 * (q % 2) - .002 * q, .092 - .004 * ((q + 1) % 2) - .002 * q
+        rows = []
+        for r in range(15):
+            u = r / 14 * 2 - 1
+            row = []
+            for c in range(19):
+                v = c / 18 * 2 - 1
+                edge = max(abs(u), abs(v)) ** 7
+                h = y + .009 - .0085 * edge + .0028 * fbm(u * 2.2 + q * 5, v * 2.6) + .004 * fbm(v * 1.1 + q, u)
+                row.append(V((v * w + .006 * fbm(u * 2, q * 3), max(h, .001), u * d + .006 * fbm(q * 3, v * 2))))
+            rows.append(row)
+        m.grid("Scarf", rows[::-1], .82 + .09 * (q % 3))
+        rim = [rows[0], [p - V((0, .012, 0)) for p in rows[0]]]
+        for a, b in ((rows[0], 1), (rows[-1], -1), ([r[0] for r in rows], -1), ([r[-1] for r in rows], 1)):
+            low = [V((p.x, max(p.y - .011, 0), p.z)) for p in a]
+            for i in range(len(a) - 1):
+                pts = [a[i], a[i + 1], low[i + 1], low[i]]
+                m.face("Scarf", pts if b > 0 else pts[::-1], [(p.x + p.z, p.y) for p in (pts if b > 0 else pts[::-1])], .7, True)
+    for k in range(34):
+        x = -.115 + k * .007
+        q = m.rng.random()
+        tube(m, "Scarf", [(x, .012, .086), (x + .003 * q, .009, .1), (x + .007 * (q - .5), .003, .118 + .008 * q)], [.0016, .0018, .0009], .95, 5)
+    return m
+
+
+def wooden_horse(name):
+    """A toy horse cut from a plank, on a board with four wheels."""
+    m = Model(name, 7)
+    shape = [(-.074, .034), (-.05, .034), (-.047, .062), (-.036, .084), (-.01, .079), (.018, .083), (.024, .06), (.026, .034), (.049, .034), (.05, .066), (.056, .1), (.064, .122),
+             (.076, .127), (.088, .118), (.1, .121), (.103, .134), (.09, .155), (.077, .17), (.071, .188), (.064, .173), (.05, .165), (.036, .145), (.026, .128), (.004, .12), (-.03, .122),
+             (-.054, .127), (-.068, .121), (-.077, .1), (-.082, .07), (-.09, .064), (-.092, .084), (-.088, .108)]
+    shape = shape[:-3] + [(-.08, .1)]
+    n = len(shape)
+    area = sum(shape[i][0] * shape[(i + 1) % n][1] - shape[(i + 1) % n][0] * shape[i][1] for i in range(n))
+    shape = shape if area > 0 else shape[::-1]
+    def inset(d):
+        out = []
+        for i in range(n):
+            a, b, c = V((*shape[i - 1], 0)), V((*shape[i], 0)), V((*shape[(i + 1) % n], 0))
+            e, f = (b - a).normalized(), (c - b).normalized()
+            k = V((-e.y - f.y, e.x + f.x, 0)).normalized()
+            out.append(b + k * d)
+        return out
+    rings = [[V((p.x, p.y, z)) for p in inset(d)] for d, z in ((.0055, .017), (.0017, .0148), (0, .0105), (0, -.0105), (.0017, -.0148), (.0055, -.017))]
+    for r in range(5):
+        for i in range(n):
+            j = (i + 1) % n
+            p = [rings[r][i], rings[r + 1][i], rings[r + 1][j], rings[r][j]]
+            m.face("Toy", p, [(q.x + q.z, q.y) for q in p], .92 if r in (1, 2, 3) else .8, True)
+    m.face("Toy", rings[0], [(p.y, p.x) for p in rings[0]], 1.0)
+    m.face("Toy", rings[-1][::-1], [(p.y, p.x) for p in rings[-1][::-1]], 1.0)
+    for z in (-.0178, .0178):  # painted by a parent: mane, saddle and eye
+        s = 1 if z > 0 else -1
+        for pts, mat in (([(-.026, .117), (.006, .115), (.01, .092), (-.03, .094)], "Scarf"), ([(.03, .131), (.062, .17), (.055, .143), (.04, .118)], "Iron"), ([(.077, .152), (.082, .152), (.082, .147), (.077, .147)], "Iron")):
+            p = [V((x, y, z)) for x, y in pts]
+            nrm = (p[1] - p[0]).cross(p[2] - p[0]).z
+            m.face(mat, p if nrm * s > 0 else p[::-1], [(q.x, q.y) for q in p], .8)
+    tube(m, "Toy", [(-.076, .112, 0), (-.092, .1, 0), (-.098, .075, 0), (-.094, .058, 0)], [.006, .008, .007, .003], .5, 8)
+    m.box("Toy", (-.005, .028, 0), (.2, .013, .062), None, 0, .62)
+    turn = Matrix.Rotation(math.radians(90), 3, "X")
+    for x in (-.075, .065):
+        for z in (-.037, .037):
+            lathe(m, "Toy", [(.001, -.006), (.017, -.006), (.019, -.004), (.019, .004), (.017, .006), (.001, .006)], (x, .019, z), 18, .45, turn)
+    return m
+
+
+def hand_bell(name):
+    m = Model(name, 8)
+    lathe(m, "Brass", [(.034, .004), (.0415, 0), (.0425, .004), (.036, .016), (.029, .036), (.0265, .056), (.022, .069), (.011, .076), (.007, .079), (.0075, .084), (.001, .085)], (0, 0, 0), 32)
+    lathe(m, "Brass", [(.0245, .056), (.027, .036), (.034, .004)][::1], (0, 0, 0), 32, .35)
+    lathe(m, "Toy", [(.001, .082), (.0085, .083), (.0085, .09), (.0065, .095), (.011, .115), (.0115, .13), (.0075, .143), (.0095, .151), (.0065, .158), (.001, .16)], (0, 0, 0), 20, .4)
+    tube(m, "Iron", [(0, .07, 0), (.002, .03, 0), (.004, .012, 0)], [.002, .002, .002], .8, 6)
+    lathe(m, "Iron", [(.001, -.002), (.0065, .002), (.0065, .007), (.001, .012)], (.004, .004, 0), 12, .8)
+    return m
+
+
+def plate(name, food):
+    m = Model(name, 2)
+    n = 20
+    ring = lambda r, y: [V((r * math.cos(a), y, r * math.sin(a))) for a in (2 * math.pi * k / n for k in range(n + 1))]
+    m.grid("Boards", [ring(r, y) for r, y in ((.07, 0), (.12, .022), (.125, .026), (.115, .022), (.075, .008), (.001, .008))][::-1], 1.25)
+    if food:  # beans
+        for k in range(46):
+            a, r = m.rng.random() * 6.3, .066 * m.rng.random() ** .5
+            c = V((r * math.cos(a), .012 + .016 * (1 - (r / .07) ** 2) + m.rng.random() * .006, r * math.sin(a)))
+            t = m.rng.random() * 3
+            e = [c + V((.009 * math.cos(t + q * math.pi / 2) * (1 if q % 2 else .6), 0, .009 * math.sin(t + q * math.pi / 2) * (1 if q % 2 else .6))) for q in range(4)]
+            for q in range(4):
+                m.face("Bread", [c + V((0, .006, 0)), e[(q + 1) % 4], e[q]], [(0, 0), (.02, 0), (0, .02)], m.rng.uniform(.6, 1.1), True)
+    return m
+
+
+def fire(name):
+    """Oak logs and leafless oak branches burning on a bed of embers. The branches stick out into the room."""
+    m = Model(name, 13)
+    rows = [[V((-.42 + .84 * i / 12, .05 * max(0, 1 - ((i - 6) / 6) ** 2) * (1 + fbm(i * .7, j * .8)), -.26 + .52 * j / 9)) for i in range(13)] for j in range(10)]
+    m.grid("Embers", rows[::-1])
+    for a, b, r in (((-.4, .07, -.12), (.38, .08, -.1), .14), ((-.36, .08, .1), (.4, .06, .13), .13), ((-.2, .2, -.02), (.33, .19, .04), .12)):
+        k = len(m.col)
+        m.log(a, b, r, r, True)
+        m.col[k:] = [[c * .2 for c in cs] for cs in m.col[k:]]
+    for q in range(5):  # badnjak branches: one end in the fire
+        a = V((m.rng.uniform(-.25, .25), .16, 0)); b = V((a.x + m.rng.uniform(-.3, .3), .1 + m.rng.uniform(0, .1), m.rng.uniform(.5, .85)))
+        m.log(a, b, .035, .035, True)
+        for t in (.45, .65, .85):
+            c = a.lerp(b, t)
+            m.log(c, c + V((m.rng.uniform(-.2, .2), m.rng.uniform(.03, .16), m.rng.uniform(.05, .22))), .014, .014, True)
+    return m
+
+
+def straw(name, rx, rz, n):
+    """Loose straw on the floor, as on Christmas Eve."""
+    m = Model(name, 21)
+    for k in range(n):
+        a, r = m.rng.random() * 2 * math.pi, m.rng.random() ** .6
+        c = V((rx * r * math.cos(a), .006 + .02 * m.rng.random() * (1.2 - r), rz * r * math.sin(a)))
+        t, L = m.rng.random() * math.pi, m.rng.uniform(.12, .3)
+        d = V((math.cos(t), m.rng.uniform(-.06, .06), math.sin(t))) * L / 2
+        s = V((-math.sin(t), 0, math.cos(t))) * .0035
+        pts = [c - d - s, c - d + s, c + d + s, c + d - s]
+        pts = [V((p.x, max(.003, p.y), p.z)) for p in pts]
+        u = m.rng.random()
+        m.face("Hay", pts, [(u, 0), (u + .02, 0), (u + .02, L), (u, L)], m.rng.uniform(.7, 1.15))
     return m
 
 
@@ -611,7 +1076,10 @@ def well(seed):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-models = [cabin(3, "cabin_a"), cabin(8, "cabin_b", -1), stone_house(5, "stone"), barn(4), church(6), belltower(2), fence(1), woodpile(1), haystack(1), well(1)]
+models = [cabin(3, "cabin_a"), cabin(8, "cabin_b", -1), stone_house(5, "stone"), barn(4), church(6), belltower(2), fence(1), woodpile(1), haystack(1), well(1),
+          cabin(3, "cabin_a_open", 1, True), cabin(8, "cabin_b_open", -1, True), stone_house(5, "stone_open", True),
+          leaf("door_leaf", 1.29, 2.1), table("table", 1.9, .82), bench("bench", 1.7), bed("bed", 1.95, 1.15, False), bed("bed_messy", 1.95, 1.15, True),
+          bed("cot", 1.35, .75, False), loaf("loaf"), photo("photo"), wall_shelf("wall_shelf"), pipe("pipe"), scarf("scarf"), wooden_horse("wooden_horse"), hand_bell("hand_bell"), plate("plate_full", True), plate("plate_empty", False), fire("fire"), straw("straw", 1.5, 1.2, 900)]
 objects = [m.object() for m in models]
 os.makedirs(OUT[0], exist_ok=True)
 json.dump({m.name: [[round(v, 3) for v in b] for b in m.boxes] for m in models}, open(OUT[0] + "/collision.json", "w"))
