@@ -20,6 +20,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) | CC0 | `Textures/wood` |
 | [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01) | CC0 | `Models/polyhaven` |
 | [Dry River Pebbles](https://polyhaven.com/a/dry_river_pebbles) | CC0 | `Textures/ground` |
+| [Excavated Soil Wall](https://polyhaven.com/a/excavated_soil_wall) | CC0 | `Textures/ground` |
 | [Farm Soil](https://polyhaven.com/a/farm_soil) | CC0 | `Textures/ground` |
 | [Fern 02](https://polyhaven.com/a/fern_02) | CC0 | `Models/polyhaven` |
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | CC0 | `Models/Vegetation/FirTree01` |
@@ -33,6 +34,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
 | [Raw Wooden Floor 01](https://polyhaven.com/a/raw_wooden_floor_01) | CC0 | `Textures/wood` |
 | [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) | CC0 | `Textures/ground` |
+| [Rusted Spade 01](https://polyhaven.com/a/rusted_spade_01) | CC0 | `Models/polyhaven` |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | CC0 | `Textures/props` |
 | [Shrub 02](https://polyhaven.com/a/shrub_02) | CC0 | `Models/polyhaven/shrub_02` |
 | [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) | CC0 | `Models/polyhaven` |

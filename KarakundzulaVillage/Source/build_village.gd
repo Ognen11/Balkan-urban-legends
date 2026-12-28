@@ -6,8 +6,8 @@ extends SceneTree
 const HOME := "res://KarakundzulaVillage/"
 const G := "res://Textures/ground/"
 const SNOW_TILE := 0.28
-## How much higher or lower the smoke starts than on the first house, for each open house.
-const CHIMNEYS := {3: -1.1, 4: -0.7, 6: 0.7}
+## Where the chimney stands on each kind of house, right over the hearth.
+const CHIMNEYS := {"cabin_a": Vector2(0.24, -1.0), "cabin_b": Vector2(-0.24, -1.0), "stone": Vector2(-3.18, -0.5)}
 
 var town: Node3D
 var mats := {}
@@ -28,6 +28,8 @@ func _initialize() -> void:
 	_terrain(from, layout)
 	_houses(layout, boxes)
 	_fences(layout, boxes)
+	_add(town, load(HOME + "graveyard.tscn").instantiate(), "Graveyard")
+	_forest_floor(layout)
 	_snowfall()
 	var prints: Node3D = load(HOME + "footprints.gd").new()
 	prints.print_mesh = _print_mesh()
@@ -253,7 +255,9 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 			var home: Node3D = load(HOME + "Houses/house_%d.tscn" % opened).instantiate()
 			home.transform = where
 			_add(homes, home, "House%d" % opened)
-			_light_house(kind, where, lights, safe, CHIMNEYS.get(opened, 0.0))
+			_light_house(kind, where, lights, safe)
+			var top: float = meshes[open_models[opened - 1]].get_aabb().end.y  # nothing on the house is higher than its chimney
+			_smoke(lights, where * Vector3(CHIMNEYS[kind].x, top - 0.35, CHIMNEYS[kind].y))
 		else:
 			_solid(homes, h.model, where, boxes[h.model])
 	for p: Dictionary in layout.props:
@@ -293,7 +297,7 @@ func _lay_snow(kind: String, where: Transform3D) -> void:
 	meshes[kind] = _keep(laid.get_mesh(), "Models/%s.res" % kind)
 
 
-func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node, lower := 0.0) -> void:
+func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node) -> void:
 	# Light from the windows falls on the snow. No shadows: it starts outside the wall.
 	var spots: Array = {"cabin_a": [Vector3(0.3, 2.3, 4.0)], "cabin_b": [Vector3(-0.3, 2.3, 4.0)], "stone": [Vector3(0, 3.9, 5.2), Vector3(0.9, 1.9, 4.3)],
 		"church": [Vector3(4.4, 2.7, 2.0), Vector3(-4.4, 2.7, 2.0), Vector3(0, 3.0, 8.0), Vector3(0, 9.4, 7.6)]}[kind]
@@ -305,8 +309,6 @@ func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node, lo
 	mark.set_meta(&"radius", 13.0 if kind == "church" else 6.5)
 	_add(safe, mark, "Church" if kind == "church" else "Hearth")
 	mark.add_to_group(&"karakundzula_refuge", true)
-	if kind != "church":
-		_smoke(lights, where * (Vector3.UP * lower + {"cabin_a": Vector3(1.0, 8.7, -0.75), "cabin_b": Vector3(-1.0, 8.7, -0.75), "stone": Vector3(-1.6, 9.0, -0.9)}[kind] as Vector3))
 
 
 func _lamp(parent: Node, at: Vector3, label: String, energy: float, reach: float) -> void:
@@ -316,6 +318,7 @@ func _lamp(parent: Node, at: Vector3, label: String, energy: float, reach: float
 	lamp.omni_range = reach
 	lamp.omni_attenuation = 1.3
 	lamp.light_specular = 0.1
+	lamp.light_volumetric_fog_energy = 4.0
 	lamp.distance_fade_enabled = true
 	lamp.distance_fade_begin = 90.0
 	lamp.distance_fade_length = 30.0
@@ -433,39 +436,145 @@ func _snowfall() -> void:
 
 
 func _smoke(parent: Node, at: Vector3) -> void:
-	var p := ParticleProcessMaterial.new()
-	p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.15
-	p.direction = Vector3(0.35, 1, 0.1)
-	p.spread = 8.0
-	p.gravity = Vector3(0.12, 0.05, 0.03)
-	p.initial_velocity_min = 0.7
-	p.initial_velocity_max = 1.0
-	p.angle_max = 360.0
-	var grow := Curve.new()
-	grow.max_value = 6.0
-	grow.add_point(Vector2(0, 0.8))
-	grow.add_point(Vector2(1, 5.5))
-	var size := CurveTexture.new()
-	size.curve = grow
-	p.scale_curve = size
-	var fade := Gradient.new()
-	fade.offsets = [0.0, 0.15, 1.0]
-	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = fade
-	p.color_ramp = ramp
-	var smoke := GPUParticles3D.new()
-	smoke.amount = 18
-	smoke.lifetime = 7.0
-	smoke.preprocess = 7.0
-	smoke.process_material = p
-	smoke.draw_pass_1 = _flake(0.7, Color(0.30, 0.32, 0.36, 0.20))
+	if not meshes.has("smoke"):
+		var m := ShaderMaterial.new()
+		m.shader = load(HOME + "chimney_smoke.gdshader")
+		m.set_shader_parameter(&"frames", load(HOME + "chimney_smoke.png"))
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)  # in strips, so that the wind can bend it
+		for k in 13:
+			for side: float in [0.0, 1.0]:
+				tool.set_uv(Vector2(side, 1.0 - k / 12.0))
+				tool.add_vertex(Vector3((side - 0.5) * 5.0, k / 12.0 * 11.0, 0))
+		tool.set_material(m)
+		meshes.smoke = _keep(tool.commit(), "Models/chimney_smoke.res")
+	var smoke := MeshInstance3D.new()
+	smoke.mesh = meshes.smoke
 	smoke.position = at
-	smoke.visibility_aabb = AABB(Vector3(-3, -1, -3), Vector3(12, 13, 8))
-	smoke.visibility_range_end = 150.0
+	smoke.custom_aabb = AABB(Vector3(-3, 0, -3), Vector3(9, 11, 7))
+	smoke.visibility_range_end = 220.0
 	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_add(parent, smoke, "Smoke")
+
+
+# ---------- rocks, stumps, branches, dry grass and young firs ----------
+func _forest_floor(layout: Dictionary) -> void:
+	var ground: Terrain3DData = town.get_node("Terrain3D").data
+	var floor_ := _add(town, Node3D.new(), "ForestFloor")
+	var rock := _snowed("namaqualand_boulder_02", "", 0.62, Color(0.62, 0.62, 0.66))
+	var stump := _snowed("tree_stump_01", "", 0.6)
+	var sticks := ["_a", "_b", "_c"].map(func(l: String) -> Mesh: return _snowed("dry_branches_medium_01", l, 0.45))
+	var bale: Node = load("res://Models/polyhaven/grass_bermuda_01/bermuda_seedheads.glb").instantiate()
+	var grass: ArrayMesh = bale.find_children("*", "MeshInstance3D", true, false)[0].mesh.duplicate()
+	bale.free()
+	grass.surface_set_material(0, load("res://Models/polyhaven/grass_bermuda_01/bermuda_grass_material.tres"))
+	_keep(grass, "Models/dry_grass.res")
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	var patches := FastNoiseLite.new()
+	patches.seed = 3
+	patches.frequency = 0.035
+	var keep_off: Array = layout.houses.map(func(h: Dictionary) -> Vector2: return Vector2(h.x, h.z))
+	var yard := Rect2(layout.yard.x - layout.yard.half[0], layout.yard.z - layout.yard.half[1], layout.yard.half[0] * 2, layout.yard.half[1] * 2)
+	var young: Array[Array] = [[], [], []]
+	var tufts := {}
+	var counts := {"rocks": 0, "stumps": 0, "sticks": 0, "tufts": 0, "young firs": 0}
+	for k in 34000:
+		var x := dice.randf_range(-125, 105)
+		var z := dice.randf_range(-95, 185)
+		var thick := patches.get_noise_2d(x, z)
+		if thick < 0.05 or yard.grow(1.5).has_point(Vector2(x, z)):
+			continue
+		var off := INF
+		for p: Array in layout.road:
+			off = minf(off, Vector2(p[0] - x, p[2] - z).length())
+		var near := INF
+		for h: Vector2 in keep_off:
+			near = minf(near, h.distance_to(Vector2(x, z)))
+		if off < 2.6 or near < 7.5:
+			continue
+		var at := Vector3(x, 0, z)
+		at.y = ground.get_height(at)
+		var up := ground.get_normal(at)
+		var turn := Basis(Quaternion(Vector3.UP, up.slerp(Vector3.UP, 0.4))) * Basis(Vector3.UP, dice.randf() * TAU)
+		var dart := dice.randf()
+		if dart < 0.02:
+			var size := dice.randf_range(0.3, 1.0)
+			_lay(floor_, rock, Transform3D(turn.scaled(Vector3.ONE * size), at - up * 0.12), 90.0, "Rock", size > 0.55)
+			counts.rocks += 1
+		elif dart < 0.026 and near > 14.0:
+			_lay(floor_, stump, Transform3D(turn.scaled(Vector3.ONE * dice.randf_range(0.6, 1.0)), at - up * 0.02), 70.0, "Stump", true)
+			counts.stumps += 1
+		elif dart < 0.05 and near > 13.0 and off > 6.0:
+			young[dice.randi() % 3].append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * dice.randf_range(0.07, 0.2)), at))
+			counts["young firs"] += 1
+		elif dart < 0.08:
+			var stick: Mesh = sticks[dice.randi() % 3]
+			_lay(floor_, stick, Transform3D(turn.scaled(Vector3.ONE * dice.randf_range(1.2, 2.2)), at) * Transform3D(Basis.IDENTITY, -stick.get_aabb().get_center()), 45.0, "Branch", false)
+			counts.sticks += 1
+		elif thick > 0.16:
+			var key := Vector2i(floori(x / 16.0), floori(z / 16.0))
+			if not tufts.has(key):
+				tufts[key] = []
+			tufts[key].append(Transform3D(turn.scaled(Vector3(2.2, dice.randf_range(1.8, 3.4), 2.2)), at - up * 0.05))
+			counts.tufts += 1
+	for key: Vector2i in tufts:
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = grass
+		many.instance_count = tufts[key].size()
+		for i in many.instance_count:
+			many.set_instance_transform(i, tufts[key][i])
+		var shown := MultiMeshInstance3D.new()
+		shown.multimesh = many
+		shown.visibility_range_end = 48.0
+		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_add(floor_, shown, "DryGrass")
+	for kind in 3:
+		var list: Array[Transform3D] = []
+		list.assign(young[kind])
+		var white := PackedColorArray()
+		white.resize(list.size())
+		white.fill(Color.WHITE)
+		town.get_node("Terrain3D").instancer.add_transforms(kind, list, white)
+	ground.save_directory(HOME + "TerrainData")
+	print("FLOOR ", counts)
+
+
+## The village's own copy of a scanned model, with snow on top. label: which of the pieces in the file.
+func _snowed(id: String, label: String, deep: float, tint := Color.WHITE) -> ArrayMesh:
+	var scene: Node = load("res://Models/polyhaven/%s/%s_1k.gltf" % [id, id]).instantiate()
+	var piece: MeshInstance3D = scene.find_children("*" + label, "MeshInstance3D", true, false)[0]
+	var mesh: ArrayMesh = piece.mesh.duplicate()
+	for i in mesh.get_surface_count():
+		var old: BaseMaterial3D = mesh.surface_get_material(i)
+		var m := ShaderMaterial.new()
+		m.shader = load(HOME + "snowed.gdshader")
+		m.set_shader_parameter(&"albedo_map", old.albedo_texture)
+		m.set_shader_parameter(&"normal_map", old.normal_texture)
+		m.set_shader_parameter(&"snow_map", load(G + "snow_02_albedo_height.png"))
+		m.set_shader_parameter(&"tint", tint)
+		m.set_shader_parameter(&"deep", deep)
+		mesh.surface_set_material(i, m)
+	scene.free()
+	return _keep(mesh, "Models/snowed_%s%s.res" % [id, label])
+
+
+func _lay(parent: Node, mesh: Mesh, where: Transform3D, far: float, label: String, solid: bool) -> void:
+	var shown := MeshInstance3D.new()
+	shown.mesh = mesh
+	shown.transform = where
+	shown.visibility_range_end = far
+	_add(parent, shown, label)
+	if solid:
+		var key := label + "_solid"
+		if not meshes.has(key):
+			meshes[key] = mesh.create_convex_shape(true, true)
+		var body := StaticBody3D.new()
+		_add(shown, body, "Solid")
+		var shape := CollisionShape3D.new()
+		shape.shape = meshes[key]
+		_add(body, shape, "Shape")
 
 
 # ---------- one boot print ----------
@@ -500,6 +609,18 @@ func _preview(layout: Dictionary) -> void:
 	env.fog_light_energy = 1.0
 	env.fog_density = 0.0075
 	env.fog_sky_affect = 0.0
+	env.fog_height = 9.0  # mist in the low ground
+	env.fog_height_density = 0.025
+	env.glow_enabled = true
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_intensity = 1.6
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.0
+	env.volumetric_fog_density = 0.048  # the settings menu takes a quarter of it
+	env.volumetric_fog_albedo = Color(0.8, 0.86, 1.0)
+	env.volumetric_fog_ambient_inject = 0.25
+	env.volumetric_fog_sky_affect = 0.0
+	env.set_meta(&"lamp_fog", true)  # keeps the mist around the lamps on from Medium up
 	_keep(env, "night_environment.tres")
 	var scene := Node3D.new()
 	scene.name = "VillagePreview"

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://KarakundzulaVillage/snowed.gdshader" id="1_qyl3a"]
+[ext_resource type="Texture2D" path="res://Textures/ground/excavated_soil_wall_diff_1k.jpg" id="2_pkdxe"]
+[ext_resource type="Texture2D" path="res://Textures/ground/excavated_soil_wall_nor_gl_1k.jpg" id="3_si6nq"]
+[ext_resource type="Texture2D" path="res://Textures/ground/snow_02_albedo_height.png" id="4_7nm14"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qyl3a")
+shader_parameter/albedo_map = ExtResource("2_pkdxe")
+shader_parameter/normal_map = ExtResource("3_si6nq")
+shader_parameter/snow_map = ExtResource("4_7nm14")
+shader_parameter/tint = Color(1.25, 1.36, 1.66, 1)
+shader_parameter/deep = 0.12
+shader_parameter/from_above = true

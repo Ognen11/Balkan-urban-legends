@@ -310,13 +310,14 @@ def drift(m, hx, hz, gaps, seed=0, tall=.42, front=None, raised=False):
     m.grid("Snow", rows[::-1], scale=0)  # no texture places: build_village.gd knows by that what to lay on the slope
 
 
-def chimney(m, x, z, y0, y1):
+def chimney(m, x, z, y0, y1, smoking=False):
     m.box("Stone", (x, (y0 + y1) / 2, z), (.72, y1 - y0, .72))
     m.box("Stone", (x, y1 + .06, z), (.9, .13, .9))
     for a in (-1, 1):
         m.box("Stone", (x + a * .3, y1 + .24, z), (.14, .26, .7))
     m.box("Stone", (x, y1 + .4, z), (.95, .08, .95))
-    dome(m, x, y1 + .43, z, .5, .5, .2)
+    if not smoking:  # a fire keeps the snow off
+        dome(m, x, y1 + .43, z, .5, .5, .2)
 
 
 def dome(m, x, y, z, rx, rz, h, n=8):
@@ -425,7 +426,7 @@ def cabin(seed, name, mirror=1, open_=False, skin=None, cover="Shingles", gable=
         gable_boards(m, hx + .02, hz + .12, hz + deep, y1, base + top)
     else:
         roof(m, hx + .85, hz + deep, y1, base + top, 1.35, seed=seed, thick=.34, cover=cover)
-    chimney(m, 1.0 * mirror, -.75, base + top - 2.1, base + top + .2)
+    chimney(m, .24 * mirror, -1.0, base + top - 2.6, base + top + 1.4, open_)  # right over the hearth
     steps(m, dx, hz + .1 + (1.15 if porch else 0), 1.5, 3, .25)
     post_z = hz + (1.12 if porch else .62)
     for x in (-hx - .45, dx + 1.0 * mirror, hx + .45):  # posts that carry the eaves in front
@@ -713,7 +714,7 @@ def stone_house(seed, name, open_=False, upper="Plaster", gable=False, paint="Bo
         gable_boards(m, ux - .02, uz, ey, u + H, u + H + 2.9)
     else:
         roof(m, ux + .75, uz + 1.35, u + H - .02, u + H + 2.9, 1.5, seed=seed, thick=.4, bare=-.05)
-    chimney(m, -1.6, -.9, u + H + 1.2, u + H + 3.3)
+    chimney(m, -3.18, -.5, u + H + .2, u + H + 4.1, open_)  # right over the hearth
     drift(m, hx, hz, [("front", -.5, 1.5)], seed)
     m.box("Stone", (.5, -.4, hz + .3), (1.7, 1.02, .7))
     if open_:

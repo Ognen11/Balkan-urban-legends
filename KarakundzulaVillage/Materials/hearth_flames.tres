@@ -1,9 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://KarakundzulaVillage/hearth_flames.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://KarakundzulaVillage/hearth_flames.png" id="2"]
+[ext_resource type="Shader" path="res://KarakundzulaVillage/hearth_flames.gdshader" id="1_j3s0h"]
+[ext_resource type="Texture2D" path="res://KarakundzulaVillage/hearth_flames.png" id="2_ouuf8"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1")
-shader_parameter/frames = ExtResource("2")
+shader = ExtResource("1_j3s0h")
+shader_parameter/frames = ExtResource("2_ouuf8")
