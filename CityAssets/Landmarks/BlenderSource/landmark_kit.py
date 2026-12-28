@@ -12,7 +12,7 @@ PARTS = {}
 # Metres that one repeat of each picture covers. Pictures of a whole wall are measured from the floor.
 SIZE = dict(wall=(8, 3), stucco=(8, 3), ceiling=(5, 5), brick=(4, 4), stone=(2, 2), tiles=(3.2, 3.2), kitchen=(1.2, 1.2),
             kitchenfloor=(1.2, 1.2), gingham=(.64, .64), leather=(.6, .6), brown=(1.2, 1.2), walnut=(1.2, 1.2),
-            terrazzo=(1.6, 1.6), rooftiles=(2.4, 2.4), parquet=(1.4, 1.4), rust=(1, 1), wallpaper=(1.2, 1.2), blanket=(.8, .8))
+            terrazzo=(1.6, 1.6), range=(1, 1), oldsteel=(.8, .8), castiron=(.5, .5), rooftiles=(2.4, 2.4), parquet=(1.4, 1.4), rust=(1, 1), wallpaper=(1.2, 1.2), blanket=(.8, .8))
 GRAIN = {'brown', 'walnut', 'cream', 'white'}
 _part, _place = 'Out', Matrix.Identity(4)
 
@@ -125,6 +125,104 @@ def box(mat, w, h, d, x=0, y=0, z=0, bevel=0.004):
                     s = (sx, sy, sz)
                     add([at[s, 0], at[s, 1], at[s, 2]], s)
     put(mat, pts, faces, nrm, up=up)
+
+
+def round_box(mat, w, h, d, x=0, y=0, z=0, r=.02, turns=3):
+    """A box like `box`, whose edges and corners are really round."""
+    H = (w / 2, h / 2, d / 2)
+    r = min(r, *H)
+    tw, th = SIZE.get(mat, (1, 1))
+    pts, nrm, uvs, faces = [], [], [], []
+    for k in range(3):
+        i, j = (k + 1) % 3, (k + 2) % 3
+        lines = []
+        for q in (i, j):
+            low = [-H[q] + r * (1 - math.tan(math.pi / 4 * (1 - e / turns))) for e in range(turns + 1)]
+            lines.append(low + [-v for v in reversed(low)])
+        m = len(lines[0])
+        for s in (-1, 1):
+            base = len(pts)
+            for b in lines[1]:
+                for a in lines[0]:
+                    p = [0, 0, 0]
+                    p[k], p[i], p[j] = s * H[k], a, b
+                    core = Vector([max(-(H[q] - r), min(H[q] - r, p[q])) for q in range(3)])
+                    n = (Vector(p) - core).normalized()
+                    p = core + n * r
+                    pts.append((p[0] + x, p[1] + y, p[2] + z)); nrm.append(n)
+                    u, v = ((p[2], p[1]), (p[0], p[2]), (p[0], p[1]))[k]
+                    uvs.append(((u + x + z) / tw, (v + y) / th))
+            for b in range(len(lines[1]) - 1):
+                for a in range(m - 1):
+                    f = (base + b * m + a, base + b * m + a + 1, base + (b + 1) * m + a + 1, base + (b + 1) * m + a)
+                    faces.append(f if s > 0 else f[::-1])
+    put(mat, pts, faces, nrm, uvs)
+
+
+def patch(mat, a, b, c, d, high, us=None, vs=None, hole=None):
+    """A pressed or dented sheet between four corners (anticlockwise seen from outside, a to b along its foot).
+    high(u, v) = metres it stands out; us and vs = where it is cut, in metres from a; hole = (u0, u1, v0, v1)."""
+    a, b, c, d = (Vector(q) for q in (a, b, c, d))
+    W, T = (b - a).length, (d - a).length
+    out = (b - a).cross(d - a).normalized()
+    even = lambda l: [l * i / max(2, round(l / .04)) for i in range(max(2, round(l / .04)) + 1)]
+    us, vs = sorted(us or even(W)), sorted(vs or even(T))
+    w, h = SIZE.get(mat, (1, 1))
+    off = a.x + b.x * .37 + a.y
+    pts, uvs = [], []
+    for v in vs:
+        for u in us:
+            s, t = u / W, v / T
+            pts.append((a * (1 - s) + b * s) * (1 - t) + (d * (1 - s) + c * s) * t + out * high(u, v))
+            uvs.append(((u + off) / w, (v + a.y) / h))
+    m, faces = len(us), []
+    for j in range(len(vs) - 1):
+        for i in range(m - 1):
+            cu, cv = (us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2
+            if not (hole and hole[0] < cu < hole[1] and hole[2] < cv < hole[3]):
+                faces.append((j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i))
+    put(mat, pts, faces, smooth(pts, faces), uvs)
+
+
+def pressed(mat, w, h, thick=.02, inset=.045, deep=.007, r=.006, bulge=0, dents=(), hole=None):
+    """A sheet-metal door or drawer front, centred on x = 0 and standing on y = 0, its back on z = 0:
+    rolled edges, a sunk (deep > 0) or raised field, and dents (x, y, radius, depth)."""
+    slope = .012
+
+    def cuts(l, extra=()):
+        side = [0, r * .1, r * .35, r * .7, r, inset - slope, inset - slope / 2, inset, inset + slope / 2]
+        n = max(2, round((l - 2 * inset - slope) / .045))
+        mid = [inset + slope / 2 + (l - 2 * inset - slope) * i / n for i in range(1, n)]
+        return sorted({round(q, 5) for q in side + [l - s for s in side] + mid + list(extra)})
+
+    def high(u, v):
+        e = min(u, w - u, v, h - v)
+        z = -(r - math.sqrt(max(0, r * r - (r - e) ** 2))) if e < r else 0
+        t = min(max((e - (inset - slope)) / (1.5 * slope), 0), 1)
+        z -= deep * t * t * (3 - 2 * t)
+        z += bulge * (1 - (2 * u / w - 1) ** 2) * (1 - (2 * v / h - 1) ** 2)
+        for x, y, size, much in dents:
+            z -= much * math.exp(-((u - w / 2 - x) ** 2 + (v - y) ** 2) / size ** 2)
+        return z
+    cut = hole and (hole[0] + w / 2, hole[1] + w / 2, hole[2], hole[3])
+    patch(mat, (-w / 2, 0, thick), (w / 2, 0, thick), (w / 2, h, thick), (-w / 2, h, thick), high, cuts(w, cut[:2] if cut else ()), cuts(h, cut[2:] if cut else ()), cut)
+    x0, x1, y0, y1 = hole or (0, 0, 0, 0)
+    back = thick - r
+    if hole:
+        between(mat, -w / 2, x0, 0, h, 0, back - deep, 0); between(mat, x1, w / 2, 0, h, 0, back - deep, 0)
+        between(mat, x0, x1, 0, y0, 0, back - deep, 0); between(mat, x0, x1, y1, h, 0, back - deep, 0)
+    for s in (-1, 1):  # the turned-in edges
+        between(mat, s * w / 2, s * (w / 2 - .003), 0, h, 0, back, 0)
+        between(mat, -w / 2, w / 2, *((0, .003) if s < 0 else (h - .003, h)), 0, back, 0)
+    if not hole:
+        between(mat, -w / 2, w / 2, 0, h, 0, .003, 0)
+
+
+def screw(x, y, z, r=.005, mat='oldsteel'):
+    """A domed screw head on a face towards +z."""
+    ring = [(x + r * math.cos(q * math.pi / 4), y + r * math.sin(q * math.pi / 4), z) for q in range(8)]
+    n = [Vector((p[0] - x, p[1] - y, r * .7)).normalized() for p in ring]
+    put(mat, ring + [(x, y, z + r * .6)], [(i, (i + 1) % 8, 8) for i in range(8)], n + [(0, 0, 1)], [(p[0], p[1]) for p in ring] + [(x, y)])
 
 
 def between(mat, x0, x1, y0, y1, z0, z1, bevel=0.004):
@@ -328,7 +426,7 @@ def smooth(pts, faces):
 def curtain(mat, w, h, folds=9, depth=0.022, seed=0, ragged=0.0, tall=1.6, gather=1.35):
     """Hangs from y = 0 down, centred on x. The picture's hem is at the bottom."""
     rng = random.Random(seed)
-    nx, ny = max(10, folds * 5), 6
+    nx, ny = max(24, folds * 5), 6
     ph, drift = rng.random() * 6, [rng.random() * 6 for _ in range(3)]
     pts, uvs = [], []
     for j in range(ny + 1):

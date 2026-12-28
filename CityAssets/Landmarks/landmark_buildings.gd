@@ -18,6 +18,7 @@ const SCANNED := {
 	"cream": [Color(0.82, 0.82, 0.80), 1.0, 1.0], "white": [Color.WHITE, 1.0, 1.0], "brown": [Color(0.80, 0.86, 0.88), 1.0, 1.0],
 	"walnut": [Color(1.15, 1.25, 1.25), 1.0, 1.0], "wallpaper": [Color.WHITE, 1.0, 1.0], "gingham": [Color.WHITE, 1.0, 1.0], "leather": [Color.WHITE, 1.0, 1.0],
 	"kitchen": [Color(0.88, 0.95, 0.93), 1.0, 1.0],
+	"range": [Color.WHITE, 1.0, 1.0], "oldsteel": [Color.WHITE, 1.0, 1.0], "castiron": [Color.WHITE, 1.0, 1.0],
 }
 ## Plain paint and metal: colour, roughness, metal.
 const PLAIN := {
@@ -124,6 +125,7 @@ static func _material(title: String, indoors: bool) -> StandardMaterial3D:
 	made.metallic_specular = 0.4
 	if SCANNED.has(title):
 		_scan(made, title, SCANNED[title])
+		made.metallic = {"oldsteel": 0.75, "castiron": 0.35}.get(title, 0.0)
 	elif title == "kitchenfloor":
 		_scan(made, "kitchen", [Color(0.36, 0.46, 0.44), 1.0, 1.0])
 	elif title == "terrazzo" or title == "parquet":
@@ -180,7 +182,7 @@ static func _material(title: String, indoors: bool) -> StandardMaterial3D:
 		if title == "letters":
 			made.emission_enabled = true
 			made.emission = Color(0.30, 0.25, 0.16)
-	if title in ["gingham", "towel", "enamel", "enamel_lit", "paper", "tin", "binpaint", "rust", "enamelware", "pot", "darkwood", "clay", "shade_lit", "stoneware", "brass", "straw", "blanket", "clearglass", "iron"]:
+	if title in ["gingham", "towel", "enamel", "enamel_lit", "paper", "tin", "binpaint", "rust", "enamelware", "pot", "darkwood", "clay", "shade_lit", "stoneware", "brass", "straw", "blanket", "clearglass", "iron", "oldsteel"]:
 		made.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_made[key] = made
 	return made
@@ -215,6 +217,7 @@ static func _dress_restaurant(restaurant: Node3D) -> void:
 	_lamp(beacon, "DiningLamp", Vector3(2.75, 2.64, -2.9), WARM, 11.0, 13.0, INTERIOR, true)
 	_lamp(beacon, "DiningFill", Vector3(-3.2, 2.2, -3.4), WARM, 2.2, 9.0, INTERIOR)
 	_lamp(beacon, "KitchenLamp", Vector3(0.0, 2.72, -9.2), COLD, 6.0, 11.0, INTERIOR, true)
+	_lamp(beacon, "HoodBulb", Vector3(0.95, 1.60, -10.14), WARM, 0.9, 2.6, INTERIOR)
 	var sign_lamp := SpotLight3D.new()
 	sign_lamp.name = "SignLamp"
 	sign_lamp.light_color = WARM

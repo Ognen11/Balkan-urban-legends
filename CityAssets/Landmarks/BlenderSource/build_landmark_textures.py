@@ -398,6 +398,55 @@ def kitchen():
     put('kitchen', color, -gap * 0.002 - lost * 0.006 + each * 0.0004, w / 1.2, np.clip(0.18 + 0.5 * mid * broad + 0.6 * gap + 0.6 * lost, 0, 0.95))
 
 
+def enamel_range():
+    """The stove's and the fridge's enamel: yellowed, greasy, knocked off to rusty iron in places."""
+    w = h = 1024
+    x, y = grid(w, h, 1, 1)
+    broad, mid, fine = noise(w, h, 3, 3), noise(w, h, 13, 13), noise(w, h, 110, 110, 3)
+    flakes = 1 - scan(COAT, x, y, 0.5)
+    where = noise(w, h, 9, 9, 6, 0.62)
+    knocked = np.maximum(flakes, step(.90, .97, where)) * step(0.76, 0.86, where)
+    ring = np.clip(blur(knocked, 3) * 1.5, 0, 1)
+    below = knocked.copy()  # rust washed down from every chip
+    for d in (6, 13, 26, 50):
+        below = np.maximum(below, np.roll(blur(below, 2), d, 0) * 0.85)
+    grain = scan(GRAIN, x, y, 0.6)
+    color = mix(rgb(186, 180, 158), rgb(158, 144, 108), step(0.35, 0.95, broad * 0.6 + mid * 0.4))
+    color = mix(color, rgb(92, 66, 36), step(0.62, 0.95, mid * 0.5 + fine * 0.2 + broad * 0.3) * 0.55)
+    color = mix(color, rgb(118, 62, 26), np.clip(below - knocked, 0, 1) * 0.45)
+    color = mix(color, rgb(58, 34, 20), ring * 0.7)
+    color = mix(color, mix(rgb(44, 30, 24), rgb(112, 54, 24), fine) * grain[..., None], knocked)
+    put('range', color, (1 - ring) * 0.0007 + (fine - .5) * 0.00006, w, np.clip(0.20 + 0.30 * mid * broad + 0.12 * fine + 0.55 * ring, 0, 0.95))
+
+
+def oldsteel():
+    """Sheet steel: the plank scan's grain as rolling marks, with smears, burnt grease and a little rust."""
+    planks = load('Textures/wood/raw_wooden_floor_01_diff_1k.jpg')
+    w = h = 1024
+    x, y = grid(w, h, .8, .8)
+    g = scan(lum(planks), y * .25, x * .8, .8)
+    g = np.clip(g / blur(g, 40), .4, 1.5)
+    broad, mid, fine = noise(w, h, 3, 3), noise(w, h, 14, 14), noise(w, h, 120, 120, 3)
+    pits = (1 - scan(COAT, x, y, .4)) * step(.62, .85, noise(w, h, 8, 8, 5))
+    color = rgb(150, 150, 146) * (.72 + .22 * g + .10 * (mid - .5))[..., None]
+    grease = step(.45, .95, broad * .55 + mid * .45)
+    color = mix(color, rgb(84, 62, 36), grease * .7)
+    color = mix(color, rgb(82, 46, 26) * (.6 + .8 * fine)[..., None], pits * .8)
+    put('oldsteel', color, (g - 1) * .00015 - pits * .0002, w / .8, np.clip(.30 + .22 * mid + .22 * grease + .3 * pits + .08 * (g - 1), 0, .95))
+
+
+def castiron():
+    """Hob plates and pan feet: sand-cast grain, burnt black, rusting where the blacking has gone."""
+    w = h = 512
+    x, y = grid(w, h, .5, .5)
+    grain = scan(lum(PLASTER), x, y, .25)
+    grain = grain - blur(grain, 20)
+    mid, fine = noise(w, h, 9, 9), noise(w, h, 90, 90, 3)
+    rust = step(.60, .92, mid * .7 + fine * .3)
+    color = mix(rgb(40, 37, 35) * (.7 + .6 * fine)[..., None], rgb(98, 50, 26) * (.6 + .7 * fine)[..., None], rust * .65)
+    put('castiron', color, grain * .0016 + (fine - .5) * .0004, w / .5, np.clip(.50 + .2 * fine + .25 * rust, 0, .95))
+
+
 def leather():
     w = h = 512
     broad, mid = noise(w, h, 3, 3), noise(w, h, 10, 10)
@@ -468,7 +517,7 @@ JOBS = {
     'white': lambda: paint('white', rgb(172, 164, 142), rgb(136, 126, 104), rgb(98, 74, 52), 0.30),
     'brown': lambda: varnish('brown', rgb(34, 17, 10), rgb(98, 54, 30)),
     'walnut': lambda: varnish('walnut', rgb(40, 20, 11), rgb(122, 72, 40)),
-    'gingham': gingham, 'lace': lace, 'kitchen': kitchen, 'leather': leather,
+    'gingham': gingham, 'lace': lace, 'kitchen': kitchen, 'leather': leather, 'range': enamel_range, 'oldsteel': oldsteel, 'castiron': castiron,
 }
 for job in ONLY or JOBS:
     JOBS[job]()
