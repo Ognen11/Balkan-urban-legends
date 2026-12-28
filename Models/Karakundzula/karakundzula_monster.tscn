@@ -8,6 +8,7 @@
 
 [ext_resource type="Script" path="res://Models/Karakundzula/karakundzula_table.gd" id="Table"]
 [ext_resource type="Shader" path="res://Models/Karakundzula/karakundzula_flame.gdshader" id="FlameShader"]
+[ext_resource type="Texture2D" path="res://KarakundzulaVillage/hearth_flames.png" id="FlameFrames"]
 [ext_resource type="Shader" path="res://Models/Karakundzula/karakundzula_smoke.gdshader" id="SmokeShader"]
 [ext_resource type="AudioStream" path="res://SFX/KarakundzulaSFX/fire.wav" id="FireSound"]
 [ext_resource type="AudioStream" path="res://SFX/KarakundzulaSFX/bell.wav" id="BellSound"]
@@ -28,6 +29,7 @@ scale_max = 1.25
 
 [sub_resource type="ShaderMaterial" id="FlameLook"]
 shader = ExtResource("FlameShader")
+shader_parameter/frames = ExtResource("FlameFrames")
 
 [sub_resource type="QuadMesh" id="FlameCard"]
 material = SubResource("FlameLook")

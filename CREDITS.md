@@ -115,6 +115,8 @@ The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and text
 
 ## Karakundzula's death
 
+The flames in `KarakundzulaVillage/hearth_flames.png` are simulated for this game in Blender by `KarakundzulaVillage/Source/bake_fire.py`.
+
 The fire and the bell in `SFX/KarakundzulaSFX/` are synthesized by `tools/audio/karakundzula_table_sounds.py`. Its scream there mixes the monster scream listed above with the synthesized voice from Baba Roga's pot cutscene.
 
 ## Book of legends

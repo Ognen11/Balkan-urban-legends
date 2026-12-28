@@ -30,7 +30,7 @@
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Houses/Furniture/chest_1.res" id="28_1han8"]
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Houses/Furniture/chest_2.res" id="29_wlrcb"]
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Models/fire.res" id="30_7iv0h"]
-[ext_resource type="Shader" path="res://KarakundzulaVillage/hearth_flames.gdshader" id="31_o1ypk"]
+[ext_resource type="Material" path="res://KarakundzulaVillage/Materials/hearth_flames.tres" id="31_o1ypk"]
 [ext_resource type="Script" path="res://KarakundzulaVillage/hearth_light.gd" id="32_qndv4"]
 [ext_resource type="AudioStream" path="res://KarakundzulaVillage/Houses/hearth_fire.wav" id="33_eufoh"]
 [ext_resource type="Script" path="res://KarakundzulaVillage/christmas_table.gd" id="34_tx5wi"]
@@ -103,14 +103,10 @@ shader = ExtResource("15_pcyat")
 material = SubResource("FlameMaterial")
 size = Vector2(0.048, 0.071)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1b7go"]
-render_priority = 0
-shader = ExtResource("31_o1ypk")
-
 [sub_resource type="QuadMesh" id="QuadMesh_n30rj"]
-material = SubResource("ShaderMaterial_1b7go")
-size = Vector2(0.95, 0.85)
-center_offset = Vector3(0, 0.425, 0)
+material = ExtResource("31_o1ypk")
+size = Vector2(1.1, 1.4)
+center_offset = Vector3(0, 0.7, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8k1a3"]
 size = Vector3(1.9, 0.76, 0.82)

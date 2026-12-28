@@ -134,6 +134,10 @@ func _new_materials() -> void:
 	var coals := ShaderMaterial.new()
 	coals.shader = load(HOME + "embers.gdshader")
 	_keep("embers", coals)
+	var burning := ShaderMaterial.new()
+	burning.shader = load(HOME + "hearth_flames.gdshader")
+	burning.set_shader_parameter(&"frames", load(HOME + "hearth_flames.png"))
+	_keep("hearth_flames", burning)
 
 
 func _keep(key: String, m: Material) -> void:
@@ -202,11 +206,9 @@ func _build(title: String, boxes: Dictionary) -> void:
 	_thing(room, "fire", hearth.translated_local(Vector3(0, 0.26, 0.08)), boxes)
 	var flames := MeshInstance3D.new()
 	var card := QuadMesh.new()
-	card.size = Vector2(0.95, 0.85)
-	card.center_offset = Vector3(0, 0.425, 0)
-	var burning := ShaderMaterial.new()
-	burning.shader = load(HOME + "hearth_flames.gdshader")
-	card.material = burning
+	card.size = Vector2(1.1, 1.4)
+	card.center_offset = Vector3(0, 0.7, 0)
+	card.material = mats.hearth_flames
 	flames.mesh = card
 	flames.position = hearth * Vector3(0, 0.3, 0.1)
 	flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

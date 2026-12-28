@@ -17,6 +17,7 @@ It is `KarakundzulaVillage/village.tscn`, placed in `Karakundzula.tscn`. The six
 - **Safe places:** markers in the group `karakundzula_refuge`, with `kind` (`church` or `hearth`) and `radius`. The six houses with lit windows are the hearths.
 - **Footprints:** `footprints.gd` keeps every print of every player for the whole night, friends in [[Co-op]] included. The [[Karakundzula]] follows them; the top of the file shows how to read them. House floors take no prints.
 - **Rebuilding:** the scripts in `KarakundzulaVillage/Source` make everything. `build_houses.gd` makes the rooms, the things in them and the table. `build_village.gd` overwrites `village.tscn`, so change the scripts, not the scene. Then run `bake_paths.gd`, which makes the map the Karakundzula walks by.
+- **Fire** in the hearths and on the burning monster is one simulated fire, played frame by frame: `Source/bake_fire.py`, then `pack_fire.py`. A real 3D fire costs 1 to 2 ms more up close and looked no better.
 - **Snow against the houses** is laid on the slope by `build_village.gd`, so run it after `build_houses.gd`. `tests/karakundzula_snow.gd` finds any snow that floats.
 - **Fences** run from post to post and stay open where a way leads to a door. `tests/karakundzula_village.gd` checks that, and that nothing floats.
 - **Night:** kept dark on purpose, so the lit windows and lanterns lead the way. The moon is set in `Karakundzula.tscn`, the rest in `night_environment.tres` and `night_sky.gdshader`.
