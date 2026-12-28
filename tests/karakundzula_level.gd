@@ -78,16 +78,25 @@ func _run() -> void:
 
 
 ## Someone else makes the prints, so the trail is the same in every run.
-## A marker over their head makes the ground they stand on the floor of a grave.
+## In one of the graves of the graveyard, with nothing on their back.
 func _test_climb_out(player: CharacterBody3D, monster: CharacterBody3D) -> void:
 	monster.set_physics_process(false)
-	var grave := Marker3D.new()
-	grave.set_meta(&"size", Vector2(1.1, 2.3))
-	grave.set_meta(&"depth", 1.6)
-	grave.add_to_group(&"open_grave")
-	current_scene.add_child(grave)
-	grave.global_position = player.global_position + Vector3.UP * 0.6
-	await _seconds(0.3)
+	var before := player.global_position
+	var graves := get_nodes_in_group(&"open_grave")
+	_check(graves.size() == 12, "twelve graves stand open")
+	var blocked := []
+	var body := PhysicsShapeQueryParameters3D.new()
+	body.shape = CapsuleShape3D.new()
+	body.shape.radius = 0.35
+	body.shape.height = 1.6
+	for each: Node3D in graves:
+		body.transform.origin = each.to_global(Vector3(-each.get_meta(&"size").x * 0.5 - 0.6, 1.1, 0.0))
+		if player.get_world_3d().direct_space_state.intersect_shape(body, 1):
+			blocked.append(each.name)
+	_check(blocked.is_empty(), "there is room to climb out of each %s" % [blocked])
+	var grave: Node3D = graves[0]
+	player.global_position = grave.global_position
+	await _seconds(0.6)
 	_check(current_scene._pit == grave and player.health > 0, "falling into a grave without the monster does not kill")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Input.action_press("interact")
@@ -97,7 +106,7 @@ func _test_climb_out(player: CharacterBody3D, monster: CharacterBody3D) -> void:
 	_check(player.global_position.y > grave.global_position.y, "and one key climbs out of it")
 	await _seconds(1.0)
 	_check(player.is_physics_processing() and current_scene._pit == null, "to stand beside it")
-	grave.free()
+	player.global_position = before
 	monster.set_physics_process(true)
 
 

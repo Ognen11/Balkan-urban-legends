@@ -210,6 +210,8 @@ var online_replica := false
 ## Hotbar slot the controller's use button acts on.
 var pad_hotbar_slot := 0
 var replica_hidden := false
+## A friend's own game is holding them in a scene, so nothing here may catch them.
+var replica_busy := false
 var replica_peeking := false
 var party_member_id := 0
 var personal_catch_count := 0
@@ -692,7 +694,7 @@ func _end_sighting_focus() -> void:
 
 
 func can_be_captured() -> bool:
-	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not is_hiding()
+	return health > 0 and _drekavac_knockdown_left <= 0.0 and not is_instance_valid(captor) and not is_hiding() and not replica_busy
 
 
 ## Something climbs on the player's back. They keep control, but it weighs on every step until end_riding().
@@ -1108,10 +1110,16 @@ func _refresh_mental_health_blur() -> void:
 
 ## Follows sanity over a second or so, so that a drink or a scare is felt and not switched.
 func _update_drunk_vision(delta: float) -> void:
-	var wanted := 0.0 if online_replica else clampf(1.0 - mental_health / DRUNK_MENTAL_HEALTH, 0.0, 1.0)
+	# The Karakundzula's last scare is seen clearly.
+	var sober := online_replica or (is_instance_valid(captor) and is_instance_valid(captor.get(&"burial")))
+	if sober:
+		mental_health_effect = 0.0
+	var wanted := 0.0 if sober else clampf(1.0 - mental_health / DRUNK_MENTAL_HEALTH, 0.0, 1.0)
 	if is_equal_approx(_drunk, wanted):
+		if sober and mental_health_fx.visible:
+			_refresh_mental_health_blur()
 		return
-	_drunk = move_toward(_drunk, wanted, delta * 0.7)
+	_drunk = 0.0 if sober else move_toward(_drunk, wanted, delta * 0.7)
 	mental_health_blur.set_shader_parameter("drunk", _drunk)
 	_refresh_mental_health_blur()
 
@@ -1521,7 +1529,7 @@ func _update_pickup_target() -> void:
 	var key := _interact_key_label()
 	if target.is_in_group("pickup"):
 		aimed_pickup = target
-		var has_space: bool = AdventureInventory.has_space() or target.get("item_id") == &"headlamp"
+		var has_space: bool = AdventureInventory.has_space_for(target.get("item_id"))
 		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if has_space else "Inventory full"
 	else:
 		aimed_pickup = null

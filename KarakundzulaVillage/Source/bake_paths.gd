@@ -18,7 +18,7 @@ func _initialize() -> void:
 	mesh.agent_max_climb = 0.4
 	mesh.agent_max_slope = 40.0
 	mesh.region_min_size = 40.0
-	mesh.filter_baking_aabb = AABB(Vector3(-110, -20, -100), Vector3(220, 100, 345))
+	mesh.filter_baking_aabb = AABB(Vector3(-125, -20, -100), Vector3(235, 100, 345))
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(mesh, source, village)

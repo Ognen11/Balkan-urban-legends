@@ -31,6 +31,12 @@
 
 [ext_resource type="Shader" path="res://Models/Buildings/Hospital/ward_surface.gdshader" id="WardSurface"]
 [ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/hospital_reception.tscn" id="Reception"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/patient_list.tscn" id="Patients"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/PatientPieces/medical_room.tscn" id="MedicalRoom"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/PatientPieces/wheelchair.tscn" id="Wheelchair"]
+[ext_resource type="Script" path="res://Models/Buildings/Hospital/PatientPieces/roof_ladder.gd" id="RoofLadder"]
+[ext_resource type="Script" path="res://Models/Buildings/Hospital/PatientPieces/roof_access.gd" id="RoofAccess"]
+[ext_resource type="Script" path="res://Models/Buildings/Hospital/PatientPieces/roof_scare.gd" id="RoofScare"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rglr"]
 resource_name = "MI_Trim_Green"
@@ -960,6 +966,12 @@ size = Vector3(2.82, 0.13, 1.74)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g3iee"]
 size = Vector3(2.9, 1.05, 0.1)
+
+[sub_resource type="BoxShape3D" id="RoofLadderRungs"]
+size = Vector3(0.56, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="RoofLadderHatch"]
+size = Vector3(1.2, 0.95, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cbx4c"]
 size = Vector3(24, 0.13, 14)
@@ -8653,11 +8665,13 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_04/Room_14" instance=ExtResource("Supplies")]
 position = Vector3(-3.72, 9, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_04/Room_15" instance=ExtResource("WardBed")]
-position = Vector3(5.13, 9, -3.25)
+[node name="MedicalRoom" parent="EmptyInterior/Level_04/Room_15" instance=ExtResource("MedicalRoom")]
+position = Vector3(4.2, 9, -3)
 
-[node name="BedsideSupplies" parent="EmptyInterior/Level_04/Room_15" instance=ExtResource("Supplies")]
-position = Vector3(3.72, 9, -3.28)
+[node name="PatientPiece2" parent="EmptyInterior/Level_04/Room_15" instance=ExtResource("Patients")]
+position = Vector3(5.82, 9.90, -3.25)
+rotation_degrees = Vector3(4, 78, 3)
+hint = "Hint: The fourth floor. Follow the blood."
 
 [node name="WardBed" parent="EmptyInterior/Level_04/Room_16" instance=ExtResource("WardBed")]
 position = Vector3(8.47, 9, -2.7)
@@ -8822,5 +8836,41 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_40" instance=ExtResource("Supplies")]
 position = Vector3(9.88, 27, -2.14)
 
-[connection signal="body_entered" from="Doors/Room_03Door/FlashlightCutoff" to="Doors/Room_03Door" method="_on_flashlight_cutoff_body_entered"]
+[node name="RoofLadder" type="Area3D" parent="Hallway" groups=["interactable"]]
+position = Vector3(3.2, 27, -7.94)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("RoofLadder")
 
+[node name="Rungs" type="CollisionShape3D" parent="Hallway/RoofLadder"]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("RoofLadderRungs")
+
+[node name="Hatch" type="CollisionShape3D" parent="Hallway/RoofLadder"]
+position = Vector3(0, 3.45, 0.39)
+shape = SubResource("RoofLadderHatch")
+
+[node name="Wheelchair" parent="Hallway" instance=ExtResource("Wheelchair")]
+position = Vector3(10.7, 18, -6.95)
+rotation = Vector3(0, 2.8, 0)
+
+[node name="PatientPiece4" parent="Hallway/Wheelchair" instance=ExtResource("Patients")]
+position = Vector3(0, 0.475, 0.03)
+rotation_degrees = Vector3(0, 20, 0)
+hint = "Hint: The seventh floor. A lamp is dying at the end of the hall."
+
+[node name="PatientPiece3" parent="Roof" instance=ExtResource("Patients")]
+position = Vector3(1.1, 30.0, -2.4)
+rotation_degrees = Vector3(0, 24, 0)
+hint = "Hint: The roof. There is a ladder on the tenth floor."
+
+[node name="RoofAccess" type="Node3D" parent="Roof" node_paths=PackedStringArray("tile")]
+script = ExtResource("RoofAccess")
+tile = NodePath("../RoofDeck/Tile_4_2")
+
+[node name="RoofScare" type="Node3D" parent="Roof" node_paths=PackedStringArray("piece")]
+script = ExtResource("RoofScare")
+piece = NodePath("../PatientPiece3")
+
+[connection signal="body_entered" from="Doors/Room_03Door/FlashlightCutoff" to="Doors/Room_03Door" method="_on_flashlight_cutoff_body_entered"]

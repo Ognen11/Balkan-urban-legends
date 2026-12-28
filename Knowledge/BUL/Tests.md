@@ -22,11 +22,14 @@ godot --headless --script res://tests/campaign_saves.gd
 | `building_fronts.gd` | The [[Dancing Lady level]]'s building fronts, clear of doors and notices, and of the hospital roof throw and its cameras (needs a window: `--windowed`, not `--headless`) | |
 | `karakundzula_table.gd` | The houses of the [[Karakundzula level]]: walking into all six and the church, and the whole Christmas table puzzle | |
 | `karakundzula_snow.gd` | No snow in the [[Karakundzula level]] floats: every open edge lies on the ground, a roof or a wall | |
+| `karakundzula_graveyard.gd` | The graveyard of the [[Karakundzula level]]: 48 graves, 12 open, deep enough to fall into and reachable by the [[Karakundzula]]; smoke over every house with a fire; mist from Medium up | |
 | `karakundzula_village.gd` | The village of the [[Karakundzula level]]: a clear road up the hill, a free way to every open door, nothing floating, footprints (a friend's too), safe places (needs a window: `--windowed`, not `--headless`) | |
 | `town_sidewalks.gd` | The [[Dancing Lady level]]'s new paving and kerbs, with no plain concrete left and nothing above the collision | |
-| `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not solid, not indoors, with paths to the doors | |
+| `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not indoors, only the paving solid, and walkable from the sidewalk to the walls | |
 | `gramophone_clues.gd` | The lit window, door light and marked mailbox of every gramophone flat in the [[Dancing Lady level]], and that they go dark | |
 | `gramophone_rooms.gd` | The twelve gramophone rooms of the [[Dancing Lady level]]: old furniture gone, and a player can walk from the front door to the stairs and from the landing to the gramophone | |
+| `patient_list.gd` | The four pieces of the [[Dancing Lady level]]'s patient list, the ladder to the roof and her trust fall (add `--fixed-fps 60`) | |
+| `party_patient_list.gd` | The same pieces in [[Co-op]], and that she leaves a friend alone during the fall (add `--fixed-fps 60`) | |
 | `street_lamps.gd` | The [[Dancing Lady level]]'s street lamps: dead and failing ones, glow only while lit, lit fog from Medium up (add `--fixed-fps 60`) | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `lady_phone_clips.gd` | The three later videos on the [[Flip phone]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |

@@ -20,6 +20,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) | CC0 | `Textures/wood` |
 | [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01) | CC0 | `Models/polyhaven` |
 | [Dry River Pebbles](https://polyhaven.com/a/dry_river_pebbles) | CC0 | `Textures/ground` |
+| [Excavated Soil Wall](https://polyhaven.com/a/excavated_soil_wall) | CC0 | `Textures/ground` |
 | [Farm Soil](https://polyhaven.com/a/farm_soil) | CC0 | `Textures/ground` |
 | [Fern 02](https://polyhaven.com/a/fern_02) | CC0 | `Models/polyhaven` |
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | CC0 | `Models/Vegetation/FirTree01` |
@@ -33,6 +34,7 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 | [Namaqualand Boulder 02](https://polyhaven.com/a/namaqualand_boulder_02) | CC0 | `Models/polyhaven` |
 | [Raw Wooden Floor 01](https://polyhaven.com/a/raw_wooden_floor_01) | CC0 | `Textures/wood` |
 | [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) | CC0 | `Textures/ground` |
+| [Rusted Spade 01](https://polyhaven.com/a/rusted_spade_01) | CC0 | `Models/polyhaven` |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | CC0 | `Textures/props` |
 | [Shrub 02](https://polyhaven.com/a/shrub_02) | CC0 | `Models/polyhaven/shrub_02` |
 | [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) | CC0 | `Models/polyhaven` |
@@ -95,6 +97,8 @@ The furniture in `CityAssets/Interiors/GramophoneRooms/` is from Poly Haven, all
 
 ## Serbian Dancing Lady gramophone and sledgehammer
 
+The motel and the restaurant in `CityAssets/Landmarks/` were modeled for this project in Blender by the scripts in its `BlenderSource` folder. Their wall, brick, floor, wood and cloth textures are worked up from the CC0 Poly Haven scans and the generated tiles listed in this file and from the brick of [Modular Factory Facade](https://polyhaven.com/a/modular_factory_facade), also CC0. The signs use Newsreader, under the SIL Open Font License (`UI/Fonts/Newsreader-OFL.txt`), and the framed pictures on the walls are made from screenshots of this game.
+
 The gramophone, its table and the sledgehammer in `CityAssets/Props/` were modeled for this project in Blender by `CityAssets/Props/BlenderSource/build_lady_props.py`. The wood grain is Poly Haven's [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) and the tape on the hammer is [Rough Linen](https://polyhaven.com/a/rough_linen), both CC0. The record label is drawn for the game and uses Kurale, listed below.
 
 ## Footsteps
@@ -119,7 +123,7 @@ The flames in `KarakundzulaVillage/hearth_flames.png` are simulated for this gam
 
 The fire and the bell in `SFX/KarakundzulaSFX/` are synthesized by `tools/audio/karakundzula_table_sounds.py`. Its scream there mixes the monster scream listed above with the synthesized voice from Baba Roga's pot cutscene.
 
-The sounds of the burial are made by `tools/audio/karakundzula_burial_sounds.py`. The earth and the fall are synthesized. The scream, the laugh and the victim's cry are layered from `randomscream.mp3`, `baba_roga_cackle.mp3` and `MosterScreamInPlace.mp3`, **whose sources still have to be written down here before release**. The earth is Poly Haven's Brown Mud 02, already used for the ground.
+The sounds of the burial are made by `tools/audio/karakundzula_burial_sounds.py`. The earth and the fall are synthesized. The scream, the laugh and the victim's cry are layered from `randomscream.mp3`, `baba_roga_cackle.mp3` and `MosterScreamInPlace.mp3`, **whose sources still have to be written down here before release**. The earth is Poly Haven's Excavated Soil Wall and Brown Mud 02, listed above.
 
 ## Book of legends
 
@@ -134,3 +138,5 @@ The writing painted on labels, papers and cards uses these fonts under the [SIL 
 - [Caveat](https://fonts.google.com/specimen/Caveat)
 - [Kurale](https://fonts.google.com/specimen/Kurale)
 - [Marck Script](https://fonts.google.com/specimen/Marck+Script)
+
+The medical room, ladder, hatch, wheelchair and torn patient list in `Models/Buildings/Hospital/PatientPieces/` were modeled and painted for this project by the scripts in its `BlenderSource` folder. The dead patient starts from the CC0 female body in the Human Base Meshes bundle listed above, and the cloth is the CC0 Rough Linen texture.

@@ -15,9 +15,7 @@ extends Node3D
 ## a while if they wander off instead.
 
 const PhoneVideoCutscene := preload("res://Models/Phone/phone_video_cutscene.gd")
-const CITY_INTERIOR_LAYER := 1 << 17
 const OUTDOOR_LIGHT_MASK := ~((1 << 17) | (1 << 18) | (1 << 13))
-const WARM := Color(1.0, 0.74, 0.46)
 const SIGN_BROWN := Color(0.30, 0.17, 0.09)
 const SIGN_CREAM := Color(0.96, 0.90, 0.78)
 
@@ -94,151 +92,9 @@ func _light_restaurant(restaurant: Node3D) -> void:
 	var beacon := Node3D.new()
 	beacon.name = "OpeningBeacon"
 	restaurant.add_child(beacon)
-	# The existing facade sign: letters lit up so they read from across the road.
-	var front_sign := restaurant.get_node_or_null(^"Exterior/FrontSign") as Node3D
-	if front_sign:
-		for part: MeshInstance3D in front_sign.find_children("Raised*", "MeshInstance3D", false, false):
-			var letters := part.mesh.surface_get_material(0).duplicate() as StandardMaterial3D if part.mesh else null
-			if letters:
-				letters.emission_energy_multiplier = 2.6
-				part.material_override = letters
-		for side in [-1.0, 1.0]:
-			_sign_lamp(beacon, Vector3(side * 0.95, 3.32, 0.62), Vector3(side * 0.55, 2.71, 0.0), Vector3(side * 0.95, 2.95, 0.07))
-	# Spill from the open door and the shop windows onto the pavement.
-	var door_wash := SpotLight3D.new()
-	door_wash.name = "DoorWash"
-	door_wash.position = Vector3(-0.8, 2.45, 0.45)
-	door_wash.light_color = WARM
-	door_wash.light_energy = 3.4
-	door_wash.spot_range = 9.5
-	door_wash.spot_angle = 52.0
-	door_wash.spot_attenuation = 0.9
-	door_wash.shadow_enabled = false
-	beacon.add_child(door_wash)
-	door_wash.look_at(restaurant.to_global(Vector3(-0.8, 0.0, 4.6)), Vector3.UP)
-	for x in [-4.3, 3.4]:
-		var spill := OmniLight3D.new()
-		spill.name = "WindowSpill"
-		spill.position = Vector3(x, 1.0, 0.9)
-		spill.light_color = WARM
-		spill.light_energy = 0.85
-		spill.omni_range = 4.6
-		spill.omni_attenuation = 1.6
-		beacon.add_child(spill)
-	# Warm light inside so the dining room glows through the glass.
-	for spot in [Vector3(-3.2, 2.6, -2.2), Vector3(1.8, 2.6, -3.4)]:
-		var lamp := OmniLight3D.new()
-		lamp.name = "DiningLamp"
-		lamp.position = spot
-		lamp.light_color = WARM
-		lamp.light_energy = 1.4
-		lamp.omni_range = 7.5
-		lamp.omni_attenuation = 1.2
-		lamp.light_cull_mask = CITY_INTERIOR_LAYER
-		lamp.add_to_group(&"restaurant_pickup_light")
-		beacon.add_child(lamp)
-		_pendant(beacon, spot + Vector3.UP * 0.05, 3.0)
-	# A pool of light on the table with the headlamp and the hammer.
-	var pickup_light := restaurant.get_node_or_null(^"EmptyInterior/DiningRoom/PickupLight") as OmniLight3D
-	if pickup_light:
-		pickup_light.light_energy = 2.1
-		pickup_light.omni_range = 4.2
 	_blade_sign(beacon)
-	_window_glow(beacon)
 	for light: Light3D in beacon.find_children("*", "Light3D", true, false):
-		if light.light_cull_mask != CITY_INTERIOR_LAYER:
-			light.light_cull_mask &= OUTDOOR_LIGHT_MASK
-
-
-## Warm, softly lit cards just behind the shop windows: the dining room reads as
-## lit from the street even where the renderer limits lights per surface. They
-## face the street only, so from inside the room they cannot be seen.
-func _window_glow(parent: Node3D) -> void:
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var fade := Gradient.new()
-	fade.set_color(0, Color(0.62, 0.36, 0.17))
-	fade.set_color(1, Color(0.30, 0.15, 0.07))
-	var ramp := GradientTexture2D.new()
-	ramp.gradient = fade
-	ramp.fill_from = Vector2(0.5, 1.0)
-	ramp.fill_to = Vector2(0.5, 0.0)
-	ramp.width = 4
-	ramp.height = 32
-	glow.albedo_texture = ramp
-	glow.cull_mode = BaseMaterial3D.CULL_BACK
-	glow.disable_fog = true
-	for x in [-5.9333, -4.2, -2.4667, 2.4667, 4.2, 5.9333]:
-		var card := MeshInstance3D.new()
-		card.name = "WindowGlow"
-		var quad := QuadMesh.new()
-		quad.size = Vector2(1.45, 1.55)
-		quad.material = glow
-		card.mesh = quad
-		card.position = Vector3(x, 1.45, -0.45)
-		card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		parent.add_child(card)
-
-
-func _sign_lamp(parent: Node3D, at: Vector3, aim: Vector3, mount: Vector3) -> void:
-	# a gooseneck arm from the sign's wall mount up to the shade, so the lamp is held
-	var rod := MeshInstance3D.new()
-	var rod_mesh := BoxMesh.new()
-	var span := at - mount
-	rod_mesh.size = Vector3(0.03, 0.03, span.length())
-	rod_mesh.material = _metal()
-	rod.mesh = rod_mesh
-	parent.add_child(rod)
-	rod.transform = Transform3D(Basis.looking_at(span, Vector3.UP), (at + mount) * 0.5)
-	var arm := MeshInstance3D.new()
-	var shade := CylinderMesh.new()
-	shade.top_radius = 0.03
-	shade.bottom_radius = 0.09
-	shade.height = 0.14
-	shade.material = _metal()
-	arm.mesh = shade
-	arm.position = at
-	parent.add_child(arm)
-	var lamp := SpotLight3D.new()
-	lamp.position = at
-	lamp.light_color = WARM
-	lamp.light_energy = 2.2
-	lamp.spot_range = 3.2
-	lamp.spot_angle = 38.0
-	parent.add_child(lamp)
-	lamp.look_at(parent.to_global(aim), Vector3.UP)
-
-
-func _pendant(parent: Node3D, at: Vector3, ceiling_y: float) -> void:
-	# flex from the ceiling down to the bulb
-	var cord := MeshInstance3D.new()
-	var flex := CylinderMesh.new()
-	var length := ceiling_y - (at.y + 0.06)
-	flex.top_radius = 0.006
-	flex.bottom_radius = 0.006
-	flex.height = length
-	flex.radial_segments = 6
-	flex.material = _metal()
-	cord.mesh = flex
-	cord.position = Vector3(at.x, at.y + 0.06 + length * 0.5, at.z)
-	cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cord.layers = CITY_INTERIOR_LAYER
-	parent.add_child(cord)
-	var bulb := MeshInstance3D.new()
-	var glass := SphereMesh.new()
-	glass.radius = 0.07
-	glass.height = 0.14
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = WARM
-	glow.emission_enabled = true
-	glow.emission = WARM
-	glow.emission_energy_multiplier = 3.0
-	glass.material = glow
-	bulb.mesh = glass
-	bulb.position = at
-	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	bulb.layers = CITY_INTERIOR_LAYER
-	parent.add_child(bulb)
+		light.light_cull_mask &= OUTDOOR_LIGHT_MASK
 
 
 ## A lit blade sign that sticks out over the pavement, readable along the road

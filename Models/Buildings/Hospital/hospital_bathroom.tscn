@@ -173,6 +173,7 @@ omni_range = 6.0
 omni_attenuation = 0.75
 
 [node name="PatientList" parent="Mirror" instance=ExtResource("Patients")]
+hint = "Hint: Look at the mirror in the ground floor bathroom."
 position = Vector3(0.20, 0.57, 0.014)
 rotation_degrees = Vector3(90, 0, -7)
 

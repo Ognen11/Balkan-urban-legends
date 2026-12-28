@@ -22,11 +22,12 @@ func _initialize() -> void:
 
 	var pieces := []  # [name, mesh, place], and what may carry them
 	for shown: MeshInstance3D in village.find_children("*", "MeshInstance3D", true, false):
-		pieces.append([str(village.get_path_to(shown)), shown.mesh, shown.global_transform])
+		var beside := shown.get_parent().get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and n != shown)
+		pieces.append([str(village.get_path_to(shown)), shown.mesh, shown.global_transform, beside if str(village.get_path_to(shown)).begins_with("Graveyard/") else []])  # the stones there and their snow are two meshes
 	for shown: MultiMeshInstance3D in village.find_children("*", "MultiMeshInstance3D", true, false):
 		if shown.multimesh and shown.multimesh.mesh and not village.get_node("Terrain3D").is_ancestor_of(shown):
 			for i in shown.multimesh.instance_count:
-				pieces.append(["%s/%d" % [village.get_path_to(shown), i], shown.multimesh.mesh, shown.global_transform * shown.multimesh.get_instance_transform(i)])
+				pieces.append(["%s/%d" % [village.get_path_to(shown), i], shown.multimesh.mesh, shown.global_transform * shown.multimesh.get_instance_transform(i), []])
 	var checked := 0
 	var edges := 0
 	var bad := {}
@@ -45,6 +46,8 @@ func _initialize() -> void:
 					hard.append(points[k])
 		if snow.is_empty():
 			continue
+		for stone: MeshInstance3D in piece[3]:
+			hard.append_array(stone.global_transform * stone.mesh.get_faces())
 		checked += 1
 		var carrier := TriangleMesh.new()
 		if hard.size():

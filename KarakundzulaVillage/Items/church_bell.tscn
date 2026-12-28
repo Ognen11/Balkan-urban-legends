@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://KarakundzulaVillage/Models/hand_bell.res" id="1_b6332"]
 
-[node name="ChurchBell" type="Node3D" unique_id=1573416559]
+[node name="ChurchBell" type="Node3D" unique_id=540150051]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1693151782]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1735747944]
 mesh = ExtResource("1_b6332")

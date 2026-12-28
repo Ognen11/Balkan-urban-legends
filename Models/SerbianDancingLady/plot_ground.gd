@@ -1,7 +1,9 @@
 extends Node3D
 ## Gives the ground around each building its own mix of grass, pebbles, paving and earth, with loose
-## stones, tufts and garden things on it. All of it is thin, not solid, and keeps clear of the floors.
+## stones, tufts and garden things on it. All of that is thin, not solid, and keeps clear of the floors.
+## Between the doors and the sidewalk lies the sidewalk's own paving, which is solid.
 
+const TownSidewalks := preload("res://Models/SerbianDancingLady/town_sidewalks.gd")
 const SHADER := preload("res://CityAssets/Ground/plot_ground.gdshader")
 const T := "res://Textures/"
 const NOISE := preload("res://CityAssets/Streets/blotches.png")
@@ -21,6 +23,11 @@ const TRAIL := T + "ground/rocky_trail_02_diff_1k.jpg"
 enum { SLABS, BRICKS, TRODDEN, STONES }
 
 const HEIGHT := 0.014
+## A building this close to the sidewalk gets the sidewalk's paving up to its wall, further off only where it has a door or a shop.
+const NARROW := 1.5
+const FRONT := 3.7
+const SIDEWALK_TOP := 0.272
+const FLOOR := 0.05
 const CELL := 0.4
 const GREEN := Color(0.62, 0.66, 0.5)
 ## cover, patches, stones along the walls, earth; tints; how patchy; path; how wide the pebbles lie;
@@ -42,6 +49,8 @@ var _random := RandomNumberGenerator.new()
 var _city: Node3D
 var _greenery: Node3D
 var _houses: Array[Rect2] = []
+var _entrances: Array[Vector2] = []
+var _yards: Array = []
 var _tuft: Mesh
 var _dry_tuft: Mesh
 var _stone: Mesh
@@ -57,6 +66,9 @@ func build(city: Node3D) -> void:
 	for building in city.get_children():
 		if building.has_node(^"Exterior"):
 			_houses.append(_footprint(building.get_node(^"Exterior")))
+	_entrances = _greenery._door_points.duplicate()
+	for sign: Node3D in city.find_children("ShopSign*", "Label3D", true, false):
+		_entrances.append(Vector2(sign.global_position.x, sign.global_position.z))
 	_tuft = _greenery._mesh_from(TUFT)
 	_dry_tuft = _greenery._mesh_from(DRY_TUFT)
 	_stone = _pebble()
@@ -74,6 +86,8 @@ func build(city: Node3D) -> void:
 		_random.seed = hash(String(title))
 		_lay(title, PLOTS[title])
 	_replant_shrubs()
+	_long_ways()
+	_lift_props()
 
 
 ## The walls at street level, without the cornices that hang over them.
@@ -99,10 +113,15 @@ func _lay(title: StringName, plot: Dictionary) -> void:
 	for house in _houses:
 		if rect.intersects(house):
 			houses.append(house)
-	var paths := _paths(rect, houses)
+	var yards: Array[Rect2] = []
+	for house in houses:
+		yards.append(_yard(rect, house))
+		_pave(title, house, yards.back())
+	var paths := _paths(rect, houses).filter(func(way: Rect2) -> bool:
+		return not yards.any(func(yard: Rect2) -> bool: return yard.grow(0.01).encloses(way)))
 	var gardens: Array[Rect2] = []
 	if "garden" in plot.extras:
-		gardens = _gardens(rect, houses, paths)
+		gardens = _gardens(rect, yards, paths)
 	var columns := _lines(rect.position.x, rect.end.x, houses.map(func(h: Rect2) -> Array: return [h.position.x, h.end.x]))
 	var rows := _lines(rect.position.y, rect.end.y, houses.map(func(h: Rect2) -> Array: return [h.position.y, h.end.y]))
 	var surface := SurfaceTool.new()
@@ -139,7 +158,171 @@ func _lay(title: StringName, plot: Dictionary) -> void:
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ground)
 	ground.global_position = Vector3(origin.x, HEIGHT, origin.y)
-	_scatter(ground, rect, houses, paths, gardens, plot)
+	_scatter(ground, rect, houses, yards, paths, gardens, plot)
+
+
+## The house with the ground in front of its doors, its shops and its narrow gaps, out to the sidewalk.
+func _yard(rect: Rect2, house: Rect2) -> Rect2:
+	var yard := house
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		var wall := _edge(house, side)
+		var gap := (_edge(rect, side) - wall) * (-1.0 if side == SIDE_LEFT or side == SIDE_TOP else 1.0)
+		var level := side == SIDE_LEFT or side == SIDE_RIGHT
+		var entered := _entrances.any(func(point: Vector2) -> bool:
+			return house.grow(0.8).has_point(point) and absf((point.x if level else point.y) - wall) < 0.8)
+		if gap > 0.0 and (gap < NARROW or gap < FRONT and entered):
+			yard = yard.grow_side(side, gap)
+	return yard
+
+
+func _edge(rect: Rect2, side: Side) -> float:
+	return [rect.position.x, rect.position.y, rect.end.x, rect.end.y][side]
+
+
+## The sidewalk's own paving, falling from the sidewalk to the doorstep. Solid, unlike the rest.
+func _pave(title: StringName, house: Rect2, yard: Rect2) -> void:
+	if yard.get_area() - house.get_area() < 0.5:
+		return
+	_yards.append([house, yard])
+	var columns := _lines(yard.position.x, yard.end.x, [[house.position.x, house.end.x]])
+	var rows := _lines(yard.position.y, yard.end.y, [[house.position.y, house.end.y]])
+	var origin := yard.get_center()
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var point := func(x: float, z: float, normal: Vector3, low := false) -> void:
+		surface.set_color(Color(1, _distance(house, Vector2(x, z)) + 0.1, 0))
+		surface.set_normal(normal)
+		surface.add_vertex(Vector3(x - origin.x, -0.02 if low else _rise(house, yard, Vector2(x, z)), z - origin.y))
+	for row in rows.size() - 1:
+		for column in columns.size() - 1:
+			var x := [columns[column], columns[column + 1]]
+			var z := [rows[row], rows[row + 1]]
+			if house.has_point(Vector2(x[0] + x[1], z[0] + z[1]) / 2.0):
+				continue
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				point.call(x[corner.x], z[corner.y], Vector3.UP)
+			# Closed where it ends beside open ground.
+			var ends: Array = []
+			if column == 0: ends.append([Vector2(x[0], z[0]), Vector2(x[0], z[1]), Vector3.LEFT])
+			if column == columns.size() - 2: ends.append([Vector2(x[1], z[1]), Vector2(x[1], z[0]), Vector3.RIGHT])
+			if row == 0: ends.append([Vector2(x[1], z[0]), Vector2(x[0], z[0]), Vector3.FORWARD])
+			if row == rows.size() - 2: ends.append([Vector2(x[0], z[1]), Vector2(x[1], z[1]), Vector3.BACK])
+			for end: Array in ends:
+				for corner: Array in [[0, false], [1, false], [1, true], [0, false], [1, true], [0, true]]:
+					point.call(end[corner[0]].x, end[corner[0]].y, end[2], corner[1])
+	_add_paving(surface, title, Vector3(origin.x, 0, origin.y))
+
+
+func _rise(house: Rect2, yard: Rect2, at: Vector2) -> float:
+	var wall := _distance(house, at)
+	var street := INF
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		if not is_equal_approx(_edge(yard, side), _edge(house, side)):
+			street = minf(street, absf((at.x if side == SIDE_LEFT or side == SIDE_RIGHT else at.y) - _edge(yard, side)))
+	return lerpf(FLOOR, SIDEWALK_TOP, wall / (wall + street))
+
+
+func _add_paving(surface: SurfaceTool, title: StringName, at: Vector3) -> void:
+	surface.index()
+	surface.set_material(TownSidewalks.PAVING)
+	var paving := MeshInstance3D.new()
+	paving.name = "%sPaving" % title
+	paving.mesh = surface.commit()
+	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(paving, true)
+	paving.global_position = at
+	paving.create_trimesh_collision()
+
+
+## A paved way between two edges, each given by its left and right end as seen walking along it.
+func _way(title: StringName, from: Array[Vector3], to: Array[Vector3]) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var origin := from[0]
+	var width := from[0].distance_to(from[1])
+	var across := ceili(width / CELL)
+	var along := ceili(maxf(from[0].distance_to(to[0]), from[1].distance_to(to[1])) / CELL)
+	var point := func(s: float, t: float, normal: Vector3, low := false) -> void:
+		var at := from[0].lerp(from[1], s).lerp(to[0].lerp(to[1], s), t)
+		surface.set_color(Color(1, minf(s, 1.0 - s) * width, 0))
+		surface.set_normal(normal)
+		surface.add_vertex(Vector3(at.x, at.y - 0.3 if low else at.y, at.z) - origin)
+	var right := (from[1] - from[0]).normalized()
+	for j in along:
+		for i in across:
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0)]:
+				point.call(float(i + corner.x) / across, float(j + corner.y) / along, Vector3.UP)
+		for corner: Array in [[0, false], [0, true], [1, true], [0, false], [1, true], [1, false]]:
+			point.call(0.0, float(j + corner[0]) / along, -right, corner[1])
+		for corner: Array in [[0, false], [0, true], [1, true], [0, false], [1, true], [1, false]]:
+			point.call(1.0, float(j + 1 - corner[0]) / along, right, corner[1])
+	_add_paving(surface, title, origin)
+
+
+## The two doors too far from a sidewalk for a yard: the hospital, and the flats at the forest's edge.
+func _long_ways() -> void:
+	# In place of the hospital's concrete walk and plaza, and up to the sidewalk without a step.
+	var walk: CollisionShape3D = _city.get_node(^"Hospital/Forecourt/EntranceWalkway/Surface")
+	var plaza: CollisionShape3D = _city.get_node(^"Hospital/Forecourt/ArrivalPlaza/Surface")
+	walk.get_node(^"../Paving").hide()
+	plaza.get_node(^"../Paving").hide()
+	var half: Vector3 = walk.shape.size / 2.0
+	var top := walk.global_position.y + half.y + 0.01
+	var x := walk.global_position.x
+	var street: float = _greenery._plantable_rect(_city.get_node("CitySidewalkLayout/Block_B2")).grow(0.3).end.y
+	var back := walk.global_position.z - half.z
+	_way(&"HospitalRamp", [Vector3(x - half.x, SIDEWALK_TOP, street), Vector3(x + half.x, SIDEWALK_TOP, street)], [Vector3(x - half.x, top, street - 2.0), Vector3(x + half.x, top, street - 2.0)])
+	_way(&"HospitalWalk", [Vector3(x - half.x, top, street - 2.0), Vector3(x + half.x, top, street - 2.0)], [Vector3(x - half.x, top, back), Vector3(x + half.x, top, back)])
+	half = plaza.shape.size / 2.0
+	var at := plaza.global_position + Vector3(0, half.y + 0.008, 0)
+	_way(&"HospitalPlaza", [at + Vector3(-half.x, 0, half.z), at + Vector3(half.x, 0, half.z)], [at + Vector3(-half.x, 0, -half.z), at + Vector3(half.x, 0, -half.z)])
+	# The flats stand turned an eighth, so their way meets the sidewalk at a slant.
+	var flats: Node3D = _city.get_node(^"Apartments5Story3")
+	var verge: CollisionShape3D = _city.get_node(^"CitySidewalkLayout/Perimeter/WalkableSurfaces/EastWalk")
+	var edge := (verge.global_transform * AABB(-verge.shape.size / 2.0, verge.shape.size)).end.x
+	for door: Vector2 in _entrances:
+		if not _footprint(flats.get_node(^"Exterior")).has_point(door):
+			continue
+		var out := Vector2(-1, -1).normalized()
+		var side := Vector2(1, -1).normalized() * 1.2
+		var from: Array[Vector3] = []
+		var to: Array[Vector3] = []
+		for start: Vector2 in [door - side, door + side]:
+			var end := start + out * (start.x - edge) / -out.x
+			from.append(Vector3(start.x, FLOOR, start.y))
+			to.append(Vector3(end.x, SIDEWALK_TOP, end.y))
+		_way(&"ForestFlats", from, to)
+		break
+
+
+## Bags, tyres and dumped things were set down on the bare ground; now they stand on the paving.
+func _lift_props() -> void:
+	for thing: GeometryInstance3D in _city.get_node(^"StreetDetail").find_children("*", "GeometryInstance3D", true, false):
+		if thing is MultiMeshInstance3D:
+			if thing.name.begins_with("BinBags") or thing.name.begins_with("Tyres") or thing.get_parent().name == &"Props":
+				# A copy, because the level's own stays loaded and would rise again on every restart.
+				var old: MultiMesh = thing.multimesh
+				thing.multimesh = old.duplicate()
+				var below := Vector3.INF
+				var lift := 0.0
+				for index: int in old.instance_count:
+					var pose := old.get_instance_transform(index)
+					# The upper tyres of a stack go up with the lowest one.
+					if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(below.x, below.z)) > 0.15 or pose.origin.y <= below.y:
+						lift = _lift(thing.global_transform * pose.origin)
+					below = pose.origin
+					pose.origin.y += lift
+					thing.multimesh.set_instance_transform(index, pose)
+		elif thing.global_position.y < 0.2:
+			thing.global_position.y += _lift(thing.global_position)
+
+
+func _lift(at: Vector3) -> float:
+	for pair: Array in _yards:
+		var flat := Vector2(at.x, at.z)
+		if at.y < 0.2 and pair[1].has_point(flat) and not pair[0].has_point(flat):
+			return _rise(pair[0], pair[1], flat)
+	return 0.0
 
 
 func _lines(from: float, to: float, walls: Array) -> Array[float]:
@@ -218,7 +401,7 @@ func _mix(point: Vector2, houses: Array[Rect2], paths: Array[Rect2], gardens: Ar
 	return Color(clampf(path, 0, 1), clampf(0.5 + (plot.band - wall) * 0.7, 0, 1), clampf(earth, 0, 1))
 
 
-func _scatter(ground: Node3D, rect: Rect2, houses: Array[Rect2], paths: Array[Rect2], gardens: Array[Rect2], plot: Dictionary) -> void:
+func _scatter(ground: Node3D, rect: Rect2, houses: Array[Rect2], yards: Array[Rect2], paths: Array[Rect2], gardens: Array[Rect2], plot: Dictionary) -> void:
 	var at := Vector3(rect.get_center().x, HEIGHT, rect.get_center().y)
 	var stones: Array[Transform3D] = []
 	var stone_colours: Array[Color] = []
@@ -226,7 +409,7 @@ func _scatter(ground: Node3D, rect: Rect2, houses: Array[Rect2], paths: Array[Re
 	var dry: Array[Transform3D] = []
 	for index in int(rect.get_area() * 11.0):
 		var point := Vector2(_random.randf_range(rect.position.x, rect.end.x), _random.randf_range(rect.position.y, rect.end.y))
-		if houses.any(func(h: Rect2) -> bool: return h.grow(0.04).has_point(point)):
+		if yards.any(func(h: Rect2) -> bool: return h.grow(0.04).has_point(point)):
 			continue
 		var mix := _mix(point, houses, paths, gardens, plot)
 		var stony: bool = plot.cover in [CRUSHED, RIVER, LEAF_GRAVEL]
@@ -254,7 +437,7 @@ func _scatter(ground: Node3D, rect: Rect2, houses: Array[Rect2], paths: Array[Re
 	for bed in gardens:
 		_plant(ground, at, bed)
 	if "tyres" in plot.extras:
-		_tyres(ground, at, rect, houses, paths, gardens)
+		_tyres(ground, at, rect, yards, paths, gardens)
 
 
 func _greens(count: int) -> Array[Color]:

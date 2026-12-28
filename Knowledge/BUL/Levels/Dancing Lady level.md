@@ -6,9 +6,22 @@ A Serbian town at night with flats, a restaurant, a motel, a liquor store and a 
 1. **Find the headlamp** in the restaurant.
 2. **Find a sledgehammer**, also in the restaurant.
 3. **Break the gramophones:** 6 alone, plus 2 for each extra player (8, 10, 12). They change her as they break, see [[Dancing Lady]]. The last one plays no music. Three of them bring a new video to the [[Flip phone]].
-4. **Find the hospital patient list.**
+4. **Find the four pieces of the hospital's patient list**, in any order. The phone hints at the lowest one still missing.
 5. **The Last Dance:** photograph her dancing, from a window.
 6. **Take the photo to the computer** in motel room 01. This starts the ending.
+
+## The hospital
+Its patient list is torn in four:
+1. On the mirror of the ground floor bathroom.
+2. On the body in the medical room on the fourth floor, where "WE TRIED TO SAVE HER" is written in blood.
+3. On the roof. A ladder on the tenth floor leads up to a red hatch door, which swings open for the first player who climbs and stays open.
+4. On a wheelchair at the dark end of the seventh floor hall.
+
+Coming near the piece on the roof starts her **trust fall** (`roof_scare.gd`), which cannot be avoided. She dances on the front edge with her feet together and her arms straight out, then falls backwards. The player walks to the edge to look, she comes up screaming, and leaves them with exactly 20 sanity. It never catches or hurts anyone, and it plays once.
+- In co-op everyone sees their own when they come near. The leader's game keeps the real Lady off a friend while it plays.
+- Alone, the real Lady is away while it plays and for 15 seconds after.
+- Everything is in `Models/Buildings/Hospital/PatientPieces/` and is part of `hospital.tscn`, so it moves with the building. `BlenderSource/` there rebuilds the models.
+- Invisible walls close the edges of the roof. The front one opens for the trust fall and for her roof throw.
 
 ## Safe places
 - She never enters the restaurant or the motel. Resting there slowly raises sanity, up to 65.
@@ -42,9 +55,12 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - It finds the pieces by the names of their old materials, so a new sidewalk piece needs one of those names.
 
 ## Ground around the buildings
-`plot_ground.gd` lays a thin sheet over each of the ten building plots when the level loads: its own mix of grass, pebbles, earth and a path to every street door, with loose stones, tufts, cabbage beds, painted tyres and edging stones on top.
+`plot_ground.gd` lays a thin sheet over each of the ten building plots when the level loads: its own mix of grass, pebbles, earth and its own path to a door further off, with loose stones, tufts, cabbage beds, painted tyres and edging stones on top.
 - Each plot is a line in `PLOTS`, by its block's name. The look is in `CityAssets/Ground/plot_ground.gdshader`.
-- Nothing on it is solid, so players and the Lady walk through the tyres and cabbages.
+- Between a wall and the sidewalk the block's own sidewalk paving slopes from 0.27 m down to 0.05 m. It fills every gap under 1.5 m, and gaps under 3.7 m where there is a door or a shop. The hospital's front walk and the flats at the forest's edge have paved ways of their own.
+- Only that paving is solid. Players and the Lady walk through the painted tyres and cabbages.
+- Buildings stay where they are: rooms, saves and cutscenes use their positions. The paving finds a wall by the parts named "Wall" or "Window" under `Exterior` that start below 0.5 m.
+- Bags, tyres and dumped things from `StreetDetail` are lifted onto the paving, on copies of their batches.
 - It uses the doors and planting areas `city_greenery.gd` finds, and turns that script's dome bushes into real shrubs, so it must run after it.
 
 ## Buildings
@@ -53,15 +69,25 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 - The parts are not solid, and stay outside each building's `Exterior`, which the Lady's barriers and sight are measured from.
 - It must run after `city_optimizer.gd`, which cannot use painted walls to hide what is behind them.
 - Balconies outside real landing windows always have open rails, so the street can be photographed from there.
-- Shops keep clear of the notices on the walls. The lamps and lit windows on the restaurant and the motel go out for the last dance.
+- Shops keep clear of the notices on the walls.
+- The motel and the restaurant are not in here: they have models of their own, see below.
 - Its shaders are in `CityAssets/Fronts/`.
 
 ## Insides of the buildings
 `building_interiors.gd` redoes the rooms, halls and stairs of every building when the level loads: worn two-colour paint, old tile or terrazzo floors, parquet and patterned walls in the flats. It must run after `city_optimizer.gd`.
 - Each building is a line in `STYLES`: upper wall, painted band and hall floor. The look is in `CityAssets/Interiors/interior_surface.gdshader`, which works out the room from the place and gives each flat its own colours.
-- Flats are numbered floor by floor, left to right, and the mailboxes in the entrance hall carry the same numbers. Motel rooms have two digits. Names and numbers are the same for everyone in co-op.
+- Flats are numbered floor by floor, left to right, and the mailboxes in the entrance hall carry the same numbers. Names and numbers are the same for everyone in co-op.
 - The doors keep their old collision and hinges, only the leaf is swapped. Nothing added is solid, and the hall lamps are dead, so the flashlight is still the only light.
 - The hospital gets the paint, floors and stairs, but keeps its own doors and has no mailboxes.
+
+## The motel and the restaurant
+Both were remade from Ogi's pictures. `CityAssets/Landmarks/landmark_buildings.gd` swaps them in when the level loads, before anything is drawn. The editor still shows the old buildings.
+- The old outer walls stay but are not drawn (`layers = 0`, never hidden): the Lady's barriers, her sight through the windows, the paving and the occluder are measured from them. The old rooms are removed.
+- **Restaurant:** a dining room, and a kitchen behind doors that always stand open.
+- **Motel:** a lobby with stairs where rooms 03 and 04 were, a back hall, room 01 with the computer for the photo, and an upstairs hall. The other rooms are locked. The front door has two leaves that open together.
+- What the player bumps into is in `Motel_solids.json` and `Restaurant_solids.json`, written along with the models by `CityAssets/Landmarks/BlenderSource/`. The player is a metre wide, so doorways need more than that.
+- Their lamps, neon and lit windows go out for the last dance. Only the bedside lamp in room 01 stays on.
+- After a change, run `tests/landmark_buildings.gd`. It walks through every room and up the stairs.
 
 ## The gramophone rooms
 Twelve flats, and the halls that lead to them, are each furnished to tell a story of their own. `gramophone_rooms.gd` puts them in when the level loads, for any party size, even where a small party has no gramophone.
@@ -102,5 +128,6 @@ All in `Models/SerbianDancingLady/`:
 - Gramophone and sledgehammer: `CityAssets/Props/gramophone_table.tscn` and `sledgehammer.tscn`, built by `CityAssets/Props/BlenderSource/build_lady_props.py`. The gramophone's horn faces +Z, so the back of the table goes to the wall. `gramophone.gd` says where each broken piece lands
 - Opening: `chapter_opening.gd`
 - Performance: `city_optimizer.gd` runs on load, so props added in the editor are covered too. `wall_occluder.gd` stops the game drawing what is behind a building
+- Performance: the optimizer also cuts street clutter batched for the whole town (`StreetDetail`) into 20 m squares, so only what is near and in view is drawn. `StreetDetail/Tyres` becomes `Tyres_x_z`, so look pieces up by the start of their name
 
 Related: [[Cutscenes]], [[Items]], [[Hiding]]

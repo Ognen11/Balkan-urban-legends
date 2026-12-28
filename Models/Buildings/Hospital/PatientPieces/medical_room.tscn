@@ -1,0 +1,237 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/PatientPieces/Patient.glb" id="Patient"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/PatientPieces/Furniture.glb" id="Furniture"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/PatientPieces/Scatter.glb" id="Scatter"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/PatientPieces/Curtains.glb" id="Curtains"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/blood_writing.png" id="writing"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/blood_spray.png" id="spray"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/blood_pool.png" id="pool"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/blood_drag.png" id="drag"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/blood_hands.png" id="hands"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/floor_grime.png" id="grime"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/linen_diff.png" id="linen"]
+[ext_resource type="Texture2D" path="res://Models/Buildings/Hospital/PatientPieces/linen_nor_gl.png" id="weave"]
+[ext_resource type="Script" path="res://Models/SerbianDancingLady/light_flicker.gd" id="Flicker"]
+
+[sub_resource type="StandardMaterial3D" id="Cloth"]
+resource_name = "Hospital curtain"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.62, 0.70, 0.62, 1)
+albedo_texture = ExtResource("linen")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("weave")
+backlight_enabled = true
+backlight = Color(0.10, 0.11, 0.09, 1)
+
+[sub_resource type="BoxShape3D" id="Bed"]
+size = Vector3(2.1, 0.75, 0.95)
+
+[sub_resource type="BoxShape3D" id="Trolley"]
+size = Vector3(0.52, 0.9, 0.42)
+
+[sub_resource type="BoxShape3D" id="Cabinet"]
+size = Vector3(0.42, 1.75, 0.9)
+
+[sub_resource type="BoxShape3D" id="Drip"]
+size = Vector3(0.12, 1.9, 0.12)
+
+[node name="MedicalRoom" type="Node3D"]
+
+[node name="Furniture" parent="." instance=ExtResource("Furniture")]
+
+[node name="Patient" parent="." instance=ExtResource("Patient")]
+position = Vector3(1.5, 0.52, -0.15)
+
+[node name="Scatter" parent="." instance=ExtResource("Scatter")]
+
+[node name="Scatter" parent="Scatter" index="0"]
+lod_bias = 100.0
+
+[node name="Curtains" parent="." instance=ExtResource("Curtains")]
+
+[node name="Curtains" parent="Curtains" index="0"]
+surface_material_override/0 = SubResource("Cloth")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Bed" type="CollisionShape3D" parent="Solid"]
+position = Vector3(1.5, 0.375, -0.15)
+shape = SubResource("Bed")
+
+[node name="Trolley" type="CollisionShape3D" parent="Solid"]
+position = Vector3(2.24, 0.45, -1.1)
+shape = SubResource("Trolley")
+
+[node name="Cabinet" type="CollisionShape3D" parent="Solid"]
+position = Vector3(-2.39, 0.875, 0.25)
+shape = SubResource("Cabinet")
+
+[node name="Drip" type="CollisionShape3D" parent="Solid"]
+position = Vector3(2.18, 0.95, 0.55)
+shape = SubResource("Drip")
+
+[node name="Blood" type="Node3D" parent="."]
+
+[node name="Grime" type="Decal" parent="Blood"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
+size = Vector3(5.2, 0.006, 6.0)
+texture_albedo = ExtResource("grime")
+modulate = Color(1.0, 1.0, 1.0, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = -10.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="Writing" type="Decal" parent="Blood"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 2.6, 1.86, -1.06)
+size = Vector3(3.2, 0.16, 1.5)
+texture_albedo = ExtResource("writing")
+modulate = Color(0.8, 0.8, 0.8, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="SprayBed" type="Decal" parent="Blood"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 2.6, 1.0, 1.45)
+size = Vector3(1.9, 0.16, 1.9)
+texture_albedo = ExtResource("spray")
+modulate = Color(0.75, 0.75, 0.75, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="SprayWest" type="Decal" parent="Blood"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -2.6, 1.35, -1.55)
+size = Vector3(2.0, 0.16, 2.0)
+texture_albedo = ExtResource("spray")
+modulate = Color(0.75, 0.75, 0.75, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="HandsDoor" type="Decal" parent="Blood"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.65, 1.15, -3.0)
+size = Vector3(0.75, 0.16, 1.0)
+texture_albedo = ExtResource("hands")
+modulate = Color(0.75, 0.75, 0.75, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="HandsWest" type="Decal" parent="Blood"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -2.6, 1.05, 1.55)
+size = Vector3(0.9, 0.16, 1.2)
+texture_albedo = ExtResource("hands")
+modulate = Color(0.75, 0.75, 0.75, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="PoolArm" type="Decal" parent="Blood"]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 1.75, 0.0, -0.85)
+size = Vector3(1.35, 0.006, 1.35)
+texture_albedo = ExtResource("pool")
+modulate = Color(0.55, 0.55, 0.55, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="PoolUnder" type="Decal" parent="Blood"]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 1.05, 0.0, -0.05)
+size = Vector3(1.7, 0.006, 1.5)
+texture_albedo = ExtResource("pool")
+modulate = Color(0.55, 0.55, 0.55, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="PoolWindow" type="Decal" parent="Blood"]
+transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, -0.9, 0.0, 1.55)
+size = Vector3(0.9, 0.006, 0.9)
+texture_albedo = ExtResource("pool")
+modulate = Color(0.55, 0.55, 0.55, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="Drag" type="Decal" parent="Blood"]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 0.62, 0.0, -2.35)
+size = Vector3(0.75, 0.006, 4.2)
+texture_albedo = ExtResource("drag")
+modulate = Color(0.55, 0.55, 0.55, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="SprayFloor" type="Decal" parent="Blood"]
+transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, -0.4, 0.0, -0.3)
+size = Vector3(2.2, 0.006, 2.2)
+texture_albedo = ExtResource("spray")
+modulate = Color(0.55, 0.55, 0.55, 1)
+upper_fade = 0.0001
+lower_fade = 0.0001
+sorting_offset = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 4.0
+
+[node name="ExamLight" type="SpotLight3D" parent="." groups=["hospital_interior_light"]]
+transform = Transform3D(-0.926, 0.082, -0.369, -0.378, -0.201, 0.904, 0, 0.977, 0.217, 0.86, 1.98, 0.09)
+light_color = Color(0.95, 0.98, 0.86, 1)
+light_energy = 5.0
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_shadow = 10.0
+distance_fade_length = 4.0
+spot_range = 5.5
+spot_attenuation = 0.9
+spot_angle = 62.0
+spot_angle_attenuation = 0.7
+script = ExtResource("Flicker")
+base_energy = 5.0
+
+[node name="Bounce" type="OmniLight3D" parent="." groups=["hospital_interior_light"]]
+position = Vector3(1.4, 1.3, -0.5)
+light_color = Color(0.85, 0.9, 0.78, 1)
+light_energy = 0.35
+light_specular = 0.0
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 4.0
+omni_range = 4.5
+
+[editable path="Scatter"]
+[editable path="Curtains"]

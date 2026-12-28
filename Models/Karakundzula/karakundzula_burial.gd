@@ -11,9 +11,9 @@ const Player := preload("res://character_body_3d.gd")
 const LimpBody := preload("res://Models/Karakundzula/limp_body.gd")
 const EarthShader := preload("res://Models/Karakundzula/grave_earth.gdshader")
 const LensShader := preload("res://Models/Karakundzula/grave_lens.gdshader")
-const EARTH := preload("res://Textures/ground/brown_mud_02_diff_2k.jpg")
-const EARTH_NORMAL := preload("res://Textures/ground/brown_mud_02_nor_gl_2k.jpg")
-const EARTH_ARM := preload("res://Textures/ground/brown_mud_02_arm_2k.jpg")
+const EARTH := preload("res://Textures/ground/excavated_soil_wall_diff_1k.jpg")
+const EARTH_NORMAL := preload("res://Textures/ground/excavated_soil_wall_nor_gl_1k.jpg")
+const EARTH_ARM := preload("res://Textures/ground/excavated_soil_wall_arm_1k.jpg")
 const EARTH_HEIGHT := preload("res://Textures/ground/brown_mud_02_disp_2k.jpg")
 const SCREAM := preload("res://SFX/KarakundzulaSFX/scream.wav")
 const CRY := preload("res://SFX/KarakundzulaSFX/cry.wav")
@@ -347,7 +347,7 @@ func _clod() -> ArrayMesh:
 	tool.generate_normals()
 	var skin := StandardMaterial3D.new()
 	skin.albedo_texture = EARTH
-	skin.albedo_color = Color(0.95, 0.95, 0.95)
+	skin.albedo_color = Color(1.06, 1.16, 1.41)  # the walls of the grave (soil.tres), a little darker and wetter
 	skin.normal_enabled = true
 	skin.normal_texture = EARTH_NORMAL
 	skin.normal_scale = 1.4

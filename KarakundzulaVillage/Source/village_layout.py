@@ -145,6 +145,54 @@ for h in houses:
     h["gate"] = road[k] - d / np.hypot(*d) * 3.6  # where the way to the door leaves the road
 
 gz, gx = np.gradient(H)
+forest_slope = np.degrees(np.arctan(np.hypot(gx, gz)))  # the forest was planted before the graveyard, and stays as it was
+
+# The graveyard, on flat ground in the forest below the western bend. Four graves for each of the twelve houses (barns
+# do not count), a quarter of them dug out. The heads lie to the west. The burial counts on what is said here.
+YARD, YARD_HALF, YARD_Y = np.array([-93., 56.]), np.array([14.5, 16.5]), 3.6
+dig = np.random.default_rng(31)
+out_of = np.hypot(np.maximum(np.abs(X - YARD[0]) - YARD_HALF[0], 0), np.maximum(np.abs(Z - YARD[1]) - YARD_HALF[1], 0))
+gate = YARD + [YARD_HALF[0], 0]
+k = np.argmin(((road - gate) ** 2).sum(1))
+d = road[k] - gate
+t = np.clip(((X - gate[0]) * d[0] + (Z - gate[1]) * d[1]) / (d @ d), 0, 1)
+off = np.hypot(X - gate[0] - d[0] * t, Z - gate[1] - d[1] * t)
+yard_floor = YARD_Y + .5 * noise(13, 41) + .14 * noise(4, 42)
+q = (1 - smooth(0, 13, out_of)) * smooth(2.4, 9, road_d)
+H = H * (1 - q) + yard_floor * q
+q = (1 - smooth(1.4, 6, off)) * smooth(1.2, 3.2, road_d)
+H = H * (1 - q) + (YARD_Y * (1 - smooth(0, 1, t)) + (road_y[k] - .15) * smooth(0, 1, t) - .06) * q
+aisle = np.where((np.abs(X - YARD[0]) < YARD_HALF[0]) & (out_of < 1), np.abs(Z - YARD[1]), 1e6)
+walk = np.minimum(walk, np.minimum(off, aisle + .5))
+graves = []
+OPEN = {1, 6, 9, 13, 20, 23, 26, 29, 34, 38, 41, 44}
+for row in range(8):  # north to south, with the way in between the fourth and the fifth
+    for column in range(6):
+        x = YARD[0] - 11.4 + column * 4.45 + dig.uniform(-.3, .3)
+        z = YARD[1] + (row - 3.5) * 3.45 + (1.3 if row > 3 else -1.3) + dig.uniform(-.3, .3)
+        is_open = len(graves) in OPEN
+        if is_open:  # its hole takes away whole points of the ground
+            x, z = np.floor(x) + .5, np.floor(z) + .5
+        graves.append(dict(x=float(x), z=float(z), turn=0. if is_open else float(dig.uniform(-6, 6)), open=is_open))
+for dug in [g for g in graves if g["open"]]:  # the Karakundzula stands at the foot of it: no headstone within 2.9 m
+    for g in graves:
+        if 0 < g["x"] - dug["x"] < 5 and abs(g["z"] - dug["z"]) < 1.7 and not g["open"]:
+            g["x"] = max(g["x"], dug["x"] + 2.9 + 1.42)
+for g in graves:
+    y = float(at(H, g["x"], g["z"]))
+    if g["open"]:  # level around the hole, so its rim fits
+        q = 1 - smooth(2.6, 4.2, np.hypot((X - g["x"]) * .85, Z - g["z"]))
+        H = H * (1 - q) + y * q
+    else:  # the snow lies in a low back over it
+        H = H + .17 * np.exp(-(np.abs(X - g["x"]) / 1.35) ** 4 - (np.abs(Z - g["z"]) / .85) ** 2)
+hole = np.zeros((SIZE, SIZE), bool)
+for g in graves:
+    g["y"] = float(at(H, g["x"], g["z"]))
+    if g["open"]:
+        i, j = int(np.floor(g["x"])) + HALF, int(np.floor(g["z"])) + HALF
+        hole[j:j + 2, i:i + 2] = True
+
+gz, gx = np.gradient(H)
 slope = np.degrees(np.arctan(np.hypot(gx, gz)))
 
 # Paint: 0 snow, 1 bare rock on the steep faces, 2 trodden snow with earth showing through.
@@ -153,7 +201,7 @@ trod = (1 - smooth(.9, 2.3, road_d + 1.4 * noise(3, 6))) * (.72 + .5 * noise(5, 
 trod = np.maximum(trod, (1 - smooth(.3, 1.3, walk + noise(3, 6))) * (.72 + .5 * noise(4, 7)))
 over = np.where(rock > trod, 1, 2).astype(np.uint32)
 blend = (np.clip(np.maximum(rock, trod), 0, 1) * 255).astype(np.uint32)
-control = (over << 22) | (blend << 14)
+control = (over << 22) | (blend << 14) | (hole.astype(np.uint32) << 2)
 
 # Trees: thick forest around the hill, only a few between the houses so the village stays visible.
 trees = []
@@ -163,7 +211,7 @@ spots = rng.uniform(-240, 240, (22000, 2))
 xs, zs = spots.T
 # Keep a view of the hill open from where the road comes in.
 opening = (zs > 40) & (zs < 178) & (np.abs(xs - 4) < 9 + (178 - zs) * .30)
-free = ~(opening & (rng.random(len(xs)) < .97)) & (np.minimum(at(road_d, xs, zs), at(pad_near, xs, zs) + 1.5) > 6) & (at(slope, xs, zs) < 40)
+free = ~(opening & (rng.random(len(xs)) < .97)) & (np.minimum(at(road_d, xs, zs), at(pad_near, xs, zs) + 1.5) > 6) & (at(forest_slope, xs, zs) < 40)
 on_hill = 1 - smooth(.62, .95, at(r, xs, zs))
 chance = .9 + at(wood, xs, zs) - 1.02 * on_hill * np.where(zs > -75, 1, .55)
 for x, z in spots[free & (rng.random(len(spots)) < chance)]:
@@ -173,6 +221,8 @@ for x, z in spots[free & (rng.random(len(spots)) < chance)]:
         continue
     cell.setdefault(key, []).append((x, z))
     trees.append([round(float(v), 3) for v in (x, float(at(H, x, z)) - .12, z, rng.uniform(0, 360), rng.uniform(.62, 1.12))] + [int(rng.integers(0, 3))])
+
+trees = [t for t in trees if at(out_of, t[0], t[2]) > 3 and at(off, t[0], t[2]) > 2.6]
 
 # Fences beside the road, broken up by noise and always open where a way leads to a door. Each piece runs from post to
 # post, so the rails of neighbours meet on any slope and in any bend.
@@ -212,13 +262,18 @@ for k, h in enumerate(houses):
 for x in (-2.6, 2.6):
     prop("lantern", x, -52.6, 0)
 prop("well", well["x"], well["z"], 20)
+prop("lantern", gate[0] + .9, gate[1] + 2.2, 200)  # at the way into the graveyard, and at the far end of its aisle
+prop("lantern", YARD[0] - 9.2, YARD[1] - .3, 20)
 
 H.astype("<f4").tofile(sys.argv[1] + "/height.bin")
 control.astype("<u4").tofile(sys.argv[1] + "/control.bin")
 num = lambda o: float(o) if isinstance(o, np.floating) else o
-json.dump(dict(houses=[{k: num(v) for k, v in h.items() if k != "gate"} for h in houses], trees=trees, fences=fences, posts=posts, props=props,
+json.dump(dict(houses=[{k: num(v) for k, v in h.items() if k != "gate"} for h in houses], trees=trees, graves=graves,
+               yard=dict(x=float(YARD[0]), y=float(at(H, *YARD)), z=float(YARD[1]), half=YARD_HALF.tolist()), fences=fences, posts=posts, props=props,
                road=[[round(float(p[0]), 3), round(float(at(H, *p)), 3), round(float(p[1]), 3)] for p in road]),
           open(sys.argv[1] + "/layout.json", "w"))
+around = out_of < 25
+print("graves %d, open %d; steepest near the graveyard %.0f deg" % (len(graves), sum(g["open"] for g in graves), slope[around].max()))
 grade = np.degrees(np.arctan(np.abs(np.gradient(road_y))))
 print("road %d m, climb %.1f m, steepest %.1f deg; %d trees, %d fences; height %.1f..%.1f" % (len(road), road_y[-1] - road_y[0], grade.max(), len(trees), len(fences), H.min(), H.max()))
 for i, a in enumerate(houses):

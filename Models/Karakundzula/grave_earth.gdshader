@@ -37,7 +37,7 @@ void fragment() {
 	if (deep < 0.012) {
 		discard;
 	}
-	ALBEDO = texture(earth, UV).rgb * 0.85;
+	ALBEDO = texture(earth, UV).rgb * vec3(1.06, 1.16, 1.41);
 	NORMAL_MAP = texture(earth_normal, UV).rgb;
 	vec3 arm = texture(earth_arm, UV).rgb;
 	AO = arm.r;

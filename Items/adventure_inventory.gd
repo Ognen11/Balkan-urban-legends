@@ -17,8 +17,10 @@ const SCROLL_QUESTS := {
 }
 
 const CITY_QUESTS := {
-	&"patient_list": "Retrieve the hospital's patient list",
+	&"patient_list": "Find the four pieces of the hospital's patient list",
 }
+## The list is torn: its pieces share one slot, and only the last one completes the quest.
+const PATIENT_LIST_PIECES := 4
 
 var slots: Array[Dictionary] = []
 var collected: Dictionary = {}
@@ -85,6 +87,11 @@ func has_space() -> bool:
 	return find(&"") >= 0
 
 
+## Gear that is worn, and a further piece of the patient list, need no slot of their own.
+func has_space_for(item_id: StringName) -> bool:
+	return has_space() or item_id in [&"headlamp", &"flashlight"] or (item_id == &"patient_list" and find(item_id) >= 0)
+
+
 func take(item_id: StringName, display_name: String, key: String = "", source: Node = null, photo: Texture2D = null) -> bool:
 	if not key.is_empty() and collected.has(key):
 		return false
@@ -104,6 +111,16 @@ func take(item_id: StringName, display_name: String, key: String = "", source: N
 			collected[key] = true
 		item_added.emit(item_id)
 		return true
+	if item_id == &"patient_list" and find(item_id) >= 0:
+		var sheet := slots[find(item_id)]
+		sheet["count"] = mini(sheet["count"] + 1, PATIENT_LIST_PIECES)
+		sheet["key"] = key
+		if not key.is_empty():
+			collected[key] = true
+		if sheet["count"] == PATIENT_LIST_PIECES:
+			complete_quest(item_id)
+		item_added.emit(item_id)
+		return true
 	var index := find(&"")
 	if index < 0:
 		return false
@@ -120,7 +137,7 @@ func take(item_id: StringName, display_name: String, key: String = "", source: N
 		collected[key] = true
 	if item_id == PHOTO_QUEST:
 		slots[index]["photo"] = photo
-	if SCROLL_QUESTS.has(item_id) or CITY_QUESTS.has(item_id):
+	if SCROLL_QUESTS.has(item_id):
 		complete_quest(item_id)
 	item_added.emit(item_id)
 	return true
@@ -147,7 +164,14 @@ func flashlight_bars() -> int:
 
 
 func quest_complete(quest: StringName) -> bool:
-	return completed_quests.has(quest) or (quest != PHOTO_QUEST and find(quest) >= 0)
+	return completed_quests.has(quest) or (quest not in [PHOTO_QUEST, &"patient_list"] and find(quest) >= 0)
+
+
+func patient_list_pieces() -> int:
+	if completed_quests.has(&"patient_list"):
+		return PATIENT_LIST_PIECES
+	var index := find(&"patient_list")
+	return slots[index]["count"] if index >= 0 else 0
 
 
 func scroll_quest_count() -> int:

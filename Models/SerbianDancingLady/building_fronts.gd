@@ -31,9 +31,7 @@ const STYLES := {
 	&"Apartments5Story3": [Color(0.73, 0.61, 0.36), Color(0.38, 0.33, 0.27), 0.25, Color(0.70, 0.66, 0.55), "glazed", ""],
 	&"Apartments5Story4": [null, null, 0.0, Color(0.70, 0.67, 0.6), "glazed", ""],
 	&"Apartments5Story5": [Color(0.43, 0.55, 0.54), Color(0.31, 0.34, 0.34), 0.30, Color(0.70, 0.69, 0.62), "bars", ""],
-	&"Motel": [Color(0.76, 0.66, 0.48), Color(0.45, 0.30, 0.24), 0.25, Color(0.76, 0.70, 0.58), "", "tiles"],
 	&"Hospital": [Color(0.66, 0.69, 0.66), Color(0.33, 0.45, 0.42), 0.22, Color(0.60, 0.63, 0.61), "", ""],
-	&"Restaurant": [Color(0.62, 0.52, 0.38), Color(0.62, 0.52, 0.38), 0.35, Color(0.55, 0.5, 0.4), "", ""],
 	&"2_Story_Double": [Color(0.74, 0.70, 0.60), Color(0.74, 0.70, 0.60), 0.45, Color(0.6, 0.56, 0.48), "", "tiles"],
 	&"2_Story_Double2": [Color(0.52, 0.57, 0.50), Color(0.52, 0.57, 0.50), 0.45, Color(0.62, 0.60, 0.52), "", "tiles"],
 	&"2_Story": [Color(0.68, 0.52, 0.42), Color(0.4, 0.34, 0.3), 0.4, Color(0.62, 0.58, 0.5), "", ""],
@@ -73,8 +71,8 @@ func build(city: Node3D) -> void:
 		if building.has_node(^"Exterior"):
 			_bounds[building as Node3D] = _measure(building.get_node(^"Exterior"), Transform3D.IDENTITY)
 	for kind in ["AirConditioners", "SatelliteDishes", "WallNotices0", "WallNotices1"]:
-		var batch := city.get_node_or_null("StreetDetail/" + kind) as MultiMeshInstance3D
-		if batch:
+		# The optimizer may have cut the batch into squares.
+		for batch: MultiMeshInstance3D in city.get_node(^"StreetDetail").find_children(kind + "*", "MultiMeshInstance3D", false, false):
 			for index in batch.multimesh.instance_count:
 				_hung.append(batch.global_transform * batch.multimesh.get_instance_transform(index).origin)
 	# Flat patches of old brick repairs, which no longer match the painted walls.
@@ -84,6 +82,8 @@ func build(city: Node3D) -> void:
 	for building in _bounds:
 		if STYLES.has(building.name):
 			_dress(building, STYLES[building.name])
+		elif building.has_node(^"Landmark"):
+			_shops += 2  # the motel and the restaurant had four shops; the later ones keep their names
 
 
 func _material(file: String, textures: Dictionary) -> ShaderMaterial:

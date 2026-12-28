@@ -16,6 +16,7 @@ const GramophoneRooms = preload("res://Models/SerbianDancingLady/gramophone_room
 const GramophoneClues = preload("res://Models/SerbianDancingLady/gramophone_clues.gd")
 const TownSidewalks = preload("res://Models/SerbianDancingLady/town_sidewalks.gd")
 const PlotGround = preload("res://Models/SerbianDancingLady/plot_ground.gd")
+const LandmarkBuildings = preload("res://CityAssets/Landmarks/landmark_buildings.gd")
 const PhoneClips = preload("res://Models/Phone/phone_clips.gd")
 ## Body positions a retry can start from, after the chapter's own entry road: the restaurant and
 ## the motel lobby.
@@ -91,6 +92,7 @@ func _enter_tree() -> void:
 	if _optimizer:
 		return
 	_remove_spare_gramophones()
+	LandmarkBuildings.build(self)
 	_optimizer = CityOptimizer.new()
 	_optimizer.name = "CityOptimizer"
 	add_child(_optimizer)
@@ -269,6 +271,8 @@ func _ready() -> void:
 	var rooms := GramophoneRooms.new()
 	rooms.clear(self)
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
+	LandmarkBuildings.clear_walls(self, $Restaurant, AABB(Vector3(-7.6, 0, -12), Vector3(15.2, 6, 13)))
+	LandmarkBuildings.clear_walls(self, $Motel, AABB(Vector3(-15, 0, -15), Vector3(26, 10, 16)))
 	# After the optimizer, which needs the walls' own materials.
 	BuildingFronts.new().build(self)
 	var interiors := BuildingInteriors.new()
@@ -307,6 +311,8 @@ func _add_party_pickups(original: Area3D, spacing: Vector3) -> void:
 
 
 func _on_objective_item_added(item_id: StringName) -> void:
+	if item_id == &"patient_list":
+		_player.show_interaction_message("Patient list: %d of %d pieces." % [AdventureInventory.patient_list_pieces(), AdventureInventory.PATIENT_LIST_PIECES])
 	if item_id in [&"headlamp", &"sledgehammer", &"patient_list"]:
 		_update_objective()
 		_checkpoint.request()
@@ -354,7 +360,13 @@ func _update_objective() -> void:
 	elif _gramophones_broken < _gramophone_total:
 		_show_gramophone_progress()
 	elif not AdventureInventory.quest_complete(&"patient_list"):
-		_player.set_objective_text("Find the hospital patient list", -1.0, "Hint: Use the headlamp")
+		var found: int = AdventureInventory.patient_list_pieces()
+		var lowest: Area3D  # the hint is for the missing piece nearest the ground
+		for piece: Area3D in get_tree().get_nodes_in_group(&"patient_piece"):
+			if is_ancestor_of(piece) and not AdventureInventory.collected.has(AdventureInventory.source_key(piece)) and (not lowest or piece.global_position.y < lowest.global_position.y):
+				lowest = piece
+		_player.set_objective_text("Patient List Pieces: %d/%d" % [found, AdventureInventory.PATIENT_LIST_PIECES],
+			float(found) / AdventureInventory.PATIENT_LIST_PIECES, lowest.hint if lowest else "")
 	elif not dance_photo:
 		var camera_key: String = _player.control_key_label(&"camera_mode", "C")
 		_player.set_objective_text("The Last Dance", -1.0, "Photograph her dancing from a window.\n%s opens the camera." % camera_key)
@@ -443,6 +455,8 @@ func _prepare_building_lighting() -> void:
 				if front_entrance and front_entrance.is_ancestor_of(geometry):
 					continue
 				_darken_geometry(geometry, layer, dark_materials)
+		if building.has_node(^"Landmark"):
+			continue  # its old outer walls are not drawn
 		for facade: MeshInstance3D in building.get_node(^"Exterior").find_children("*", "MeshInstance3D", true, false):
 			if facade.name == &"InteriorPlaster":
 				_darken_geometry(facade, layer, dark_materials)

@@ -22,7 +22,7 @@ const NOTES := [
 	{
 		"name": "NightLog", "title": "Night nurse's log", "object": "the night log",
 		"at": Vector3(-28.5, 1.127, -47.0), "out": Vector3.UP, "up": Vector3.RIGHT, "layer": HOSPITAL_LAYER,
-		"text": "01:10  The new patient is at the window again. He says a woman is dancing in the car park.\n\n01:16  I looked. There is a woman dancing in the car park.\n\n01:24  He won't stop watching her. He says it only hurts a little to watch, and that it is much worse to turn around.\n\n01:25  He turned around to call me.\n\n01:26  The room is empty. The window is locked from the inside.\n\nHis name is on the patient list. He kept taking the list to the bathroom downstairs, to the mirror. I am not going in there to look for it.",
+		"text": "01:10  The new patient is at the window again. He says a woman is dancing in the car park.\n\n01:16  I looked. There is a woman dancing in the car park.\n\n01:24  He won't stop watching her. He says it only hurts a little to watch, and that it is much worse to turn around.\n\n01:25  He turned around to call me.\n\n01:26  The room is empty. The window is locked from the inside.\n\nHis name was on the patient list. Somebody has torn it in four. One piece went to the bathroom downstairs, to the mirror. One is upstairs with the girl we could not save. I am not going to look for the others.",
 	},
 	{
 		"name": "BandLetter", "title": "Letter on the kafana wall", "object": "the letter",

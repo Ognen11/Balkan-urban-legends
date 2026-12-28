@@ -72,7 +72,7 @@ func _check_numbers(building: Node3D) -> void:
 	var mailboxes := building.get_node_or_null(^"Mailboxes")
 	if building.has_node(^"Hallway/Switchback_01"):
 		_check(not doors.is_empty(), "%s has numbered flats" % building.name)
-		_check(mailboxes != null or building.name == &"Motel", "%s has mailboxes" % building.name)
+		_check(mailboxes != null, "%s has mailboxes" % building.name)
 	if mailboxes == null:
 		return
 	_check(mailboxes.find_children("Mail*", "MeshInstance3D", false, false).size() == doors.size(), "%s has a mailbox for every flat" % building.name)

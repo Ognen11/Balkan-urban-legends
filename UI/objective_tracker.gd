@@ -63,4 +63,5 @@ func _chapter_quests() -> Dictionary:
 
 
 func _on_item_added(item: StringName) -> void:
-	mark_finished(_chapter_quests().get(item, ""))
+	if AdventureInventory.quest_complete(item):
+		mark_finished(_chapter_quests().get(item, ""))

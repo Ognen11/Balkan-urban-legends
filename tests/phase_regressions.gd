@@ -116,10 +116,10 @@ func _test_city_interior_lighting() -> void:
 		return
 	await scene_changed
 	var city := current_scene
-	var facade := city.get_node("Restaurant/Exterior/Facade_01/FrontEntranceFrame") as MeshInstance3D
+	var facade := city.get_node("Apartments3Story/Exterior/Facade_01/FrontEntranceFrame") as MeshInstance3D
 	var interior := facade.get_node_or_null(^"InteriorWall") as MeshInstance3D
 	if not interior:
-		_check(false, "restaurant facade has a separate interior surface")
+		_check(false, "an apartment facade has a separate interior surface")
 		return
 	var material := interior.get_active_material(0) as ShaderMaterial
 	var flashlight: Light3D = city.get_node("CharacterBody3D2").flashlight
