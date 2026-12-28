@@ -97,33 +97,23 @@ elif plate=='drekavac':
     for a in((-2.6,3.4,-.1,4.6,31,.1),(2.3,3.6,-.1,5.4,8,-.1),(-4.6,7,-.1,6,5,.05),(-.9,10,-.1,5.5,12,0),(4.4,7.5,-.1,6,21,0)):dead_tree(a[:3],a[3],a[4],a[5])
     cam((1.6,-5.0,.85),(0,0,1.52),44);area((2.6,-2,3.6),(0,0,1.4),230,.7);area((-2.5,2,2.5),(0,0,1.5),110);world(.04)
 elif plate=='karakondzula':
-    KK=o=load('Karakundzula/Karakundzula.glb');lighten(['Body','Fur'],.42)
-    for x in KK:
-        if 'Shell' in x.name or 'Cards' in x.name:x.visible_shadow=False
-    
-    [eyes(m) for m in bpy.data.materials if m.name=='KK_Eyes']
+    o=load('Karakundzula/Karakundzula.glb');rig=next(x for x in o if x.type=='ARMATURE');act(rig,'Idle');lighten(['Body','Fur'],.42)
+    bpy.data.materials['KK_FurCards'].surface_render_method='DITHERED'  # blended fur is missing from the normal and depth passes
+    for x in o:
+        if 'Cards' in x.name:x.visible_shadow=False
+    [eyes(m) for m in bpy.data.materials if m.name=='KK_Eye']
     t=load('Vegetation/norway_spruce.glb');lighten(['pruce'],1.3);copies(t,[(2.2,4.5,-.2,.34,0),(3.5,7,-.2,.45,1),(-2.4,5,-.2,.38,2),(-3.9,8,-.2,.5,3),(1.0,10,-.2,.42,4),(-1.2,11,-.2,.46,5)])
-    for o in t:o.hide_render=True
-    cam((-.85,-3.6,.95),(0,0,1.17),46);area((-2.4,-2.2,3.6),(0,0,1.4),330,.8);area((2.6,2,2.5),(0,0,1.5),200);world(.05)
-    import numpy as np
-    sst=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));BODY=[]
-    for x in KK:
-        if x.type=='MESH':
-            c=np.empty(len(x.data.vertices)*3,'f');x.data.vertices.foreach_get('co',c);m=np.array(x.matrix_world);BODY.append((x,c.reshape(-1,3)@m[:3,:3].T+m[:3,3],np.linalg.inv(m)))
-    def turn(P,w,piv,ax,deg):
-        "Bends the part weighted w about a joint."
-        a=np.radians(deg)*w;k=np.array(ax,'f');q=P-np.array(piv,'f');c,s=np.cos(a)[:,None],np.sin(a)[:,None];return q*c+np.cross(np.broadcast_to(k,q.shape),q)*s+(q@k)[:,None]*k*(1-c)+np.array(piv,'f')
+    for x in t:x.hide_render=True
+    cam((-.85,-3.6,.95),(0,0,1.12),46);area((-2.4,-2.2,3.2),(0,0,1.4),330,.8);area((2.6,2,2.5),(0,0,1.5),200);world(.05)
+    whole=place([rig],(0,0,0))
+    def clip(name,f):
+        act(rig,name);S.frame_set(int(f),subframe=f%1);return {b.name:(b.location.copy(),b.rotation_quaternion.copy()) for b in rig.pose.bones}
     def pose(f):
-        "It has no skeleton yet, so its breathing, its head and its reach are bent by hand here."
-        b=math.sin(f/24*2.6);h=ss(8,34,f);r=ss(52,96,f)
-        for x,P0,inv in BODY:
-            P=P0;ax=np.abs(P[:,0]);z=P[:,2];arm=sst(.36,.52,ax)*sst(1.85,1.6,z)*sst(.35,.62,z+ax*.4);head=sst(1.60,1.80,z)*sst(.42,.30,ax);chest=sst(.95,1.5,z)
-            Q=P+np.stack([0*z,-.018*b*chest*(1-head),.010*b*chest],1)
-            Q=turn(Q,head,(0,.02,1.68),(0,1,0),11*h*(1-r*.7));Q=turn(Q,head,(0,.02,1.68),(0,0,1),-13*h);Q=turn(Q,head,(0,.02,1.68),(1,0,0),9*(1-h)-8*r)
-            for s in(-1,1):
-                w=arm*(P[:,0]*s>0);Q=turn(Q,w,(s*.42,.05,1.55),(1,0,0),-(60 if s<0 else 42)*r+2*b);fore=w*sst(1.15,.95,z);Q=turn(Q,w*0+fore*(r>0),(s*.60,.0,1.10),(1,0,0),0)
-            Q=turn(Q,chest,(0,.05,.95),(1,0,0),13*r)
-            Q=Q@inv[:3,:3].T+inv[:3,3];x.data.vertices.foreach_set('co',Q.astype('f').ravel());x.data.update()
+        "It stands and turns its head to you, sinks into a crouch, and leaps as the page turns: it wants your back."
+        n=N;k=ss(11,17,n);a,b=clip('Idle',n*3%72),clip('Leap',6.7*ss(12,23,n)+6.7*ss(23,29,n)+3*ss(29,34,n));rig.animation_data.action=None
+        for x in rig.pose.bones:(l,q),(m,r)=a[x.name],b[x.name];x.location=l.lerp(m,k);x.rotation_quaternion=q.slerp(r,k)
+        h=rig.data.bones['Head'].matrix_local.to_quaternion();x=rig.pose.bones['Head'];x.rotation_quaternion=h.inverted()@M.Quaternion((0,0,1),math.radians(34-47*ss(3,10,n)))@h@x.rotation_quaternion
+        whole.location=V((-.22,-.95,-.5))*ss(23,30,n)
 elif plate=='lady':
     MAP=lambda n:min(n,27)*5+3                                           # she stops with both feet on the ground
     o=load('SerbianDancingLady/serbian_dancing_lady_animated.glb');rig=next(x for x in o if x.type=='ARMATURE');act(rig,'SerbianDance')

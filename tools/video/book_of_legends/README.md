@@ -4,7 +4,7 @@ Makes `Models/BookOfLegends/Videos/book_of_legends.ogv`, the film that opens the
 game's own models and level: `ink.py` lays thousands of separate pen strokes along the form, and does it again eight
 times a second, so that the lines tremble like a hand-drawn film. No picture comes from an image generator.
 
-Needs only Blender 5.3 and Godot. Run in this order from an empty work folder, with `S` for this folder and
+Needs Blender 5.3, Godot and ffmpeg. Run in this order from an empty work folder, with `S` for this folder and
 `blender` for `blender -b --python`. First make the folders `p4`, `last`, `tex/art`, `tex/last`, `fr` and `done`.
 
 1. `blender S/passes.py -- <plate> p4 1080 1400 0 1 2 ...` renders the creatures. The plates are `baba` and `lady`
@@ -17,7 +17,8 @@ Needs only Blender 5.3 and Godot. Run in this order from an empty work folder, w
 5. `blender S/book.py -- tex fr E 40 100 0 851 1` films the book, 24 pictures a second. Run one at a time: three overfill 4 GB of graphics memory.
 6. `blender S/film.py -- fr done 0 1` goes into the last drawing and out again as the player's own eyes.
 7. `blender S/sound.py -- <repo>/SFX book.wav` mixes the sound, and
-   `blender S/join.py -- done book.wav book_of_legends.ogv OGG` joins the two.
+   `ffmpeg -framerate 24 -i done/f_%04d.png -i book.wav -c:v libtheora -q:v 7 -g 24 -pix_fmt yuv420p -c:a libvorbis -b:a 192k book_of_legends.ogv`
+   joins the two. Ask for a quality (`-q:v`), not a bitrate: a bitrate broke the colours up as the last drawing appears.
 
 The words on the pages are in `WORDS` in `pages.py`. The times of the page turns are in `book.py`, and `sound.py`
 repeats them. If the player's starting place in the level changes, do steps 2, 3, 4 (`last`), 5 and 6 again, or the
