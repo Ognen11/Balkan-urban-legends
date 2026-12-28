@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ee3i8kivegi8"
-path="res://.godot/imported/GramophoneTable_GramophoneTable_BaseColor.jpg-66d2c3bb94142d8f41f476192ec0a3cd.ctex"
+path.s3tc="res://.godot/imported/GramophoneTable_GramophoneTable_BaseColor.jpg-66d2c3bb94142d8f41f476192ec0a3cd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "416f2c68c52955ab88cb640ce08ede6b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://CityAssets/Props/Gramophone/GramophoneTable_GramophoneTable_BaseColor.jpg"
-dest_files=["res://.godot/imported/GramophoneTable_GramophoneTable_BaseColor.jpg-66d2c3bb94142d8f41f476192ec0a3cd.ctex"]
+dest_files=["res://.godot/imported/GramophoneTable_GramophoneTable_BaseColor.jpg-66d2c3bb94142d8f41f476192ec0a3cd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
