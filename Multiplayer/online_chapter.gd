@@ -188,7 +188,7 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 					monster.apply_party_state(payload[3][0], local if carrier == Party.player_id() else replicas.get(carrier), _world_pose.origin)
 				var animation := monster.get("animation_player") as AnimationPlayer
 				var clip: String = payload[2]
-				if animation and not clip.is_empty() and animation.current_animation != clip and animation.has_animation(clip):
+				if animation and not monster.get(&"burial") and not clip.is_empty() and animation.current_animation != clip and animation.has_animation(clip):
 					animation.play(clip, 0.15)
 		"interact", "hold":
 			if Party.is_leader() and replicas.has(sender) and Time.get_ticks_msec() - int(seen_at[sender]) < 1000:

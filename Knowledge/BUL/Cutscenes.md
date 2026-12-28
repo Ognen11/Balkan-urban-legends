@@ -7,6 +7,7 @@
 | Pot death | The struggle with [[Baba Roga]] runs out of time | `Models/BabaRoga/pot_cutscene.gd` | Death screen |
 | Last look | Entering the ritual hollow with every offering placed | `Models/BabaRoga/last_look_cutscene.gd` | [[Drekavac level]] |
 | Roof throw | The [[Dancing Lady]] catches you on the street | `Models/SerbianDancingLady/roof_throw_cutscene.gd` | Death screen |
+| Buried alive | The [[Karakundzula]] rides you into an open grave | `Models/Karakundzula/karakundzula_burial.gd` | Death screen |
 | Ending | The last dance photo is uploaded | `UI/last_dance_ending.gd` | Credits, then the main menu |
 
 - **Skipping:** alone, Enter skips all but the ending. In [[Co-op]] nobody can skip.

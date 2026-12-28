@@ -1,7 +1,8 @@
 extends SceneTree
 ## The Karakundzula chapter: the monster can walk to everywhere the road goes, follows footprints, catches a player in
 ## the village and is thrown off at a house with lit windows, and the way out stands where the church keeps them safe.
-## godot --headless --fixed-fps 60 --script res://tests/karakundzula_level.gd [-- <folder for pictures, needs a window>]
+## Needs a window, because climbing out of a grave needs the mouse captured:
+## godot --windowed --resolution 640x360 --fixed-fps 60 --script res://tests/karakundzula_level.gd [-- <folder for pictures>]
 
 ## Beside the first house with lit windows, and on the road below it.
 const HEARTH := Vector3(-2.6, 2.4, 134.0)
@@ -63,6 +64,7 @@ func _run() -> void:
 	_check(await _until(func() -> bool: return player.rider == null, 3.0), "the house with lit windows throws it off")
 	_check(tracker.text == get_first_node_in_group(&"christmas_table").goal()[0], "and the phone goes back to the table")
 	await _shot("shaken", 0.5)
+	await _test_climb_out(player, monster)
 	from = monster.global_position
 	await _seconds(6.0)
 	_check(monster.global_position.distance_to(from) > 10.0, "and it runs away through the village (%.1f m)" % monster.global_position.distance_to(from))
@@ -76,6 +78,29 @@ func _run() -> void:
 
 
 ## Someone else makes the prints, so the trail is the same in every run.
+## A marker over their head makes the ground they stand on the floor of a grave.
+func _test_climb_out(player: CharacterBody3D, monster: CharacterBody3D) -> void:
+	monster.set_physics_process(false)
+	var grave := Marker3D.new()
+	grave.set_meta(&"size", Vector2(1.1, 2.3))
+	grave.set_meta(&"depth", 1.6)
+	grave.add_to_group(&"open_grave")
+	current_scene.add_child(grave)
+	grave.global_position = player.global_position + Vector3.UP * 0.6
+	await _seconds(0.3)
+	_check(current_scene._pit == grave and player.health > 0, "falling into a grave without the monster does not kill")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.action_press("interact")
+	await _seconds(0.1)
+	Input.action_release("interact")
+	await _seconds(1.0)
+	_check(player.global_position.y > grave.global_position.y, "and one key climbs out of it")
+	await _seconds(1.0)
+	_check(player.is_physics_processing() and current_scene._pit == null, "to stand beside it")
+	grave.free()
+	monster.set_physics_process(true)
+
+
 func _test_footprints(player: CharacterBody3D, monster: CharacterBody3D, road: PackedVector3Array) -> void:
 	var snow: SnowFootprints = get_first_node_in_group(&"snow_footprints")
 	_leave_trail(snow, PackedVector3Array([NEAR, ROAD, HEARTH]))

@@ -119,6 +119,8 @@ The flames in `KarakundzulaVillage/hearth_flames.png` are simulated for this gam
 
 The fire and the bell in `SFX/KarakundzulaSFX/` are synthesized by `tools/audio/karakundzula_table_sounds.py`. Its scream there mixes the monster scream listed above with the synthesized voice from Baba Roga's pot cutscene.
 
+The sounds of the burial are made by `tools/audio/karakundzula_burial_sounds.py`. The earth and the fall are synthesized. The scream, the laugh and the victim's cry are layered from `randomscream.mp3`, `baba_roga_cackle.mp3` and `MosterScreamInPlace.mp3`, **whose sources still have to be written down here before release**. The earth is Poly Haven's Brown Mud 02, already used for the ground.
+
 ## Book of legends
 
 The film that opens the game (`Models/BookOfLegends/Videos/book_of_legends.ogv`) was made for this project with the scripts in `tools/video/book_of_legends/`. Its drawings are inked from the game's own models and level, its table and props are ones already used in the game, and its writing uses Kurale and Marck Script, listed below. The candle, pages, pen, ink and low strings are synthesized; the wind, Baba Roga's laugh, the Drekavac's scream, the roar, the Dancing Lady's song, the whispers, the breath and the latch are sounds the game already uses.

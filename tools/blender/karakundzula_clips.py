@@ -4,7 +4,7 @@
 
 Idle, Walk and Run stand on the ground. Leap ends where Ride begins. Ride is posed round a player whose feet
 are at the origin and who faces the way the model faces, so the game can put the model at the player's feet.
-Sit and Death belong to the fourth chair of the Christmas table.
+Sit and Death belong to the fourth chair of the Christmas table. Dangle, Shove and Dig are how it buries someone alive.
 """
 import bpy
 import math
@@ -266,6 +266,87 @@ def death(P, p):
     return worst
 
 
+# The burial. On the carrier's shoulders, bent over their head until its own hangs upside down before their eyes.
+FACE = EYE + Vector((0, -.45, .10))  # where its neck meets its head, upside down
+DANGLE = 2.8
+
+
+def dangle(P, p):
+    """Drops into view, laughs in jerks of the whole body, puts its head on one side, then swings off forwards."""
+    t = p * DANGLE
+    drop = ss(0, .26, t)
+    bounce = math.sin((t - .26) * 15) * math.exp(-(t - .26) * 6) if t > .26 else 0
+    laugh = ss(.55, .8, t) * (1 - ss(2.1, 2.3, t))
+    ha = max(0, math.sin(t * 2 * math.pi * 4.6)) * laugh
+    tilt = .30 * ss(.9, 1.5, t) - .55 * ss(1.55, 1.75, t) + .02 * math.sin(t * 57) * laugh
+    off = ss(2.3, 2.75, t) ** 1.5
+    P.rot('Hips', Quaternion(X, 1.55 - .1 * off))
+    P.rot('Spine', Quaternion(X, .42 + .05 * ha))
+    P.rot('Chest', Quaternion(X, .42 + .07 * ha))
+    P.rot('Neck', Quaternion(X, .30 - .10 * ha))
+    P.rot('Head', Quaternion(Y, tilt) @ Quaternion(X, .40 + .16 * ha - .1 * ss(1.5, 1.8, t)))
+    at = FACE + Vector((.02 * math.sin(t * 2.1), .05 * ss(1.5, 1.9, t) - .02 * ha, .85 * (1 - drop) - .06 * bounce + .02 * ha))
+    at += Vector((0, -.35 * off, -1.9 * off))
+    P.move('Hips', at - P.matrix('Head').translation)
+    for side, s in SIDES:
+        # hands come down either side and close on the temples
+        hold = ss(.45, .9, t) * (1 - off)
+        shoulder = P.matrix('UpperArm' + side).translation
+        loose = shoulder + Vector((s * .30, -.10, -.55))
+        temple = EYE + Vector((s * .27, -.10, -.02 + s * .05))
+        arm(P, side, loose.lerp(temple, hold), (s, .2, .5), Vector((s * .1, 0, -1)).lerp(Vector((-s * .35, -.5, -.9)), hold),
+            Vector((-s, .2, 0)))
+        curl(P, side, [.10 + .22 * hold + .04 * i + .03 * ha for i in range(4)], .1)
+        P.leg('Thigh' + side, 'Shin' + side, 'Foot' + side, P.matrix('Hips').translation + Vector((s * .20, .22, -.62)), .3,
+              Vector((s * .5, -1, .2)))
+
+
+SHOVE = 1.7
+
+
+def shove(P, p):
+    """Face to face at the grave's edge: draws back, tilts its head, and throws them in with both hands."""
+    t = p * SHOVE
+    back, hit = ss(.15, .60, t) * (1 - ss(.66, .80, t)), ss(.66, .80, t)
+    rest = ss(1.05, 1.6, t)
+    body(P, .12 + .06 * back + .04 * hit, .10 * back - .30 * hit + .1 * rest, .22 - .20 * back + .24 * hit - .1 * rest,
+         .36 - .1 * back, -.46 + .1 * back - .06 * hit, 0, 0)
+    P.rot('Head', Quaternion(Y, .28 * ss(0, .3, t) * (1 - hit) - .25 * rest))
+    for side, s in SIDES:
+        shoulder = P.matrix('UpperArm' + side).translation
+        drawn = shoulder + Vector((s * .16, .10, -.42))
+        push = Vector((s * .15, -.80, 1.22))
+        after = shoulder + Vector((s * .16, -.46, -.42))
+        wrist = drawn.lerp(push, hit).lerp(after, rest)
+        arm(P, side, wrist, (s, .3, -.5), Vector((-s * .05, -.75, .55)).lerp(Vector((0, -.6, -.8)), rest),
+            Vector((-s * .1, -1, -.3)).lerp(Vector((-s * .5, .4, -.6)), rest))
+        curl(P, side, [lerp(.18, -.06, hit) + .15 * rest] * 4, .05)
+        step = hit if s > 0 else 0
+        stand(P, side, s, .22, .16 - .52 * step, 0, .05 * math.sin(math.pi * hit) * step)
+
+
+DIG = 1.2
+HEAP = Vector((0, -.62, .20))
+
+
+def dig(P, p):
+    """Squatting behind the heap: both hands claw into it, tear out an armful and hurl it forwards, down into the hole."""
+    scoop = ss(0, .30, p) * (1 - ss(.36, .60, p))
+    throw = ss(.52, .68, p) * (1 - ss(.80, 1, p))
+    heave = ss(.34, .52, p) * (1 - ss(.55, .68, p))
+    body(P, .42 + .10 * scoop - .06 * heave, .16 + .06 * heave - .10 * throw, .62 + .24 * scoop - .18 * heave + .10 * throw,
+         .52 + .10 * scoop, -.88 - .1 * scoop + .1 * throw, .10 * math.sin(2 * math.pi * p), .05 * math.sin(2 * math.pi * p))
+    ready = Vector((0, -.42, .62))
+    for side, s in SIDES:
+        out = Vector((s * .20, 0, 0))
+        wrist = ready.lerp(HEAP, scoop).lerp(Vector((0, -.34, .74)), heave).lerp(Vector((0, -.98, .66)), throw) + out
+        along = Vector((-s * .1, -.6, -.8)).lerp(Vector((-s * .25, -.3, -1)), scoop).lerp(Vector((-s * .3, -1, .1)), max(heave, throw))
+        palm = Vector((-s * .3, .7, -.6)).lerp(Vector((-s * .5, -.2, 1)), heave).lerp(Vector((-s * .2, -1, .3)), throw)
+        arm(P, side, wrist, (s, .35, .1), along, palm)
+        curl(P, side, [lerp(lerp(.16, .34, max(scoop, heave)), -.04, throw) + .02 * i for i in range(4)], .1)
+        stand(P, side, s, .30, .10 + (.12 if s < 0 else 0), 0)
+
+
 bake(rig, 'Idle', 180, idle, KEYED, ('Hips',))
 gait('Walk', 1.15, 1.35, .62, .10, .10, .26, .40, -.52, .018, .035, .10, .26, .35)
 gait('Run', .50, 5.2, .34, .20, .20, .62, .46, -.86, .035, .03, .16, .75, .85)
@@ -274,6 +355,9 @@ bake(rig, 'Leap', 42, leap, KEYED, ('Hips',), loop=False)
 bake(rig, 'Shaken', 90, shaken, KEYED, ('Hips',), loop=False)
 bake(rig, 'Sit', 360, sit, KEYED, ('Hips',))
 bake(rig, 'Death', round(DEATH * FPS), death, KEYED, ('Hips',), loop=False)
+bake(rig, 'Dangle', round(DANGLE * FPS), dangle, KEYED, ('Hips',), loop=False)
+bake(rig, 'Shove', round(SHOVE * FPS), shove, KEYED, ('Hips',), loop=False)
+bake(rig, 'Dig', round(DIG * FPS), dig, KEYED, ('Hips',))
 
 for o in meshes:
     o.hide_viewport = False

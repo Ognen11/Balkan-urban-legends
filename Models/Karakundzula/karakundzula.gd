@@ -1,6 +1,9 @@
 extends CharacterBody3D
-## The Karakundzula hunts a player, jumps on their back and rides them. It never kills: it blinds, slows and
-## steers its carrier away from safety until they stagger into a refuge, which throws it off.
+## The Karakundzula hunts a player, jumps on their back and rides them. It blinds, slows and steers
+## its carrier until they stagger into a refuge, which throws it off, or into an open grave, where it buries them alive.
+##
+## An open grave is a Marker3D in the group "open_grave", see karakundzula_burial.gd. It drags its carrier to the nearest
+## one, and the less sanity they have left the harder it is to walk anywhere else.
 ##
 ## A refuge is a Marker3D in the group "karakundzula_refuge" with its reach in metres as meta "radius" (a church,
 ## a hearth). Hide it while it gives no safety, such as when the hearth is out.
@@ -16,7 +19,7 @@ extends CharacterBody3D
 signal mounted(carrier: CharacterBody3D)
 signal shaken_off(carrier: CharacterBody3D)
 
-enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE, TRACK, SIT, BURN, DEAD }
+enum State { ROAM, HUNT, LEAP, MISSED, RIDE, SHAKEN, FLEE, TRACK, SIT, BURN, DEAD, BURY }
 
 ## Ground speeds the clips were made for, from tools/blender/karakundzula_clips.py.
 const CLIP_SPEEDS := {&"Walk": 1.35, &"Run": 5.2}
@@ -31,6 +34,9 @@ const TRAIL_GAP := 8.0
 ## How long it waits for a moment when nobody looks before it takes its seat anyway.
 const SHY_TIME := 12.0
 const SEAT_HEIGHT := 0.46
+const Burial := preload("res://Models/Karakundzula/karakundzula_burial.gd")
+## How much harder it steers a carrier with no sanity left than one with all of it.
+const MAD_PULL := 1.9
 const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 
 @export_group("Hunting")
@@ -51,9 +57,9 @@ const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 @export_group("Riding")
 ## Share of walking speed left to the carrier.
 @export_range(0.1, 1.0) var carried_speed := 0.55
-## How hard it drags the carrier away from the nearest refuge, in metres per second.
+## How hard it drags the carrier to the nearest open grave, in metres per second.
 @export var drag_speed := 1.1
-## How fast it wrenches the carrier's head away from the refuge, in radians per second.
+## How fast it wrenches the carrier's head that way, in radians per second.
 @export var turn_speed := 0.75
 ## Sanity the carrier loses every second.
 @export var sanity_drain := 2.0
@@ -63,6 +69,7 @@ const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 var state := State.ROAM
 var prey: CharacterBody3D
 var carrier: CharacterBody3D
+var burial: Burial
 
 var _state_time := 0.0
 var _unseen_time := 0.0
@@ -79,6 +86,9 @@ var _ride_time := 0.0
 var _table: Node3D
 var _called_to_table := false
 var _called_time := 0.0
+## The way to the grave it drags its carrier to, and when to look for it again.
+var _way := PackedVector3Array()
+var _way_left := 0.0
 var _yank_left := 0.0
 var _yank_wait := 1.5
 var _yank_side := 1.0
@@ -143,6 +153,10 @@ func _physics_process(delta: float) -> void:
 				_enter(State.HUNT)
 		State.RIDE:
 			_ride(delta)
+		State.BURY:
+			# Their own game can kill or disconnect them at any moment.
+			if not is_instance_valid(carrier) or carrier.health <= 0:
+				_end_burial()
 		State.SHAKEN:
 			_stand(delta)
 			if _state_time > 1.5:
@@ -341,9 +355,68 @@ func _ride(_delta: float) -> void:
 	if not is_instance_valid(carrier) or not carrier.can_be_captured() or _in_refuge(carrier):
 		_shake_off()
 		return
+	var grave := _grave_under(_feet(carrier))
+	if grave and carrier.begin_capture(self, false):
+		_enter(State.BURY)
+		_bury(carrier, grave)
+		return
 	global_position = _feet(carrier)
 	if _trail.distance_to(global_position) > 3.0:
 		_trail = _trail.move_toward(global_position, 0.6)
+
+
+## Every game plays it, see karakundzula_burial.gd. What happens to the victim is up to the leader's.
+func _bury(victim: CharacterBody3D, grave: Node3D) -> void:
+	carrier = victim
+	carrier.end_riding()
+	get_tree().call_group(&"snow_footprints", &"set_weight", carrier, 1.0)
+	whispers.stop()
+	breathing.stop()
+	hide()  # its model is with the burial
+	global_position = grave.global_position
+	reset_physics_interpolation()
+	burial = Burial.new()
+	get_tree().current_scene.add_child(burial)
+	burial.play(carrier, self, grave)
+	if is_physics_processing():
+		burial.finished.connect(_on_buried)
+
+
+func _on_buried() -> void:
+	var victim := carrier
+	victim.finish_capture("The Karakundzula buried you alive.")
+	if Party.in_game():
+		victim.end_capture()
+		_end_burial()
+
+
+func _end_burial() -> void:
+	if is_instance_valid(burial):
+		burial.stop()
+	burial = null
+	carrier = null
+	show()
+	if is_physics_processing():
+		body_shape.disabled = false
+		global_position = _on_ground(global_position)
+		_home = global_position
+		_respite_left = respite
+		_enter(State.ROAM)
+
+
+func _grave_under(feet: Vector3) -> Node3D:
+	for grave: Node3D in get_tree().get_nodes_in_group(&"open_grave"):
+		if Burial.is_inside(grave, feet):
+			return grave
+	return null
+
+
+func _nearest_grave(from: Vector3) -> Node3D:
+	var nearest: Node3D
+	for grave: Node3D in get_tree().get_nodes_in_group(&"open_grave"):
+		if not nearest or from.distance_squared_to(grave.global_position) < from.distance_squared_to(nearest.global_position):
+			nearest = grave
+	return nearest
 
 
 func _shake_off() -> void:
@@ -422,6 +495,16 @@ func party_state() -> Array:
 func apply_party_state(next: State, player: CharacterBody3D, at: Vector3) -> void:
 	if next == State.HUNT and state != State.HUNT:
 		growl.play()
+	if next == State.BURY or state == State.BURY:
+		if next == state:
+			return
+		if next == State.BURY:
+			var grave := _nearest_grave(at)
+			if player and grave:
+				state = next
+				_bury(player, grave)
+			return
+		_end_burial()
 	if next != state:
 		if State.SIT in [next, state]:  # it is there at once, it does not glide across the room
 			global_position = at
@@ -447,10 +530,7 @@ func apply_party_state(next: State, player: CharacterBody3D, at: Vector3) -> voi
 func carry(wanted: Vector3, delta: float) -> Vector3:
 	_ride_time += delta
 	carrier.change_mental_health(-sanity_drain * delta)
-	var refuge := _nearest_refuge(carrier.global_position)
-	var away := Vector3.ZERO
-	if refuge.is_finite():
-		away = (carrier.global_position - refuge).slide(Vector3.UP).normalized()
+	var away := _where_to(delta)
 	# It leans the wrong way all the time, and every few seconds wrenches harder.
 	_yank_left -= delta
 	_yank_wait -= delta
@@ -460,16 +540,38 @@ func carry(wanted: Vector3, delta: float) -> Vector3:
 		_yank_side = 1.0 if randf() < 0.5 else -1.0
 		Controller.rumble(0.3, 0.5, 0.3)
 	var pull := 0.25 + (sin(PI * _yank_left) if _yank_left > 0.0 else 0.0)
+	var hold := lerpf(MAD_PULL, 1.0, carrier.mental_health / 100.0)
 	if not away.is_zero_approx():
 		var turn := angle_difference(carrier.rotation.y, _heading(away))
-		# Looking straight at the refuge, either way round is as good.
+		# Looking the opposite way, either way round is as good.
 		var side := _yank_side if absf(turn) > 2.6 else signf(turn)
-		carrier.rotate_y(side * minf(absf(turn), turn_speed * pull * delta))
+		carrier.rotate_y(side * minf(absf(turn), turn_speed * pull * hold * delta))
 	# Its weight swings with every step.
 	var effort := clampf(wanted.length() / carrier.walk_speed, 0.0, 1.0)
 	var stagger := carrier.global_basis.x * sin(_ride_time * 2.3) * 0.7 * effort
 	carrier.camera_sway.x = sin(_ride_time * 2.3) * 0.05 * effort + _yank_side * 0.05 * (pull - 0.25)
-	return wanted * carried_speed + stagger + away * drag_speed * pull
+	return wanted * carried_speed + stagger + away * drag_speed * pull * hold
+
+
+## The way it wants its carrier to go: to the nearest open grave, or away from safety where there are none.
+func _where_to(delta: float) -> Vector3:
+	var feet := _feet(carrier)
+	var grave := _nearest_grave(feet)
+	if not grave:
+		var refuge := _nearest_refuge(carrier.global_position)
+		return (carrier.global_position - refuge).slide(Vector3.UP).normalized() if refuge.is_finite() else Vector3.ZERO
+	var offset := (grave.global_position - feet).slide(Vector3.UP)
+	if offset.length() < 4.0:
+		return offset.normalized()
+	_way_left -= delta
+	if _way_left <= 0.0:
+		_way_left = 1.0
+		_way = NavigationServer3D.map_get_path(navigation.get_navigation_map(), feet, grave.global_position, true)
+	for i in range(1, _way.size()):
+		var step := (_way[i] - feet).slide(Vector3.UP)
+		if step.length() > 1.5:
+			return step.normalized()
+	return offset.normalized()
 
 
 func hear_noise(origin: Vector3, radius: float) -> void:

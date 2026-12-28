@@ -40,7 +40,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `hiding_items.gd` | [[Hiding]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `baba_roga_pot_death.tscn` | Pot death, alone (a scene, not a script) | |
 | `baba_roga_bedroom_stairs.gd` | Baba Roga on the stairs and in the bedroom | |
-| `karakundzula_level.gd` | The [[Karakundzula level]]: walking map, following footprints, the hunt and ride in the village, safe houses, the way out (add `--fixed-fps 60`) | picture folder, optional; then it needs a window |
+| `karakundzula_level.gd` | The [[Karakundzula level]]: walking map, following footprints, the hunt and ride in the village, safe houses, climbing out of a grave, the way out (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `karakundzula_ending.gd` | The end of the [[Karakundzula]]: sitting, getting up, burning, and the church ending the chapter (add `--fixed-fps 60`) | |
 | `karakundzula_ride.gd` | The [[Karakundzula]] catching, riding and leaving a player (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | |
 | `party_steam.gd` | A room with players from two connections; with `live`, a real room on Steam (needs a window and Steam signed in) | `live`, optional |
@@ -48,8 +48,9 @@ godot --headless --script res://tests/campaign_saves.gd
 | `party_tasks.gd` | Shared goals | |
 | `party_last_dance.gd` | Co-op ending | |
 | `party_hiding.gd` | How many players fit in each [[Hiding]] spot | `baba` or `lady` |
+| `karakundzula_burial.gd` | The [[Karakundzula]] dragging its carrier to an open grave, with and without sanity, and burying them (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `party_monsters.gd` | Monsters against a guest, a guest's cross, whistle and bag, and the relay's limits | `relay`, `drekavac`, `lady` or `karakundzula` |
-| `party_two_games.gd`, `party_pot_death.gd`, `party_karakundzula.gd` | Two real games talking | `host` or `guest`, folder, port |
+| `party_two_games.gd`, `party_pot_death.gd`, `party_karakundzula.gd`, `party_buried.gd` | Two real games talking | `host` or `guest`, folder, port |
 | `phone_call_monsters.gd` | Monsters going to a caller | `baba`, `lady` or `drekavac` |
 | `ending_controller_subtitles.gd` | Ending, controller, subtitles | |
 

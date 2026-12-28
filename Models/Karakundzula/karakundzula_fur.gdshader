@@ -6,9 +6,13 @@ render_mode cull_disabled;
 
 #include "karakundzula_burn.gdshaderinc"
 
+// 1 while it hangs upside down: the hair of its head falls the other way.
+instance uniform float hanging = 0.0;
 uniform sampler2D strands : source_color, filter_linear_mipmap_anisotropic;
 
 void vertex() {
+	float tip = 1.0 - UV.y;
+	VERTEX.y -= hanging * tip * tip * 0.75 * smoothstep(1.95, 1.65, VERTEX.y);
 	ahead = fire_reach < 0.0 ? 1.0 : fire_distance(VERTEX);
 }
 

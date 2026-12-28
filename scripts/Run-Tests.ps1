@@ -35,11 +35,11 @@ $tests = @(
     @('enemy_walks', 'baba', '--fixed-fps 60'), @('enemy_walks', 'lady', '--fixed-fps 60'),
     @('phone_call_monsters', 'baba', '--fixed-fps 60'), @('phone_call_monsters', 'lady', '--fixed-fps 60'),
     @('phone_call_monsters', 'drekavac', '--fixed-fps 60'),
-    @('karakundzula_level', '', '--fixed-fps 60'), @('karakundzula_ending', '', '--fixed-fps 60'), @('karakundzula_ride', '', '--windowed --resolution 640x360 --fixed-fps 60'),
+    @('karakundzula_level', '', '--windowed --resolution 640x360 --fixed-fps 60'), @('karakundzula_ending', '', '--fixed-fps 60'), @('karakundzula_ride', '', '--windowed --resolution 640x360 --fixed-fps 60'), @('karakundzula_burial', '', '--windowed --resolution 640x360 --fixed-fps 60'),
     @('party_steam'), @('party_smoke'), @('party_tasks'), @('party_last_dance'),
     @('party_hiding', 'baba'), @('party_hiding', 'lady'),
     @('party_monsters', 'relay'), @('party_monsters', 'drekavac'), @('party_monsters', 'lady'), @('party_monsters', 'karakundzula'),
-    @('party_two_games', 'pair'), @('party_pot_death', 'pair'), @('party_karakundzula', 'pair')
+    @('party_two_games', 'pair'), @('party_pot_death', 'pair'), @('party_karakundzula', 'pair'), @('party_buried', 'pair')
 )
 
 function Start-Game([string] $name, [string] $argument, [string] $options, [string] $log) {
