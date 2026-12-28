@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://das1sjvckkm70"
-path="res://.godot/imported/wall_a_wall_a_ORM.jpg-c6f42d3effafd6605d117b1b4125bbf5.ctex"
+path.s3tc="res://.godot/imported/wall_a_wall_a_ORM.jpg-c6f42d3effafd6605d117b1b4125bbf5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c169c43945d815f328582091329b2e31"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://KarakundzulaVillage/Graveyard/wall_a_wall_a_ORM.jpg"
-dest_files=["res://.godot/imported/wall_a_wall_a_ORM.jpg-c6f42d3effafd6605d117b1b4125bbf5.ctex"]
+dest_files=["res://.godot/imported/wall_a_wall_a_ORM.jpg-c6f42d3effafd6605d117b1b4125bbf5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

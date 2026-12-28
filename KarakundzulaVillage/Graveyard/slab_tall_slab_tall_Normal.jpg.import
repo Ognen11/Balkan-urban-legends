@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://byj18wjdt2s6x"
-path="res://.godot/imported/slab_tall_slab_tall_Normal.jpg-4afc0d3ffdb3a763bf7cc9f3db6ac06e.ctex"
+path.s3tc="res://.godot/imported/slab_tall_slab_tall_Normal.jpg-4afc0d3ffdb3a763bf7cc9f3db6ac06e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "13e38439c68e3c393ea2c2f04fcdbd03"
@@ -14,22 +15,22 @@ generator_parameters={
 [deps]
 
 source_file="res://KarakundzulaVillage/Graveyard/slab_tall_slab_tall_Normal.jpg"
-dest_files=["res://.godot/imported/slab_tall_slab_tall_Normal.jpg-4afc0d3ffdb3a763bf7cc9f3db6ac06e.ctex"]
+dest_files=["res://.godot/imported/slab_tall_slab_tall_Normal.jpg-4afc0d3ffdb3a763bf7cc9f3db6ac06e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
+roughness/mode=1
+roughness/src_normal="res://KarakundzulaVillage/Graveyard/slab_tall_slab_tall_Normal.jpg"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
