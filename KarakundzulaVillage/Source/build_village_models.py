@@ -277,12 +277,14 @@ def roof(m, ex, ez, y, top, ridge, gable=False, thick=.3, seed=0, bare=.0, cours
     return height
 
 
-def drift(m, hx, hz, gaps, seed=0, tall=.42):
-    """Snow banked against the walls. gaps: (side, from, to) stay clear, such as doors."""
+def drift(m, hx, hz, gaps, seed=0, tall=.42, front=None, raised=False):
+    """Snow banked against the walls. gaps: (side, from, to) stay clear, such as doors. front: how far out the front is,
+    if not hz. raised: the house stands on stones, so the bank slopes down underneath it too."""
+    front = hz if front is None else front
     rows = []
     ring = []
     n = 26
-    for side, (ax, az), (bx, bz) in (("front", (-hx, hz), (hx, hz)), ("right", (hx, hz), (hx, -hz)), ("back", (hx, -hz), (-hx, -hz)), ("left", (-hx, -hz), (-hx, hz))):
+    for side, (ax, az), (bx, bz) in (("front", (-hx, front), (hx, front)), ("right", (hx, front), (hx, -hz)), ("back", (hx, -hz), (-hx, -hz)), ("left", (-hx, -hz), (-hx, front))):
         for k in range(n):
             t = k / n
             along = (t - .5) * 2 * (hx if side in ("front", "back") else hz)
@@ -297,15 +299,15 @@ def drift(m, hx, hz, gaps, seed=0, tall=.42):
                 nx, nz = (nx + px), (nz + pz)
             ring.append((ax + (bx - ax) * t, az + (bz - az) * t, nx, nz, clear))
     ring.append(ring[0])
-    for off, h in ((-.1, 1), (.12, .93), (.45, .62), (.9, .28), (1.5, .02), (2.3, -.9)):
+    for off, h in (((-.7, -.9),) if raised else ()) + ((-.1, 1), (.12, .93), (.45, .62), (.9, .28), (1.5, .02), (2.3, -.9)):
         row = []
         for x, z, nx, nz, clear in ring:
             wob = .75 + .8 * fbm(x * .5 + seed, z * .5 + 3)
             w = off * (.8 + .5 * fbm(x * .4, z * .4 + seed)) if off > .2 else off
-            y = tall * h * wob * clear - (.12 * (1 - clear)) if h > 0 else -.45
+            y = tall * h * wob * clear - (.12 * (1 - clear)) if h > 0 else -.6
             row.append(V((x + nx * w, y, z + nz * w)))
         rows.append(row)
-    m.grid("Snow", rows[::-1])
+    m.grid("Snow", rows[::-1], scale=0)  # no texture places: build_village.gd knows by that what to lay on the slope
 
 
 def chimney(m, x, z, y0, y1):
@@ -439,7 +441,7 @@ def cabin(seed, name, mirror=1, open_=False, skin=None, cover="Shingles", gable=
             m.solid(((a + b) / 2, base + .5, post_z), (b - a, 1.0, .12))
     if side_shed:
         shed(m, side_shed, hx + .15, -hz, .9 if not gable else 1.6, base + 2.3, 1.9)
-    drift(m, hx + .1, hz + .1 + (1.1 if porch else 0), [("front", dx - 1.0, dx + 1.0)] + ([("left" if side_shed < 0 else "right", -9, 9)] if side_shed else []), seed)
+    drift(m, hx + .1, hz + .1, [("front", dx - 1.0, dx + 1.0)] + ([("left" if side_shed < 0 else "right", -9, 9)] if side_shed else []), seed, front=hz + (1.2 if porch else .1))
     if open_:
         cabin_inside(m, hx, hz, base, dx, w, h, mirror, porch)
         return m
@@ -1078,7 +1080,7 @@ def granary(seed):
         for k in range(8): m.box("Boards", (s * (.85 + (hx - .85) * k / 8), b + .45, hz + 1.1), (.09, .75, .03), None, 1)
     y = b + H + .02
     roof(m, hx + .55, hz + 1.45, y, y + 2.7, .9, seed=seed, thick=.34)
-    drift(m, hx, hz, [("front", -9, 9)], seed, .4)
+    drift(m, hx, hz, [("front", -9, 9)], seed, .4, raised=True)
     m.solid((0, 1.5, .55), (2 * hx + .3, 4.4, 2 * hz + 1.3))
     return m
 
@@ -1115,7 +1117,7 @@ def barn(seed, name="barn", cover="Shingles"):
     roof(m, hx + .5, hz + .7, y - .08, top, hx, gable=True, seed=seed, thick=.36, cover=cover)
     for k in range(3):
         m.box("Boards", (0, b * (2 - k) / 3 + .02, hz + .3 + k * .33), (1.5, .07, .3), None, 0)
-    drift(m, hx, hz, [("front", -1, 1)], seed, .5)
+    drift(m, hx, hz, [("front", -1, 1)], seed, .5, raised=True)
     m.solid((0, 1.9, 0), (2 * hx + .1, 4.6, 2 * hz + .1)); m.solid((0, .1, hz + .5), (1.5, .4, .9))
     return m
 

@@ -234,12 +234,15 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 	var safe := _add(town, Node3D.new(), "Refuges")
 	var cabins := 0
 	var opened := 0
+	var open_models: Array = load(HOME + "Source/build_houses.gd").SHELLS.values()
 	for h: Dictionary in layout.houses:
 		var kind: String = h.kind
 		if kind == "cabin":
 			kind = ["cabin_a", "cabin_b"][cabins % 2]
 			cabins += 1
 		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(h.yaw)), Vector3(h.x, h.y, h.z))
+		if kind != "church":
+			_lay_snow(open_models[opened] if h.lit else h.model, where)
 		if kind == "church":  # you can go in there too
 			var church: Node3D = load(HOME + "Houses/church.tscn").instantiate()
 			church.transform = where
@@ -262,6 +265,32 @@ func _houses(layout: Dictionary, boxes: Dictionary) -> void:
 				if shown.mesh.surface_get_material(i) == mats.Glass:
 					shown.set_surface_override_material(i, mats.Lit)
 			_lamp(lights, where * Vector3(0.5, 1.7, 0), "LanternLight", 1.1, 6.5)
+
+
+## Lays the snow banked against a house on the ground around it, which can fall away from the house. Every house has a
+## model of its own, so the model itself can change.
+func _lay_snow(kind: String, where: Transform3D) -> void:
+	var ground: Terrain3DData = town.get_node("Terrain3D").data
+	var old: ArrayMesh = load(HOME + "Models/%s.res" % kind)  # for its materials: the open ones come from build_houses.gd
+	var scene: Node = load(HOME + "Models/%s.glb" % kind).instantiate()
+	var fresh: ArrayMesh = scene.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	scene.free()
+	var laid := ImporterMesh.new()  # makes the simpler versions for the distance again
+	for i in old.get_surface_count():
+		var arrays := fresh.surface_get_arrays(i)
+		if old.surface_get_material(i).resource_name == "Snow":
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for k in points.size():
+				if arrays[Mesh.ARRAY_TEX_UV][k].is_equal_approx(Vector2(0, 1)):
+					points[k].y += minf(ground.get_height(where * points[k]) - where.origin.y, 0.0)
+			arrays[Mesh.ARRAY_VERTEX] = points
+			var tool := SurfaceTool.new()
+			tool.create_from_arrays(arrays)
+			tool.generate_normals()
+			arrays = tool.commit_to_arrays()
+		laid.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, old.surface_get_material(i), fresh.surface_get_name(i), fresh.surface_get_format(i) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+	laid.generate_lods(60, 25, [])
+	meshes[kind] = _keep(laid.get_mesh(), "Models/%s.res" % kind)
 
 
 func _light_house(kind: String, where: Transform3D, lights: Node, safe: Node, lower := 0.0) -> void:
