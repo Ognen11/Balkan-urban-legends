@@ -69,15 +69,25 @@ The level reuses a few building models, so `building_fronts.gd` gives each one i
 - The parts are not solid, and stay outside each building's `Exterior`, which the Lady's barriers and sight are measured from.
 - It must run after `city_optimizer.gd`, which cannot use painted walls to hide what is behind them.
 - Balconies outside real landing windows always have open rails, so the street can be photographed from there.
-- Shops keep clear of the notices on the walls. The lamps and lit windows on the restaurant and the motel go out for the last dance.
+- Shops keep clear of the notices on the walls.
+- The motel and the restaurant are not in here: they have models of their own, see below.
 - Its shaders are in `CityAssets/Fronts/`.
 
 ## Insides of the buildings
 `building_interiors.gd` redoes the rooms, halls and stairs of every building when the level loads: worn two-colour paint, old tile or terrazzo floors, parquet and patterned walls in the flats. It must run after `city_optimizer.gd`.
 - Each building is a line in `STYLES`: upper wall, painted band and hall floor. The look is in `CityAssets/Interiors/interior_surface.gdshader`, which works out the room from the place and gives each flat its own colours.
-- Flats are numbered floor by floor, left to right, and the mailboxes in the entrance hall carry the same numbers. Motel rooms have two digits. Names and numbers are the same for everyone in co-op.
+- Flats are numbered floor by floor, left to right, and the mailboxes in the entrance hall carry the same numbers. Names and numbers are the same for everyone in co-op.
 - The doors keep their old collision and hinges, only the leaf is swapped. Nothing added is solid, and the hall lamps are dead, so the flashlight is still the only light.
 - The hospital gets the paint, floors and stairs, but keeps its own doors and has no mailboxes.
+
+## The motel and the restaurant
+Both were remade from Ogi's pictures. `CityAssets/Landmarks/landmark_buildings.gd` swaps them in when the level loads, before anything is drawn. The editor still shows the old buildings.
+- The old outer walls stay but are not drawn (`layers = 0`, never hidden): the Lady's barriers, her sight through the windows, the paving and the occluder are measured from them. The old rooms are removed.
+- **Restaurant:** a dining room, and a kitchen behind doors that always stand open.
+- **Motel:** a lobby with stairs where rooms 03 and 04 were, a back hall, room 01 with the computer for the photo, and an upstairs hall. The other rooms are locked. The front door has two leaves that open together.
+- What the player bumps into is in `Motel_solids.json` and `Restaurant_solids.json`, written along with the models by `CityAssets/Landmarks/BlenderSource/`. The player is a metre wide, so doorways need more than that.
+- Their lamps, neon and lit windows go out for the last dance. Only the bedside lamp in room 01 stays on.
+- After a change, run `tests/landmark_buildings.gd`. It walks through every room and up the stairs.
 
 ## The gramophone rooms
 Twelve flats, and the halls that lead to them, are each furnished to tell a story of their own. `gramophone_rooms.gd` puts them in when the level loads, for any party size, even where a small party has no gramophone.

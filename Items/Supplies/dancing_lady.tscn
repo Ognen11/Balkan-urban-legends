@@ -3,12 +3,8 @@
 [ext_resource type="PackedScene" path="res://Items/shelf_cigarettes.tscn" id="2_3ycfr"]
 [ext_resource type="PackedScene" path="res://Items/Supplies/rakija.tscn" id="4_2l5p7"]
 [ext_resource type="PackedScene" path="res://Items/Supplies/supply_cabinet.tscn" id="Cabinet"]
-[ext_resource type="PackedScene" path="res://Items/Supplies/restaurant_table.tscn" id="Table"]
 
 [node name="Supplies" type="Node3D" unique_id=843441644]
-
-[node name="RestaurantTable" parent="." unique_id=1736407600 instance=ExtResource("Table")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -31.3, 0.0926, 46.6)
 
 [node name="Hospital" type="Node3D" parent="." unique_id=1623720834]
 
@@ -30,7 +26,7 @@ party_size = 3
 transform = Transform3D(0.9659258, -0.25881904, 0, 0, 0, 1, -0.25881904, -0.9659258, 0, 31.1, 0.89579993, 11.35)
 
 [node name="RakijaRestaurant" parent="." unique_id=250227172 instance=ExtResource("4_2l5p7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 0.83348, 46.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 0.8340876, 46.6)
 
 [node name="RakijaDistillery" parent="." unique_id=1726510759 instance=ExtResource("4_2l5p7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.51, 3.4181232, 50.81)

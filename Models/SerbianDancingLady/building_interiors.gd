@@ -27,13 +27,11 @@ const STYLES := {
 	&"Apartments5Story3": [Color(0.62, 0.58, 0.48), Color(0.21, 0.27, 0.215), "terrazzo"],
 	&"Apartments5Story4": [Color(0.58, 0.60, 0.55), Color(0.33, 0.16, 0.13), "tiles"],
 	&"Apartments5Story5": [Color(0.65, 0.58, 0.47), Color(0.29, 0.32, 0.22), "terrazzo"],
-	&"Motel": [Color(0.62, 0.50, 0.36), Color(0.28, 0.13, 0.09), "tiles"],
 	&"2_Story": [Color(0.62, 0.58, 0.47), Color(0.36, 0.25, 0.14), "tiles"],
 	&"3_Story": [Color(0.60, 0.58, 0.50), Color(0.21, 0.27, 0.235), "tiles"],
 	&"4_Story": [Color(0.62, 0.56, 0.45), Color(0.20, 0.26, 0.32), "terrazzo"],
 	&"2_Story_Double": [Color(0.62, 0.60, 0.50), Color(0.33, 0.17, 0.12), "tiles"],
 	&"2_Story_Double2": [Color(0.58, 0.60, 0.52), Color(0.19, 0.28, 0.21), "terrazzo"],
-	&"Restaurant": [Color(0.62, 0.54, 0.40), Color(0.30, 0.13, 0.09), "tiles"],
 	&"LiquorStore": [Color(0.60, 0.57, 0.46), Color(0.20, 0.29, 0.24), "terrazzo"],
 	&"Hospital": [Color(0.60, 0.63, 0.57), Color(0.24, 0.32, 0.29), "terrazzo"],
 }
@@ -254,7 +252,7 @@ func _doors(narrow: bool, numbered: bool) -> Array[int]:
 		if not numbered:
 			continue
 		var sign_at := Vector3(WING / 2.0 - 0.02, 1.66, 0.024 if padded else -0.004)
-		_number(holder, sign_at, ("%02d" if _building.name == &"Motel" else "%d") % number)
+		_number(holder, sign_at, "%d" % number)
 	return numbers
 
 
@@ -298,8 +296,6 @@ func _hallway(numbers: Array[int], narrow: bool) -> void:
 			_place("CeilingLamp", Transform3D(Basis.IDENTITY, Vector3(0.0, under, -6.95 if narrow else -7.05)), FITTING_RANGE)
 		if not narrow and level < levels - 1:
 			_place("CeilingLamp", Transform3D(Basis.IDENTITY, Vector3(0.0, under, -3.0)), FITTING_RANGE)
-	if _building.name == &"Motel":
-		return
 	var reach := 1.6
 	if narrow:
 		reach = 3.0 if _building.has_node(^"EnterableApartment/RoomDivider_0") else 1.5

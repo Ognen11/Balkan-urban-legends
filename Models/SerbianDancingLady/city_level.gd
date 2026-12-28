@@ -16,6 +16,7 @@ const GramophoneRooms = preload("res://Models/SerbianDancingLady/gramophone_room
 const GramophoneClues = preload("res://Models/SerbianDancingLady/gramophone_clues.gd")
 const TownSidewalks = preload("res://Models/SerbianDancingLady/town_sidewalks.gd")
 const PlotGround = preload("res://Models/SerbianDancingLady/plot_ground.gd")
+const LandmarkBuildings = preload("res://CityAssets/Landmarks/landmark_buildings.gd")
 const PhoneClips = preload("res://Models/Phone/phone_clips.gd")
 ## Body positions a retry can start from, after the chapter's own entry road: the restaurant and
 ## the motel lobby.
@@ -91,6 +92,7 @@ func _enter_tree() -> void:
 	if _optimizer:
 		return
 	_remove_spare_gramophones()
+	LandmarkBuildings.build(self)
 	_optimizer = CityOptimizer.new()
 	_optimizer.name = "CityOptimizer"
 	add_child(_optimizer)
@@ -269,6 +271,8 @@ func _ready() -> void:
 	var rooms := GramophoneRooms.new()
 	rooms.clear(self)
 	_optimizer.trim_distant_detail(self, [_player, lady, opening], CITY_INTERIOR_LAYER | HOSPITAL_INTERIOR_LAYER)
+	LandmarkBuildings.clear_walls(self, $Restaurant, AABB(Vector3(-7.6, 0, -12), Vector3(15.2, 6, 13)))
+	LandmarkBuildings.clear_walls(self, $Motel, AABB(Vector3(-15, 0, -15), Vector3(26, 10, 16)))
 	# After the optimizer, which needs the walls' own materials.
 	BuildingFronts.new().build(self)
 	var interiors := BuildingInteriors.new()
@@ -451,6 +455,8 @@ func _prepare_building_lighting() -> void:
 				if front_entrance and front_entrance.is_ancestor_of(geometry):
 					continue
 				_darken_geometry(geometry, layer, dark_materials)
+		if building.has_node(^"Landmark"):
+			continue  # its old outer walls are not drawn
 		for facade: MeshInstance3D in building.get_node(^"Exterior").find_children("*", "MeshInstance3D", true, false):
 			if facade.name == &"InteriorPlaster":
 				_darken_geometry(facade, layer, dark_materials)

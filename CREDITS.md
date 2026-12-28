@@ -95,6 +95,8 @@ The furniture in `CityAssets/Interiors/GramophoneRooms/` is from Poly Haven, all
 
 ## Serbian Dancing Lady gramophone and sledgehammer
 
+The motel and the restaurant in `CityAssets/Landmarks/` were modeled for this project in Blender by the scripts in its `BlenderSource` folder. Their wall, brick, floor, wood and cloth textures are worked up from the CC0 Poly Haven scans and the generated tiles listed in this file and from the brick of [Modular Factory Facade](https://polyhaven.com/a/modular_factory_facade), also CC0. The signs use Newsreader, under the SIL Open Font License (`UI/Fonts/Newsreader-OFL.txt`), and the framed pictures on the walls are made from screenshots of this game.
+
 The gramophone, its table and the sledgehammer in `CityAssets/Props/` were modeled for this project in Blender by `CityAssets/Props/BlenderSource/build_lady_props.py`. The wood grain is Poly Haven's [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) and the tape on the hammer is [Rough Linen](https://polyhaven.com/a/rough_linen), both CC0. The record label is drawn for the game and uses Kurale, listed below.
 
 ## Footsteps
