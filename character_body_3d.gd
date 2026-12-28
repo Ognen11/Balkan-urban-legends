@@ -9,6 +9,8 @@ const FlashlightControl := preload("res://Models/Flashlight/flashlight.gd")
 
 const MAX_HEALTH := 100
 const LOW_MENTAL_HEALTH := 20.0
+## Below this much sanity the picture turns dim and drunk, fully so at 0.
+const DRUNK_MENTAL_HEALTH := 50.0
 const MENTAL_HEALTH_DAMAGE_PER_SECOND := 5
 const MAX_OXYGEN := 100.0
 const OXYGEN_DRAIN_PER_SECOND := 5.0
@@ -216,6 +218,7 @@ var watching_witch := false
 var _has_witch := false
 var mental_health_damage_time := 0.0
 var mental_health_effect := 0.0
+var _drunk := 0.0
 var oxygen := MAX_OXYGEN
 var breath_held_time := 0.0
 var drowning_time := 0.0
@@ -445,6 +448,7 @@ func _physics_process(delta: float) -> void:
 	if not is_gameplay_input_available():
 		_focus_glow.show_on(null)
 	_update_mental_health_damage(delta)
+	_update_drunk_vision(delta)
 	_whistle_left = maxf(0.0, _whistle_left - delta)
 	if health == 0:
 		return
@@ -1098,8 +1102,18 @@ func set_location_blur(intensity: float) -> void:
 
 func _refresh_mental_health_blur() -> void:
 	var intensity := maxf(mental_health_effect, _location_blur)
-	mental_health_fx.visible = intensity > 0.0
+	mental_health_fx.visible = intensity > 0.0 or _drunk > 0.0
 	mental_health_blur.set_shader_parameter("intensity", intensity)
+
+
+## Follows sanity over a second or so, so that a drink or a scare is felt and not switched.
+func _update_drunk_vision(delta: float) -> void:
+	var wanted := 0.0 if online_replica else clampf(1.0 - mental_health / DRUNK_MENTAL_HEALTH, 0.0, 1.0)
+	if is_equal_approx(_drunk, wanted):
+		return
+	_drunk = move_toward(_drunk, wanted, delta * 0.7)
+	mental_health_blur.set_shader_parameter("drunk", _drunk)
+	_refresh_mental_health_blur()
 
 
 func _update_mental_health_damage(delta: float) -> void:

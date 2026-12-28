@@ -63,13 +63,19 @@ func _test_idle_carrier() -> void:
 	_player.rotation.y = -PI * 0.4
 	await _seconds(0.2)
 	var before := _player.global_position.distance_to(refuge)
+	var sanity: float = _player.mental_health
 	await _seconds(6.0)
 	_check(_player.global_position.distance_to(refuge) > before + 1.5, "a carrier who does nothing is dragged away from safety")
 	_check((-_player.global_basis.z).dot((refuge - _player.global_position).normalized()) < 0.0, "and turned away from it")
-	_check(_player.mental_health < 48.0, "sanity drains")
-	_player.mental_health = 20.5
+	_check(absf(sanity - _player.mental_health - 12.0) < 0.1, "every second of the ride costs 2 sanity")
+	_player.mental_health = 1.0
+	await _seconds(3.0)
+	_check(_player.mental_health == 0.0 and _player.health < 100, "with no sanity left it starts to hurt")
+	_check(_player._drunk > 0.95 and _player.mental_health_fx.visible, "and the picture is dim and drunk")
+	_player.health = _player.MAX_HEALTH
+	_player.mental_health = 100.0
 	await _seconds(2.0)
-	_check(is_equal_approx(_player.mental_health, 20.0) and _player.health == 100, "but never far enough to do harm")
+	_check(_player._drunk == 0.0 and not _player.mental_health_fx.visible, "a full mind sees clearly again")
 
 
 ## Walks like a player does: keeps turning back to the refuge at a human pace and holds W and sprint.

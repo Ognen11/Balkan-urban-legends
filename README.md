@@ -78,7 +78,7 @@ Baba Roga patrols the rock trail, searches around the campsite, and visits the r
 
 Two trash cans sit in front of the house, one at the campsite, and one along the trail. Each has one seat. The house wardrobe has two seats. Hold the right mouse button to peek while hiding. Baba Roga can spot you peeking at close range.
 
-Sanity below 20 increases blur and head bob. At zero sanity, you begin losing health. Drag items between slots to reorganize the monochrome inventory and hotbar. Spatial audio includes screams during capture and whispers as you approach the ritual. The settings menu has independent volume controls for Master, SFX, Ambience, Music, and Voice/Monster.
+Sanity below 50 makes the picture dim, swaying and double, as if blackout drunk, until rakija or cigarettes bring it back. Below 20 it also adds blur and head bob. At zero sanity, you begin losing health. Drag items between slots to reorganize the monochrome inventory and hotbar. Spatial audio includes screams during capture and whispers as you approach the ritual. The settings menu has independent volume controls for Master, SFX, Ambience, Music, and Voice/Monster.
 
 ### Editing the house and grounds
 

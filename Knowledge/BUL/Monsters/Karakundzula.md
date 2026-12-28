@@ -5,7 +5,7 @@ A starved, corpse-like creature 2.2 m tall that rides people: skin stretched ove
 - **Hunting:** it wanders, sees 24 m, runs faster than you walk and slower than you sprint, and jumps from 3.4 m. The end of the jump does not follow you, so sprinting aside dodges it.
 - **Footprints:** within 6 m of prints less than a minute old, it follows them at 2.6 m/s until it sees someone. You walk at 4 m/s, so keep moving and it falls behind. It also tracks you after losing sight of you. The trail breaks at a refuge, on a floor, or at a gap over 8 m, and a noise draws it off.
 - **Riding:** being caught does not hurt. It sits on your back with its claws over your eyes. You keep control but walk at about half speed, cannot sprint, jump or hide, and stagger. It drags you and turns your head away from the nearest refuge, harder every few seconds.
-- **Sanity** drains while you carry it, down to 20 and no further ([[Health and sanity]]).
+- **Sanity** drains by 2 every second you carry it, all the way to 0 ([[Health and sanity]]).
 - **Refuge:** a church or a lit hearth throws it off. It covers its face, runs, and leaves everyone alone for 25 seconds. It never hunts someone inside one.
 
 - **The end:** once the Christmas table has its three candles lit, it lets go of anyone it rides and takes the fourth chair: when nobody looks, or after 12 seconds, in a blink of darkness. It is harmless there and stares at you. If the candles go out it screams, is gone, and hunts again from outside the house. When the bell is on its plate it looks round at the photo and at its claws, rings the bell once and holds the candle to its own arm. Its fur burns off with a person's skin beneath, and its scream turns into a person's. The body is gone once you are 12 m away.

@@ -55,9 +55,8 @@ const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 @export var drag_speed := 1.1
 ## How fast it wrenches the carrier's head away from the refuge, in radians per second.
 @export var turn_speed := 0.75
-@export var sanity_drain := 1.0
-## Riding never takes sanity below this. Under 20 the player would start to go mad, and at 0 to die.
-@export var sanity_floor := 20.0
+## Sanity the carrier loses every second.
+@export var sanity_drain := 2.0
 ## Time it leaves players alone after being thrown off.
 @export var respite := 25.0
 
@@ -447,8 +446,7 @@ func apply_party_state(next: State, player: CharacterBody3D, at: Vector3) -> voi
 ## Called by the carrier every physics frame: turns the walk they asked for into the one they get.
 func carry(wanted: Vector3, delta: float) -> Vector3:
 	_ride_time += delta
-	if carrier.mental_health > sanity_floor:
-		carrier.change_mental_health(-minf(sanity_drain * delta, carrier.mental_health - sanity_floor))
+	carrier.change_mental_health(-sanity_drain * delta)
 	var refuge := _nearest_refuge(carrier.global_position)
 	var away := Vector3.ZERO
 	if refuge.is_finite():
