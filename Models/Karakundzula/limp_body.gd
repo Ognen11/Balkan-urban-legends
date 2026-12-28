@@ -27,6 +27,14 @@ const FOLDS := [
 	[&"hip_l", &"knee_r", 0.80], [&"hip_r", &"knee_l", 0.80], [&"head", &"knee_l", 0.72], [&"head", &"knee_r", 0.72],
 ]
 
+## Top, middle and end of each limb, its bones, and a bone near its tip.
+const LIMBS := [
+	[&"arm_l", &"elbow_l", &"hand_l", "upperarm", "lowerarm", ".L", "wrist", "finger3-3"],
+	[&"arm_r", &"elbow_r", &"hand_r", "upperarm", "lowerarm", ".R", "wrist", "finger3-3"],
+	[&"hip_l", &"knee_l", &"foot_l", "upperleg", "lowerleg", ".L", "foot", "toe1-1"],
+	[&"hip_r", &"knee_r", &"foot_r", "upperleg", "lowerleg", ".R", "foot", "toe1-1"],
+]
+
 ## The opening's width and length, and its depth, in metres.
 var opening := Vector2(1.1, 2.3)
 var depth := 1.6
@@ -64,9 +72,9 @@ func stand(feet: Vector3, facing: float) -> void:
 
 ## How the push flings each limb, in metres a second. Uneven, so that no two sides of them fall alike.
 const FLUNG := {
-	hand_l = Vector3(1.9, 1.6, 2.6), elbow_l = Vector3(1.2, 1.0, 1.2), hand_r = Vector3(-2.6, 2.4, 1.0), elbow_r = Vector3(-1.4, 1.4, 0.4),
-	knee_l = Vector3(0.3, 0.7, 0.5), foot_l = Vector3(0.5, 1.0, 0.8), knee_r = Vector3(-0.2, 0.2, 0.1), foot_r = Vector3(-0.5, 0.2, 0.3),
-	head = Vector3(-0.5, 0.0, 0.9),
+	hand_l = Vector3(0.9, 1.4, 1.5), elbow_l = Vector3(0.6, 0.7, 0.7), hand_r = Vector3(-1.0, 1.8, 0.8), elbow_r = Vector3(-0.6, 1.0, 0.4),
+	knee_l = Vector3(0.1, 0.7, 0.3), foot_l = Vector3(0.2, 0.8, 0.4), knee_r = Vector3(-0.1, 0.3, 0.1), foot_r = Vector3(-0.2, 0.2, 0.2),
+	head = Vector3(-0.2, 0.0, 0.7),
 }
 
 
@@ -113,6 +121,7 @@ func _step() -> void:
 		for fold: Array in FOLDS:
 			_hold(fold[0], fold[1], _rest[fold[0]].distance_to(_rest[fold[1]]) * fold[2], 0.5, true)
 		_bend()
+		_keep_out()
 		for each: StringName in _at:
 			_collide(each)
 
@@ -157,39 +166,68 @@ func _hold(a: StringName, b: StringName, length: float, firmness: float, only_ap
 	_at[b] -= fix
 
 
-## Knees fold backwards and elbows forwards, never the other way.
+## How far an upper arm or a thigh swings: a cone round this way out of the torso (outwards, up, ahead), in degrees.
+const REACH := {arm = [Vector3(0.6, -0.3, 0.65), 98.0], hip = [Vector3(0.1, -0.77, 0.64), 62.0]}
+## Where the point of an elbow and of a knee faces, in the same three.
+const POINTS := {arm = Vector3(0.5, -0.55, -0.65), hip = Vector3(0.0, 0.0, 1.0)}
+
+
+## No limb goes where a living one cannot: joints fold one way only, and shoulders and hips turn only so far.
 func _bend() -> void:
-	var ahead := _torso(&"hip_l", &"hip_r").z
-	for side: String in ["_l", "_r"]:
-		for limb: Array in [["hip", "knee", "foot", 1.0], ["arm", "elbow", "hand", -1.0]]:
-			var middle := StringName(limb[1] + side)
-			var top := StringName(limb[0] + side)
-			var end := StringName(limb[2] + side)
-			var wrong: float = -(_at[middle] - (_at[top] + _at[end]) * 0.5).dot(ahead) * limb[3]
-			if wrong > 0.0:
-				var fix: Vector3 = ahead * limb[3] * wrong * 0.3
-				_at[middle] += fix
-				_at[top] -= fix * 0.5
-				_at[end] -= fix * 0.5
+	for limb: Array in LIMBS:
+		var top: StringName = limb[0]
+		var kind := top.left(3)
+		var across := &"arm" if kind == "arm" else &"hip"
+		var body := _torso(StringName(across + "_l"), StringName(across + "_r"))
+		var out := Vector3(1.0 if top.ends_with("l") else -1.0, 1.0, 1.0)
+		var bone: Vector3 = _at[limb[1]] - _at[top]
+		var middle: Vector3 = body * (REACH[kind][0] * out).normalized()
+		var beyond := middle.angle_to(bone) - deg_to_rad(REACH[kind][1])
+		var hinge := middle.cross(bone)
+		if beyond > 0.0 and hinge.length_squared() > 0.000001:
+			var fix := bone.rotated(hinge.normalized(), -beyond * 0.35) - bone
+			_at[limb[1]] += fix * 0.7
+			_at[limb[2]] += fix * 0.7
+			_at[top] -= fix * 0.3
+		var points: Vector3 = body * (POINTS[kind] * out).normalized()
+		var wrong: float = -(_at[limb[1]] - (_at[top] + _at[limb[2]]) * 0.5).dot(points)
+		if wrong > 0.0:
+			var fix: Vector3 = points * wrong * 0.3
+			_at[limb[1]] += fix
+			_at[top] -= fix * 0.5
+			_at[limb[2]] -= fix * 0.5
+
+
+## Arms lie on the chest and the face, not in them.
+func _keep_out() -> void:
+	var neck: Vector3 = (_at[&"arm_l"] + _at[&"arm_r"]) * 0.5
+	var seat: Vector3 = (_at[&"hip_l"] + _at[&"hip_r"]) * 0.5
+	for each: StringName in [&"hand_l", &"hand_r", &"elbow_l", &"elbow_r"]:
+		var here: Vector3 = _at[each]
+		for part: Array in [[Geometry3D.get_closest_point_to_segment(here, neck, seat), 0.20], [_at[&"head"], 0.17]]:
+			var away: Vector3 = here - part[0]
+			var gap := away.length()
+			if gap < part[1] and gap > 0.001:
+				_at[each] += away * ((part[1] - gap) / gap * 0.5)
 
 
 func _collide(each: StringName) -> void:
-	var thick: float = JOINTS[each][1]
 	var here: Vector3 = _at[each]
-	var half := opening * 0.5
-	var inside := absf(here.x) < half.x and absf(here.z) < half.y
-	var fixed := here
-	if here.y < 0.0 and (inside or here.y < -0.12):
-		fixed.x = clampf(here.x, -half.x + thick, half.x - thick)
-		fixed.z = clampf(here.z, -half.y + thick, half.y - thick)
-		fixed.y = maxf(here.y, thick - depth)
-	elif not inside:
-		fixed.y = maxf(here.y, thick)
+	var fixed := _outside(here, JOINTS[each][1])
 	if fixed == here:
 		return
 	# Earth does not let anything slide far.
 	_at[each] = fixed
 	_was[each] = (_was[each] as Vector3).lerp(fixed, 0.10)
+
+
+## The nearest place to `here` where something that thick is not in the ground.
+func _outside(here: Vector3, thick: float) -> Vector3:
+	var half := opening * 0.5
+	var inside := absf(here.x) < half.x and absf(here.z) < half.y
+	if here.y < 0.0 and (inside or here.y < -0.12):
+		return Vector3(clampf(here.x, -half.x + thick, half.x - thick), maxf(here.y, thick - depth), clampf(here.z, -half.y + thick, half.y - thick))
+	return here if inside else Vector3(here.x, maxf(here.y, thick), here.z)
 
 
 ## Right, up and ahead of the body, measured at the hips or at the shoulders.
@@ -215,13 +253,28 @@ func _pose() -> void:
 		_turn(bone, hips * Basis(Quaternion.IDENTITY.slerp(twist, (part + 1) * 0.25)))
 	var skull := skeleton.find_bone("neck01")
 	_aim(skull, chest, into * (_at[&"head"] as Vector3), _rest[&"head"])
-	for side: String in ["l", "r"]:
-		var big := side.to_upper()
-		_shrug(skeleton.find_bone("clavicle." + big), skeleton.find_bone("upperarm01." + big), chest, into * (_at[StringName("elbow_" + side)] as Vector3), _rest[StringName("elbow_" + side)])
-		_aim(skeleton.find_bone("upperarm01." + big), chest, into * (_at[StringName("elbow_" + side)] as Vector3), _rest[StringName("elbow_" + side)])
-		_aim(skeleton.find_bone("lowerarm01." + big), chest, into * (_at[StringName("hand_" + side)] as Vector3), _rest[StringName("hand_" + side)])
-		_aim(skeleton.find_bone("upperleg01." + big), hips, into * (_at[StringName("knee_" + side)] as Vector3), _rest[StringName("knee_" + side)])
-		_aim(skeleton.find_bone("lowerleg01." + big), hips, into * (_at[StringName("foot_" + side)] as Vector3), _rest[StringName("foot_" + side)])
+	for limb: Array in LIMBS:
+		var elbow: Vector3 = into * _at[limb[1]]
+		var upper := skeleton.find_bone(limb[3] + "01" + limb[5])
+		var is_arm: bool = limb[3] == "upperarm"
+		if is_arm:
+			_shrug(skeleton.find_bone("clavicle" + limb[5]), upper, chest, elbow, _rest[limb[1]])
+		var turned := _aim(upper, chest if is_arm else hips, elbow, _rest[limb[1]])
+		# The point of the elbow or knee faces the way the limb is folded. The lower half of the bone turns there.
+		var line := (elbow - skeleton.get_bone_global_pose(upper).origin).normalized()
+		var fold: Vector3 = (elbow - into * _at[limb[2]]).slide(line)
+		var point := (turned * (Vector3.FORWARD if is_arm else Vector3.BACK)).slide(line)
+		var roll := point.signed_angle_to(fold, line) * smoothstep(0.04, 0.16, fold.length())
+		_turn(upper, Basis(line, roll * 0.4) * turned)
+		turned = Basis(line, roll) * turned
+		_turn(skeleton.find_bone(limb[3] + "02" + limb[5]), turned)
+		turned = _aim(skeleton.find_bone(limb[4] + "01" + limb[5]), turned, into * _at[limb[2]], _rest[limb[2]])
+		# Fingers and toes give way to the earth.
+		var last := skeleton.find_bone(limb[6] + limb[5])
+		var rest_tip := skeleton.get_bone_global_rest(skeleton.find_bone(limb[7] + limb[5])).origin
+		var from := skeleton.get_bone_global_pose(last).origin
+		var tip := into.affine_inverse() * (from + turned * (rest_tip - skeleton.get_bone_global_rest(last).origin))
+		_aim(last, turned, into * _outside(tip, 0.03), rest_tip)
 
 
 ## Gives a bone a rotation away from its rest, both in the skeleton's own space.
@@ -239,7 +292,9 @@ func _shrug(collar: int, arm: int, chest: Basis, elbow: Vector3, rest_elbow: Vec
 
 
 ## Points a bone at `target`. `base` is how the part it hangs from has turned, so that it twists with it.
-func _aim(bone: int, base: Basis, target: Vector3, rest_target: Vector3) -> void:
+func _aim(bone: int, base: Basis, target: Vector3, rest_target: Vector3) -> Basis:
 	var from := skeleton.get_bone_global_pose(bone).origin
 	var before := base * (rest_target - skeleton.get_bone_global_rest(bone).origin).normalized()
-	_turn(bone, Basis(Quaternion(before, (target - from).normalized())) * base)
+	var turned := Basis(Quaternion(before, (target - from).normalized())) * base
+	_turn(bone, turned)
+	return turned

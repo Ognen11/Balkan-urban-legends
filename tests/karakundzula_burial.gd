@@ -109,6 +109,15 @@ func _test_buried() -> void:
 	await _seconds(2.0)
 	var limp: Node3D = burial._limp
 	_check(limp.joint(&"head").y < -DEPTH * 0.5 and limp.joint(&"hip_l").y < -DEPTH * 0.5, "the body lies in the grave")
+	var whole := true
+	for side: String in ["l", "r"]:
+		var elbow: Vector3 = limp.joint(StringName("elbow_" + side))
+		var knee: Vector3 = limp.joint(StringName("knee_" + side))
+		whole = whole and absf(elbow.distance_to(limp.joint(StringName("arm_" + side))) - limp._rest[StringName("arm_" + side)].distance_to(limp._rest[StringName("elbow_" + side)])) < 0.03
+		whole = whole and (knee - limp.joint(StringName("hip_" + side))).dot(limp._torso(&"hip_l", &"hip_r").z) > -0.25
+		var finger: int = limp.skeleton.find_bone("finger3-3." + side.to_upper())
+		whole = whole and (limp.global_transform.affine_inverse() * limp.skeleton.global_transform * limp.skeleton.get_bone_global_pose(finger)).origin.y > -DEPTH
+	_check(whole, "no limb is stretched, bent backwards or through the floor")
 	var pile: int = burial._heap.multimesh.instance_count
 	var before: Vector3 = limp.joint(&"hand_l")
 	await _seconds(0.5)

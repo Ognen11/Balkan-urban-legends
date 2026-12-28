@@ -272,7 +272,7 @@ DANGLE = 2.8
 
 
 def dangle(P, p):
-    """Drops into view, laughs in jerks of the whole body, puts its head on one side, then swings off forwards."""
+    """Drops into view, laughs in jerks of the whole body, puts its head on one side, then pulls itself back up the way it came."""
     t = p * DANGLE
     drop = ss(0, .26, t)
     bounce = math.sin((t - .26) * 15) * math.exp(-(t - .26) * 6) if t > .26 else 0
@@ -286,7 +286,7 @@ def dangle(P, p):
     P.rot('Neck', Quaternion(X, .30 - .10 * ha))
     P.rot('Head', Quaternion(Y, tilt) @ Quaternion(X, .40 + .16 * ha - .1 * ss(1.5, 1.8, t)))
     at = FACE + Vector((.02 * math.sin(t * 2.1), .05 * ss(1.5, 1.9, t) - .02 * ha, .85 * (1 - drop) - .06 * bounce + .02 * ha))
-    at += Vector((0, -.35 * off, -1.9 * off))
+    at += Vector((0, .10 * off, 1.25 * off))
     P.move('Hips', at - P.matrix('Head').translation)
     for side, s in SIDES:
         # hands come down either side and close on the temples
@@ -305,20 +305,20 @@ SHOVE = 1.7
 
 
 def shove(P, p):
-    """Face to face at the grave's edge: draws back, tilts its head, and throws them in with both hands."""
+    """Face to face at the grave's edge: draws back, tilts its head, and throws them in with both hands, the palms flat on their chest."""
     t = p * SHOVE
     back, hit = ss(.15, .60, t) * (1 - ss(.66, .80, t)), ss(.66, .80, t)
-    rest = ss(1.05, 1.6, t)
-    body(P, .12 + .06 * back + .04 * hit, .10 * back - .30 * hit + .1 * rest, .22 - .20 * back + .24 * hit - .1 * rest,
+    rest, after_them = ss(1.1, 1.6, t), min(1, max(0, (t - .74) / .26))
+    body(P, .12 + .06 * back + .04 * hit, .10 * back - .06 * hit - .16 * after_them, .22 - .20 * back + .04 * hit + .10 * after_them - .1 * rest,
          .36 - .1 * back, -.46 + .1 * back - .06 * hit, 0, 0)
     P.rot('Head', Quaternion(Y, .28 * ss(0, .3, t) * (1 - hit) - .25 * rest))
     for side, s in SIDES:
         shoulder = P.matrix('UpperArm' + side).translation
         drawn = shoulder + Vector((s * .16, .10, -.42))
-        push = Vector((s * .15, -.80, 1.22))
+        push = Vector((s * .16, -.61 - .36 * after_them, 1.13 - .05 * after_them))
         after = shoulder + Vector((s * .16, -.46, -.42))
         wrist = drawn.lerp(push, hit).lerp(after, rest)
-        arm(P, side, wrist, (s, .3, -.5), Vector((-s * .05, -.75, .55)).lerp(Vector((0, -.6, -.8)), rest),
+        arm(P, side, wrist, (s, .3, -.5), Vector((-s * .05, -.75, .55)).lerp(Vector((s * .15, -.10, 1)), hit).lerp(Vector((0, -.6, -.8)), rest),
             Vector((-s * .1, -1, -.3)).lerp(Vector((-s * .5, .4, -.6)), rest))
         curl(P, side, [lerp(.18, -.06, hit) + .15 * rest] * 4, .05)
         step = hit if s > 0 else 0
