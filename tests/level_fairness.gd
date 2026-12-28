@@ -146,7 +146,8 @@ func _test_lady() -> void:
 	city = current_scene
 	for gramophone in get_nodes_in_group(&"gramophone"):
 		gramophone.break_apart(false)
-	_inventory.take(&"patient_list", "Patient List")
+	for piece in _inventory.PATIENT_LIST_PIECES:
+		_inventory.take(&"patient_list", "Patient List")
 	await _ticks(130)
 	_check(city.can_take_dance_photo() and not city.is_refuge(city.get_node("Restaurant")), "no refuge remains for the last dance")
 	_check(city._refuges._over, "the warm lights go out for the last dance")

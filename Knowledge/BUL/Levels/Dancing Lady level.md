@@ -6,9 +6,22 @@ A Serbian town at night with flats, a restaurant, a motel, a liquor store and a 
 1. **Find the headlamp** in the restaurant.
 2. **Find a sledgehammer**, also in the restaurant.
 3. **Break the gramophones:** 6 alone, plus 2 for each extra player (8, 10, 12). They change her as they break, see [[Dancing Lady]]. The last one plays no music. Three of them bring a new video to the [[Flip phone]].
-4. **Find the hospital patient list.**
+4. **Find the four pieces of the hospital's patient list**, in any order. The phone hints at the lowest one still missing.
 5. **The Last Dance:** photograph her dancing, from a window.
 6. **Take the photo to the computer** in motel room 01. This starts the ending.
+
+## The hospital
+Its patient list is torn in four:
+1. On the mirror of the ground floor bathroom.
+2. On the body in the medical room on the fourth floor, where "WE TRIED TO SAVE HER" is written in blood.
+3. On the roof. A ladder on the tenth floor leads up through a hatch.
+4. On a wheelchair at the dark end of the seventh floor hall.
+
+Coming near the piece on the roof starts her **trust fall** (`roof_scare.gd`), which cannot be avoided. She dances on the front edge with her feet together and her arms straight out, then falls backwards. The player walks to the edge to look, she comes up screaming, and leaves them with exactly 20 sanity. It never catches or hurts anyone, and it plays once.
+- In co-op everyone sees their own when they come near. The leader's game keeps the real Lady off a friend while it plays.
+- Alone, the real Lady is away while it plays and for 15 seconds after.
+- Everything is in `Models/Buildings/Hospital/PatientPieces/` and is part of `hospital.tscn`, so it moves with the building. `BlenderSource/` there rebuilds the models.
+- Invisible walls close the edges of the roof. The front one opens for the trust fall and for her roof throw.
 
 ## Safe places
 - She never enters the restaurant or the motel. Resting there slowly raises sanity, up to 65.

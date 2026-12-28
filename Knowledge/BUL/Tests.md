@@ -27,6 +27,8 @@ godot --headless --script res://tests/campaign_saves.gd
 | `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not solid, not indoors, with paths to the doors | |
 | `gramophone_clues.gd` | The lit window, door light and marked mailbox of every gramophone flat in the [[Dancing Lady level]], and that they go dark | |
 | `gramophone_rooms.gd` | The twelve gramophone rooms of the [[Dancing Lady level]]: old furniture gone, and a player can walk from the front door to the stairs and from the landing to the gramophone | |
+| `patient_list.gd` | The four pieces of the [[Dancing Lady level]]'s patient list, the ladder to the roof and her trust fall (add `--fixed-fps 60`) | |
+| `party_patient_list.gd` | The same pieces in [[Co-op]], and that she leaves a friend alone during the fall (add `--fixed-fps 60`) | |
 | `street_lamps.gd` | The [[Dancing Lady level]]'s street lamps: dead and failing ones, glow only while lit, lit fog from Medium up (add `--fixed-fps 60`) | |
 | `lady_phone_video.gd` | The video message that opens the [[Dancing Lady level]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |
 | `lady_phone_clips.gd` | The three later videos on the [[Flip phone]] (needs a window: `--windowed`, not `--headless`) | picture folder, optional |

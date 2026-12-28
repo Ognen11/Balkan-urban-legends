@@ -17,7 +17,7 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 | Blood of a Dead Drekavac | Drekavac | Found in the palace. No use for it yet. |
 | Headlamp | [[Dancing Lady level]] | Worn, so it leaves the hands free |
 | Sledgehammer | Dancing Lady | Breaks gramophones |
-| Patient list | Dancing Lady | Needed for the last dance |
+| Patient list | Dancing Lady | Torn in four pieces that share one slot. All four are needed for the last dance |
 
 The camcorder and the [[Flip phone]] are always with you.
 

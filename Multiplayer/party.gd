@@ -399,7 +399,7 @@ func route_interaction(target: Node, player: CharacterBody3D) -> bool:
 		var city_gear := scene.is_in_group(&"city_level") and item in [&"headlamp", &"sledgehammer"]
 		if city_gear and player.has_inventory_item(item):
 			player.show_interaction_message("You already have this gear.")
-		elif item not in [&"headlamp", &"flashlight"] and not AdventureInventory.has_space():
+		elif not AdventureInventory.has_space_for(item):
 			player.show_interaction_message("Inventory full.")
 		elif is_leader():
 			scene.get_node("OnlineChapter").claim_pickup(target, player, player_id())

@@ -307,6 +307,8 @@ func _add_party_pickups(original: Area3D, spacing: Vector3) -> void:
 
 
 func _on_objective_item_added(item_id: StringName) -> void:
+	if item_id == &"patient_list":
+		_player.show_interaction_message("Patient list: %d of %d pieces." % [AdventureInventory.patient_list_pieces(), AdventureInventory.PATIENT_LIST_PIECES])
 	if item_id in [&"headlamp", &"sledgehammer", &"patient_list"]:
 		_update_objective()
 		_checkpoint.request()
@@ -354,7 +356,13 @@ func _update_objective() -> void:
 	elif _gramophones_broken < _gramophone_total:
 		_show_gramophone_progress()
 	elif not AdventureInventory.quest_complete(&"patient_list"):
-		_player.set_objective_text("Find the hospital patient list", -1.0, "Hint: Use the headlamp")
+		var found: int = AdventureInventory.patient_list_pieces()
+		var lowest: Area3D  # the hint is for the missing piece nearest the ground
+		for piece: Area3D in get_tree().get_nodes_in_group(&"patient_piece"):
+			if is_ancestor_of(piece) and not AdventureInventory.collected.has(AdventureInventory.source_key(piece)) and (not lowest or piece.global_position.y < lowest.global_position.y):
+				lowest = piece
+		_player.set_objective_text("Patient List Pieces: %d/%d" % [found, AdventureInventory.PATIENT_LIST_PIECES],
+			float(found) / AdventureInventory.PATIENT_LIST_PIECES, lowest.hint if lowest else "")
 	elif not dance_photo:
 		var camera_key: String = _player.control_key_label(&"camera_mode", "C")
 		_player.set_objective_text("The Last Dance", -1.0, "Photograph her dancing from a window.\n%s opens the camera." % camera_key)

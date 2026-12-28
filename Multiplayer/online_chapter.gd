@@ -443,8 +443,7 @@ func _share_quest_item(item: StringName) -> void:
 
 ## Keeps an item until there is room for it, because it is already gone from the level.
 func _receive_item(item: Array) -> void:
-	if item[0] not in [&"headlamp", &"flashlight"] and not AdventureInventory.has_space() \
-			and not AdventureInventory.collected.has(item[2]):
+	if not AdventureInventory.has_space_for(item[0]) and not AdventureInventory.collected.has(item[2]):
 		_waiting_items.append(item)
 		local.show_interaction_message("Inventory full. Make room for: %s" % item[1])
 	elif local.add_inventory_item(item[0], item[1], null, item[2]) and not item[3].is_empty():

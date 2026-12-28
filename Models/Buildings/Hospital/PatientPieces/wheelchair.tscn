@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Models/Buildings/Hospital/PatientPieces/wheelchair.gd" id="Chair"]
+[ext_resource type="Script" path="res://Models/SerbianDancingLady/light_flicker.gd" id="Flicker"]
+
+[sub_resource type="BoxShape3D" id="Seat"]
+size = Vector3(0.72, 0.5, 0.95)
+
+[sub_resource type="BoxShape3D" id="Back"]
+size = Vector3(0.6, 0.45, 0.12)
+
+[node name="Wheelchair" type="Node3D"]
+script = ExtResource("Chair")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Seat" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 0.22, 0.04)
+shape = SubResource("Seat")
+
+[node name="Back" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 0.7, -0.25)
+shape = SubResource("Back")
+
+[node name="DyingLamp" type="OmniLight3D" parent="." groups=["hospital_interior_light"]]
+position = Vector3(0, 2.3, 0.2)
+light_color = Color(0.80, 0.90, 0.72, 1)
+light_energy = 1.1
+light_specular = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+omni_range = 4.5
+script = ExtResource("Flicker")
+base_energy = 1.1
