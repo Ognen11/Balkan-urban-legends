@@ -24,7 +24,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | `karakundzula_snow.gd` | No snow in the [[Karakundzula level]] floats: every open edge lies on the ground, a roof or a wall | |
 | `karakundzula_village.gd` | The village of the [[Karakundzula level]]: a clear road up the hill, a free way to every open door, nothing floating, footprints (a friend's too), safe places (needs a window: `--windowed`, not `--headless`) | |
 | `town_sidewalks.gd` | The [[Dancing Lady level]]'s new paving and kerbs, with no plain concrete left and nothing above the collision | |
-| `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not solid, not indoors, with paths to the doors | |
+| `plot_ground.gd` | The ground around the [[Dancing Lady level]]'s buildings: one per plot, not indoors, only the paving solid, and walkable from the sidewalk to the walls | |
 | `gramophone_clues.gd` | The lit window, door light and marked mailbox of every gramophone flat in the [[Dancing Lady level]], and that they go dark | |
 | `gramophone_rooms.gd` | The twelve gramophone rooms of the [[Dancing Lady level]]: old furniture gone, and a player can walk from the front door to the stairs and from the landing to the gramophone | |
 | `patient_list.gd` | The four pieces of the [[Dancing Lady level]]'s patient list, the ladder to the roof and her trust fall (add `--fixed-fps 60`) | |

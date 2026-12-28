@@ -55,9 +55,12 @@ One flat mesh in `Landmarks/RoadMarkings.tscn` carries the asphalt, lane lines, 
 - It finds the pieces by the names of their old materials, so a new sidewalk piece needs one of those names.
 
 ## Ground around the buildings
-`plot_ground.gd` lays a thin sheet over each of the ten building plots when the level loads: its own mix of grass, pebbles, earth and a path to every street door, with loose stones, tufts, cabbage beds, painted tyres and edging stones on top.
+`plot_ground.gd` lays a thin sheet over each of the ten building plots when the level loads: its own mix of grass, pebbles, earth and its own path to a door further off, with loose stones, tufts, cabbage beds, painted tyres and edging stones on top.
 - Each plot is a line in `PLOTS`, by its block's name. The look is in `CityAssets/Ground/plot_ground.gdshader`.
-- Nothing on it is solid, so players and the Lady walk through the tyres and cabbages.
+- Between a wall and the sidewalk the block's own sidewalk paving slopes from 0.27 m down to 0.05 m. It fills every gap under 1.5 m, and gaps under 3.7 m where there is a door or a shop. The hospital's front walk and the flats at the forest's edge have paved ways of their own.
+- Only that paving is solid. Players and the Lady walk through the painted tyres and cabbages.
+- Buildings stay where they are: rooms, saves and cutscenes use their positions. The paving finds a wall by the parts named "Wall" or "Window" under `Exterior` that start below 0.5 m.
+- Bags, tyres and dumped things from `StreetDetail` are lifted onto the paving, on copies of their batches.
 - It uses the doors and planting areas `city_greenery.gd` finds, and turns that script's dome bushes into real shrubs, so it must run after it.
 
 ## Buildings
