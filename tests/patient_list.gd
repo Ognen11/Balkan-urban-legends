@@ -42,8 +42,15 @@ func _run() -> void:
 	_place(player, hospital.to_global(Vector3(3.3, 28.0, -6.8)))
 	await _ticks(20)
 	_check(ladder.interaction_prompt("E").contains("up"), "the ladder offers the way up")
+	var access: Node3D = hospital.get_node("Roof/RoofAccess")
+	_check(not access.open and is_zero_approx(access._lid.rotation.x), "the hatch door is shut")
 	ladder.interact(player)
-	await _ticks(300)
+	while player.captor and not access.open:
+		await physics_frame
+	while player.captor and hospital.to_local(player.camera.global_position).y < 30.1:
+		await physics_frame
+	_check(access.open and access._lid.rotation.x < deg_to_rad(-60.0), "and swings open before the player's head reaches it (%d degrees)" % rad_to_deg(access._lid.rotation.x))
+	await _ticks(200)
 	var local := hospital.to_local(player.global_position)
 	_check(absf(local.y - 31.0) < 0.25 and player.captor == null and player.is_on_floor(), "the ladder leads onto the roof (%s)" % local)
 	ladder.interact(player)

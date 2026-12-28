@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 		# Hand over hand: the body rises in pulls and sways from side to side.
 		feet.y += 0.05 * sin(feet.y / RUNG * TAU)
 		feet.x += 0.03 * sin(feet.y / RUNG * PI)
-		wall.y += 1.1 if _up else -0.7
+		wall.y += 2.2 if _up else -0.7  # up at the door
 		if int(feet.y / RUNG) != _rung:
 			_rung = int(feet.y / RUNG)
 			if _rung % 2 == 0:

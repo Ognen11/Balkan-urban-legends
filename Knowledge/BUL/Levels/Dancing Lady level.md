@@ -14,7 +14,7 @@ A Serbian town at night with flats, a restaurant, a motel, a liquor store and a 
 Its patient list is torn in four:
 1. On the mirror of the ground floor bathroom.
 2. On the body in the medical room on the fourth floor, where "WE TRIED TO SAVE HER" is written in blood.
-3. On the roof. A ladder on the tenth floor leads up through a hatch.
+3. On the roof. A ladder on the tenth floor leads up to a red hatch door, which swings open for the first player who climbs and stays open.
 4. On a wheelchair at the dark end of the seventh floor hall.
 
 Coming near the piece on the roof starts her **trust fall** (`roof_scare.gd`), which cannot be avoided. She dances on the front edge with her feet together and her arms straight out, then falls backwards. The player walks to the edge to look, she comes up screaming, and leaves them with exactly 20 sanity. It never catches or hurts anyone, and it plays once.

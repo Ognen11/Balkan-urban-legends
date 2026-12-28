@@ -466,26 +466,43 @@ def curtains():
 def climb():
     kit = new_kit(14)
     kit.register("wicker", (0.05, 0.022, 0.014), (0.11, 0.05, 0.03), scale=16.0, rough=0.7, bump=0.4)
+    kit.register("primer", (0.20, 0.035, 0.018), (0.34, 0.075, 0.035), scale=5.0, rough=0.6, bump=0.3)
     parts = [kit.new_part(n) for n in ("Ladder", "Curb", "Lid", "Rail", "Wheelchair")]
     ladder, curb, lid, rail, chair = parts
     # ladder: stands on the landing, its feet 0.16 m off the wall behind it (towards -z), climbed facing -z
-    high = 3.95
+    high = 3.20  # it ends under the closed lid
     for s in (-1, 1):
-        pipe(kit, ladder, [(s * 0.23, 0.0, 0), (s * 0.23, high - 0.25, 0), (s * 0.23, high, -0.10), (s * 0.23, high - 0.05, -0.36), (s * 0.23, high - 0.62, -0.40)], 0.019, "grey_paint", None, 12, 0.09)
+        pipe(kit, ladder, [(s * 0.23, 0.0, 0), (s * 0.23, high, 0)], 0.019, "grey_paint", None, 12)
         for y in (0.35, 1.6, 2.75):
             pipe(kit, ladder, [(s * 0.23, y, 0), (s * 0.23, y, -0.16)], 0.012, "grey_paint", None, 8)
             slab(kit, ladder, (0.07, 0.10, 0.008), (s * 0.23, y, -0.158), "grey_paint")
-    for k in range(12):
+    for k in range(11):
         pipe(kit, ladder, [(-0.23, 0.28 + 0.28 * k, 0), (0.23, 0.28 + 0.28 * k, 0)], 0.0125, "grey_paint", None, 10)
     # curb round the hole: inner 0.90 x 0.90, 0.28 high, plus the raw edge of the slab below it
     for sx, sz, lx, lz in ((0.48, 0, 0.06, 1.02), (-0.48, 0, 0.06, 1.02), (0, 0.48, 0.90, 0.06), (0, -0.48, 0.90, 0.06)):
         slab(kit, curb, (lx, 0.44, lz), (sx, 0.06, sz), "grey_paint", 0.006)
         slab(kit, curb, (lx + 0.03, 0.02, lz + 0.03), (sx, 0.285, sz), IRON, 0.004)
     # lid: hinged at its -z edge, origin on the hinge, closed it lies towards +z
-    slab(kit, lid, (1.06, 0.03, 1.06), (0, 0.02, 0.53), "grey_paint", 0.005)
-    for x in (-0.42, 0.0, 0.42):
-        slab(kit, lid, (0.05, 0.035, 0.96), (x, -0.012, 0.53), "grey_paint", 0.004)
-    pipe(kit, lid, [(-0.10, -0.03, 0.92), (-0.10, -0.09, 0.92), (0.10, -0.09, 0.92), (0.10, -0.03, 0.92)], 0.009, "steel", None, 8, 0.03)
+    slab(kit, lid, (1.10, 0.03, 1.10), (0, 0.02, 0.53), "primer", 0.005)
+    for x in (-0.50, 0.50):  # its rim folds down over the curb
+        slab(kit, lid, (0.012, 0.07, 1.10), (x * 1.09, -0.02, 0.53), "primer", 0.003)
+    slab(kit, lid, (1.10, 0.07, 0.012), (0, -0.02, 1.075), "primer", 0.003)
+    for x in (-0.36, 0.36):  # the frame and cross brace seen from the ladder
+        slab(kit, lid, (0.06, 0.035, 0.80), (x, -0.012, 0.53), "primer", 0.004)
+    for z in (0.16, 0.53, 0.90):
+        slab(kit, lid, (0.78, 0.035, 0.06), (0, -0.012, z), "primer", 0.004)
+    # the wheel that draws the bolts, and a pull handle on either side
+    pipe(kit, lid, [(0.13 * math.cos(t), -0.10, 0.53 + 0.13 * math.sin(t)) for t in np.linspace(0, TAU, 25)], 0.012, "steel", None, 8)
+    for t in (0.5, 0.5 + TAU / 3, 0.5 + 2 * TAU / 3):
+        pipe(kit, lid, [(0, -0.10, 0.53), (0.13 * math.cos(t), -0.10, 0.53 + 0.13 * math.sin(t))], 0.008, "steel", None, 8)
+    pipe(kit, lid, [(0, 0.0, 0.53), (0, -0.115, 0.53)], 0.020, "steel", None, 10)
+    for s in (-1, 1):
+        pipe(kit, lid, [(s * 0.02, -0.045, 0.53), (s * 0.43, -0.045, 0.53)], 0.011, "steel", None, 8)
+    for y, out in ((-0.03, -0.09), (0.035, 0.10)):
+        pipe(kit, lid, [(-0.13, y, 0.95), (-0.13, out, 0.95), (0.13, out, 0.95), (0.13, y, 0.95)], 0.011, "steel", None, 8, 0.03)
+    for x in (-0.34, 0.34):  # hinges
+        pipe(kit, lid, [(x - 0.07, 0.03, -0.022), (x + 0.07, 0.03, -0.022)], 0.017, "steel", None, 10)
+        slab(kit, lid, (0.10, 0.008, 0.22), (x, 0.039, 0.10), "steel", 0.002)
     # three metres of roof railing along x
     for y in (0.55, 1.08):
         pipe(kit, rail, [(-1.5, y, 0), (1.5, y, 0)], 0.021 if y > 1 else 0.016, "grey_paint", None, 10)
