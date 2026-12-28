@@ -102,5 +102,6 @@ All in `Models/SerbianDancingLady/`:
 - Gramophone and sledgehammer: `CityAssets/Props/gramophone_table.tscn` and `sledgehammer.tscn`, built by `CityAssets/Props/BlenderSource/build_lady_props.py`. The gramophone's horn faces +Z, so the back of the table goes to the wall. `gramophone.gd` says where each broken piece lands
 - Opening: `chapter_opening.gd`
 - Performance: `city_optimizer.gd` runs on load, so props added in the editor are covered too. `wall_occluder.gd` stops the game drawing what is behind a building
+- Performance: the optimizer also cuts street clutter batched for the whole town (`StreetDetail`) into 20 m squares, so only what is near and in view is drawn. `StreetDetail/Tyres` becomes `Tyres_x_z`, so look pieces up by the start of their name
 
 Related: [[Cutscenes]], [[Items]], [[Hiding]]

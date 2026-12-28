@@ -7,11 +7,14 @@ extends Node
 ## 3. Small props stop drawing once the night fog has swallowed them.
 ## 4. The moon skips room interiors, which it never lights, when drawing its shadow map.
 ## 5. Streets and rooms hidden behind a building are not drawn.
+## 6. Street clutter batched for the whole town is cut into squares, so only what is near and in view is drawn.
 
 const WallOccluder := preload("res://Models/SerbianDancingLady/wall_occluder.gd")
 
 const CHUNK := 20.0
 const MIN_REPEATS := 24
+## A batch across the whole town is worth cutting up from this many triangles.
+const WIDE_BATCH_TRIANGLES := 20000
 const LOD_MIN_TRIANGLES := 400
 ## Triangles smaller than this (m2) are bevels, bolts and joints.
 const LOD_DETAIL_AREA := 0.0016
@@ -57,6 +60,49 @@ func batch_scenery(city: Node3D, actors: Array[Node]) -> void:
 				part.free()
 			else:
 				part.mesh = null
+	for root in _scenery(city, actors):
+		for batch: MultiMeshInstance3D in root.find_children("*", "MultiMeshInstance3D", true, false):
+			_cut_wide_batch(batch)
+
+
+## A batch always has its finest detail while the camera is inside its bounds.
+func _cut_wide_batch(wide: MultiMeshInstance3D) -> void:
+	var source := wide.multimesh
+	if wide.get_script() or not source or not source.mesh is ArrayMesh:
+		return
+	var bounds := source.get_aabb()
+	var triangles := 0
+	for surface in source.mesh.get_surface_count():
+		triangles += source.mesh.surface_get_array_index_len(surface) / 3
+	if maxf(bounds.size.x, bounds.size.z) < CHUNK * 2.0 or triangles * source.instance_count < WIDE_BATCH_TRIANGLES:
+		return
+	var squares: Dictionary[Vector2i, Array] = {}
+	for index in source.instance_count:
+		var point := source.get_instance_transform(index).origin / CHUNK
+		squares.get_or_add(Vector2i(floori(point.x), floori(point.z)), []).append(index)
+	for cell in squares:
+		var origin := Vector3((cell.x + 0.5) * CHUNK, 0.0, (cell.y + 0.5) * CHUNK)
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.use_colors = source.use_colors
+		multi.use_custom_data = source.use_custom_data
+		multi.mesh = source.mesh
+		multi.instance_count = squares[cell].size()
+		for index in multi.instance_count:
+			var old: int = squares[cell][index]
+			multi.set_instance_transform(index, source.get_instance_transform(old).translated(-origin))
+			if source.use_colors:
+				multi.set_instance_color(index, source.get_instance_color(old))
+			if source.use_custom_data:
+				multi.set_instance_custom_data(index, source.get_instance_custom_data(old))
+		var batch := wide.duplicate() as MultiMeshInstance3D
+		batch.name = "%s_%d_%d" % [wide.name, cell.x, cell.y]
+		batch.multimesh = multi
+		batch.transform = wide.transform * Transform3D(Basis.IDENTITY, origin)
+		var size := (source.get_instance_transform(squares[cell][0]) * source.mesh.get_aabb()).size.length()
+		batch.set_meta(&"piece_size", size)
+		wide.add_sibling(batch)
+	wide.free()
 
 
 func trim_distant_detail(city: Node3D, actors: Array[Node], interior_layers: int) -> void:

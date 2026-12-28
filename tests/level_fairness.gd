@@ -45,6 +45,9 @@ func _test_lady() -> void:
 	var lady: CharacterBody3D = city.get_node("CharacterBody3D")
 	_check(not city._checkpoint.resumed and lady.scripted, "a new chapter starts with the opening")
 	_check(root.use_occlusion_culling and city.get_node("CityOptimizer/WallOccluder").occluder != null, "buildings hide what is behind them from the renderer")
+	var tyres := city.get_node("StreetDetail").find_children("Tyres*", "MultiMeshInstance3D", false, false)
+	_check(DisplayServer.get_name() == "headless" or tyres.size() > 1, "the town's clutter is cut into squares")
+	_check(tyres.reduce(func(sum: int, part: MultiMeshInstance3D) -> int: return sum + part.multimesh.instance_count, 0) == 61, "no tyre is lost in the cutting")
 	_test_notes(city, player)
 	_check(city._gramophone_total == 6 and get_nodes_in_group(&"gramophone").size() == 6, "one player has six gramophones")
 

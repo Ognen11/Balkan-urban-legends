@@ -73,8 +73,8 @@ func build(city: Node3D) -> void:
 		if building.has_node(^"Exterior"):
 			_bounds[building as Node3D] = _measure(building.get_node(^"Exterior"), Transform3D.IDENTITY)
 	for kind in ["AirConditioners", "SatelliteDishes", "WallNotices0", "WallNotices1"]:
-		var batch := city.get_node_or_null("StreetDetail/" + kind) as MultiMeshInstance3D
-		if batch:
+		# The optimizer may have cut the batch into squares.
+		for batch: MultiMeshInstance3D in city.get_node(^"StreetDetail").find_children(kind + "*", "MultiMeshInstance3D", false, false):
 			for index in batch.multimesh.instance_count:
 				_hung.append(batch.global_transform * batch.multimesh.get_instance_transform(index).origin)
 	# Flat patches of old brick repairs, which no longer match the painted walls.
