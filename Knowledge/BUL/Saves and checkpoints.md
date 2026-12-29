@@ -11,7 +11,14 @@ In Godot's `user://` folder:
 - `settings.cfg`: settings
 - `profile.cfg`: finished campaigns
 
-Code: `Items/checkpoint_store.gd` (files), `Items/chapter_checkpoint.gd` (mid-chapter), `Items/adventure_inventory.gd` (what is saved).
+Saves from before 2026-12-29 have 15 inventory slots. They still open and get the 10 new ones. In [[Co-op]] everyone needs the same version.
+
+## Main menu
+- Behind it plays a film of the level that was last saved in, with its monster. Without a save it shows the closed book of legends.
+- **Continue** opens the newest save. **Load game** is there from two saves on.
+- The films are in `UI/Menu` and are made by `tools/video/main_menu`. Film a level again when that place or its monster changes.
+
+Code: `UI/main_menu.gd`, `Items/checkpoint_store.gd` (files), `Items/chapter_checkpoint.gd` (mid-chapter), `Items/adventure_inventory.gd` (what is saved).
 
 Test scripts must use a throwaway folder, because `user://` holds real saves. See [[Tests]].
 

@@ -51,7 +51,7 @@ func _run() -> void:
 	inventory.save_checkpoint(DREKAVAC)
 	_check(not store.load_chapter(DREKAVAC).is_empty(), "write new chapter entry")
 	inventory.consume(-1)
-	inventory.swap(0, 15)
+	inventory.swap(0, inventory.SLOT_COUNT)
 	_check(inventory.item_at(0) == &"lighter", "reject invalid inventory indices")
 	root.remove_child(next)
 	next.free()

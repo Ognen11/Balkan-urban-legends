@@ -2,11 +2,16 @@
 
 All in `character_body_3d.gd`.
 
+## On screen
+- Two thin strokes at the bottom left, health above sanity, **always visible** (Ogi's decision, 2026-12-29). They turn red at 25 health and below 20 sanity. Under water a third one shows the air. Drawn by `UI/vital_meters.gd`.
+- Below 50 health there is blood and shade at the edges of the picture, most at 0. The middle stays clear.
+- Low health and sanity make it harder to see, but the player must always be able to tell things apart (Ogi's decision).
+
 ## Health
 100 at most. At 0 you die.
 
 ## Sanity
-Starts at 50 and goes from 0 to 100. Below 50 the picture turns dim, sways and doubles like blackout drunk, more the lower it gets but never black. It eases as sanity comes back (`_update_drunk_vision`, drawn by `UI/mental_health_blur.gdshader`). Below 20 it also blurs and the head bobs more. At 0 you lose 5 health per second.
+Starts at 50 and goes from 0 to 100. Below 50 the picture turns grey and a little dim, sways and doubles, more the lower it gets. It eases as sanity comes back (`_update_drunk_vision`, drawn by `UI/mental_health_blur.gdshader`). Below 20 it also blurs a little and the head bobs more. At 0 you lose 5 health per second.
 
 | Change | Amount |
 | --- | --- |

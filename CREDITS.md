@@ -142,3 +142,5 @@ The writing painted on labels, papers and cards uses these fonts under the [SIL 
 The medical room, ladder, hatch, wheelchair and torn patient list in `Models/Buildings/Hospital/PatientPieces/` were modeled and painted for this project by the scripts in its `BlenderSource` folder. The dead patient starts from the CC0 female body in the Human Base Meshes bundle listed above, and the cloth is the CC0 Rough Linen texture.
 
 The flashlight's beam pattern (`Models/Flashlight/beam_pattern.png`) and `Textures/soft_noise.png` were generated for this project by `Models/DrekavacCamp/Source/build_camp_look.gd`.
+
+The item pictures in `Items/Icons/`, the bag in `UI/Bag/`, and the films and the picture behind the main menu in `UI/Menu/` are rendered or filmed from this game's own models and levels. The bag uses the CC0 Poly Haven scans Rough Linen, Wood Table Worn and Poly Wool Herringbone listed above, and the leather of `CityAssets/Landmarks/`.

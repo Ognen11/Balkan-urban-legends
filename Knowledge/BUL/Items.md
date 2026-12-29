@@ -1,6 +1,6 @@
 # Items
 
-The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing at a time**: raising one puts the others away. The exception is the [[Drekavac level]], where the cross and the flashlight share the hands.
+The inventory has 25 slots: 20 pockets in a linen cloth, and the 5 loops of a leather strap below it, which are the hotbar. You hold **one thing at a time**: raising one puts the others away. The exception is the [[Drekavac level]], where the cross and the flashlight share the hands.
 
 | Item | Chapter | Use |
 | --- | --- | --- |
@@ -40,6 +40,12 @@ The camcorder and the [[Flip phone]] are always with you.
 - The places are listed in `Items/Supplies/place_supplies.gd`. Run it again when the furniture under one has moved. The old ones on the coffee table, the camp shelf and in the liquor store, the one on the potion shelf, and those in the palace drawer and crate stay in their own scenes.
 - Other rakija bottles, on village tables and in the distillery room, are only furniture.
 - On 2026-12-27 rakija took the place of Blinding Despair on the potion shelf in the basement. The potion now stands on the steel shelf in her bedroom.
+
+## The bag on screen
+- Tab opens it. The chosen item is shown large on the right with its name and what it is for.
+- E uses it or takes it in the hand, R picks it up to put it in another pocket. Dragging with the mouse works too.
+- The bag and the item pictures are rendered from the game's own models by `tools/inventory_art`. An item without a picture in `Items/Icons` shows its name.
+- `Items/adventure_menu.gd` has the slots, the descriptions (`DESCRIPTIONS`) and the places of the pockets.
 
 ## In the hand
 - The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.

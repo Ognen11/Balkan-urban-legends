@@ -1,25 +1,25 @@
 extends Control
 
 const ICONS := {
-	&"cigarette_box": preload("res://Items/cigarette_box_icon.png"),
-	&"sledgehammer": preload("res://CityAssets/Props/sledgehammer_icon.svg"),
-	&"flashlight": preload("res://Items/flashlight_icon.png"),
-	&"battery": preload("res://Items/battery_icon.png"),
-	&"blinding_despair": preload("res://Items/blinding_despair_icon.png"),
-	&"drekavac_world_map": preload("res://Items/field_scroll_icon.png"),
-	&"drekavac_cross": preload("res://Items/metal_cross_icon.svg"),
-	&"baba_roga_eye": preload("res://Items/baba_roga_eye_icon.png"),
-	&"house_key": preload("res://Items/house_key_icon.svg"),
-	&"salt_jar": preload("res://Items/salt_jar_icon.svg"),
-	&"lighter": preload("res://Items/lighter_icon.svg"),
-	&"cake_note": preload("res://Items/cake_note_icon.svg"),
-	&"patient_list": preload("res://Items/patient_list_icon.png"),
-	&"rakija": preload("res://Items/rakija_icon.png"),
-	&"family_pipe": preload("res://KarakundzulaVillage/Items/family_pipe_icon.png"),
-	&"red_scarf": preload("res://KarakundzulaVillage/Items/red_scarf_icon.png"),
-	&"wooden_horse": preload("res://KarakundzulaVillage/Items/wooden_horse_icon.png"),
-	&"church_bell": preload("res://KarakundzulaVillage/Items/church_bell_icon.png"),
-	&"drekavac_blood": preload("res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_icon.png"),
+	&"cigarette_box": preload("res://Items/Icons/cigarette_box.png"),
+	&"sledgehammer": preload("res://Items/Icons/sledgehammer.png"),
+	&"flashlight": preload("res://Items/Icons/flashlight.png"),
+	&"battery": preload("res://Items/Icons/battery.png"),
+	&"blinding_despair": preload("res://Items/Icons/blinding_despair.png"),
+	&"drekavac_world_map": preload("res://Items/Icons/drekavac_world_map.png"),
+	&"drekavac_cross": preload("res://Items/Icons/drekavac_cross.png"),
+	&"baba_roga_eye": preload("res://Items/Icons/baba_roga_eye.png"),
+	&"house_key": preload("res://Items/Icons/house_key.png"),
+	&"salt_jar": preload("res://Items/Icons/salt_jar.png"),
+	&"lighter": preload("res://Items/Icons/lighter.png"),
+	&"cake_note": preload("res://Items/Icons/cake_note.png"),
+	&"patient_list": preload("res://Items/Icons/patient_list.png"),
+	&"rakija": preload("res://Items/Icons/rakija.png"),
+	&"family_pipe": preload("res://Items/Icons/family_pipe.png"),
+	&"red_scarf": preload("res://Items/Icons/red_scarf.png"),
+	&"wooden_horse": preload("res://Items/Icons/wooden_horse.png"),
+	&"church_bell": preload("res://Items/Icons/church_bell.png"),
+	&"drekavac_blood": preload("res://Items/Icons/drekavac_blood.png"),
 }
 const HeldItems := preload("res://Models/Player/held_items.gd")
 const PARCHMENT := preload("res://Items/parchment.gdshader")
@@ -30,6 +30,26 @@ const DrekavacMap := preload("res://Items/drekavac_world_map.gd")
 const INK := Color("#3a2316")
 const RED_INK := Color("#941d27")
 const CAKE_NOTE_TEXT := "Happy birthday Lilith!"
+const BAG := preload("res://UI/Bag/bag.jpg")
+const BAG_INK := Color("#e6dcc6")
+const BAG_MUTED := Color("#cfc3aa")
+const AMBER := Color("#f0c987")
+## Where the picture of the bag has its pockets, on a 1920 x 1080 page. See tools/inventory_art/bag.py.
+const PAGE := Vector2(1920, 1080)
+const POCKET := 161.5
+const FIRST_POCKET := Vector2(213.3, 171.2)
+const STRAP_Y := 913.3
+const DESCRIPTIONS := {
+	&"cigarette_box": "Each one smoked steadies your mind a little.",
+	&"sledgehammer": "Heavy enough to break a gramophone.",
+	&"battery": "Fresh power for the flashlight.",
+	&"drekavac_world_map": "The forest, and where you are in it.",
+	&"drekavac_cross": "Hold it up when the Drekavac has you.",
+	&"salt_jar": "Coarse salt, from the house.",
+	&"lighter": "It still catches.",
+	&"cake_note": "A card from a birthday cake.",
+	&"baba_roga_photo": "Baba Roga, stirring her pot.",
+}
 
 class BatteryBars extends Control:
 	const BAR_SIZE := Vector2(8, 10)
@@ -54,7 +74,7 @@ class BatteryBars extends Control:
 			draw_rect(bar, Color("#626262"), false, 1.0)
 
 var veil: ColorRect
-var inventory_panel: PanelContainer
+var inventory_panel: Control
 var world_map_panel: Control
 var world_map_hint: Label
 var world_map: DrekavacMap
@@ -67,14 +87,20 @@ var photo_print: TextureRect
 var slots: Array[Button] = []
 var slot_counts: Array[Label] = []
 var slot_equipped_labels: Array[Label] = []
-var monochrome_icons: Dictionary = {}
-var slot_normal: StyleBoxFlat
+var slot_shadows: Array[TextureRect] = []
 var slot_hover: StyleBoxFlat
 var slot_selected: StyleBoxFlat
 var hotbar_normal: StyleBoxFlat
 var hotbar_equipped: StyleBoxFlat
-var count_label: Label
+var preview: TextureRect
+var preview_shadow: TextureRect
+var name_label: Label
 var detail_label: Label
+var actions_row: HBoxContainer
+var use_key: Label
+var move_key: Label
+var close_key: Label
+var move_button: Button
 var city_quest_label: Label
 var status_label: Label
 var use_button: Button
@@ -86,7 +112,7 @@ var flashlight_key: Label
 var flashlight_battery: BatteryBars
 var control_hints: Label
 var close_button: Button
-## Slot picked up with the controller's Y button, waiting for a slot to move to. -1 when none.
+## Slot picked up with R or the controller's Y button, waiting for a slot to move to. -1 when none.
 var pad_moving_slot := -1
 
 
@@ -201,114 +227,168 @@ func refresh_control_hints() -> void:
 
 
 func _build_inventory(center: CenterContainer) -> void:
-	slot_normal = _style(Color("#1c1c1c"), Color("#353535"), 1, 0)
-	slot_hover = _style(Color("#303030"), Color("#a3a3a3"), 1, 0)
-	slot_selected = _style(Color("#333333"), Color("#f5f5f5"), 2, 0)
-	hotbar_normal = _style(Color(0.06, 0.06, 0.06, 0.9), Color("#626262"), 1, 4)
-	hotbar_equipped = _style(Color(0.16, 0.16, 0.16, 0.94), Color.WHITE, 2, 4)
-	inventory_panel = PanelContainer.new()
-	inventory_panel.custom_minimum_size.x = 752
-	var shell := _style(Color("#101010"), Color("#454545"), 1, 28)
-	shell.set_corner_radius_all(14)
-	shell.shadow_color = Color(0, 0, 0, 0.55)
-	shell.shadow_size = 16
-	inventory_panel.add_theme_stylebox_override("panel", shell)
+	slot_hover = _style(Color(1.0, 0.92, 0.75, 0.10), Color(0.94, 0.79, 0.53, 0.45), 2, 0)
+	slot_selected = _style(Color(0.95, 0.65, 0.25, 0.12), AMBER, 3, 0)
+	slot_selected.shadow_color = Color(0.91, 0.60, 0.24, 0.30)
+	slot_selected.shadow_size = 18
+	hotbar_normal = _quick_style(Color(0.0, 0.0, 0.0, 0.5), Color(0.545, 0.506, 0.424, 0.45), 2)
+	hotbar_equipped = _quick_style(Color(0.19, 0.15, 0.09, 0.62), AMBER, 3)
+	inventory_panel = Control.new()
+	inventory_panel.custom_minimum_size = PAGE
+	inventory_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	center.add_child(inventory_panel)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 14)
-	inventory_panel.add_child(content)
+	# The picture is larger than the page, so that the table also fills screens of other shapes.
+	var bag := TextureRect.new()
+	bag.texture = BAG
+	bag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inventory_panel.add_child(bag)
+	bag.position = (PAGE - BAG.get_size()) * 0.5
 
-	var heading := HBoxContainer.new()
-	heading.add_theme_constant_override("separation", 20)
-	content.add_child(heading)
-	var title := _label("Inventory", 36, Color("#f5f5f5"))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(title)
-	count_label = _label("", 16, Color("#b8b8b8"))
-	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heading.add_child(count_label)
-	close_button = _button("Close  [Tab]")
-	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	close_button.pressed.connect(toggle)
-	heading.add_child(close_button)
-
-	if owner.get_parent().is_in_group("city_level"):
-		city_quest_label = _label("", 16, Color("#d8c9af"))
-		content.add_child(city_quest_label)
-	var hotbar := _slot_grid(content, "Hotbar")
-	var storage := _slot_grid(content, "Backpack")
 	for index in AdventureInventory.SLOT_COUNT:
-		var slot := Button.new()
-		slot.custom_minimum_size = Vector2(116, 84)
-		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		slot.add_theme_constant_override("icon_max_width", 66)
-		slot.add_theme_stylebox_override("hover", slot_hover)
-		slot.add_theme_stylebox_override("pressed", slot_selected)
-		slot.pressed.connect(_select.bind(index))
-		slot.focus_entered.connect(func():
-			if Controller.using_gamepad:
-				_select(index))
-		slot.set_drag_forwarding(_start_drag.bind(index), _can_drop_item.bind(index), _drop_item.bind(index))
-		var is_hotbar := index < AdventureInventory.HOTBAR_COUNT
-		var grid := hotbar if is_hotbar else storage
-		grid.add_child(slot)
-		slots.append(slot)
-		if is_hotbar:
-			var key := _label(str(index + 1), 15, Color("#cdcdcd"))
-			key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			slot.add_child(key)
-			key.position = Vector2(9, 4)
-		var quantity := _label("", 15, Color("#ededed"))
-		quantity.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		quantity.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		slot.add_child(quantity)
-		quantity.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		quantity.offset_right = -9
-		quantity.offset_bottom = -5
-		slot_counts.append(quantity)
-		var equipped := _label("Equipped", 12, Color("#ededed"))
-		equipped.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		equipped.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		slot.add_child(equipped)
-		equipped.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		equipped.offset_top = 5
-		equipped.offset_right = -9
-		slot_equipped_labels.append(equipped)
+		_add_slot(index)
 
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 16)
-	content.add_child(footer)
-	detail_label = _label("", 17, Color("#e5e5e5"))
-	detail_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	preview_shadow = _picture(Vector2(1215, 145), 500.0)
+	preview_shadow.position += Vector2(26, 30)
+	preview_shadow.modulate = Color(0, 0, 0, 0.42)
+	preview = _picture(Vector2(1215, 145), 500.0)
+
+	name_label = _bag_label("", 60, BAG_INK)
+	name_label.position = Vector2(1130, 660)
+	inventory_panel.add_child(name_label)
+	detail_label = _bag_label("", 28, BAG_MUTED)
 	detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	footer.add_child(detail_label)
-	use_button = _button("Use")
-	use_button.custom_minimum_size = Vector2(108, 42)
-	use_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	use_button.add_theme_stylebox_override("normal", _style(Color("#e8e8e8"), Color.WHITE, 1, 9))
-	use_button.add_theme_stylebox_override("hover", _style(Color.WHITE, Color.WHITE, 1, 9))
-	use_button.add_theme_stylebox_override("pressed", _style(Color("#b8b8b8"), Color.WHITE, 1, 9))
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		use_button.add_theme_color_override(state, Color("#141414"))
-	use_button.pressed.connect(_use)
-	footer.add_child(use_button)
+	detail_label.position = Vector2(1130, 744)
+	detail_label.size = Vector2(700, 84)
+	inventory_panel.add_child(detail_label)
+	actions_row = HBoxContainer.new()
+	actions_row.add_theme_constant_override("separation", 12)
+	actions_row.position = Vector2(1130, 862)
+	inventory_panel.add_child(actions_row)
+	use_key = _key_chip()
+	use_button = _bag_button(_use)
+	move_key = _key_chip()
+	move_button = _bag_button(_pad_move)
+	close_key = _key_chip()
+	close_button = _bag_button(toggle)
+	if owner.get_parent().is_in_group("city_level"):
+		city_quest_label = _bag_label("", 22, BAG_MUTED)
+		city_quest_label.position = Vector2(1130, 950)
+		inventory_panel.add_child(city_quest_label)
 
 
-func _slot_grid(content: VBoxContainer, title: String) -> GridContainer:
-	var section := VBoxContainer.new()
-	section.add_theme_constant_override("separation", 6)
-	content.add_child(section)
-	section.add_child(_label(title, 16, Color("#b8b8b8")))
-	var grid := GridContainer.new()
-	grid.columns = AdventureInventory.HOTBAR_COUNT
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	section.add_child(grid)
-	return grid
+## The first five slots are the loops of the strap, the rest are the pockets above it.
+func _add_slot(index: int) -> void:
+	var is_hotbar := index < AdventureInventory.HOTBAR_COUNT
+	var cell := index if is_hotbar else index - AdventureInventory.HOTBAR_COUNT
+	var row := floori(float(cell) / AdventureInventory.HOTBAR_COUNT)
+	var middle := Vector2(FIRST_POCKET.x + cell % AdventureInventory.HOTBAR_COUNT * POCKET,
+		STRAP_Y if is_hotbar else FIRST_POCKET.y + row * POCKET)
+	var slot := Button.new()
+	slot.size = Vector2.ONE * (POCKET - 12.0)
+	slot.position = middle - slot.size * 0.5
+	slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slot.expand_icon = true
+	slot.clip_text = true
+	slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	slot.add_theme_font_override("font", NEWSREADER)
+	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
+		slot.add_theme_color_override(state, Color.WHITE)
+	slot.add_theme_stylebox_override("pressed", slot_selected)
+	slot.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	slot.pressed.connect(_press.bind(index))
+	slot.focus_entered.connect(_select.bind(index))
+	slot.set_drag_forwarding(_start_drag.bind(index), _can_drop_item.bind(index), _drop_item.bind(index))
+	inventory_panel.add_child(slot)
+	slots.append(slot)
+	var shadow := TextureRect.new()
+	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shadow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.show_behind_parent = true
+	shadow.modulate = Color(0, 0, 0, 0.45)
+	slot.add_child(shadow)
+	shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shadow.position += Vector2(8, 9)
+	slot_shadows.append(shadow)
+	if is_hotbar:
+		var key := _bag_label(str(index + 1), 25, Color("#f0dfbb"))
+		slot.add_child(key)
+		key.position = Vector2(12, 4)
+	var quantity := _bag_label("", 25, Color("#f0dfbb"))
+	quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	quantity.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	slot.add_child(quantity)
+	quantity.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	quantity.offset_right = -10
+	quantity.offset_bottom = -4
+	slot_counts.append(quantity)
+	var equipped := _bag_label("In hand", 17, AMBER)
+	equipped.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	slot.add_child(equipped)
+	equipped.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	equipped.offset_top = 6
+	equipped.offset_right = -10
+	slot_equipped_labels.append(equipped)
+
+
+func _picture(at: Vector2, side: float) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inventory_panel.add_child(picture)
+	picture.position = at
+	picture.size = Vector2(side, side)
+	return picture
+
+
+func _bag_label(value: String, size: int, tint: Color) -> Label:
+	var label := _label(value, size, tint)
+	label.add_theme_font_override("font", NEWSREADER)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	label.add_theme_constant_override("shadow_outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _key_chip() -> Label:
+	var chip := _label("", 19, BAG_INK)
+	chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.custom_minimum_size.x = 34
+	var frame := _style(Color(0, 0, 0, 0.25), Color("#b9ad95"), 1, 9)
+	frame.content_margin_top = 3
+	frame.content_margin_bottom = 3
+	chip.add_theme_stylebox_override("normal", frame)
+	actions_row.add_child(chip)
+	return chip
+
+
+func _bag_button(pressed: Callable) -> Button:
+	var button := Button.new()
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font", NEWSREADER)
+	button.add_theme_font_size_override("font_size", 26)
+	button.add_theme_color_override("font_color", BAG_INK)
+	button.add_theme_color_override("font_hover_color", AMBER)
+	button.add_theme_color_override("font_pressed_color", AMBER)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var empty := StyleBoxEmpty.new()
+		empty.content_margin_right = 26
+		button.add_theme_stylebox_override(state, empty)
+	button.pressed.connect(pressed)
+	actions_row.add_child(button)
+	return button
+
+
+func _quick_style(fill: Color, line: Color, thickness: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = line
+	style.border_width_bottom = thickness
+	style.set_content_margin_all(4)
+	return style
 
 
 func _build_cake_note(center: CenterContainer) -> void:
@@ -418,11 +498,7 @@ func icon_for(item_id: StringName) -> Texture2D:
 		return AdventureInventory.photo_texture()
 	if not ICONS.has(item_id):
 		return null
-	if not monochrome_icons.has(item_id):
-		var image: Image = ICONS[item_id].get_image()
-		image.adjust_bcs(1.15, 0.70, 0.0)
-		monochrome_icons[item_id] = ImageTexture.create_from_image(image)
-	return monochrome_icons[item_id]
+	return ICONS[item_id]
 
 
 func hotbar_style(equipped: bool) -> StyleBoxFlat:
@@ -430,7 +506,7 @@ func hotbar_style(equipped: bool) -> StyleBoxFlat:
 
 
 func update_slot_count(label: Label, entry: Dictionary) -> void:
-	label.text = "" if entry.is_empty() else str(entry["count"])
+	label.text = str(entry["count"]) if entry.get("count", 1) > 1 else ""
 
 
 func refresh() -> void:
@@ -444,24 +520,26 @@ func refresh() -> void:
 			var mark := "✓" if AdventureInventory.quest_complete(item_id) else "□"
 			objectives.append("%s  %s" % [mark, AdventureInventory.CITY_QUESTS[item_id]])
 		city_quest_label.text = "\n".join(objectives)
-	var used := 0
 	for index in AdventureInventory.SLOT_COUNT:
 		var entry: Dictionary = AdventureInventory.slots[index]
 		var slot := slots[index]
 		slot.icon = icon_for(AdventureInventory.item_at(index))
 		slot.text = entry.get("name", "") if slot.icon == null else ""
 		slot.tooltip_text = entry.get("name", "")
-		slot.add_theme_stylebox_override("normal", slot_selected if index == selected else slot_normal)
+		slot.self_modulate.a = 0.45 if index == pad_moving_slot else 1.0
+		slot_shadows[index].texture = slot.icon
+		if index == selected:
+			slot.add_theme_stylebox_override("normal", slot_selected)
+		else:
+			slot.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		slot.add_theme_stylebox_override("hover", slot_selected if index == selected else slot_hover)
 		update_slot_count(slot_counts[index], entry)
 		slot_equipped_labels[index].visible = index == AdventureInventory.equipped_slot
-		used += int(not entry.is_empty())
-	count_label.text = "%d / %d slots" % [used, AdventureInventory.SLOT_COUNT]
 	var item := AdventureInventory.item_at(selected)
 	use_button.disabled = item == &""
 	match item:
 		&"blinding_despair", &"sledgehammer", &"drekavac_cross":
-			use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
+			use_button.text = "Put away" if selected == AdventureInventory.equipped_slot else "Take in hand"
 		&"cake_note":
 			use_button.text = "Read"
 		&"drekavac_world_map":
@@ -472,25 +550,40 @@ func refresh() -> void:
 		_:
 			use_button.text = "Use"
 			if HeldItems.can_hold(item):
-				use_button.text = "Unequip" if selected == AdventureInventory.equipped_slot else "Equip"
+				use_button.text = "Put away" if selected == AdventureInventory.equipped_slot else "Take in hand"
+	for control: Control in [use_key, use_button, move_key, move_button]:
+		control.visible = item != &""
+	preview.texture = icon_for(item)
+	preview_shadow.texture = preview.texture
+	use_key.text = Controller.pick(owner.control_key_label(&"interact", "E"), "X")
+	move_key.text = Controller.pick("R", "Y")
+	close_key.text = Controller.pick("Tab", "B")
+	move_button.text = "Move"
+	close_button.text = "Close"
+	name_label.text = "" if item == &"" else AdventureInventory.slots[selected]["name"]
 	if pad_moving_slot >= 0:
-		detail_label.text = "Moving %s  ·  Pick a slot and press Y. B cancels." % AdventureInventory.slots[pad_moving_slot].get("name", "item")
-	elif item == &"" and Controller.using_gamepad:
-		detail_label.text = "A  Select    X  Use    Y  Move item    B  Close"
-	elif item == &"":
-		detail_label.text = "Drag items to rearrange them. Click an item to select it."
-	elif item == &"blinding_despair":
-		detail_label.text = "Blinding Despair  ·  Equip, then %s to throw." % Controller.pick("left-click", "RT")
-	elif item == &"rakija":
-		detail_label.text = "Rakija  ·  Equip, then %s to drink. Restores all health and sanity." % Controller.pick("left-click", "RT")
-	elif item == &"cigarette_box":
-		detail_label.text = "Cigarettes  ·  Each one smoked restores 5 sanity."
-	elif item == &"baba_roga_eye":
-		detail_label.text = "Baba Roga's Eye  ·  A trophy from defeating her."
-	elif item == &"drekavac_blood":
-		detail_label.text = "Blood of a Dead Drekavac  ·  A sealed glass vial containing the preserved blood of a deceased Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh. Its true purpose is unknown."
+		name_label.text = "Moving %s" % AdventureInventory.slots[pad_moving_slot].get("name", "item")
+		detail_label.text = "Pick a pocket and put it there."
+		use_key.hide()
+		use_button.hide()
+		move_button.text = "Put here"
+		move_key.show()
+		move_button.show()
 	else:
-		detail_label.text = AdventureInventory.slots[selected]["name"]
+		detail_label.text = _describe(item)
+
+
+func _describe(item: StringName) -> String:
+	match item:
+		&"":
+			return ""
+		&"blinding_despair":
+			return "Take it in your hand, then %s to throw it." % Controller.pick("left-click", "RT")
+		&"rakija":
+			return "Plum brandy. It mends you completely and steadies your mind. In your hand, %s to drink." % Controller.pick("left-click", "RT")
+		&"patient_list":
+			return "%d of %d pieces." % [AdventureInventory.patient_list_pieces(), AdventureInventory.PATIENT_LIST_PIECES]
+	return DESCRIPTIONS.get(item, owner.HELD_ITEM_HINTS.get(item, ""))
 
 
 func is_open() -> bool:
@@ -563,13 +656,24 @@ func _show_inventory() -> void:
 	photo_panel.hide()
 	world_map_panel.hide()
 	inventory_panel.show()
-	close_button.text = Controller.pick("Close  [Tab]", "Close  [B]")
 	refresh()
 	slots[maxi(selected, 0)].grab_focus()
 
 
 func _input(event: InputEvent) -> void:
-	if not is_open() or not inventory_panel.visible or not event is InputEventJoypadButton or not event.pressed:
+	if not is_open() or not inventory_panel.visible or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey:
+		if event.is_action(&"interact"):
+			if not use_button.disabled:
+				_use()
+		elif event.physical_keycode == KEY_R:
+			_pad_move()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventJoypadButton:
 		return
 	match event.button_index:
 		JOY_BUTTON_X:
@@ -587,7 +691,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Controller stand-in for drag and drop: Y picks the selected item up, Y on another slot puts it there.
+## Drag and drop without the mouse: R or Y picks the selected item up, and again on another slot puts it there.
 func _pad_move() -> void:
 	if selected < 0:
 		return
@@ -602,6 +706,12 @@ func _pad_move() -> void:
 	owner._refresh_inventory()
 
 
+func _press(index: int) -> void:
+	_select(index)
+	if pad_moving_slot >= 0 and pad_moving_slot != index:
+		_pad_move()
+
+
 func _select(index: int) -> void:
 	selected = index
 	refresh()
@@ -611,16 +721,15 @@ func _start_drag(_position: Vector2, index: int) -> Variant:
 	if AdventureInventory.item_at(index) == &"":
 		return null
 	var source := slots[index]
-	var preview := Button.new()
-	preview.icon = source.icon
-	preview.text = source.text
-	preview.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview.add_theme_constant_override("icon_max_width", 48)
-	preview.add_theme_stylebox_override("normal", slot_selected)
-	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview.size = Vector2(68, 64)
-	preview.position = Vector2(12, 12)
-	source.set_drag_preview(preview)
+	var held := TextureRect.new()
+	held.texture = source.icon
+	held.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	held.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	held.size = Vector2(120, 120)
+	held.position = -held.size * 0.5
+	var holder := Control.new()
+	holder.add_child(held)
+	source.set_drag_preview(holder)
 	return source
 
 

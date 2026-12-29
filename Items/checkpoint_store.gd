@@ -10,7 +10,9 @@ const CHAPTERS := {
 	"res://Karakundzula.tscn": "karakundzula",
 	"res://SerbianDancingLady.tscn": "serbian_dancing_lady",
 }
-const SLOT_COUNT := 15
+## The quick bar and the bag. Saves from before the bag grew hold 15 slots.
+const SLOT_COUNT := 25
+const OLD_SLOT_COUNT := 15
 
 var directory := "user://"
 
@@ -160,7 +162,11 @@ func _read(path: String, load_state: bool, campaign: bool) -> Dictionary:
 	if payload.get("sequence") is not int or payload["sequence"] < 1 or payload["sequence"] >= 0x7FFFFFFF:
 		return {}
 	var state: Variant = payload.get("state")
-	if state is not Dictionary or not _valid_state(state):
+	if state is not Dictionary:
+		return {}
+	_widen(state)
+	_widen(state.get("chapter_start"))
+	if not _valid_state(state):
 		return {}
 	if campaign:
 		var meta: Variant = payload.get("campaign")
@@ -181,6 +187,13 @@ func _read(path: String, load_state: bool, campaign: bool) -> Dictionary:
 		if not entry.is_empty():
 			entry["source"] = null
 	return payload
+
+
+## Gives a state from an older save the slots that were added since.
+func _widen(state: Variant) -> void:
+	if state is Dictionary and state.get("slots") is Array and state["slots"].size() == OLD_SLOT_COUNT:
+		for index in SLOT_COUNT - OLD_SLOT_COUNT:
+			state["slots"].append({})
 
 
 func _valid_state(state: Dictionary) -> bool:

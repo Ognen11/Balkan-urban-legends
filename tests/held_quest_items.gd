@@ -111,7 +111,7 @@ func _run() -> void:
 	var menu: Control = _player.inventory_menu
 	menu.selected = _inventory.find(&"lighter")
 	menu.refresh()
-	_check(not menu.use_button.disabled and menu.use_button.text == "Equip", "the inventory can equip the lighter")
+	_check(not menu.use_button.disabled and menu.use_button.text == "Take in hand", "the inventory can equip the lighter")
 	menu.selected = _inventory.find(&"cake_note")
 	menu.refresh()
 	_check(menu.use_button.text == "Read", "the inventory still reads the card")

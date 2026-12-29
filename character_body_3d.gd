@@ -11,6 +11,10 @@ const MAX_HEALTH := 100
 const LOW_MENTAL_HEALTH := 20.0
 ## Below this much sanity the picture turns dim and drunk, fully so at 0.
 const DRUNK_MENTAL_HEALTH := 50.0
+## How much of the shader's blur an empty mind gets. More, and things can no longer be told apart.
+const MENTAL_HEALTH_BLUR := 0.3
+## Below this much health there is blood at the edges of the picture, most of it at 0.
+const HURT_HEALTH := 50.0
 const MENTAL_HEALTH_DAMAGE_PER_SECOND := 5
 const MAX_OXYGEN := 100.0
 const OXYGEN_DRAIN_PER_SECOND := 5.0
@@ -234,6 +238,7 @@ var _has_witch := false
 var mental_health_damage_time := 0.0
 var mental_health_effect := 0.0
 var _drunk := 0.0
+var _hurt := 0.0
 var oxygen := MAX_OXYGEN
 var breath_held_time := 0.0
 var drowning_time := 0.0
@@ -1143,24 +1148,27 @@ func set_location_blur(intensity: float) -> void:
 
 
 func _refresh_mental_health_blur() -> void:
-	var intensity := maxf(mental_health_effect, _location_blur)
-	mental_health_fx.visible = intensity > 0.0 or _drunk > 0.0
+	var intensity := maxf(mental_health_effect * MENTAL_HEALTH_BLUR, _location_blur)
+	mental_health_fx.visible = intensity > 0.0 or _drunk > 0.0 or _hurt > 0.0
 	mental_health_blur.set_shader_parameter("intensity", intensity)
 
 
-## Follows sanity over a second or so, so that a drink or a scare is felt and not switched.
+## Follows sanity and health over a second or so, so that a drink or a scare is felt and not switched.
 func _update_drunk_vision(delta: float) -> void:
 	# The Karakundzula's last scare is seen clearly.
 	var sober := online_replica or (is_instance_valid(captor) and is_instance_valid(captor.get(&"burial")))
 	if sober:
 		mental_health_effect = 0.0
 	var wanted := 0.0 if sober else clampf(1.0 - mental_health / DRUNK_MENTAL_HEALTH, 0.0, 1.0)
-	if is_equal_approx(_drunk, wanted):
+	var wounds := 0.0 if sober else clampf(1.0 - health / HURT_HEALTH, 0.0, 1.0)
+	if is_equal_approx(_drunk, wanted) and is_equal_approx(_hurt, wounds):
 		if sober and mental_health_fx.visible:
 			_refresh_mental_health_blur()
 		return
 	_drunk = 0.0 if sober else move_toward(_drunk, wanted, delta * 0.7)
+	_hurt = 0.0 if sober else move_toward(_hurt, wounds, delta * 1.5)
 	mental_health_blur.set_shader_parameter("drunk", _drunk)
+	mental_health_blur.set_shader_parameter("hurt", _hurt)
 	_refresh_mental_health_blur()
 
 
@@ -1216,6 +1224,7 @@ func _refresh_inventory() -> void:
 		var entry: Dictionary = AdventureInventory.slots[index]
 		var item_id := AdventureInventory.item_at(index)
 		icon.texture = inventory_menu.icon_for(item_id)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		icon.visible = icon.texture != null
 		inventory_menu.update_slot_count(count, entry)
 		slot.tooltip_text = entry.get("name", "")

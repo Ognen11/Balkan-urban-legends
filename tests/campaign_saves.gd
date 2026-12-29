@@ -92,7 +92,29 @@ func _run() -> void:
 			_check(inventory.list_campaigns().size() == 2, "resuming a co-op save reuses its campaign")
 			party.save_and_return()
 			await _load(Relay.MENU)
+	_check_old_save(solo_id)
 	_finish(directory)
+
+
+## A save from before the bag grew has 15 slots. It must open with its items and the new empty slots.
+func _check_old_save(id: String) -> void:
+	var store: RefCounted = inventory._checkpoint_store
+	for copy in 2:
+		var path: String = store._campaign_path(id, copy)
+		if not FileAccess.file_exists(path):
+			continue
+		var payload: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(path).slice(32))
+		payload["state"]["slots"].resize(15)
+		if payload["state"].has("chapter_start"):
+			payload["state"]["chapter_start"]["slots"].resize(15)
+		var bytes := var_to_bytes(payload)
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(store._digest(bytes))
+		file.store_buffer(bytes)
+		file.close()
+	var slots: Array = inventory.read_campaign(id).get("state", {}).get("slots", [])
+	_check(slots.size() == inventory.SLOT_COUNT, "a save with 15 slots still opens, with room for the new ones")
+	_check(slots.any(func(item: Dictionary): return item.get("id") == &"battery"), "and keeps its items")
 
 
 func _wait(condition: Callable, timeout := 6000) -> void:

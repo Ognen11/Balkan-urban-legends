@@ -156,11 +156,11 @@ func _build_toast() -> void:
 	owner.get_node("HealthHUD").add_child.call_deferred(_toast)
 	_toast.anchor_top = 1.0
 	_toast.anchor_bottom = 1.0
-	_toast.offset_left = 30.0
-	_toast.offset_top = -62.0
+	_toast.offset_left = 56.0
+	_toast.offset_top = -204.0  # above the meters
 
 
-## A short line at the bottom left, such as a new task. With `hold` it stays until the next call.
+## A short line above the meters at the bottom left, such as a new task. With `hold` it stays until the next call.
 func notify_player(message: String, hold := false) -> void:
 	if _toast_motion:
 		_toast_motion.kill()

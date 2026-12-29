@@ -25,6 +25,5 @@ As of 2026-12-23.
 - [ ] The Drekavac grass shader and some ground textures were never pushed to GitHub, so the grass is off and stand-in textures are used.
 
 ## Small things found while writing these notes
-- [ ] The main menu says saves resume at the chapter entrance, but solo saves can resume mid-chapter.
 - [ ] The README says the ritual hollow leads to the city. It leads to the [[Drekavac level]].
 - [ ] Whistle and world map have no controller button. See [[Controls]].

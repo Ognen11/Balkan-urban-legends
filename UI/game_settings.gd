@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal closed
+
 const CONFIG_PATH := "user://settings.cfg"
 const FPS_SLIDER_UNCAPPED := 250.0
 const PRESET_VERSION := 4
@@ -55,6 +57,7 @@ var settings_hint: Label
 var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var menu_open := false
 var _party_mute_row: HBoxContainer
+## Null in the main menu, which has settings but no player.
 var player: CharacterBody3D
 var forest: Node3D
 var terrain_tree_assets: Dictionary[Terrain3DMeshAsset, PackedFloat32Array] = {}
@@ -111,8 +114,8 @@ func _select_category(index: int) -> void:
 
 
 func _ready() -> void:
-	player = get_parent()
-	if player.online_replica:
+	player = get_parent() as CharacterBody3D
+	if player and player.online_replica:
 		set_process(false)
 		set_process_input(false)
 		return
@@ -122,7 +125,9 @@ func _ready() -> void:
 
 
 func _initialize() -> void:
-	var scene := get_tree().current_scene
+	if not is_inside_tree():
+		return  # the scene was left in its first frame
+	var scene := get_tree().current_scene if player else get_parent()
 	forest = scene.get_node_or_null("FirForest")
 	_setup_quality_targets(scene)
 	for node in scene.find_children("*", "", true, false):
@@ -139,7 +144,7 @@ func _initialize() -> void:
 			audio_sources.append(node)
 	_setup_audio()
 	_setup_actions()
-	var env: Environment = player.get_world_3d().environment
+	var env: Environment = player.get_world_3d().environment if player else null
 	for environment in environments:
 		if not environment.has_meta("settings_lighting_baseline"):
 			environment.set_meta("settings_lighting_baseline",[
@@ -158,7 +163,7 @@ func _initialize() -> void:
 		"shadows":true, "shadow_resolution":1, "sdfgi":env.sdfgi_enabled if env else false,
 		"ssao":env.ssao_enabled if env else false, "ssr":env.ssr_enabled if env else false,
 		"fog":env.fog_enabled if env else false, "volumetric_fog":env.volumetric_fog_enabled if env else false,
-		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
+		"particles":2, "fov":player.camera.fov if player else 75.0, "sensitivity":player.mouse_sensitivity*1000 if player else 2.0,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
 		"ambience_volume":100, "monster_volume":100, "player_voice_volume":100,
 		"brightness":100, "show_fps":false, "crosshair":true, "hud":true, "camera_shake":true, "detail_distance":1,
@@ -206,6 +211,8 @@ func _initialize() -> void:
 
 
 func _setup_quality_targets(scene: Node) -> void:
+	if not player:
+		return
 	var camera: Camera3D = player.camera
 	if camera.attributes is CameraAttributesPractical:
 		depth_attributes = camera.attributes.duplicate()
@@ -313,6 +320,11 @@ func _input(event: InputEvent) -> void:
 			_refresh_widgets()
 			get_viewport().set_input_as_handled()
 			return
+		if not player:
+			if event.keycode == KEY_ESCAPE and menu_open and not confirm.visible:
+				_show_pause()
+				get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_ESCAPE and (player.health > 0 or Party.in_game()) and confirm and not confirm.visible:
 			if player.inventory_menu.is_open():
 				return
@@ -392,9 +404,21 @@ func resume() -> void:
 	Input.mouse_mode = previous_mouse_mode
 
 
+## From the main menu: only the settings, and going back closes them.
+func open_from_menu() -> void:
+	menu_open = true
+	backdrop.show()
+	open_settings()
+
+
 func _show_pause() -> void:
 	listening_action = ""
 	listening_pad_action = ""
+	if not player:
+		menu_open = false
+		backdrop.hide()
+		closed.emit()
+		return
 	pause_hint.text = Controller.pick("↑ ↓  Navigate     ENTER  Select     ESC  Resume", "D-pad  Navigate     A  Select     B  Resume")
 	settings_panel.hide()
 	pause_panel.show()
@@ -950,14 +974,15 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	for effect in particles:
 		if is_instance_valid(effect):
 			_apply_particle(effect,int(settings.particles))
-	player.camera.fov = clampf(float(settings.fov),55,110)
-	player.mouse_sensitivity = clampf(float(settings.sensitivity)/1000,0.0002,0.006)
-	player.invert_mouse_y = settings.invert_y
-	player.set_meta(&"camera_shake", bool(settings.camera_shake))
+	if player:
+		player.camera.fov = clampf(float(settings.fov),55,110)
+		player.mouse_sensitivity = clampf(float(settings.sensitivity)/1000,0.0002,0.006)
+		player.invert_mouse_y = settings.invert_y
+		player.set_meta(&"camera_shake", bool(settings.camera_shake))
+		player.get_node("HealthHUD").visible = settings.hud and not player.held_phone.presenting
+		player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	get_tree().call_group(&"detail_distance_listener", &"set_detail_scale",
 		DETAIL_DISTANCE_SCALES[clampi(int(settings.detail_distance), 0, 2)])
-	player.get_node("HealthHUD").visible = settings.hud and not player.held_phone.presenting
-	player.get_node("HealthHUD/Crosshair").visible = settings.crosshair
 	fps_label.visible = settings.show_fps
 	var volume_buses := {"master_volume":"Master", "music_volume":"Music", "effects_volume":"SFX",
 		"ambience_volume":"Ambience", "monster_volume":"Voice/Monster", "player_voice_volume":"Player Voice"}
@@ -981,7 +1006,8 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	Subtitles.size_index = int(settings.subtitle_size)
 	if not settings.subtitles:
 		Subtitles.clear()
-	player.inventory_menu.refresh_control_hints()
+	if player:
+		player.inventory_menu.refresh_control_hints()
 
 
 func _apply_vegetation(settings: Dictionary) -> void:

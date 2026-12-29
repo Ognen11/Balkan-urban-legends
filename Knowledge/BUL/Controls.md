@@ -13,6 +13,7 @@
 | Peek while hiding, leave the camcorder | Hold right mouse | LT |
 | Hotbar | 1–5 | D-pad left/right, then RB |
 | Inventory | Tab | View |
+| In the inventory: use / move an item | E / R | X / Y |
 | [[Flip phone]] | T | Tap D-pad up |
 | Push to talk | Hold V | Hold D-pad up |
 | Hold breath underwater | G | R3 |

@@ -4,7 +4,7 @@ signal scroll_completed
 signal item_added(item_id: StringName)
 
 const CheckpointStore := preload("res://Items/checkpoint_store.gd")
-const SLOT_COUNT := 15
+const SLOT_COUNT := CheckpointStore.SLOT_COUNT
 const PROFILE_PATH := "user://profile.cfg"
 const HOTBAR_COUNT := 5
 const FLASHLIGHT_BAR_COUNT := 4
