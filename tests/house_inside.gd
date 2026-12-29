@@ -49,9 +49,26 @@ func _run() -> void:
 	_check_windows()
 	_check_solid()
 	_check_hollow(current_scene.get_node("MountainEyeSocket"))
+	await _check_moonlight()
 
 	print("house inside: %d failure(s)" % _failures)
 	quit(1 if _failures else 0)
+
+
+## The moon is strong outside, but it must not light the rooms through the walls.
+func _check_moonlight() -> void:
+	var player := current_scene.get_node("CharacterBody3D") as Node3D
+	var moonlight := _house.get_node("YardDressing/ColdMoonLight") as Light3D
+	var outside := player.global_position
+	var bright := moonlight.light_energy
+	player.global_position = _house.to_global(Vector3(10, 1.8, 4))
+	await process_frame
+	await process_frame
+	_check(moonlight.light_energy < bright * 0.5, "the moon is weaker inside the house")
+	player.global_position = outside
+	await process_frame
+	await process_frame
+	_check(is_equal_approx(moonlight.light_energy, bright), "the moon is back outside the house")
 
 
 func _check_stairs() -> void:

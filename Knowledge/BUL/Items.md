@@ -4,7 +4,7 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 
 | Item | Chapter | Use |
 | --- | --- | --- |
-| Flashlight | [[Baba Roga level]], [[Drekavac level]] | Low and high beam. The high beam drains fast. |
+| Flashlight | [[Baba Roga level]], [[Drekavac level]] | Low and high beam. The high beam drains fast. Its light has the rings and spots of a real beam (`beam_pattern.png`). |
 | Battery | Baba Roga | Recharges the flashlight fully |
 | Cigarettes | Every chapter | +5 sanity each, 20 in a box |
 | Rakija | Every chapter | Fills health and sanity to 100%, once. Put it in the hand, then left click to drink. |

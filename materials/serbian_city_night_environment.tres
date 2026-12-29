@@ -1,24 +1,26 @@
 [gd_resource type="Environment" format=3 uid="uid://bvsherkiidh8p"]
 
-[ext_resource type="Texture2D" uid="uid://db7lghe2ks7q6" path="res://Textures/sky/kloppenheim_02_puresky_1k.hdr" id="NightHDRI"]
+[ext_resource type="Shader" path="res://KarakundzulaVillage/night_sky.gdshader" id="NightSkyShader"]
 
-[sub_resource type="PanoramaSkyMaterial" id="NightPanorama"]
-panorama = ExtResource("NightHDRI")
-energy_multiplier = 0.0
+[sub_resource type="ShaderMaterial" id="NightSky"]
+shader = ExtResource("NightSkyShader")
+shader_parameter/horizon = Color(0.14, 0.165, 0.2, 1)
+shader_parameter/zenith = Color(0.07, 0.085, 0.11, 1)
 
 [sub_resource type="Sky" id="NightReflections"]
-sky_material = SubResource("NightPanorama")
+sky_material = SubResource("NightSky")
 process_mode = 1
-radiance_size = 2
+radiance_size = 0
 
 [resource]
 resource_local_to_scene = true
-background_mode = 1
-background_color = Color(0.064, 0.098, 0.156, 1)
+background_mode = 2
+background_energy_multiplier = 3.0
 sky = SubResource("NightReflections")
-sky_rotation = Vector3(-6.2831855, 0, 0)
-ambient_light_source = 3
-reflected_light_source = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.52, 0.7, 1)
+ambient_light_energy = 0.32
+reflected_light_source = 1
 tonemap_mode = 3
 tonemap_exposure = 0.43
 ssao_enabled = true
@@ -31,13 +33,14 @@ glow_intensity = 0.2
 glow_bloom = 0.02
 fog_enabled = true
 fog_light_color = Color(0.45, 0.52, 0.65, 1)
-fog_light_energy = 0.12
+fog_light_energy = 0.22
 fog_density = 0.109
-fog_sky_affect = 0.75
+fog_sky_affect = 0.35
 fog_height = -1024.0
 fog_height_density = 0.095
 volumetric_fog_density = 0.025
 volumetric_fog_albedo = Color(0.51, 0.6, 0.75, 1)
+volumetric_fog_sky_affect = 0.5
 adjustment_enabled = true
 adjustment_brightness = 0.57
 adjustment_contrast = 1.05

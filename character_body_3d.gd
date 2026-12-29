@@ -123,7 +123,8 @@ var invert_mouse_y := false
 var unlimited_flashlight: bool:
 	get:
 		return permanent_flashlight or uses_headlamp
-@export var flashlight_intensity_scale := 1.0
+## Above 1 because the beam pattern takes about a third of the light away.
+@export var flashlight_intensity_scale := 1.6
 ## How far the flashlight reaches on its low setting, in metres. On high it is always 28.
 @export var flashlight_low_range := 12.0
 ## Terrain slope in degrees at which direct uphill movement starts to slow. Zero disables it.

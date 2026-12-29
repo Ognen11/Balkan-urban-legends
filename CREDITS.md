@@ -140,3 +140,5 @@ The writing painted on labels, papers and cards uses these fonts under the [SIL 
 - [Marck Script](https://fonts.google.com/specimen/Marck+Script)
 
 The medical room, ladder, hatch, wheelchair and torn patient list in `Models/Buildings/Hospital/PatientPieces/` were modeled and painted for this project by the scripts in its `BlenderSource` folder. The dead patient starts from the CC0 female body in the Human Base Meshes bundle listed above, and the cloth is the CC0 Rough Linen texture.
+
+The flashlight's beam pattern (`Models/Flashlight/beam_pattern.png`) and `Textures/soft_noise.png` were generated for this project by `Models/DrekavacCamp/Source/build_camp_look.gd`.

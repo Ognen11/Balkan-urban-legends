@@ -4480,7 +4480,7 @@ omni_attenuation = 1.61
 [node name="ColdMoonLight" type="DirectionalLight3D" parent="BabaRogasHouse/YardDressing" unique_id=769117974]
 transform = Transform3D(-0.8138785, 0.31354517, -0.48917407, 0, 0.841901, 0.539632, 0.58103514, 0.4391949, -0.6852051, 0, 0, 0)
 light_color = Color(0.47, 0.63, 0.93, 1)
-light_energy = 0.27
+light_energy = 0.9
 light_volumetric_fog_energy = 0.36
 shadow_enabled = true
 directional_shadow_mode = 1

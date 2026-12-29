@@ -31,11 +31,11 @@ Coming near the piece on the roof starts her **trust fall** (`roof_scare.gd`), w
 Handwritten notes tell her story and hint at how she behaves (`town_notes.gd`). Ogi plans to rework this story later.
 
 ## Night lighting
-Fog colour, strength and sky fog live in `materials/serbian_city_night_environment.tres`.
-- Fog on the sky and on the trees must stay close. If only the trees get it, they glow against a black sky.
+Sky, fog and shade light live in `materials/serbian_city_night_environment.tres`. The sky has clouds, stars and the moon, and uses the same shader as the [[Karakundzula level]]. The moon's disc follows `ColdMoonLight`.
+- The sky must stay at least as bright as the fog, or trees and buildings look like pale cardboard against it. A flat background colour turns bright blue instead.
 - Keep `fog_sun_scatter` at 0. It makes the fog glow toward the moon, but not the sky, so trees and buildings on the east road shine.
-- The fog is most of the light away from the lamps, so `fog_light_energy` (0.12) sets how bright the night looks. At 0.07 the buildings vanish.
-- Sky fog is 0.75, not 1: a full match hides the church tower.
+- Away from the lamps the light comes from the moon (0.9), the shade light (0.32) and the fog (`fog_light_energy` 0.22). At 0.4 the fog washes the town out.
+- Sky fog is 0.35, so that the clouds show.
 - Brightness, contrast and saturation set in the editor do nothing in the game: brightness comes from the player's settings, the other two from `city_level.gd`. Use the fog or the exposure instead.
 - The street lamps glow and light up the fog around them, from the Medium preset up. How strong is `LAMP_FOG` and `LENS_GLOW` in `town_atmosphere.gd`.
 - Every ninth street lamp is dead and about one in six flickers (`town_atmosphere.gd`, `light_flicker.gd`).

@@ -11,6 +11,8 @@ const BookOfLegendsCutscene := preload("res://Models/BookOfLegends/book_of_legen
 const GLOW_LEVELS: Array[float] = [0.0, 0.3, 0.6, 0.6, 0.5, 0.25, 0.0]
 # Distance in metres at which the night fog has covered everything except the moon.
 const FOG_END := 70.0
+# Indoors the eye opens up, so the moon would light the walls right through the house.
+const INDOOR_MOONLIGHT := 0.27
 const INTRO_DELAY := 1.5
 const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 
@@ -43,6 +45,8 @@ const INTRO_LINE := "Well, well, well you want to enter my house? Ha....ha...ha"
 @onready var dressing: Node3D = $BabaRogasHouse/HouseDread
 @onready var window_moonlight: SpotLight3D = $BabaRogasHouse/WindowMoonlight
 @onready var moon: Node3D = $BabaRogasHouse/YardDressing/DistantMoon
+@onready var moonlight: DirectionalLight3D = $BabaRogasHouse/YardDressing/ColdMoonLight
+@onready var outdoor_moonlight := moonlight.light_energy
 @onready var stool: Node3D = $BabaRogasHouse/Furniture/BedsideStool
 var candle_lights: Array[Node] = []
 var candle_flames: Array[Node3D] = []
@@ -224,6 +228,7 @@ func _update_house_environment() -> void:
 			beam.shadow_caster_mask &= ~Cauldron.WOODS_LAYER
 		else:
 			beam.shadow_caster_mask |= Cauldron.WOODS_LAYER
+		moonlight.light_energy = INDOOR_MOONLIGHT if inside else outdoor_moonlight
 	player_was_inside = inside
 	var next_environment := indoor_environment if inside else outdoor_camera_environment
 	if player_camera.environment != next_environment:
