@@ -16,11 +16,11 @@ $repo = Split-Path -Parent $PSScriptRoot
 $logs = Join-Path $env:TEMP "bul-tests\$PID"  # its own folder, so two runs at once do not collide
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 
-# Name, what goes after "--", and extra Godot options. hiding_items, item_glow without a level, karakundzula_ride, karakundzula_village, book_of_legends and
+# Name, what goes after "--", and extra Godot options. movement_feel, hiding_items, item_glow without a level, karakundzula_ride, karakundzula_village, book_of_legends and
 # the lady_phone tests need a real window, because they capture the mouse; leave the mouse alone while it is open. building_fronts needs one
 # to see where the wall notices hang.
 $tests = @(
-    @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hanged_body'), @('hands_one_item'),
+    @('movement_feel', '', '--windowed --resolution 320x180 --fixed-fps 60'),     @('campaign_saves'), @('phase_regressions'), @('forest_trees'), @('hanged_body'), @('hands_one_item'),
     @('held_quest_items'), @('supplies', 'baba_roga'), @('supplies', 'drekavac'), @('supplies', 'dancing_lady'), @('supplies', 'karakundzula'), @('item_glow', '', '--windowed --resolution 640x360'), @('item_glow', 'baba'), @('item_glow', 'drekavac'), @('item_glow', 'karakundzula'), @('item_glow', 'lady'), @('house_props'), @('house_outside'), @('house_inside'), @('hiding_items', '', '--windowed --resolution 640x360'), @('ending_controller_subtitles'),
     @('book_of_legends', '', '--windowed --resolution 640x360'),
     @('lady_phone_video', '', '--windowed --resolution 640x360'),

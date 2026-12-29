@@ -49,7 +49,7 @@ var footsteps: AudioStreamPlayer3D
 var monster_steps: AudioStreamPlayer3D
 var breathing: AudioStreamPlayer
 var music: AudioStreamPlayer
-var step_distance := 0.0
+var last_step := 0
 var staff_taps: AudioStreamPlayer3D
 var staff_tap_left := 0.0
 var monster_step_left := 0.0
@@ -149,7 +149,7 @@ func _setup() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(listener):
 		return
-	_update_steps(delta)
+	_update_steps()
 	_update_monster_steps(delta)
 	_update_staff_taps(delta)
 	_update_monster_voice(delta)
@@ -375,23 +375,19 @@ func _acoustic_bus(category: StringName, room: String, blocked: bool, long_range
 	return label
 
 
-func _update_steps(delta: float) -> void:
+func _update_steps() -> void:
 	var point := player.global_position
 	var traveled := (point - last_position).slide(Vector3.UP).length() if last_position.is_finite() else 0.0
 	last_position = point
-	if not player.is_gameplay_input_available() or not player.is_on_floor() or traveled > 0.50:
-		step_distance = 0.0
+	# The player's own stride keeps the sound, the noise and the bob of the head together.
+	var step := floori(player.movement_phase / TAU + 0.001)
+	if step == last_step:
 		return
-	if traveled < 0.003:
-		step_distance = move_toward(step_distance, 0.0, delta * 1.7)
+	last_step = step
+	if not player.is_gameplay_input_available() or not player.is_on_floor() or traveled > 0.50:
 		return
 	var running: bool = player.is_sprinting
 	var crouched: bool = player.is_crouching
-	var stride := 1.75 if running else (0.73 if crouched else 1.21)
-	step_distance += traveled
-	if step_distance < stride:
-		return
-	step_distance -= stride
 	var surface := _surface(point - Vector3.UP)
 	var clip: AudioStream = STEP_STREAMS[surface]
 	if footsteps.stream != clip:

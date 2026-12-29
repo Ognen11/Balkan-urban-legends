@@ -22,6 +22,8 @@
 | Pause | Esc | Start |
 
 - Most actions can be rebound in Settings. V, Tab, 1–5, F1, F2, Esc and the mouse buttons cannot.
+- Walking is 4 m/s and sprinting 7 m/s. The player needs about a quarter of a second to get up to walking speed or to stop, and longer for a sprint. Sideways is 85% and backwards 65% of that speed.
+- The head bobs once per footstep, on the same beat as the sound of the step, and dips on landing. `tests/movement_feel.gd` checks it.
 - Code: `UI/controller_support.gd`, `UI/game_settings.gd`, `character_body_3d.gd`.
 
 Related: [[Items]], [[Hiding]]

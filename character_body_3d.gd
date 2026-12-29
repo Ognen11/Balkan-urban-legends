@@ -112,8 +112,12 @@ const HAMMER_RECOIL := [Vector3(0.07, -0.27, -0.33), Vector3(0.02, -0.30, -0.88)
 @export var jump_velocity: float = 3.35
 @export var mouse_sensitivity: float = 0.002
 var invert_mouse_y := false
-@export var ground_acceleration: float = 12.0
-@export var air_acceleration: float = 3.0
+## How fast the body gathers speed, loses it, and can still be steered in the air, in m/s².
+@export var ground_acceleration: float = 18.0
+@export var ground_braking: float = 22.0
+@export var air_acceleration: float = 5.0
+@export_range(0.1, 1.0, 0.05) var backward_speed := 0.65
+@export_range(0.1, 1.0, 0.05) var sideways_speed := 0.85
 @export var permanent_flashlight := false
 @export var uses_headlamp := false
 var unlimited_flashlight: bool:
@@ -196,10 +200,16 @@ var _steps := StepUp.new()
 var _whistle_left := 0.0
 var sprint_energy := 1.0
 var exhausted := false
+## A full turn is one footstep. The head is at its lowest, and the step sounds, at every whole turn.
 var movement_phase := 0.0
+var _stride_weight := 0.0
+## How far a landing has pressed the head down, and how fast it is moving.
+var _landing_dip := 0.0
+var _landing_push := 0.0
 var breath_phase := 0.0
 var camera_sway := Vector2.ZERO
 var _descent_camera_offset := 0.0
+var _camera_lift := 0.0
 var sanity_check_left := 0.0
 var pickup_check_left := 0.0
 var _interaction_probe := preload("res://Items/interaction_probe.gd").new()
@@ -525,12 +535,19 @@ func _physics_process(delta: float) -> void:
 			exhausted = false
 	var target_speed := crouch_speed if is_crouching else (sprint_speed if is_sprinting else walk_speed)
 
-	var accel := ground_acceleration if is_on_floor() else air_acceleration
 	var target_velocity := direction * target_speed * _get_uphill_speed_multiplier(direction)
 	if ridden:
 		target_velocity = rider.carry(target_velocity, delta)
-	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta * target_speed)
-	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta * target_speed)
+	elif not direction.is_zero_approx():
+		var way := input_dir.normalized()
+		target_velocity *= lerpf(1.0, sideways_speed, absf(way.x)) * lerpf(1.0, backward_speed, maxf(0.0, way.y))
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var accel := air_acceleration
+	if is_on_floor():
+		accel = ground_acceleration if target_velocity.length_squared() > flat.length_squared() else ground_braking
+	flat = flat.move_toward(Vector3(target_velocity.x, 0.0, target_velocity.z), accel * delta)
+	velocity.x = flat.x
+	velocity.z = flat.z
 	if escape_left > 0.0:
 		escape_left -= delta
 		velocity.x += escape_velocity.x * escape_left
@@ -538,6 +555,7 @@ func _physics_process(delta: float) -> void:
 
 	var previous_height := global_position.y
 	var was_grounded := is_on_floor()
+	var fall_speed := -velocity.y
 	# Step up onto stairs before moving
 	var horizontal_motion := Vector3(velocity.x, 0.0, velocity.z) * delta
 	var rise := _steps.climb(self, horizontal_motion, STEP_HEIGHT)
@@ -545,6 +563,10 @@ func _physics_process(delta: float) -> void:
 	if rise > 0.0:
 		apply_floor_snap()
 		_head_step_offset -= rise
+	if is_on_floor() and not was_grounded and fall_speed > 1.5:
+		# Both feet come down together: the knees give, and the next step sounds now.
+		_landing_push -= minf(fall_speed, 7.0) * 0.55
+		movement_phase = ceilf(movement_phase / TAU) * TAU
 	_head_step_offset = move_toward(_head_step_offset, 0.0, 3.5 * delta)
 	var eye_height := standing_head_position.y - (CROUCH_DROP if is_crouching else 0.0)
 	head.position.y = move_toward(head.position.y, eye_height + _head_step_offset, 7.0 * delta)
@@ -586,20 +608,35 @@ func _get_uphill_speed_multiplier(direction: Vector3) -> float:
 	return 1.0
 
 
+## Metres covered by one footstep.
+func stride_length() -> float:
+	return 1.75 if is_sprinting else (0.73 if is_crouching else 1.21)
+
+
 func _update_camera_feel(delta: float) -> void:
-	var speed := get_real_velocity().slide(Vector3.UP).length()
-	var motion := clampf(speed / sprint_speed, 0.0, 1.0) if is_on_floor() else 0.0
-	movement_phase += speed * delta * lerpf(1.65, 2.15, mental_health_effect)
+	var real := get_real_velocity().slide(Vector3.UP)
+	var speed := real.length()
+	var blend := 1.0 - exp(-delta * 10.0)
+	_stride_weight = lerpf(_stride_weight, clampf(speed / sprint_speed, 0.0, 1.0) if is_on_floor() else 0.0, blend)
+	if is_on_floor():
+		if speed > 0.15:
+			movement_phase += speed * delta / stride_length() * TAU
+		elif _stride_weight < 0.02:
+			# Setting off again, the first foot lands half a stride later.
+			movement_phase = (floorf(movement_phase / TAU) + 0.5) * TAU
 	breath_phase += delta * (lerpf(1.4, 3.2, 1.0 - sprint_energy) + mental_health_effect * 3.0)
 	camera_sway.x = move_toward(camera_sway.x, 0.0, delta * 0.17)
-	var offset := Vector3(sin(movement_phase * 0.5) * motion * 0.021,
-		cos(movement_phase) * motion * 0.023 + sin(breath_phase) * lerpf(0.013, 0.004, sprint_energy), 0.0)
-	offset *= 1.0 + mental_health_effect * 2.5
+	_landing_push += (-_landing_dip * 170.0 - _landing_push * 22.0) * delta
+	_landing_dip += _landing_push * delta
 	_descent_camera_offset = move_toward(_descent_camera_offset, 0.0, 2.2 * delta)
-	offset.y += _descent_camera_offset
-	var blend := 1.0 - exp(-delta * 10.0)
-	camera.position = camera.position.lerp(camera_rest + offset, blend)
-	var roll := sin(movement_phase * 0.5) * motion * lerpf(0.011, 0.038, mental_health_effect)
+	var shake := 1.0 + mental_health_effect * 2.5
+	# Over the foot that carries the weight, and down as the next one takes it.
+	var bob := Vector3(sin(movement_phase * 0.5) * 0.024, -cos(movement_phase) * 0.026, 0.0) * _stride_weight * shake
+	var breath := sin(breath_phase) * lerpf(0.013, 0.004, sprint_energy) * shake
+	_camera_lift = lerpf(_camera_lift, breath + _descent_camera_offset, blend)
+	camera.position = camera_rest + bob + Vector3.UP * (_camera_lift + _landing_dip)
+	var roll := sin(movement_phase * 0.5) * _stride_weight * lerpf(0.011, 0.038, mental_health_effect)
+	roll -= real.dot(global_basis.x) * 0.004  # leans into a sidestep
 	camera.rotation.z = lerpf(camera.rotation.z, camera_sway.x + roll, blend)
 	if is_gameplay_input_available() and not is_sighting_focus_active():
 		var target := (_turn_blur * 0.14).limit_length(0.012)

@@ -234,7 +234,7 @@ func _update_pose(delta: float) -> void:
 		return
 	_gait_weight = move_toward(_gait_weight, smoothstep(0.12, 1.6, observed_speed), delta * 7.0)
 	_crouch_weight = move_toward(_crouch_weight, crouch_target, delta * 7.0)
-	_gait_phase = fposmod(_gait_phase + delta * observed_speed / (3.55 if observed_sprint else 2.42), 1.0)
+	_gait_phase = fposmod(_gait_phase + delta * observed_speed / (3.5 if observed_sprint else 2.42), 1.0)
 	var flight := absf(sin(_gait_phase * TAU)) * 0.045 * _gait_weight if observed_sprint else 0.0
 	$Model.position.y = -0.9962 - 0.23 * _crouch_weight + flight
 	_pose_pitch(_spine, _gait_weight * (11.0 if observed_sprint else 2.0) + _crouch_weight * 21.0)

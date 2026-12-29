@@ -11,6 +11,7 @@ godot --headless --script res://tests/campaign_saves.gd
 | Script | Checks | After `--` |
 | --- | --- | --- |
 | `gameplay_smoke.gd` | General smoke test (add `--fixed-fps 60`) | |
+| `movement_feel.gd` | How the player starts, stops, steps and lands (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | |
 | `campaign_saves.gd` | [[Saves and checkpoints]] | |
 | `phase_regressions.gd` | Checkpoints and lines of sight | |
 | `level_fairness.gd` | Checkpoints, safe places, notes | `lady` or `baba` |
