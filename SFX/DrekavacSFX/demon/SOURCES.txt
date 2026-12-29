@@ -1,0 +1,18 @@
+The Drekavac's voice, steps and joints (Dec 28, 2026). Played by Models/Drekavac/drekavac_voice.gd.
+Ready to use: AudioStreamWAV, 44.1 kHz mono, QOA. The scripts that made them: SFX/DrekavacSFX/source/demon_source.txt
+
+Recordings used. Human voices only, plus wet leaves and breaking wood. All listed as CC0 on freesound.org, taken as 5 s clips from ESC-50 (the collection as a whole is CC BY-NC).
+- evil-laugh.wav, by dlovere, CC0, http://www.freesound.org/people/dlovere/sounds/167571/
+- Laughing Man, by scottemoil, CC0, http://www.freesound.org/people/scottemoil/sounds/263775/
+- sneeze.wav, by sagetyrtle, CC0, http://www.freesound.org/people/sagetyrtle/sounds/54505/
+- breath.wav, by UncleSigmund, CC0, http://www.freesound.org/people/UncleSigmund/sounds/30709/
+- Frightened Breathing.aiff, by nickrave, CC0, http://www.freesound.org/people/nickrave/sounds/112557/
+- Young girl laughing uncontrollably.mp3, by caculo, CC0, http://www.freesound.org/people/caculo/sounds/164243/
+- babys crying.mp3, by winsx87, CC0, http://www.freesound.org/people/winsx87/sounds/152007/
+- 01 baby crying hard and long.wav, by PickleJones, CC0, http://www.freesound.org/people/PickleJones/sounds/151080/
+- 01 baby crying winding down.wav, by PickleJones, CC0, http://www.freesound.org/people/PickleJones/sounds/151081/
+- Fotsteg i på våta löv.wav, by Ryding, CC0, http://www.freesound.org/people/Ryding/sounds/94342/
+- kast_extreem_kraken.mp3, by stijnjobse, CC0, http://www.freesound.org/people/stijnjobse/sounds/103401/
+Already in the project: girlCamp scream 490908 (the main voice of the screams). demonicscream.mp3 was only measured for its tone, not copied.
+
+Movement: the two walks, the sprint, the cross retreat and the dragging use recorded human motion: CMU Graphics Lab Motion Capture Database, takes 132_15, 91_16, 127_06 and 111_01 (BVH conversion by Bruce Hahne). Free for research and commercial projects. Requested acknowledgment: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

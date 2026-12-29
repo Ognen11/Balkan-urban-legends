@@ -1,0 +1,285 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_shelter_stone.res" id="1_6yscn"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_shelter_roof.res" id="2_hq5kh"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/WoodenTable_01/WoodenTable_01_1k.gltf" id="3_xmf1s"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_stool_01/wooden_stool_01_1k.gltf" id="4_gtle5"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wicker_basket_02/wicker_basket_02_1k.gltf" id="5_0ubwr"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/hatchet/hatchet_1k.gltf" id="6_xw4sl"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf" id="7_hut6p"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_vase_01/ceramic_vase_01_1k.gltf" id="8_eiro3"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/metal_jug/metal_jug_1k.gltf" id="9_7lq3h"]
+[ext_resource type="Material" path="res://Models/DrekavacCamp/drekavacmountainritual/materials/mr_note_symbols.tres" id="10_xic0e"]
+[ext_resource type="Material" path="res://Models/DrekavacCamp/drekavacmountainritual/materials/mr_note_altar.tres" id="11_ndiiq"]
+[ext_resource type="Material" path="res://Models/DrekavacCamp/drekavacmountainritual/materials/mr_note_creature.tres" id="12_0otti"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_wood_cross_b.res" id="13_d12o2"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_candle_stubs.res" id="14_s3okv"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/wooden_candlestick/wooden_candlestick_1k.gltf" id="15_avrcl"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/vintage_oil_lamp/vintage_oil_lamp_1k.gltf" id="16_4sklh"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1jkee"]
+size = Vector3(9, 6, 8)
+
+[sub_resource type="QuadMesh" id="QuadMesh_eohe1"]
+material = ExtResource("10_xic0e")
+size = Vector2(0.21, 0.28)
+
+[sub_resource type="QuadMesh" id="QuadMesh_l4ax0"]
+material = ExtResource("11_ndiiq")
+size = Vector2(0.21, 0.28)
+
+[sub_resource type="QuadMesh" id="QuadMesh_cimxj"]
+material = ExtResource("12_0otti")
+size = Vector2(0.21, 0.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ucup4"]
+size = Vector3(1.93, 2.7298, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kd64r"]
+size = Vector3(0.71, 2.7298, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5m0lt"]
+size = Vector3(0.98, 1.9918, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ksexe"]
+size = Vector3(1.64, 0.35, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crsii"]
+size = Vector3(1.34, 1.3, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kd8sg"]
+size = Vector3(6.6, 2.7298, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x44fc"]
+size = Vector3(1.28, 2.7298, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o418f"]
+size = Vector3(2.48, 2.7298, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tgd8l"]
+size = Vector3(1.24, 1.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jijt7"]
+size = Vector3(1.24, 1.2934, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2mcwc"]
+size = Vector3(5, 2.7298, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_on615"]
+size = Vector3(1.5, 3.2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_142jo"]
+size = Vector3(0.3, 0.3, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apvat"]
+size = Vector3(2.4, 0.05, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b670q"]
+size = Vector3(2.4, 0.05, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3srb3"]
+size = Vector3(2.4, 0.05, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7by4w"]
+size = Vector3(1.9, 0.5, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dfott"]
+size = Vector3(5.6, 3.2, 4)
+
+[node name="HermitShelter" type="Node3D" unique_id=1726648934]
+
+[node name="Foundation" type="Node3D" parent="." unique_id=1706234070]
+
+[node name="ScatterExclusion" type="CollisionShape3D" parent="Foundation" unique_id=1248029347 groups=["terrain_scatter_exclusion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6202255, 0)
+shape = SubResource("BoxShape3D_1jkee")
+
+[node name="ExteriorWalls" type="Node3D" parent="." unique_id=1258567559]
+
+[node name="StoneWalls" type="MeshInstance3D" parent="ExteriorWalls" unique_id=1630048563]
+mesh = ExtResource("1_6yscn")
+
+[node name="InteriorWalls" type="Node3D" parent="." unique_id=1956732502]
+metadata/info = "Single room; the fireplace mass divides the hearth corner."
+
+[node name="Roof" type="Node3D" parent="." unique_id=1922006133]
+
+[node name="BeamsAndPlanks" type="MeshInstance3D" parent="Roof" unique_id=124385409]
+mesh = ExtResource("2_hq5kh")
+
+[node name="Doors" type="Node3D" parent="." unique_id=619639180]
+
+[node name="Doorway" type="Marker3D" parent="Doors" unique_id=2115711335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, -0.019774513, -2.5)
+
+[node name="Windows" type="Node3D" parent="." unique_id=765490245]
+
+[node name="FrontWindow" type="Marker3D" parent="Windows" unique_id=753587382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.2202255, -2.5)
+
+[node name="Furniture" type="Node3D" parent="." unique_id=1959849333]
+
+[node name="Table" type="Node3D" parent="Furniture" unique_id=1412207379 instance=ExtResource("3_xmf1s")]
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -0.6, -0.019774513, -0.3)
+
+[node name="Stool" type="Node3D" parent="Furniture" unique_id=1193989950 instance=ExtResource("4_gtle5")]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -0.4, -0.019774513, -1.2)
+
+[node name="Basket" type="Node3D" parent="Furniture" unique_id=1522072662 instance=ExtResource("5_0ubwr")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 2.6, -0.019774513, -1.6)
+
+[node name="Hatchet" type="Node3D" parent="Furniture" unique_id=2131033451 instance=ExtResource("6_xw4sl")]
+transform = Transform3D(0.25881907, 0.9659258, -4.222196e-08, 0, -4.371139e-08, -1, -0.9659258, 0.25881907, -1.1313341e-08, -2.2, 0.00022548721, -1.7)
+
+[node name="Fireplace" type="Node3D" parent="." unique_id=1559928150]
+
+[node name="Hearth" type="Marker3D" parent="Fireplace" unique_id=1186908540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.020225488, 1.05)
+
+[node name="Shelves" type="Node3D" parent="." unique_id=1580824454]
+
+[node name="Books" type="Node3D" parent="Shelves" unique_id=1443584606 instance=ExtResource("7_hut6p")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.8, 1.8502254, 2)
+
+[node name="Jar" type="Node3D" parent="Shelves" unique_id=1240666817 instance=ExtResource("8_eiro3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.3702254, 2)
+
+[node name="Jug" type="Node3D" parent="Shelves" unique_id=1404734027 instance=ExtResource("9_7lq3h")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0, 0.89022547, 2)
+
+[node name="ResearchNotes" type="Node3D" parent="." unique_id=325963508]
+
+[node name="Note_Symbols" type="MeshInstance3D" parent="ResearchNotes" unique_id=2049902903]
+transform = Transform3D(0.9781476, -0.2079117, -9.088109e-09, 0, -4.371139e-08, 1, -0.2079117, -0.9781476, -4.275619e-08, -0.75, 0.540225, -0.25)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_eohe1")
+
+[node name="Note_Altar" type="MeshInstance3D" parent="ResearchNotes" unique_id=1849597044]
+transform = Transform3D(0.9396926, 0.34202012, 1.4950174e-08, 0, -4.371139e-08, 1, 0.34202012, -0.9396926, -4.1075268e-08, -0.35, 0.540225, -0.05)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_l4ax0")
+
+[node name="Note_Creature" type="MeshInstance3D" parent="ResearchNotes" unique_id=935693295]
+transform = Transform3D(-0.9986295, 0.05233596, -8.742278e-08, 0.05233596, 0.9986295, 0, 8.7302965e-08, -4.5753548e-09, -1, -1.6, 1.5302255, 2.18)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_cimxj")
+
+[node name="Decorations" type="Node3D" parent="." unique_id=810080570]
+
+[node name="WallCross" type="MeshInstance3D" parent="Decorations" unique_id=786121433]
+transform = Transform3D(-0.42, 0, -3.6717566e-08, 0, 0.42, 0, 3.6717566e-08, 0, -0.42, 1.4, 1.1802255, 2.17)
+cast_shadow = 0
+mesh = ExtResource("13_d12o2")
+
+[node name="CandleStubs" type="MeshInstance3D" parent="Decorations" unique_id=87887468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.533226, -0.45)
+cast_shadow = 0
+mesh = ExtResource("14_s3okv")
+
+[node name="Candlestick" type="Node3D" parent="Decorations" unique_id=1589901090 instance=ExtResource("15_avrcl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.533226, -0.55)
+
+[node name="OilLamp" type="Node3D" parent="Decorations" unique_id=120340154 instance=ExtResource("16_4sklh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.33523, 2)
+
+[node name="Lighting" type="Node3D" parent="." unique_id=349608585]
+
+[node name="CandleGlow" type="OmniLight3D" parent="Lighting" unique_id=1420804784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.1302255, -0.55)
+light_color = Color(1, 0.62, 0.32, 1)
+light_energy = 0.1879
+light_size = 0.05
+shadow_enabled = true
+omni_range = 4.5
+
+[node name="Interactables" type="Node3D" parent="." unique_id=1408256911]
+
+[node name="ReadSymbolsNote" type="Marker3D" parent="Interactables" unique_id=1657100096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.83022547, -0.25)
+metadata/note = "note_symbols"
+
+[node name="ReadAltarNote" type="Marker3D" parent="Interactables" unique_id=556284510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.83022547, -0.05)
+metadata/note = "note_altar"
+
+[node name="ReadCreatureNote" type="Marker3D" parent="Interactables" unique_id=282101002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.5302255, 2.1)
+metadata/note = "note_creature"
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=796322174]
+
+[node name="wall_0" type="CollisionShape3D" parent="Collision" unique_id=660523720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.335, 0.9851, -2.5)
+shape = SubResource("BoxShape3D_ucup4")
+
+[node name="wall_1" type="CollisionShape3D" parent="Collision" unique_id=614153844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, 0.9851, -2.5)
+shape = SubResource("BoxShape3D_kd64r")
+
+[node name="wall_2" type="CollisionShape3D" parent="Collision" unique_id=100352224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.81, 0.6161, -2.5)
+shape = SubResource("BoxShape3D_5m0lt")
+
+[node name="wall_3" type="CollisionShape3D" parent="Collision" unique_id=155371219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, -0.2048, -2.5)
+shape = SubResource("BoxShape3D_ksexe")
+
+[node name="wall_4" type="CollisionShape3D" parent="Collision" unique_id=12606921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.2702, -2.5)
+shape = SubResource("BoxShape3D_crsii")
+
+[node name="wall_5" type="CollisionShape3D" parent="Collision" unique_id=1727309392]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.9851, 2.5)
+shape = SubResource("BoxShape3D_kd8sg")
+
+[node name="wall_6" type="CollisionShape3D" parent="Collision" unique_id=158284106]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3, 0.9851, 1.86)
+shape = SubResource("BoxShape3D_x44fc")
+
+[node name="wall_7" type="CollisionShape3D" parent="Collision" unique_id=102610592]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3, 0.9851, -1.26)
+shape = SubResource("BoxShape3D_o418f")
+
+[node name="wall_8" type="CollisionShape3D" parent="Collision" unique_id=1679206342]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3, 0.3202, 0.6)
+shape = SubResource("BoxShape3D_tgd8l")
+
+[node name="wall_9" type="CollisionShape3D" parent="Collision" unique_id=311503768]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3, 2.4969, 0.6)
+shape = SubResource("BoxShape3D_jijt7")
+
+[node name="wall_10" type="CollisionShape3D" parent="Collision" unique_id=2004473032]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.3, 0.9851, 0)
+shape = SubResource("BoxShape3D_2mcwc")
+
+[node name="fireplace_11" type="CollisionShape3D" parent="Collision" unique_id=572047591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.2202, 1.7)
+shape = SubResource("BoxShape3D_on615")
+
+[node name="fallen_rafter_12" type="CollisionShape3D" parent="Collision" unique_id=184676606]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 1.6, 0.5202, 0.3)
+shape = SubResource("BoxShape3D_142jo")
+
+[node name="shelf_13" type="CollisionShape3D" parent="Collision" unique_id=922898116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.8702, 2)
+shape = SubResource("BoxShape3D_apvat")
+
+[node name="shelf_14" type="CollisionShape3D" parent="Collision" unique_id=886525851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.3502, 2)
+shape = SubResource("BoxShape3D_b670q")
+
+[node name="shelf_15" type="CollisionShape3D" parent="Collision" unique_id=818612743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.8302, 2)
+shape = SubResource("BoxShape3D_3srb3")
+
+[node name="bed_16" type="CollisionShape3D" parent="Collision" unique_id=10340566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.2202, 1.3)
+shape = SubResource("BoxShape3D_7by4w")
+
+[node name="AcousticZone" type="Node3D" parent="." unique_id=526603085]
+
+[node name="ShelterRoom" type="CollisionShape3D" parent="AcousticZone" unique_id=2409937 groups=["acoustic_zone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5202255, 0)
+shape = SubResource("BoxShape3D_dfott")
+metadata/room = "SmallRoom"
+metadata/surface = "stone"

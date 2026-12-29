@@ -71,9 +71,9 @@ func _run() -> void:
 
 	var settings: CanvasLayer = level.get_node("Player/SettingsMenu")
 	var night: Environment = level.get_node("WorldEnvironment").environment
-	for preset in 3:  # _apply() does not save
+	for preset in 4:  # _apply() does not save
 		settings._apply(settings.defaults.merged(settings.QUALITY_PRESETS[preset], true).merged({"quality_preset": preset}, true), false)
-		_check(night.volumetric_fog_enabled == (preset > 0), "mist round the lamps on preset %d" % preset)
+		_check(night.volumetric_fog_enabled == (preset > 1), "mist round the lamps on preset %d" % preset)
 	print("GRAVEYARD %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	level.free()
 	quit(mini(_failures, 1))

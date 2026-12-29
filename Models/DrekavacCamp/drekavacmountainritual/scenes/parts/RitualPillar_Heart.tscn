@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_heart_pillar.res" id="1_8b41e"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5tpsx"]
+size = Vector3(1.8, 0.75, 1.8)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_r0u4p"]
+height = 5.05
+radius = 0.55
+
+[node name="HeartPillar" type="Node3D" unique_id=1562669562]
+metadata/symbol = "Heart"
+metadata/meaning = "Life"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1873177055]
+mesh = ExtResource("1_8b41e")
+
+[node name="Symbol" type="Marker3D" parent="." unique_id=928245023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.47)
+metadata/symbol = "Heart"
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1133810244]
+
+[node name="base_0" type="CollisionShape3D" parent="Collision" unique_id=1544905352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_5tpsx")
+
+[node name="shaft_1" type="CollisionShape3D" parent="Collision" unique_id=2074776735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.225, 0)
+shape = SubResource("CylinderShape3D_r0u4p")
+
+[node name="InteractionAnchor" type="Marker3D" parent="." unique_id=621219943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.07)
+metadata/prompt = "heart_pillar"
+
+[node name="EffectsAnchor" type="Marker3D" parent="." unique_id=111173935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.67)

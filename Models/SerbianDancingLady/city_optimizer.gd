@@ -150,6 +150,7 @@ func _scenery(city: Node3D, actors: Array[Node]) -> Array[Node]:
 ## Called by the settings menu when "Detail distance" changes.
 ## Shorter than the default would make props pop in view, so it only ever extends.
 func set_detail_scale(detail_scale: float) -> void:
+	_set_moon_shadow_map(MOON_SHADOW_MAP)  # the settings have just set a size of their own
 	for part in _ranges:
 		if is_instance_valid(part):
 			part.visibility_range_end = _ranges[part] * maxf(detail_scale, 1.0)

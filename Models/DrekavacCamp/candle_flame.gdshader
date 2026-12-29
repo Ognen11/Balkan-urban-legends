@@ -2,13 +2,16 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
 
 instance uniform float phase = 0.0;
+// 1 = the flame follows the scale of its node. The village flames keep their fixed size.
+instance uniform float scaled = 0.0;
 
 void vertex() {
 	// Face the camera horizontally so the bottom stays on the wick.
 	vec3 to_camera = CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz;
+	float size = mix(1.0, length(MODEL_MATRIX[1].xyz), scaled);
 	vec3 right = normalize(vec3(to_camera.z, 0.0, -to_camera.x) + vec3(0.0001, 0.0, 0.0));
 	vec3 up = vec3(0.0, 1.0, 0.0);
-	mat4 flame_model = mat4(vec4(right, 0.0), vec4(up, 0.0),
+	mat4 flame_model = mat4(vec4(right * size, 0.0), vec4(up * size, 0.0),
 		vec4(cross(right, up), 0.0), MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = VIEW_MATRIX * flame_model;
 }

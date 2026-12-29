@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/stonework/flat_triplanar.gdshader" id="sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/castle_wall_slates/castle_wall_slates_diff_1k.jpg" id="alb"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/castle_wall_slates/castle_wall_slates_nor_gl_1k.jpg" id="nor"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/castle_wall_slates/castle_wall_slates_arm_1k.jpg" id="arm"]
+
+[resource]
+resource_name = "flat_church_wall"
+shader = ExtResource("sh")
+shader_parameter/albedo_tint = Color(0.9, 0.88, 0.85, 1)
+shader_parameter/stone_albedo = ExtResource("alb")
+shader_parameter/stone_normal = ExtResource("nor")
+shader_parameter/stone_arm = ExtResource("arm")
+shader_parameter/tile_meters = 1.64
+shader_parameter/normal_strength = 0.9
+shader_parameter/roughness_floor = 0.62

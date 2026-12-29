@@ -17,6 +17,7 @@ shader_parameter/normal_texture = ExtResource("nor")
 shader_parameter/roughness_texture = ExtResource("rgh")
 shader_parameter/roughness_channel = Vector4(0, 1, 0, 0)
 shader_parameter/roughness = 1.0
+shader_parameter/roughness_floor = 0.62
 shader_parameter/normal_depth = 1.0
 shader_parameter/uv_scale = Vector2(1, 1)
 shader_parameter/moss_albedo = ExtResource("ma")

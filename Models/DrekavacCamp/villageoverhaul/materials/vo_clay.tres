@@ -1,0 +1,31 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://big4il6rwbx1r"]
+
+[ext_resource type="Texture2D" uid="uid://bg34i671fj30c" path="res://Models/DrekavacCamp/villageoverhaul/textures/clay_roof_tiles_02_diff_1k.jpg" id="alb"]
+[ext_resource type="Texture2D" uid="uid://bhhf5fd5c5hib" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_Color.jpg" id="ma"]
+[ext_resource type="Texture2D" uid="uid://ckj52hsw0h6b8" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_NormalGL.jpg" id="mn"]
+[ext_resource type="Texture2D" uid="uid://u8s05md3j0dd" path="res://Models/DrekavacCamp/villageoverhaul/textures/clay_roof_tiles_02_nor_gl_1k.jpg" id="nor"]
+[ext_resource type="Texture2D" uid="uid://dxev67uxkqcn3" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/ruin_breakup_noise.png" id="nz"]
+[ext_resource type="Texture2D" uid="uid://d0jdsgqmklx5o" path="res://Models/DrekavacCamp/villageoverhaul/textures/clay_roof_tiles_02_arm_1k.jpg" id="rgh"]
+[ext_resource type="Shader" uid="uid://c16g0a8pnk7d7" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/ruin_surface.gdshader" id="sh"]
+
+[resource]
+resource_name = "vo_clay"
+render_priority = 0
+shader = ExtResource("sh")
+shader_parameter/albedo_tint = Color(0.82, 0.8, 0.78, 1)
+shader_parameter/albedo_texture = ExtResource("alb")
+shader_parameter/normal_texture = ExtResource("nor")
+shader_parameter/roughness_texture = ExtResource("rgh")
+shader_parameter/roughness_channel = Vector4(0, 1, 0, 0)
+shader_parameter/roughness = 1.0
+shader_parameter/normal_depth = 3.0
+shader_parameter/uv_scale = Vector2(1.3, 1.3)
+shader_parameter/moss_albedo = ExtResource("ma")
+shader_parameter/moss_normal = ExtResource("mn")
+shader_parameter/moss_tint = Color(0.6, 0.66, 0.48, 1)
+shader_parameter/moss_meters = 1.8
+shader_parameter/moss_strength = 0.5
+shader_parameter/moss_from_world_up = 0.15
+shader_parameter/breakup_noise = ExtResource("nz")
+shader_parameter/damp_darkening = 0.35
+shader_parameter/occlusion_strength = 0.85

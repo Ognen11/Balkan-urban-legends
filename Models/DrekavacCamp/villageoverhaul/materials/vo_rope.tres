@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/villageoverhaul/textures/burlap_albedo.jpg" id="e1"]
+
+[resource]
+resource_name = "vo_rope"
+albedo_color = Color(0.46, 0.38, 0.27, 1)
+albedo_texture = ExtResource("e1")
+roughness = 0.95
+uv1_scale = Vector3(3, 3, 3)
+texture_filter = 5

@@ -1,0 +1,16 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://bp7e47yxj8xkf"]
+
+[ext_resource type="Texture2D" uid="uid://btejvf37mc4vl" path="res://Textures/props/rusty_metal_diff_1k.jpg" id="a"]
+[ext_resource type="Texture2D" uid="uid://cp2ud7lod2y1j" path="res://Textures/props/rusty_metal_nor_gl_1k.jpg" id="n"]
+[ext_resource type="Texture2D" uid="uid://8tipwcnbbiv3" path="res://Textures/props/rusty_metal_arm_1k.jpg" id="o"]
+
+[resource]
+resource_name = "vo_iron"
+albedo_color = Color(0.5, 0.45, 0.4, 1)
+albedo_texture = ExtResource("a")
+orm_texture = ExtResource("o")
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = ExtResource("n")
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+texture_filter = 5

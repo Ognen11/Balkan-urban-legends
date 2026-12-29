@@ -16,3 +16,5 @@ uv1_scale = Vector3(1, 1, 1.367)
 uv1_triplanar = true
 uv1_triplanar_sharpness = 4.0
 texture_filter = 5
+point_size = 43.1
+z_clip_scale = 0.67

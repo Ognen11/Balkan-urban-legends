@@ -12,8 +12,19 @@ const SECTIONS := [
 		"Terrain3D|© Cory Petkovsek, Roope Palmroos and contributors · MIT License",
 		"Sky3D|© Cory Petkovsek and contributors, © J. Cuéllar · MIT License",
 	]],
+	["Night sky", [
+		"The Milky Way panorama|ESO/S. Brunier · CC BY 4.0 · used in modified form",
+		"Star catalogue d3-celestial|© 2015 Olaf Frohn · BSD 3-Clause License",
+		"Moon map|© 2019 GPoSM · MIT License",
+	]],
 	["Characters", [
 		"Human Base Meshes bundle v1.4.1|Blender Studio and community contributors · CC0 1.0",
+	]],
+	["Movement of the Drekavac", [
+		"CMU Graphics Lab Motion Capture Database|The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+	]],
+	["Voice of the Drekavac · freesound.org · CC0 1.0", [
+		"Recordings by|dlovere, scottemoil, sagetyrtle, UncleSigmund, nickrave, caculo, winsx87, PickleJones, Ryding, stijnjobse",
 	]],
 	["Models and textures from Poly Haven · CC0 1.0", [
 		"Asphalt 02", "Asphalt Track", "Brick Pavement", "Brick Pavement 03", "Brown Mud 02", "Clay Roof Tiles 02", "Concrete Layers 02",

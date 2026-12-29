@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/carved_symbol.gdshader" id="sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/guardian/guardian_frame_albedo.png" id="a"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/guardian/guardian_frame_normal.png" id="n"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/guardian/guardian_frame_orm.png" id="o"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_plaster_diff_1k.png" id="ga"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_plaster_nor_gl_1k.png" id="gn"]
+
+[resource]
+resource_name = "pr_guardian_frame"
+shader = ExtResource("sh")
+shader_parameter/stone_albedo = ExtResource("a")
+shader_parameter/stone_normal = ExtResource("n")
+shader_parameter/stone_orm = ExtResource("o")
+shader_parameter/grain_albedo = ExtResource("ga")
+shader_parameter/grain_normal = ExtResource("gn")
+shader_parameter/grain_scale = Vector2(5.0, 5.0)

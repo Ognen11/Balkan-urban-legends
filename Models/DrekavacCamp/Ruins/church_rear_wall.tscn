@@ -1,9 +1,9 @@
 [gd_scene format=4]
 
-[ext_resource type="Material" path="res://materials/old_stone.tres" id="OldStone"]
 [ext_resource type="Texture2D" uid="uid://u6duvddpvm2v" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png" id="1_cw7j7"]
 [ext_resource type="Texture2D" uid="uid://cy8eyy4anx18u" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png" id="2_ynafx"]
 [ext_resource type="Texture2D" uid="uid://ci71kwuurnihu" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png" id="3_enn0r"]
+[ext_resource type="Material" path="res://Models/DrekavacCamp/villageoverhaul/materials/vo_church_wall_ashlar.tres" id="vo_wall_mat"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m63fp"]
 resource_name = "Church_wall"
@@ -22,7 +22,7 @@ _surfaces = [{
 "aabb": AABB(-4.08, -0.24, -5.05, 8.16, 7.5629997, 0.32000017),
 "attribute_data": PackedByteArray("lQ/jvzIrDsCVD+M/ULTVPZUP479QtNU9lQ/jvzIrDsCVD+O/ULTVPZUP4z9QtNU9lQ/jP1C01T0AAAAAO8VLwJUP4z8yKw7AlQ/jP1C01T2VD+M/MisOwAAAAAA7xUvAAAAAADvFS8CVD+M/ULTVPZUP478yKw7AAAAAADvFS8CVD+O/MisOwJUP4z9QtNU9AAAAAAAAAACVD2NAAAAAAJUPY0A7eA4+AAAAAAAAAACVD2NAO3gOPgAAAAA7eA4+AAAAAAAAAADU2BRAAAAAANTYFEA7eA4+AAAAAAAAAADU2BRAO3gOPgAAAAA7eA4+AAAAAAAAAACSKgFAAAAAAJIqAUA7eA4+AAAAAAAAAACSKgFAO3gOPgAAAAA7eA4+AAAAAAAAAACSKgFAAAAAAJIqAUA7eA4+AAAAAAAAAACSKgFAO3gOPgAAAAA7eA4+AAAAAAAAAADU2BRAAAAAANTYFEA7eA4+AAAAAAAAAADU2BRAO3gOPgAAAAA7eA4+"),
 "format": 34359738391,
-"material": SubResource("StandardMaterial3D_m63fp"),
+"material": ExtResource("vo_wall_mat"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 48,
@@ -36,7 +36,6 @@ data = PackedVector3Array(4.08, 5.1092, -5.0499997, -4.08, -0.24, -5.0499997, 4.
 
 [node name="StoneGable" type="MeshInstance3D" parent="." unique_id=206985682]
 mesh = SubResource("ArrayMesh_ky2ur")
-material_override = ExtResource("OldStone")
 
 [node name="StoneCollision" type="StaticBody3D" parent="." unique_id=1906072662]
 

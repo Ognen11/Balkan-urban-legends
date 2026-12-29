@@ -21,9 +21,14 @@ As of 2026-12-23.
 - [ ] A controller
 - [ ] Two separate PCs in [[Co-op]]
 
+## Drekavac level
+- [ ] The voice recordings came through a CC BY-NC collection. Download them again from freesound.org before a paid release, see `CREDITS.md`.
+- [ ] DLSS and Frame Generation have never run on an RTX card.
+- [ ] The wheelbarrows and four of the mountain's notes and carvings do not glow yet when looked at. They need `glow_parts()`, see [[Items]].
+
 ## Missing files
-- [ ] The Drekavac grass shader and some ground textures were never pushed to GitHub, so the grass is off and stand-in textures are used.
+- [x] The Drekavac grass shader and ground textures were never pushed to GitHub. They are in since 2026-12-29.
 
 ## Small things found while writing these notes
-- [ ] The README says the ritual hollow leads to the city. It leads to the [[Drekavac level]].
+- [x] The README says the ritual hollow leads to the city. It leads to the [[Drekavac level]].
 - [ ] Whistle and world map have no controller button. See [[Controls]].

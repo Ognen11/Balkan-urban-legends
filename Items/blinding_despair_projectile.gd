@@ -57,7 +57,7 @@ func preview(player: CharacterBody3D, origin: Vector3, direction: Vector3, steps
 	for step in range(1, steps + 1):
 		var time := preview_time_step * step
 		var point := origin + aim * time + gravity * (0.5 * time * time)
-		var ray := PhysicsRayQueryParameters3D.create(points[-1], point, 1, [player.get_rid()])
+		var ray := PhysicsRayQueryParameters3D.create(points[-1], point, 1, player.aim_exclusions())
 		var hit := space.intersect_ray(ray)
 		points.append(hit.get("position", point))
 		if not hit.is_empty():
@@ -92,7 +92,7 @@ func _physics_process(delta: float) -> void:
 	var end := start + velocity * delta + gravity * (0.5 * delta * delta)
 	var exclude: Array[RID] = []
 	if is_instance_valid(thrower):
-		exclude.append(thrower.get_rid())
+		exclude.append_array(thrower.aim_exclusions())
 	var ray := PhysicsRayQueryParameters3D.create(start, end, 1, exclude)
 	ray.hit_from_inside = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
@@ -161,7 +161,7 @@ func _sample_splash(direct: bool) -> void:
 			return
 		var exclude: Array[RID] = [witch.get_rid()]
 		if is_instance_valid(thrower):
-			exclude.append(thrower.get_rid())
+			exclude.append_array(thrower.aim_exclusions())
 		var query := PhysicsRayQueryParameters3D.create(global_position, closest, 1, exclude)
 		query.hit_from_inside = true
 		if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():

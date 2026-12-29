@@ -1,0 +1,1466 @@
+##### CREDITS
+Recordings used. Human voices only, plus wet leaves and breaking wood. All listed as CC0 on freesound.org, taken as 5 s clips from ESC-50 (the collection as a whole is CC BY-NC).
+- evil-laugh.wav, by dlovere, CC0, http://www.freesound.org/people/dlovere/sounds/167571/
+- Laughing Man, by scottemoil, CC0, http://www.freesound.org/people/scottemoil/sounds/263775/
+- sneeze.wav, by sagetyrtle, CC0, http://www.freesound.org/people/sagetyrtle/sounds/54505/
+- breath.wav, by UncleSigmund, CC0, http://www.freesound.org/people/UncleSigmund/sounds/30709/
+- Frightened Breathing.aiff, by nickrave, CC0, http://www.freesound.org/people/nickrave/sounds/112557/
+- Young girl laughing uncontrollably.mp3, by caculo, CC0, http://www.freesound.org/people/caculo/sounds/164243/
+- babys crying.mp3, by winsx87, CC0, http://www.freesound.org/people/winsx87/sounds/152007/
+- 01 baby crying hard and long.wav, by PickleJones, CC0, http://www.freesound.org/people/PickleJones/sounds/151080/
+- 01 baby crying winding down.wav, by PickleJones, CC0, http://www.freesound.org/people/PickleJones/sounds/151081/
+- Fotsteg i p\xe5 v\xe5ta l\xf6v.wav, by Ryding, CC0, http://www.freesound.org/people/Ryding/sounds/94342/
+- kast_extreem_kraken.mp3, by stijnjobse, CC0, http://www.freesound.org/people/stijnjobse/sounds/103401/
+Already in the project: girlCamp scream 490908 (the main voice of the screams). demonicscream.mp3 was only measured for its tone, not copied.
+
+Movement: the two walks, the sprint, the cross retreat and the dragging use recorded human motion: CMU Graphics Lab Motion Capture Database, takes 132_15, 91_16, 127_06 and 111_01 (BVH conversion by Bruce Hahne). Free for research and commercial projects. Requested acknowledgment: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+##### tools/rig.py
+"""Extends the Drekavac rig with fingers, thumbs, ears, ribs, belly and hackles. The mesh shape is untouched; only skin weights are split."""
+import sys;sys.path.insert(0,'.')
+from glb import *
+SRC='/mnt/user-data/uploads/Balkan_Urban_Legends/horor-game-project/Models/Drekavac/drekavac.glb'
+def nrm(v): v=np.asarray(v,float); return v/np.linalg.norm(v)
+def rot(axis,a):
+    x,y,z=nrm(axis); c,s=np.cos(a),np.sin(a); C=1-c
+    return np.array([[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]])
+def B2G(p): p=np.asarray(p,float); return np.array([p[0],p[2],-p[1]])
+def sst(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def hand_geo(s):
+    v=lambda *a:np.array(a,float)
+    W=v(s*.655,-.35,1.12); T=v(s*.63,-.5,.53); dh=nrm(T-W); n0=v(-s*.55,.85,0); n=nrm(n0-dh*(n0@dh)); w=np.cross(n,dh)
+    if w@v(-s,0,0)<0: w=-w
+    F=[]
+    for fi,off in enumerate([.033,0,-.033]):
+        kn=W+dh*(.25 if fi==1 else .24)+w*off; d=nrm(dh+w*(off/.033)*.17); sc=1 if fi==1 else .93
+        pts=[kn]; curl=0; ax=np.cross(d,n)
+        for L in(.16,.135,.1):
+            curl+=.17; dd=rot(ax,curl)@d; pts.append(pts[-1]+dd*L*sc)
+        F.append((pts,ax))
+    tb=W+dh*.1+w*.036+n*.01; td=nrm(dh*.9+w*.32+n*.4); pts=[tb]; ax=np.cross(td,n)
+    for L in(.06,.058,.042): td=rot(np.cross(td,n),.18)@td; pts.append(pts[-1]+td*L)
+    F.append((pts,ax))
+    return [([B2G(p) for p in pts],nrm(B2G(ax))) for pts,ax in F],B2G(W),B2G(dh),B2G(n),B2G(w)
+E0=np.array([0,-.595,2.335])
+def build():
+    g=GLB(SRC); j=g.j; N=j['nodes']; name={n['name']:i for i,n in enumerate(N)}
+    par={c:i for i,n in enumerate(N) for c in n.get('children',[])}
+    sk=j['skins'][0]; ib=g.acc(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1)
+    WM={N[i]['name']:np.linalg.inv(ib[k]) for k,i in enumerate(sk['joints'])}
+    names=[N[i]['name'] for i in sk['joints']]
+    parent={nm:(N[par[name[nm]]]['name'] if par.get(name[nm]) is not None and N[par[name[nm]]]['name'] in names else None) for nm in names}
+    new=[]; axes={}
+    def bone(nm,p,pos,R=None):
+        m=np.eye(4); m[:3,:3]=WM[p][:3,:3] if R is None else R; m[:3,3]=pos; WM[nm]=m; parent[nm]=p; names.append(nm); new.append(nm)
+    geo={}
+    for sd,s in(('L',1),('R',-1)):
+        F,Wp,dh,n,w=hand_geo(s); geo[sd]=F
+        for fi,(pts,ax) in enumerate(F):
+            fn=['Index','Middle','Ring','Thumb'][fi]; p='Hand.'+sd
+            for k in range(3 if fi<3 else 2):
+                nm=f'{fn}{k+1}.{sd}'; y=nrm(pts[k+1]-pts[k]); x=nrm(ax-y*(ax@y)); R=np.stack([x,y,np.cross(x,y)],1); bone(nm,p,pts[k],R); axes[nm]=ax; p=nm
+        root=B2G(E0+np.array([s*.097,.065,.025])); tip=B2G(E0+np.array([s*.253,.065+.297*1.45,.025+.151*1.1])); geo['ear'+sd]=(root,tip)
+        y=nrm(tip-root); x=nrm(np.cross(y,[0,0,1.])); R=np.stack([x,y,np.cross(x,y)],1)
+        bone('Ear1.'+sd,'Head',root,R); bone('Ear2.'+sd,'Ear1.'+sd,root+(tip-root)*.45,R)
+    I=np.eye(3)
+    bone('Ribs','Chest',np.array([0,2.0,.03]),I); bone('Belly','Spine',np.array([0,1.78,-.02]),I)
+    bone('HackleChest','Chest',np.array([0,2.25,-.02]),I); bone('HackleNeck','Neck',np.array([0,2.32,.18]),I)
+    idx={nm:k for k,nm in enumerate(names)}
+    # thorns
+    spikes=[([0,-.25,2.305],[0,.25,1],.05),([0,-.18,2.312],[0,.3,1],.075),([0,-.105,2.305],[0,.35,1],.1),([0,-.025,2.285],[0,.45,1],.11),([0,.05,2.25],[0,.55,1],.095),([0,.11,2.2],[0,.7,1],.072),([0,.15,2.14],[0,.85,1],.048)]
+    for s in(-1,1): spikes+=[([s*.085,-.07,2.28],[s*.55,.3,1],.07),([s*.115,-.02,2.25],[s*.7,.4,.9],.055),([s*.135,.035,2.21],[s*.75,.5,.8],.038)]
+    th=[]
+    for b,d,h in spikes:
+        b=np.array(b,float); d=nrm(d); ax=nrm(np.cross(d,[0,1,0])); r0=.015+.05*h; pts=[b-d*.014]; p=b.copy()
+        for i in range(4): d=rot(ax,.75/4)@d; p=p+d*h/4; pts.append(p.copy())
+        th.append(([B2G(q) for q in pts],r0))
+    def seg(P,pts):
+        """distance to polyline and arclength parameter"""
+        best=np.full(len(P),9.); par_=np.zeros(len(P)); L=0
+        for a,b in zip(pts[:-1],pts[1:]):
+            ab=b-a; l=np.linalg.norm(ab); t=(P-a)@ab/l**2; t2=np.clip(t,0 if L>0 else -9,1); q=a+np.outer(np.clip(t,0,1),ab); d=np.linalg.norm(P-q,axis=1)
+            u=d<best; best[u]=d[u]; par_[u]=L+(t2[u])*l; L+=l
+        return best,par_
+    stats={}
+    for m in j['meshes']:
+        p=m['primitives'][0]; at=p['attributes']; P=g.acc(at['POSITION']).astype(float); J=g.acc(at['JOINTS_0']).astype(int); w=g.acc(at['WEIGHTS_0']).astype(float)
+        D=np.zeros((len(P),len(names))); np.add.at(D,(np.arange(len(P))[:,None].repeat(4,1),J),w)
+        if m['name']=='Drekavac_Body':
+            # torso repair: the stock weights tie the rib cage to the arm and neck bones, which tears the chest when the arms go up
+            from scipy.sparse import coo_matrix
+            def sd3(a,b): ab=b-a; t=np.clip((P-a)@ab/(ab@ab),0,1); return np.linalg.norm(P-a-np.outer(t,ab),axis=1)
+            Pw=lambda n:WM[n][:3,3]; before=D.copy(); C=idx['Chest']; low=np.maximum(0,1-sst(1.86,2.0,P[:,1])); 
+            for sd,s in(('L',1),('R',-1)):
+                S,Eb,C0=Pw('UpperArm.'+sd),Pw('Forearm.'+sd),Pw('Clavicle.'+sd); onarm=1-sst(.062,.105,sd3(S,Eb)); onarm=np.where(s*P[:,0]>.30,1,onarm)
+                for b in('UpperArm.','Forearm.'):
+                    k=idx[b+sd]; x=np.minimum(D[:,k],onarm); D[:,C]+=D[:,k]-x; D[:,k]=x
+                cl=(1-sst(.05,.13,sd3(C0,S)))*sst(.02,.09,s*P[:,0]); k=idx['Clavicle.'+sd]; x=np.minimum(D[:,k],cl); D[:,C]+=D[:,k]-x; D[:,k]=x
+            nk=1-sst(.085,.15,sd3(Pw('Neck'),Pw('Head'))); nk=np.where(P[:,2]>.30,1,nk); k=idx['Neck']; x=np.minimum(D[:,k],nk); D[:,C]+=D[:,k]-x; D[:,k]=x
+            mv=np.abs(D-before).sum(1)
+            # below the ribs the chest share belongs to the spine
+            x=D[:,C]*low; D[:,idx['Spine']]+=x; D[:,C]-=x
+            key=np.round(P*1e4).astype(np.int64); _,uid=np.unique(key,axis=0,return_inverse=True); uid=uid.ravel(); nu=uid.max()+1
+            F=g.acc(p['indices']).reshape(-1,3).astype(int); e=uid[np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]])]; e=np.concatenate([e,e[:,::-1]]); A=coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(nu,nu)).tocsr(); A.data[:]=1; deg=np.asarray(A.sum(1)).ravel()
+            U=np.zeros((nu,D.shape[1])); U[uid]=D; M=np.zeros(nu); np.maximum.at(M,uid,np.clip(mv*4,0,1)); 
+            for _ in range(6): M=np.maximum(M,(A@M)/deg)
+            z=(P[:,1]>1.75)&(P[:,1]<2.34)&(P[:,2]<.36); Z=np.zeros(nu); Z[uid]=z; M=np.clip(M*Z,0,1)[:,None]
+            for _ in range(40): U=U*(1-.6*M)+.6*M*((A@U)/deg[:,None])
+            D=U[uid]; D[D<1e-4]=0; D/=D.sum(1,keepdims=True); stats['repaired']=int((mv>.05).sum())
+        for sd in 'LR':
+            hb=idx['Hand.'+sd]; v=np.where(D[:,hb]>.01)[0]
+            if len(v) and m['name']!='Sphere':
+                Q=P[v]; ds=[]; ps=[]
+                for pts,ax in geo[sd]: d,a=seg(Q,pts); ds.append(d); ps.append(a)
+                ds=np.array(ds); ps=np.array(ps); f=ds.argmin(0)
+                for fi in range(4):
+                    pts=geo[sd][fi][0]; l=np.cumsum([0]+[np.linalg.norm(b-a) for a,b in zip(pts[:-1],pts[1:])]); u=f==fi; a=ps[fi]; bl=.022 if fi<3 else .014
+                    nb=3 if fi<3 else 2; g_=[sst(l[k]-bl,l[k]+bl,a) for k in range(nb)]
+                    if m['name']=='Drekavac_Claws': g_=[np.ones(len(v))]*nb
+                    full=D[v,hb].copy()
+                    for k in range(nb):
+                        nm=f"{['Index','Middle','Ring','Thumb'][fi]}{k+1}.{sd}"; ww=g_[k]*(1-(g_[k+1] if k+1<nb else 0)); D[v[u],idx[nm]]=full[u]*ww[u]
+                    D[v[u],hb]=full[u]*(1-g_[0][u])
+        if m['name']=='Drekavac_Body':
+            for sd,s in(('L',1),('R',-1)):
+                r,t=geo['ear'+sd]; ax=t-r; l=np.linalg.norm(ax); a=(P-r)@ax/l; hb=idx['Head']
+                q=P-np.array(r); side=s*P[:,0]>.092
+                g1=sst(.0,.09,a)*side*sst(.088,.112,s*P[:,0]); g2=sst(l*.35,l*.62,a)*(g1>0)
+                full=D[:,hb].copy(); D[:,idx['Ear1.'+sd]]=full*g1*(1-g2); D[:,idx['Ear2.'+sd]]=full*g1*g2; D[:,hb]=full*(1-g1)
+            # ribs / belly
+            c=np.array([0,2.0,.03]); q=(P-c)/np.array([.24,.27,.30]); r=np.linalg.norm(q,axis=1); k=(1-sst(.55,1.15,r))
+            for b in('Chest','Spine'):
+                x=D[:,idx[b]]*k*(1 if b=='Chest' else .6); D[:,idx['Ribs']]+=x; D[:,idx[b]]-=x
+            c=np.array([0,1.78,-.02]); q=(P-c)/np.array([.16,.13,.18]); k=1-sst(.5,1.2,np.linalg.norm(q,axis=1)); x=D[:,idx['Spine']]*k; D[:,idx['Belly']]+=x; D[:,idx['Spine']]-=x
+            best=np.zeros(len(P))
+            for pts,r0 in th:
+                d,a=seg(P,pts); L=sum(np.linalg.norm(b-a_) for a_,b in zip(pts[:-1],pts[1:])); h=np.clip((a-.02)/(L-.02),0,1); rad=r0*(1-np.clip(a/L,0,1))**1.0+.010; best=np.maximum(best,h*(d<rad*1.5))
+            stats['hackle']=int((best>.3).sum())
+            for b,hb in(('Chest','HackleChest'),('Neck','HackleNeck'),('Clavicle.L','HackleChest'),('Clavicle.R','HackleChest'),('Ribs','HackleChest')):
+                x=D[:,idx[b]]*best; D[:,idx[hb]]+=x; D[:,idx[b]]-=x
+        o=np.argsort(-D,axis=1)[:,:4]; ww=np.take_along_axis(D,o,1); lost=1-ww.sum(1); stats[m['name']]=float(lost.max()); ww/=ww.sum(1,keepdims=True); o[ww==0]=0
+        at['JOINTS_0']=g.add(o.astype(np.uint8),'VEC4',34962); at['WEIGHTS_0']=g.add(ww.astype(np.float32),'VEC4',34962)
+    # nodes
+    for nm in new:
+        p=parent[nm]; m=np.linalg.inv(WM[p])@WM[nm]; N.append({'name':nm,'translation':m[:3,3].tolist(),'rotation':matq(m[:3,:3]).tolist()}); name[nm]=len(N)-1; N[name[p]].setdefault('children',[]).append(name[nm]); sk['joints'].append(name[nm])
+    sk['inverseBindMatrices']=g.add(np.stack([np.linalg.inv(WM[n]).T.reshape(16) for n in names]).astype(np.float32),'MAT4')
+    return g,names,parent,WM,name,axes,stats
+if __name__=='__main__':
+    g,names,parent,WM,name,axes,st=build(); print(len(names),st); g.save('../out/rig.glb')
+
+##### tools/engine.py
+import sys;sys.path.insert(0,'.')
+from rig import *
+from scipy.spatial.transform import Rotation as Rn, Slerp
+g,NAMES,PAR,WM,NODE,AXES,_=build()
+R0={n:WM[n][:3,:3] for n in NAMES}; P0={n:WM[n][:3,3] for n in NAMES}
+ORDER=[]
+def _o(n):
+    if PAR[n] and PAR[n] not in ORDER: _o(PAR[n])
+    if n not in ORDER: ORDER.append(n)
+for n in NAMES:_o(n)
+FPS=30
+D2=np.pi/180
+def E(p=0,y=0,r=0):
+    """model-axis rotation: +pitch bends forward, +yaw turns to its left, +roll leans to its right"""
+    return rot([0,1,0],y*D2)@rot([1,0,0],p*D2)@rot([0,0,1],r*D2)
+def frm(d,n):
+    d=nrm(d); n=nrm(n-d*(n@d)); return np.stack([d,n,np.cross(d,n)],1)
+def slerp(A,B,w):
+    v=Rn.from_matrix(A.T@B).as_rotvec(); return A@Rn.from_rotvec(v*w).as_matrix()
+LIMB={}
+for s in 'LR':
+    for k,(a,b,c) in {'arm':('UpperArm.','Forearm.','Hand.'),'leg':('Thigh.','Shin.','Foot.')}.items():
+        A,B,C=P0[a+s],P0[b+s],P0[c+s]; n=np.cross(B-A,C-B); LIMB[k+s]=(a+s,b+s,c+s,np.linalg.norm(B-A),np.linalg.norm(C-B),frm(B-A,n),frm(C-B,n))
+ARM=sum(LIMB['armL'][3:5]); LEG=sum(LIMB['legL'][3:5])
+WARN={}
+def solve(k,root,target,pole,tag=''):
+    a,b,c,l1,l2,F1,F2=LIMB[k]; d=target-root; L=np.linalg.norm(d); mx=(l1+l2)*.9985
+    if L>mx: WARN[(tag,k)]=max(WARN.get((tag,k),0),L-mx)
+    L=np.clip(L,abs(l1-l2)+.02,mx); ax=nrm(d); al=(l1*l1-l2*l2+L*L)/(2*L); pole=np.asarray(pole,float); bd=nrm(pole-ax*(pole@ax)); mid=root+ax*al+bd*np.sqrt(max(l1*l1-al*al,1e-9)); end=root+ax*L
+    n=np.cross(mid-root,end-mid)
+    return frm(mid-root,n)@F1.T, frm(end-mid,n)@F2.T, mid,end
+HG={s:hand_geo(1 if s=='L' else -1) for s in 'LR'}
+FN=['Index','Middle','Ring','Thumb']
+def evaluate(p,tag=''):
+    """pose dict -> local TRS per bone"""
+    Dl={};G={};X={}; r=p.get('rot',{}); off=p.get('off',{}); scl=p.get('scale',{})
+    EE=lambda v:v if isinstance(v,np.ndarray) and v.shape==(3,3) else E(*v)
+    def fk(n):
+        q=PAR[n]
+        if q is None: Dl[n]=np.eye(3); X[n]=P0[n].copy(); return
+        X[n]=X[q]+Dl[q]@(P0[n]-P0[q]+np.asarray(off.get(n,(0,0,0)),float)); Dl[n]=Dl[q]@EE(r.get(n,(0,0,0)))
+    for n in ORDER:
+        if n in('Thigh.L','Thigh.R','UpperArm.L','UpperArm.R'): fk(n); continue
+        fk(n)
+        if n=='Head' and 'head' in p:
+            h=p['head']; Dl[n]=h if isinstance(h,np.ndarray) and h.shape==(3,3) else slerp(Dl[n],E(*h[:3]),h[3] if len(h)>3 else 1.)
+    for s in 'LR':
+        sg=1 if s=='L' else -1
+        # the skin under the toes hangs 18 mm above the bone rest: press it into the ground
+        f=p['feet'][s]; bx,by,bz=f['ball']; yaw=f.get('yaw',0)*sg; FR=E(0,yaw)@E(f.get('pitch',0)); ball=np.array([sg*bx,by+P0['Toe.'+s][1]-.020,bz]); ank=ball+FR@(P0['Foot.'+s]-P0['Toe.'+s])
+        po=f.get('pole',(.25,0,1)); a,b,mid,end=solve('leg'+s,X['Thigh.'+s],ank,(sg*po[0],po[1],po[2]),tag)
+        Dl['Thigh.'+s]=a; X['Shin.'+s]=mid; Dl['Shin.'+s]=b; X['Foot.'+s]=end; Dl['Foot.'+s]=FR; X['Toe.'+s]=end+FR@(P0['Toe.'+s]-P0['Foot.'+s]); Dl['Toe.'+s]=E(0,yaw)@E(f.get('toe',0))
+        m=p['arms'][s]; sh=X['UpperArm.'+s]
+        if 'at' in m: t=np.array([sg*m['at'][0],m['at'][1],m['at'][2]],float)
+        else:
+            v=np.array([sg*m['v'][0],m['v'][1],m['v'][2]],float); fol=m.get('follow',0)
+            if fol: v=slerp(np.eye(3),Dl['Chest'],fol)@v
+            t=sh+v*ARM
+        po=m.get('pole',(.5,0,-1)); pv=np.array([sg*po[0],po[1],po[2]],float); a,b,mid,end=solve('arm'+s,sh,t,pv,tag)
+        F,Wp,dh,nn,ww=HG[s]
+        if 'abs' in m:
+            fd,pd=m['abs']; fd=np.array([sg*fd[0],fd[1],fd[2]],float); pd=np.array([sg*pd[0],pd[1],pd[2]],float); H=frm(fd,pd)@frm(dh,nn).T
+            H=slerp(b@E(0),H,m.get('w',1.))
+        else:
+            fl,dv,tw=m.get('hand',(0,0,0)); H=b@rot(np.cross(dh,nn),fl*D2)@rot(nn,sg*dv*D2)@rot(dh,sg*tw*D2)
+        # share wrist twist with the forearm
+        ax=nrm(P0['Hand.'+s]-P0['Forearm.'+s]); rel=Rn.from_matrix(b.T@H).as_quat(); tq=2*np.arctan2(rel[:3]@ax,rel[3]); tq=(tq+np.pi)%(2*np.pi)-np.pi
+        b=b@rot(ax,tq*.55)
+        Dl['UpperArm.'+s]=a; X['Forearm.'+s]=mid; Dl['Forearm.'+s]=b; X['Hand.'+s]=end; Dl['Hand.'+s]=H
+        c,sp=p.get('fing',{}).get(s,((0,0,0,0),0))
+        for i,fn in enumerate(FN):
+            pn=Dl['Hand.'+s]; pr='Hand.'+s
+            for k in range(3 if i<3 else 2):
+                nm=f'{fn}{k+1}.{s}'; cu=c[i]*(1,.95,.7)[k]; A=rot(AXES[nm],cu*D2)
+                if k==0: A=rot(nn,sg*sp*((1,0,-1,1.6)[i])*D2)@A
+                X[nm]=X[pr]+Dl[pr]@(P0[nm]-P0[pr]); Dl[nm]=Dl[pr]@A; pr=nm
+    out={}
+    for n in NAMES:
+        q=PAR[n]
+        if q is None: continue
+        Gn=Dl[n]@R0[n]; Gq=Dl[q]@R0[q]; out[n]=(Gq.T@(X[n]-X[q]),matq(Gq.T@Gn),np.asarray(scl.get(n,(1,1,1)),float))
+    evaluate.X=X; evaluate.D=Dl
+    return out
+# ---- curves
+def K(t,pts):
+    """keyframes (time,value[,ease]); ease: s smooth, l linear, x snap with overshoot, o fast out, i slow start"""
+    if t<=pts[0][0]: return np.asarray(pts[0][1],float)
+    for a,b in zip(pts[:-1],pts[1:]):
+        if t<=b[0]:
+            u=(t-a[0])/(b[0]-a[0]+1e-9); e=b[2] if len(b)>2 else 's'
+            if e=='s': u=u*u*(3-2*u)
+            elif e=='x': u=1-np.exp(-6*u)*np.cos(7.5*u) if u<1 else 1; u=u/(1-np.exp(-6)*np.cos(7.5))
+            elif e=='o': u=1-(1-u)**3
+            elif e=='i': u=u**2.6
+            return np.asarray(a[1],float)*(1-u)+np.asarray(b[1],float)*u
+    return np.asarray(pts[-1][1],float)
+def pn(t,T,seed,lo=1,hi=5):
+    r=np.random.default_rng(seed); s=0;w=0
+    for k in range(lo,hi+1): s+=np.sin(2*np.pi*(k*t/T+r.random()))*(a:=r.uniform(.5,1)/np.sqrt(k)); w+=a*a
+    return s/np.sqrt(w/2)/1.6
+def pulse(t,c,w): return np.exp(-((t-c)/w)**2)
+def leg(ph,duty,S,lift,c=0,x=.32,up=38,swp=30,toe=30,yaw=6,vk=.35):
+    """ball path in place: linear while planted (matches ground speed), arcs forward in the air"""
+    ph%=1
+    if ph<duty:
+        u=ph/duty; z=S*(.5-u)+c; pit=up*np.clip((u-.45)/.55,0,1)**1.7-6*(1-np.clip(u/.18,0,1)); return dict(ball=(x,0,z),pitch=pit,toe=0,yaw=yaw)
+    u=(ph-duty)/(1-duty); vg=S/duty*(1-duty); h=lambda a,b,c_,d,q:(2*q**3-3*q**2+1)*a+(q**3-2*q**2+q)*b+(-2*q**3+3*q**2)*c_+(q**3-q**2)*d
+    z=h(-S/2,-vg*vk,S/2,-vg*vk,u)+c; y=lift*(np.sin(np.pi*u**.85)**1.25); pit=up*(1-u)**1.5+swp*np.sin(np.pi*u)-6*u**3
+    return dict(ball=(x,y,z),pitch=pit,toe=toe*np.sin(np.pi*u)*(1-.9*u)+up*.35*(1-u)**4*0,yaw=yaw)
+
+##### tools/moc.py
+import numpy as np,sys,glob,os
+from scipy.spatial.transform import Rotation as Rn
+from scipy.ndimage import gaussian_filter1d as gf
+D_='/home/claude/drek/ext/moc/'
+class BVH:
+    def __init__(s,name):
+        L=open(D_+name+'.bvh').read().split('\n'); s.n=[];s.par=[];s.off=[];s.ch=[]; st=[];i=0;end=False
+        while not L[i].startswith('MOTION'):
+            w=L[i].split(); i+=1
+            if not w: continue
+            if w[0] in('ROOT','JOINT'): s.n.append(w[1]); s.par.append(st[-1] if st else -1); s.off.append(None); s.ch.append([])
+            elif w[0]=='End': s.n.append((s.n[st[-1]])+'_end'); s.par.append(st[-1]); s.off.append(None); s.ch.append([])
+            elif w[0]=='{': st.append(len(s.n)-1)
+            elif w[0]=='}': st.pop()
+            elif w[0]=='OFFSET': s.off[-1]=np.array(w[1:4],float)
+            elif w[0]=='CHANNELS': s.ch[-1]=w[2:]
+        nf=int(L[i+1].split()[1]); s.dt=float(L[i+2].split()[2]); A=np.array([l.split() for l in L[i+3:i+3+nf] if l.strip()],float); s.dt=round(1/s.dt); s.fps=s.dt; s.dt=1/s.fps
+        A=A[1:]; s.nf=len(A); k=0; s.R=[];s.P=[]; s.ix={n:q for q,n in enumerate(s.n)}
+        for q in range(len(s.n)):
+            c=s.ch[q]; T=np.tile(s.off[q],(s.nf,1)); R=np.tile(np.eye(3),(s.nf,1,1)); r=[]
+            for h in c:
+                if 'position' in h: T[:,'XYZ'.index(h[0])]=A[:,k]
+                else: r.append((h[0],A[:,k]))
+                k+=1
+            if r: R=Rn.from_euler(''.join(a for a,_ in r).upper(),np.stack([b for _,b in r],1),degrees=True).as_matrix()
+            p=s.par[q]
+            if p<0: s.R.append(R); s.P.append(T)
+            else: s.R.append(s.R[p]@R); s.P.append(s.P[p]+np.einsum('fij,fj->fi',s.R[p],T))
+        s.leg=np.linalg.norm(s.off[s.ix['LeftLeg']])+np.linalg.norm(s.off[s.ix['LeftFoot']])
+        # rest skeleton (zero rotation)
+        s.rest=[np.zeros(3)]*len(s.n)
+        for q in range(len(s.n)): s.rest[q]=(s.rest[s.par[q]] if s.par[q]>=0 else np.zeros(3))+(s.off[q] if s.par[q]>=0 else 0)
+    def p(s,n): return s.P[s.ix[n]]
+    def r(s,n): return s.R[s.ix[n]]
+if __name__=='__main__':
+    for f in sorted(glob.glob(D_+'*.bvh')):
+        b=BVH(os.path.basename(f)[:-4]); m=.90/b.leg; h=b.p('Hips')*m; v=np.gradient(gf(h[:,[0,2]],b.fps*.35,axis=0),axis=0)*b.fps; sp=np.linalg.norm(v,axis=1); lt=b.p('LeftToeBase')*m; fl=np.percentile(lt[:,1],3)
+        # step frequency from the left foot relative to hips along travel
+        d=v/np.maximum(sp[:,None],1e-6); rel=((lt-h)[:,[0,2]]*d).sum(1); a=rel-rel.mean(); F=np.abs(np.fft.rfft(a*np.hanning(len(a)),8*len(a))); fr=np.fft.rfftfreq(8*len(a),1/b.fps); k=(fr>.3)&(fr<2.5); c=fr[k][F[k].argmax()]
+        hd=np.unwrap(np.arctan2(v[:,0],v[:,1])); ok=sp>.3*np.median(sp); print(f"{b.fps:4d}fps {os.path.basename(f)[:-4]:8s} {b.nf/b.fps:5.1f}s speed med {np.median(sp):.2f} max {sp.max():.2f} cadence {c:.2f}Hz turn {np.degrees(hd[ok].max()-hd[ok].min()) if ok.any() else 0:5.0f} hipY {h[:,1].min():.2f}-{h[:,1].max():.2f}")
+
+##### tools/win.py
+from moc import *
+def contacts(b,side,k):
+    """touch-down frames of a foot: it stops being swung forward"""
+    a=b.p(side+'Foot')*k; t=b.p(side+'ToeBase')*k; m=.5*(a+t); v=np.linalg.norm(np.gradient(gf(m[:,[0,2]],b.fps*.02,axis=0),axis=0),axis=1)*b.fps; h=np.minimum(a[:,1]-np.percentile(a[:,1],2),t[:,1]-np.percentile(t[:,1],2)); g=(v<max(.35,.30*np.percentile(v,95)))&(h<.07)
+    # close small holes, drop blips
+    idx=np.flatnonzero(np.diff(np.r_[0,g.astype(int),0])); S=idx[::2];E=idx[1::2]; out=[]
+    for s,e in zip(S,E):
+        if out and s-out[-1][1]<.07*b.fps: out[-1][1]=e
+        else: out.append([s,e])
+    return [o for o in out if o[1]-o[0]>.06*b.fps]
+J=['LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Spine1','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand']
+def windows(name,ns=(1,2,3)):
+    b=BVH(name); k=.90/b.leg; c=contacts(b,'Left',k); W=[]; h=b.p('Hips')*k
+    for n in ns:
+        for i in range(len(c)-n):
+            s,e=c[i][0],c[i+n][0]; T=(e-s)/b.fps
+            if not .45*n<T<2.6*n: continue
+            d=h[e]-h[s]; L=np.hypot(d[0],d[2]); hd=np.arctan2(d[0],d[2]); path=h[s:e+1][:,[0,2]]; dev=np.abs((path-path[0])@np.array([d[2],-d[0]])/max(L,1e-6)).max()
+            fw=b.r('Hips')[:, :,2]; ya=np.arctan2(fw[:,0],fw[:,2]); turn=np.degrees(np.abs((ya[e]-ya[s]+np.pi)%(2*np.pi)-np.pi)); face=np.degrees(np.abs((ya[s:e].mean()-hd+np.pi)%(2*np.pi)-np.pi))
+            mis=np.mean([np.linalg.norm((b.p(j)[e]-b.p('Hips')[e]-b.p(j)[s]+b.p('Hips')[s])*k) for j in J]); W.append((mis+turn*.004+max(0,dev-.06)*2,n,s,e,T,L/T,turn,dev,face,mis))
+    W.sort(key=lambda w:w[0]/np.sqrt(w[1])); return b,W
+if __name__=='__main__':
+    for f in sys.argv[1:]:
+        b,W=windows(f); print(f,'contacts',len(contacts(b,'Left',.9/b.leg)))
+        for w in W[:4]: print('   n%d  %5.2f-%5.2fs T %.2f speed %.2f turn %3.0f dev %.2f facing %3.0f mismatch %.3f'%(w[1],w[2]/b.fps,w[3]/b.fps,w[4],w[5],w[6],w[7],w[8],w[9]))
+
+##### tools/retarget.py
+"""Puts a recorded human performance (CMU motion capture, free for any use) onto the Drekavac: hips, spine, legs, feet and arms."""
+from engine import *
+from win import BVH,contacts,gf
+KH=1.62                                   # his leg is this much longer than the actor's, in model units (x1.2 in the level)
+SD={'L':'Left','R':'Right'}
+def lagarr(x,T,hz,z):
+    n=len(x); F=np.fft.rfft(x,axis=0); w=np.arange(F.shape[0])/T; H=1/(1-(w/hz)**2+2j*z*w/hz); return np.fft.irfft(F*H.reshape(-1,*([1]*(x.ndim-1))),n,axis=0)
+def mean_rot(R): return Rn.from_matrix(R).mean().as_matrix()
+class Take:
+    def __init__(s,name,t0,t1,speed,tau=None,back=False,clear=1.15):
+        b=BVH(name); k=.90/b.leg; a,e=int(round(t0*b.fps)),int(round(t1*b.fps)); N=e-a; hips=b.p('Hips')*k; d=hips[e]-hips[a]; hd=np.arctan2(d[0],d[2])+(np.pi if back else 0); dist=np.hypot(d[0],d[2]); Th=N/b.fps
+        s.natural=dist/Th*KH*1.2; s.tau=tau or s.natural/abs(speed); s.stretch=abs(speed)*(Th*s.tau)/(dist*KH*1.2); s.T=round(Th*s.tau*FPS)/FPS; s.n=int(round(s.T*FPS)); s.speed=speed
+        Hi=rot([0,1,0],-hd); fr=np.linspace(a,e,s.n+1); i0=np.minimum(fr.astype(int),b.nf-2); w=(fr-i0)
+        L=lambda x:x[i0]*(1-w[:,None])+x[i0+1]*w[:,None]
+        ramp=np.linspace(-.5,.5,s.n+1)
+        def loop(x): x=x-np.multiply.outer(ramp,(x[-1]-x[0])); return x[:-1]
+        def pos(n): return (L(b.p(n)*k)-hips[a])@Hi.T
+        def rt(n):
+            R=np.array([Hi@b.r(n)[i] for i in np.round(fr).astype(int)]); m=mean_rot(R); v=Rn.from_matrix(np.einsum('ji,fjk->fik',m,R)).as_rotvec(); v=loop(v); v=gf(v,1.0,axis=0,mode='wrap'); return np.array([m@Rn.from_rotvec(q).as_matrix() for q in v])
+        lin=np.stack([np.zeros(s.n+1),np.zeros(s.n+1),np.linspace(0,dist*(-1 if back else 1),s.n+1)],1)
+        floor=min(np.percentile(b.p(x)[a:e,1]*k,2) for x in('LeftToeBase','RightToeBase'))-hips[a][1]; hp=loop(pos('Hips')-lin); s.hip=(hp-hp.mean(0))*KH; s.hiph=hp[:,1].mean()-floor
+        # body turned so that on average it faces the way it goes
+        Pv=rt('Hips'); f=mean_rot(Pv)[:,2]; Y=rot([0,1,0],-np.arctan2(f[0],f[2])); s.pel=np.einsum('ij,fjk->fik',Y,Pv); g_=lambda n:np.einsum('ij,fjk->fik',Y,rt(n)); s.sp,s.ch,s.nk,s.hdR=g_('LowerBack'),g_('Spine1'),g_('Neck1'),g_('Head')
+        s.sh={q:g_(SD[q]+'Shoulder') for q in 'LR'}
+        s.arm={}
+        for q in 'LR':
+            A,B,C=(loop(pos(SD[q]+x)-lin)@Y.T for x in('Arm','ForeArm','Hand')); u=B-A;v=C-B; s.arm[q]=(u/np.linalg.norm(u,axis=1)[:,None],v/np.linalg.norm(v,axis=1)[:,None])
+        # feet
+        V=speed/1.2; s.foot={}; s.down={}
+        for q in 'LR':
+            an,tb,te=(loop(pos(SD[q]+x)-lin) for x in('Foot','ToeBase','ToeBase_end')); fa=np.percentile(an[:,1],3); fb=np.percentile(tb[:,1],3); ha,hb=np.maximum(0,an[:,1]-fa),np.maximum(0,tb[:,1]-fb)
+            dirv=tb-an; pit=np.degrees(np.arctan2(-dirv[:,1],np.hypot(dirv[:,0],dirv[:,2]))); flat=np.median(pit[hb<np.percentile(hb,35)]); pit=pit-flat
+            yaw=np.degrees(np.arctan2(dirv[:,0],dirv[:,2])); yaw=(yaw+180)%360-180
+            ball=tb*KH; ball[:,2]*=s.stretch; ball=ball-np.array([hp.mean(0)[0],0,hp.mean(0)[2]])*KH
+            # planted = moving backwards with the ground
+            dt=s.T/s.n; vz=(np.roll(ball[:,2],-1)-np.roll(ball[:,2],1))/(2*dt); low=np.minimum(ha,hb); pl=(np.abs(vz+V)<.42*abs(V)+.12)&(low<.05)&(hb<.075)
+            pl=pl|((np.roll(pl,1)&np.roll(pl,-1))); ix=np.flatnonzero(pl&~np.roll(pl,1)); seg=[]
+            for i in ix:
+                m=1
+                while pl[(i+m)%s.n] and m<s.n: m+=1
+                if m*dt>.10*(s.T/max(1,round(s.T/1.0))) or m>=3: seg.append((i,m))
+            y=KH*clear*(.30*hb+.70*low); z=ball[:,2].copy(); x=ball[:,0].copy(); p=pit*.95; cor=np.full((s.n,2),np.nan)
+            for i,m in seg:
+                id_=(i+np.arange(m))%s.n; tt=(np.arange(m)-(m-1)/2)*dt; c=(z[id_]+V*tt).mean(); X=x[id_].mean(); cor[id_,0]=(c-V*tt)-z[id_]; cor[id_,1]=X-x[id_]
+            known=np.flatnonzero(~np.isnan(cor[:,0]))
+            for c in(0,1):
+                kx=np.r_[known-s.n,known,known+s.n]; ky=np.tile(cor[known,c],3); u=np.arange(s.n); j=np.searchsorted(kx,u,'right')-1; a0,b0=kx[j],kx[np.minimum(j+1,len(kx)-1)]; g=np.where(b0>a0,(u-a0)/np.maximum(b0-a0,1),0); g=g*g*(3-2*g); cc=ky[j]*(1-g)+ky[np.minimum(j+1,len(kx)-1)]*g
+                if c==0: z=z+cc
+                else: x=x+cc
+            mask=np.zeros(s.n); 
+            for i,m in seg: mask[(i+np.arange(m))%s.n]=1
+            # lift eases in and out of contact, never pops
+            D=np.array([min([min((u-(i+np.arange(m)))%s.n) if 0 else min(abs(((u-v+s.n/2)%s.n)-s.n/2) for v in (i,i+m-1)) for i,m in seg] or [99]) for u in range(s.n)]); y=np.where(mask>0,0,y*np.clip(D/2.5,0,1)); y=np.where(mask>0,0,np.maximum(y,.03*np.clip(D/2,0,1)))
+            p=gf(p,.7,mode='wrap'); p=np.where(mask>0,np.clip(p,-10,62),np.clip(p,-26,95)); s.foot[q]=(x,y,z,p,yaw,mask); s.down[q]=[round(i*dt,3) for i,m in seg]
+    def info(s): return f'natural {s.natural:.2f} m/s, played {s.tau:.2f}x slower, stride x{s.stretch:.2f}, loop {s.T:.2f} s, lands L {s.down["L"]} R {s.down["R"]}, planted L {s.foot["L"][5].mean():.2f} R {s.foot["R"][5].mean():.2f}'
+    def pose(s,i,hunch=(16,10,8),base=-.25,arm=(1.,8,.10),wide=0.,head=(6,.5),bob=1.,sway=1.,foot=1.,twist=1.):
+        i%=s.n; r={}; I=np.eye(3); am=lambda R,w:slerp(I,R,w)
+        P=am(s.pel[i],twist); S=am(s.sp[i],twist); C=am(s.ch[i],twist); Nk=s.nk[i]
+        r['Pelvis']=P@E(hunch[0]); r['Spine']=(P.T@S)@E(hunch[1]); r['Chest']=(S.T@C)@E(hunch[2]); r['Neck']=am(C.T@Nk,.6)@E(-16)
+        for q in 'LR': r['Clavicle.'+q]=am(C.T@s.sh[q][i],.9)
+        h=am(s.hdR[i],head[1])@E(head[0]); feet={}; arms={}
+        for q in 'LR':
+            x,y,z,p,yw,m=(a[i] for a in s.foot[q]); sg=1 if q=='L' else -1; feet[q]=dict(ball=(sg*x+wide,y,z),pitch=p*foot,toe=0 if m else max(0,p*.45)*(1 if y>.05 else y/.05),yaw=np.clip(sg*yw,-6,24))
+            u,v=s.arm[q][0][i],s.arm[q][1][i]; l1,l2=LIMB['armL'][3:5]; g=rot([1,0,0],-arm[1]*D2); dn=np.array([0,-1.,0]); u=nrm(dn+(u-dn)*arm[0]); v=nrm(dn+(v-dn)*arm[0]); u=g@u; v=g@v; u=nrm(u+np.array([sg*arm[2],0,0])); v=nrm(v+np.array([sg*arm[2]*.4,0,.06])); w=(u*l1+v*l2)/ARM; m_=nrm(w); pol=nrm(u-m_*(u@m_)+np.array([sg*.10,0,-.12])); arms[q]=dict(v=(sg*w[0],w[1],w[2]),pole=(sg*pol[0],pol[1],pol[2]))
+        o=s.hip[i]*np.array([sway,bob,1.]); return dict(rot=r,head=h,off={'Pelvis':(o[0],base+o[1],o[2])},feet=feet,arms=arms)
+
+##### tools/clips.py
+from engine import *
+sin,cos,pi=np.sin,np.cos,np.pi
+def lerpd(a,b,w): return np.asarray(a,float)*(1-w)+np.asarray(b,float)*w
+CL=lambda a,s=0:((a[0],a[1],a[2],a[3]),s)
+CLIPS={}
+def clip(name,T,loop,speed=0,**kw):
+    def d(f): CLIPS[name]=dict(f=f,T=T,loop=loop,speed=speed,**kw); return f
+    return d
+def breath(t,T,n,ph=0):
+    """hitching inhale, shuddering exhale; 0..1"""
+    u=(t/T*n+ph)%1; 
+    if u<.38: v=u/.38; return (v*v*(3-2*v))*.9+.1*sin(v*pi*3)**2*v
+    v=(u-.38)/.62; return (1-v)**1.6*(1+.06*sin(v*46))
+def ribs(b,k=1): return {'Ribs':(1+.075*b*k,1+.03*b*k,1+.085*b*k),'Belly':(1-.10*b*k,1,1-.16*b*k)}
+FEET=lambda w=.31,zl=.09,zr=.05:{'L':dict(ball=(w,0,zl),yaw=8),'R':dict(ball=(w,0,zr),yaw=8)}
+# ------------------------------------------------------------------ 1 lurk
+@clip('Idle',8.0,True)
+def idle(t):
+    T=8.; b=breath(t,T,3); sway=sin(2*pi*t/T); 
+    tilt=K(t,[(0,-6),(2.0,-6),(2.12,12,'x'),(2.42,12),(2.54,33,'x'),(5.3,36),(5.42,-13,'x'),(6.1,-10),(8,-6)])
+    yaw=K(t,[(0,0),(1.1,4),(2.0,4),(2.12,10,'x'),(3.4,12),(3.52,-14,'x'),(5.3,-16),(5.42,6,'x'),(7,2),(8,0)])
+    nod=K(t,[(0,4),(2.4,4),(2.54,12,'x'),(5.3,8),(5.42,2,'x'),(8,4)])
+    jaw=5+3*b+2*pn(t,T,5,2,7)+K(t,[(0,0),(3.2,0),(4.4,9),(5.3,9),(5.4,-4,'x'),(6.1,-3),(6.2,0)])+(5*abs(sin(2*pi*9.5*t)) if 6.2<t<6.85 else 0)
+    twL=9*pulse(t,1.22,.05)-7*pulse(t,1.32,.05); shr=5*pulse(t,2.15,.12)+7*pulse(t,2.6,.14)
+    rp=lambda k,s:26*pulse((t-3.72-.115*k-(0 if s=='L' else 1.9))%8,0,.075)-10*pulse((t-3.86-.115*k-(0 if s=='L' else 1.9))%8,0,.07)
+    ear=lambda c:38*pulse(t,c,.045)-20*pulse(t,c+.1,.05)
+    return dict(rot={'Pelvis':(6+1.5*b,2*sway,2.2*sway),'Spine':(9-2*b,1.5*sway,-1.5*sway),'Chest':(9-4.5*b,1.6*pn(t,T,3,1,3),-1.5*sway),
+        'Neck':(-4+2*b,yaw*.35,tilt*.25),'Head':(0,0,0),'Jaw':(jaw,0,0),'Clavicle.L':(0,0,3*b+shr+twL),'Clavicle.R':(0,0,-3*b-shr),
+        'Ear1.L':(5+ear(1.2)+ear(6.5),-ear(1.2)*.5,0),'Ear1.R':(5+ear(4.1),ear(4.1)*.5,0),'Ear2.L':(ear(1.24)*.6,0,0),'Ear2.R':(ear(4.14)*.6,0,0)},
+        head=(nod,yaw,tilt,1),off={'Pelvis':(.045*sway,-.17+.012*b,-.01)},feet=FEET(),
+        arms={'L':dict(v=(.24+.012*b,-.88,.10+.02*sway+.01*pn(t,T,8,1,4)),pole=(.6,0,-1),hand=(8+4*pn(t,T,9,1,4),0,0)),'R':dict(v=(.26+.012*b,-.86,.15-.02*sway+.01*pn(t,T,10,1,4)),pole=(.6,0,-1),hand=(12+4*pn(t,T,11,1,4),0,0))},
+        fing={s:((10+rp(0,s)+3*pn(t,T,20,1,6),8+rp(1,s)+3*pn(t,T,21,1,6),12+rp(2,s)+3*pn(t,T,22,1,6),6+rp(3,s)),3+2*b) for s in 'LR'},scale=ribs(b),hack=.15+.1*b)
+# ------------------------------------------------------------------ 2 watch
+@clip('Watch',10.0,True)
+def watch(t):
+    T=10.; still=K(t,[(0,.3),(.5,0),(6.6,0),(7.2,1),(10,.3)]); b=breath(t,T,2,.1)*K(t,[(0,.4),(1,.12),(7,.12),(7.9,1),(10,.4)])
+    tilt=K(t,[(0,0),(1.6,0),(6.6,64,'s'),(7.35,68),(7.45,-9,'x'),(8.6,-6),(10,0)]); jaw=K(t,[(0,1),(2.6,1),(6.8,30),(7.36,33),(7.43,-7,'o'),(8.2,-4),(10,1)])
+    nod=K(t,[(0,14),(6.6,22),(7.35,23),(7.45,6,'x'),(10,14)]); lean=K(t,[(0,0),(1.6,0),(6.8,1),(7.4,1),(7.6,-.15,'o'),(10,0)])
+    f=lambda k:K(t,[(0,14),(2.6+.75*k,14),(2.75+.75*k,-16,'x'),(7.35,-16),(7.5,34,'x'),(8.8,22),(10,14)])
+    tw=1.0*pn(t,T,31,14,26)*K(t,[(0,0),(4,0),(6.8,1),(7.35,1.4),(7.45,0),(10,0)])
+    return dict(rot={'Pelvis':(-2+3*lean,0,2*lean),'Spine':(-6+4*lean,0,-3*lean),'Chest':(-8+6*lean-2*b,0,-5*lean+tw),'Neck':(2,0,tilt*.3+tw),'Jaw':(jaw,0,0),
+        'Clavicle.L':(0,0,-6+2*b),'Clavicle.R':(0,0,6-2*b),'Ear1.L':(K(t,[(0,2),(2,2),(2.1,20,'x'),(7.3,20),(7.45,-25,'x'),(10,2)]),0,0),'Ear1.R':(K(t,[(0,2),(3.4,2),(3.5,20,'x'),(7.3,20),(7.45,-25,'x'),(10,2)]),0,0)},
+        head=(nod,K(t,[(0,0),(6.6,-8),(7.45,0,'x'),(10,0)]),tilt,1),off={'Pelvis':(.02*lean,-.055-.03*lean,.0)},feet=FEET(.27,.07,.07),
+        arms={'L':dict(v=(.19,-.955,.03),pole=(.5,0,-1),hand=(-4,0,0)),'R':dict(v=(.19,-.955,.03),pole=(.5,0,-1),hand=(-4,0,0))},
+        fing={'L':((f(0),f(1),f(2),f(3)),2-f(1)*.25),'R':((f(3.4),f(2.4),f(1.4),f(.4)),2-f(1.4)*.25)},scale=ribs(b),hack=.1+.5*lean)
+# ================================================================== gaits, second version
+# Feet follow keyed arcs and match the ground speed at touch-down and lift-off. Hips, spine, shoulders, arms and hands are a chain:
+# each part answers the one before it through a damped spring (lag), so the weight travels outwards instead of everything moving at once.
+from scipy.interpolate import CubicSpline
+NS=240
+def lag(f,T,hz,z=.5):
+    """response of a damped spring (natural frequency hz, damping z) to a looping signal; returns a looping function"""
+    ts=np.arange(NS)/NS*T; x=np.array([np.asarray(f(t),float) for t in ts]); F=np.fft.rfft(x,axis=0); w=np.arange(F.shape[0])/T; H=1/(1-(w/hz)**2+2j*z*w/hz); y=np.fft.irfft(F*H.reshape(-1,*([1]*(x.ndim-1))),NS,axis=0)
+    def g(t): u=(t/T%1)*NS; i=int(u); a=u-i; return y[i%NS]*(1-a)+y[(i+1)%NS]*a
+    return g
+class Foot:
+    """ph 0 = touch-down. swing keys: (u, z, y, pitch, toe)"""
+    def __init__(s,speed,T,duty,c,x,yaw,stance,swing,vend=1.):
+        s.d=duty; s.S=speed*T*duty; s.c=c; s.x=x; s.yaw=yaw; s.st=stance; v=s.S/duty*(1-duty)
+        k=np.array([(0,-s.S/2+c,0,stance[-1][1],0)]+list(swing)+[(1,s.S/2+c,0,stance[0][1],swing[-1][4]*.4)],float); dp=(stance[-1][1]-stance[-2][1])/(stance[-1][0]-stance[-2][0])*(1-duty)/duty
+        s.z=CubicSpline(k[:,0],k[:,1],bc_type=((1,-v),(1,-v*vend))); s.y=CubicSpline(k[:,0],k[:,2],bc_type=((1,.35),(1,-.5))); s.p=CubicSpline(k[:,0],k[:,3],bc_type=((1,dp*.6),(1,0.))); s.t=CubicSpline(k[:,0],k[:,4],bc_type='natural')
+        a=np.array(stance,float); s.ps=CubicSpline(a[:,0],a[:,1],bc_type=((1,0),'not-a-knot'))
+    def __call__(s,ph):
+        ph%=1
+        if ph<s.d: u=ph/s.d; return dict(ball=(s.x,0,s.S*(.5-u)+s.c),pitch=float(s.ps(u)),toe=(s.t(1.)*(1-u/.12) if u<.12 else 0),yaw=s.yaw)
+        u=(ph-s.d)/(1-s.d); return dict(ball=(s.x,max(0,float(s.y(u))),float(s.z(u))),pitch=float(s.p(u)),toe=float(s.t(u)),yaw=s.yaw)
+def armfk(th,ab,el,out=.0,yw=0):
+    """upper arm swung th degrees forward of hanging and ab degrees outward, elbow bent el degrees -> wrist direction and elbow pole"""
+    a,b,e=th*D2,ab*D2,el*D2; u=np.array([sin(b),-cos(b)*cos(a),cos(b)*sin(a)]); f=np.array([sin(b)*cos(out),-cos(b)*cos(a+e),cos(b)*sin(a+e)]); f=nrm(f+np.array([-out,0,0])); l1,l2=LIMB['armL'][3:5]; w=(u*l1+f*l2)/ARM; m=nrm(u*l1+f*l2); return w,nrm(u*l1-m*(u@m)*l1+np.array([.25,0,-.05]))
+# ------------------------------------------------------------------ 3 creep: a big hunched predator, shoulders rolling, one bad leg
+W_T=1.7; W_V=1.4/1.2
+_wL=Foot(W_V,W_T,.63,-.10,.15,7,[(0,-20),(.12,-9),(.45,0),(.72,12),(1,46)],[(.16,-.71,.10,68,34),(.40,-.30,.33,74,44),(.64,.24,.38,34,26),(.84,.56,.21,-6,-6),(.94,.575,.07,-20,-12)],.45)
+_wR=Foot(W_V,W_T,.60,-.13,.17,13,[(0,-12),(.12,-5),(.45,2),(.70,18),(1,54)],[(.18,-.72,.05,74,46),(.42,-.34,.17,78,52),(.66,.18,.25,42,32),(.85,.49,.16,2,2),(.94,.52,.06,-12,-8)],.45)
+def _wa(t): return 2*pi*t/W_T
+_w_yaw=lambda t:-np.cos(_wa(t)-.25)*9.                                     # hip goes forward with its own leg
+_w_drop=lambda t:np.cos(2*(_wa(t)-2*pi*.31))*.034-.020*np.exp(-((((t/W_T-.60)%1)-.5+.5+.5)%1-.5)**2/.004)   # vaults over each planted leg, sinks on the bad one
+_w_sho=lag(lambda t:-1.25*_w_yaw(t),W_T,1.6,.45); _w_shoZ=lag(lambda t:7*np.sin(_wa(t)+.2),W_T,1.7,.5)
+_w_armL=lag(lambda t:15-_w_sho(t+.11*W_T)*1.05,W_T,1.0,.42); _w_armR=lag(lambda t:10+_w_sho(t+.11*W_T)*.90,W_T,1.0,.42)
+_w_elL=lag(lambda t:30+.60*(_w_armL(t)-15),W_T,1.25,.4); _w_elR=lag(lambda t:22+.60*(_w_armR(t)-10),W_T,1.25,.4)
+_w_hL=lag(lambda t:-.9*(_w_elL(t)-30),W_T,1.9,.35); _w_hR=lag(lambda t:-.9*(_w_elR(t)-22),W_T,1.9,.35)
+_w_nk=lag(lambda t:60*_w_drop(t),W_T,2.2,.4)
+@clip('Walk',2*W_T,True,speed=W_V)
+def walk(t):
+    ph=t/W_T; a=_wa(t); L=_wL(ph); R=_wR(ph+.5); y=_w_yaw(t); dr=_w_drop(t); s=_w_sho(t); sz=_w_shoZ(t); b=breath(t,2*W_T,1,.15); T2=2*W_T
+    tw=K(t,[(0,0),(1.92,0),(1.99,1,'x'),(2.55,1),(2.62,-.35,'x'),(2.95,0),(T2,0)]); sniff=K(t,[(0,0),(.35,0),(.9,1),(1.35,0),(T2,0)]); limp=np.exp(-(((ph-.60)%1-.0+.5)%1-.5)**2/.010)
+    vL,pL=armfk(_w_armL(t),13,_w_elL(t),.10); vR,pR=armfk(_w_armR(t),15,_w_elR(t),.06)
+    f=lambda q,o:9+.55*q+4*np.sin(a+o)
+    return dict(rot={'Pelvis':(18-55*dr,y,3.6*np.sin(a-.15)-3*limp),'Spine':(13+20*dr+2*limp,-.55*y+.15*s,-2.6*np.sin(a-.3)),'Chest':(11+30*_w_nk(t)/60,-.45*y+.85*s,-4.2*np.sin(a-.45)+3*limp),
+        'Neck':(-17-.35*_w_nk(t)*3+6*sniff,-.45*s,.4*sz+9*tw),'Jaw':(6+5*b+2.5*sniff+.6*_w_nk(t),0,0),
+        'Clavicle.L':(0,.75*s,5+1.25*sz),'Clavicle.R':(0,.75*s,-5+1.25*sz),'Ear1.L':(7+2.2*_w_nk(t)+16*tw,-6,0),'Ear1.R':(7+2.0*_w_nk(t)-14*tw,6,0),'Ear2.L':(3*_w_nk(t),0,0),'Ear2.R':(3*_w_nk(t),0,0)},
+        head=(7+7*sniff-.7*_w_nk(t),-.12*s+16*tw,-.35*sz+23*tw,1),off={'Pelvis':(.052*np.sin(a-.10),-.255+dr-.030*limp,-.01+.018*np.cos(2*a+.6))},feet={'L':L,'R':R},
+        arms={'L':dict(v=tuple(vL),pole=tuple(pL),hand=(6+_w_hL(t),0,0)),'R':dict(v=tuple(vR),pole=tuple(pR),hand=(8+_w_hR(t),0,0))},
+        fing={'L':((f(_w_hL(t),0),f(_w_hL(t),-.5)-3,f(_w_hL(t),-1.),6),6),'R':((f(_w_hR(t),3.1),f(_w_hR(t),2.6)-3,f(_w_hR(t),2.1),6),6)},scale=ribs(b),hack=.25+.35*abs(tw))
+# ------------------------------------------------------------------ 4 upright chase: long bounding strides, body thrown forward, arms hauling
+R_T=.74; R_V=6.8/1.2
+_rk=lambda w,h:[(.17,-.96*w,.33*h,92,38),(.40,-.42*w,.64*h,108,46),(.60,.20,.60*h,66,40),(.79,.64,.34*h,10,10),(.92,.66,.11,-16,-14)]
+_rL=Foot(R_V,R_T,.285,-.13,.10,3,[(0,-14),(.18,-4),(.45,6),(.72,28),(1,62)],_rk(1.,1.),.9)
+_rR=Foot(R_V,R_T,.270,-.12,.12,7,[(0,-10),(.18,-2),(.45,8),(.72,30),(1,64)],_rk(.96,.86),.9)
+def _ra(t): return 2*pi*t/R_T
+def _r_y(t):
+    """pelvis height: pressed down in the middle of each contact, thrown in the air between them"""
+    p=(t/R_T)%.5; d=.28
+    if p<d: return -.075*np.sin(pi*p/d)
+    u=(p-d)/(.5-d); return .040*4*u*(1-u)
+_r_dy=lag(_r_y,R_T,6.5,.9)
+_r_yaw=lambda t:-np.cos(_ra(t)-.20)*13.
+_r_sho=lag(lambda t:-1.5*_r_yaw(t),R_T,3.6,.45)
+_r_armL=lag(lambda t:4-_r_sho(t+.07*R_T)*1.45,R_T,3.0,.42); _r_armR=lag(lambda t:-4+_r_sho(t+.07*R_T)*1.30,R_T,3.0,.42)
+_r_elL=lag(lambda t:62+.55*(_r_armL(t)-4),R_T,3.4,.4); _r_elR=lag(lambda t:54+.55*(_r_armR(t)+4),R_T,3.4,.4)
+_r_hL=lag(lambda t:-.75*(_r_elL(t)-62),R_T,4.2,.35); _r_hR=lag(lambda t:-.75*(_r_elR(t)-54),R_T,4.2,.35)
+_r_bob=lag(lambda t:100*_r_dy(t),R_T,3.8,.35); _r_ear=lag(lambda t:100*_r_dy(t),R_T,3.0,.25)
+@clip('Run',2*R_T,True,speed=R_V)
+def run(t):
+    ph=t/R_T; a=_ra(t); L=_rL(ph); R=_rR(ph+.5); y=_r_yaw(t); h=_r_dy(t); s=_r_sho(t); bo=_r_bob(t); T2=2*R_T; reach=K(t,[(0,0),(.80,0),(1.02,1),(1.22,.9),(T2,0)]); gasp=.5-.5*np.cos(2*a+1.2)
+    vL,pL=armfk(_r_armL(t)+44*reach,16+4*reach,_r_elL(t)-40*reach,.16*(1-reach)); vR,pR=armfk(_r_armR(t),20,_r_elR(t),.12)
+    g_=lambda q:4+.8*q
+    return dict(rot={'Pelvis':(26-90*h,y,4.5*np.sin(a-.2)),'Spine':(13+45*h,-.55*y+.1*s,-3*np.sin(a-.4)),'Chest':(10+.7*bo,-.45*y+.9*s-8*reach,-5*np.sin(a-.6)),'Neck':(-27-.9*bo-4*reach,-.55*s+5*reach,2*np.sin(a)),
+        'Jaw':(18+11*gasp+8*reach,2.5*np.sin(a),0),'Clavicle.L':(0,.8*s-10*reach,7+.6*bo+5*reach),'Clavicle.R':(0,.8*s,-7-.6*bo),'Ear1.L':(-24+2.3*_r_ear(t),8,0),'Ear1.R':(-24+2.1*_r_ear(t),-8,0),'Ear2.L':(-8+3*_r_ear(t),0,0),'Ear2.R':(-8+2.8*_r_ear(t),0,0)},
+        head=(4-.55*bo,-.10*s,3.5*np.sin(a-.9)-4+5*reach,1),off={'Pelvis':(.030*np.sin(a-.15),-.235+h,.015*np.cos(2*a+.4)),'Jaw':(0,-.007*gasp,0)},feet={'L':L,'R':R},
+        arms={'L':dict(v=tuple(vL),pole=tuple(pL),hand=(-4+_r_hL(t)-26*reach,0,0)),'R':dict(v=tuple(vR),pole=tuple(pR),hand=(-2+_r_hR(t),0,0))},
+        fing={'L':((g_(_r_hL(t))-22*reach,g_(_r_hL(t))-24*reach,g_(_r_hL(t))-18*reach,4),7+9*reach),'R':((g_(_r_hR(t)),g_(_r_hR(t))-3,g_(_r_hR(t))+3,6),8)},scale=ribs(gasp,1.25),hack=.8+.02*bo)
+# ------------------------------------------------------------------ 5 on all fours: hind legs drive, stretch in the air, front claws catch and pull, fold up in the air
+G_T=.66; G_V=6.8/1.2; G_D=.265
+_gk=[(.20,-1.02,.26,96,40),(.45,-.62,.46,104,44),(.68,-.10,.42,58,34),(.88,.20,.17,4,0)]
+_gL=Foot(G_V,G_T,G_D,-.44,.27,10,[(0,-8),(.2,2),(.5,14),(.75,34),(1,62)],_gk,.8); _gR=Foot(G_V,G_T,G_D,-.52,.25,14,[(0,-8),(.2,2),(.5,14),(.75,34),(1,62)],[(u,z-.07,y*.92,p,o) for u,z,y,p,o in _gk],.8)
+class Hand:
+    """front limb: palm lands flat, body passes over it, claws rake off, the wrist folds and is thrown forward again"""
+    def __init__(s,c,x):
+        s.c=c;s.x=x;s.S=G_V*G_T*G_D;v=s.S/G_D*(1-G_D); k=np.array([(0,-s.S/2,.27),(.18,-s.S/2-.13,.42),(.42,-.22,.56),(.66,.34,.52),(.86,s.S/2+.07,.31),(1,s.S/2,.155)]); s.z=CubicSpline(k[:,0],k[:,1],bc_type=((1,-v),(1,-v*.8))); s.y=CubicSpline(k[:,0],k[:,2],bc_type=((1,.9),(1,-1.0)))
+        # pitch of the fingers below the horizon (degrees), whole cycle
+        q=np.array([(0,12),(.10,10),(.18,30),(G_D,72),(.36,118),(.50,128),(.66,78),(.82,14),(.92,2),(1,12)],float); s.p=CubicSpline(q[:,0],q[:,1],bc_type='periodic'); q=np.array([(0,-16),(.08,-15),(.18,-6),(G_D,20),(.40,44),(.60,30),(.82,-20),(1,-16)],float); s.f=CubicSpline(q[:,0],q[:,1],bc_type='periodic')
+    def __call__(s,ph):
+        ph%=1
+        if ph<G_D: u=ph/G_D; z=s.S*(.5-u); y=.155+.115*u**2.6
+        else: u=(ph-G_D)/(1-G_D); z=float(s.z(u)); y=float(s.y(u))
+        e=float(s.p(ph))*D2; F=(.07,-np.sin(e),np.cos(e)); P=(0,-np.cos(e),-np.sin(e)); sw=0 if ph<G_D else np.sin(pi*(ph-G_D)/(1-G_D))
+        return dict(at=(s.x+.05*sw,y,z+s.c),pole=(.80,.45,-.85),abs=(F,P)),float(s.f(ph))
+_hL=Hand(.09,.23); _hR=Hand(.15,.20)
+def _ga(t): return 2*pi*t/G_T
+# 0 = first hind foot lands; hind .00/.11, front .47/.60
+_g_flex=lag(lambda t:np.cos(_ga(t)-2*pi*.95)+.18*np.cos(2*_ga(t)-.6),G_T,5.5,.7)      # +1 folded, -1 stretched
+_g_y=lambda t:.088*np.cos(2*(_ga(t)-2*pi*.41))+.040*np.cos(_ga(t)-2*pi*.42)          # airborne while stretched and, lower, while folded
+_g_pit=lambda t:12*np.cos(_ga(t)-2*pi*.72)                                            # nose down over the front claws, up over the hind legs
+_g_nk=lag(lambda t:_g_pit(t)+10*_g_flex(t),G_T,3.8,.4); _g_ear=lag(lambda t:110*_g_y(t),G_T,2.8,.35)
+@clip('Gallop',G_T,True,speed=G_V)
+def gallop(t):
+    ph=t/G_T; a=_ga(t); fL=_gL(ph); fR=_gR(ph-.11); hR,qR=_hR(ph-.47); hL,qL=_hL(ph-.60); x=_g_flex(t); p=_g_pit(t); n=_g_nk(t); r=3.5*np.sin(a+.6)
+    for f in(fL,fR): f['pole']=(.50,.35,1)
+    cl=lambda q:np.cos(2*pi*(ph-q)-.2); gasp=.5+.5*np.cos(a-2*pi*.85)
+    return dict(rot={'Pelvis':(45+15*x+.5*p,-3*np.sin(a),r),'Spine':(13+13*x+.25*p,0,-.4*r),'Chest':(3-9*x+.25*p,4*np.cos(a-2*pi*.53),-.9*r),'Neck':(-43-.95*n,-2*np.sin(a),0),'Jaw':(16+14*gasp,3*np.sin(a),0),
+        'Clavicle.L':(0,-15*cl(.60),11-5*cl(.68)),'Clavicle.R':(0,15*cl(.47),-11+5*cl(.55)),'Ear1.L':(-28+1.5*_g_ear(t)-.3*n,10,0),'Ear1.R':(-28+1.4*_g_ear(t)-.3*n,-10,0),'Ear2.L':(-8+2.2*_g_ear(t),0,0),'Ear2.R':(-8+2.0*_g_ear(t),0,0)},
+        head=(4+.35*n,0,3+4*np.sin(a+1.2),.95),off={'Pelvis':(0,-.66+_g_y(t)+.03*x,-.30+.05*x),'Jaw':(0,-.007*gasp,0)},feet={'L':fL,'R':fR},arms={'L':hL,'R':hR},
+        fing={'L':((qL,qL-2,qL+2,0),13-.12*qL),'R':((qR,qR-2,qR+2,0),13-.12*qR)},scale=ribs(gasp,1.3),hack=.95+.12*x)
+# ------------------------------------------------------------------ 6 it notices you
+@clip('Alert',1.5,False)
+def alert(t):
+    s=idle(0); k=lambda *p:K(t,list(p)); trem=pn(t,1.5,41,14,20)*k((0,0),(.5,0),(.9,1),(1.5,.8))
+    y=k((0,0),(.09,0),(.17,38,'o'),(.33,38),(.41,0,'x'),(1.5,0)); tl=k((0,-6),(.09,-6),(.17,-34,'o'),(.33,-32),(.43,12,'x'),(.95,14),(1.03,-3,'x'),(1.5,-3))
+    r=k((0,0),(.33,0),(.62,1,'x'),(1.5,1)); cr=k((0,0),(.12,-.25,'o'),(.36,-.2),(.62,1,'x'),(1.5,1.1)); b=k((0,.3),(.1,.05),(.4,.1),(.95,1.25),(1.5,1.15))
+    e=k((0,5),(.1,42,'x'),(.6,40),(.8,-18,'x'),(1.5,-22))
+    return dict(rot={'Pelvis':(6+8*cr,0,0),'Spine':(9+5*cr,0,0),'Chest':(9-8*(1-cr)*r+4*cr+trem*.8,y*.25,0),'Neck':(-4-16*cr,y*.3,tl*.3),'Jaw':(k((0,5),(.12,-5,'o'),(.6,-2),(1.05,20),(1.5,26))+1.5*trem,0,0),
+        'Clavicle.L':(0,0,6*cr+4*b),'Clavicle.R':(0,0,-6*cr-4*b),'Ear1.L':(e,-e*.3,0),'Ear1.R':(e,e*.3,0),'Ear2.L':(e*.4,0,0),'Ear2.R':(e*.4,0,0)},
+        head=(k((0,4),(.17,-4,'o'),(.43,12,'x'),(1.5,8))+trem,y,tl,1),off={'Pelvis':(0,-.17-.16*cr,-.03*cr)},feet=FEET(.33,.12,.02),
+        arms={'L':dict(v=lerpd((.24,-.88,.10),(.42,-.55,.30),r),pole=(1,.2,-.8),hand=(8-34*r,0,0)),'R':dict(v=lerpd((.26,-.86,.15),(.46,-.58,.22),r),pole=(1,.2,-.8),hand=(12-36*r,0,0))},
+        fing={q:((lerpd(10,-20,r)+3*trem,lerpd(8,-20,r)+3*trem,lerpd(12,-14,r)+3*trem,lerpd(6,-10,r)),lerpd(3,17,r)) for q in 'LR'},scale=ribs(b,1.2),hack=k((0,.15),(.1,.4),(.5,1.1,'x'),(1.5,1)))
+# ------------------------------------------------------------------ 7 the scream
+@clip('Scream',6.6,False)
+def scream(t):
+    T=6.6; k=lambda *p:K(t,list(p)); O=.74
+    inn=k((0,0),(.42,1),(.56,1.05),(.80,0),(6.6,0)); up=k((0,0),(.58,0),(.82,1,'x'),(2.25,.95),(2.42,.15,'o'),(2.9,.1),(3.25,0),(6.6,0)); fw=k((0,0),(2.9,0),(3.05,-.35),(3.28,1,'x'),(4.5,.9),(5.1,.2),(5.8,0),(6.6,0)); buck=k((0,0),(2.28,0),(2.42,1,'o'),(2.95,.8),(3.2,0),(6.6,0))
+    sob=k((0,0),(4.45,0),(4.8,1),(5.6,.8),(6.2,0),(6.6,0)); sb=sob*np.clip(sin(2*pi*(3.3*(t-4.45))),0,1); on=k((0,0),(.7,0),(.8,1),(2.25,1),(2.45,.7),(3.1,.5),(3.28,1.25),(4.4,.9),(4.9,.15),(5.6,0),(6.6,0))
+    tr=lambda s,a:a*on*pn(t,T,s,60,88); sh=on*sin(2*pi*(5.4*t+.6*sin(2*pi*.7*t))); b=k((0,.2),(.55,1.6),(.7,1.7),(2.2,.1),(2.45,0),(2.95,.9),(3.2,1.3),(4.5,0),(4.9,.2),(6.6,.3))+.8*sb
+    jaw=k((0,5),(.4,-4),(.6,-2),(.80,44,'x'),(2.2,46),(2.42,28,'o'),(2.95,30),(3.26,56,'x'),(4.4,48),(4.9,24),(5.7,16),(6.6,5))+tr(51,4)+5*sb
+    drop=np.clip((jaw-28)/28,0,1); ry=9*sh*(1-.4*fw); 
+    fc=k((0,10),(.5,44),(.62,46),(.82,-24,'x'),(2.25,-22),(2.45,30,'o'),(2.95,26),(3.28,-14,'x'),(4.5,2),(5.3,24),(6.6,10))
+    vL=lerpd((.24,-.88,.10),(.02,-.34,.46),min(inn,1)); upa=k((0,0),(.57,0),(.80,1.03),(1.0,1),(2.25,.95),(2.45,.15),(2.9,.1),(3.25,0),(6.6,0)); vL=lerpd(vL,(.66,.62,-.12),upa); vL=lerpd(vL,(.10,-.55,.50),min(buck,1)); vL=lerpd(vL,(.42,.02,.80),np.clip(fw,0,1.1)); vL=lerpd(vL,(.20,-.72,.42),sob*.8)
+    vR=lerpd((.26,-.86,.15),(-.02,-.40,.42),min(inn,1)); vR=lerpd(vR,(.74,.50,-.16),upa); vR=lerpd(vR,(.30,-.78,.26),min(buck,1)); vR=lerpd(vR,(.62,-.22,.52),np.clip(fw,0,1.1)); vR=lerpd(vR,(.14,-.80,.34),sob*.8)
+    pol=(1,.1+.0*up,-.9); st=k((0,0),(3.08,0),(3.28,1,'o'),(5.6,1),(6.2,0),(6.6,0)); sl=.10*sin(pi*np.clip((t-3.08)/.2,0,1))+.07*sin(pi*np.clip((t-5.6)/.6,0,1))
+    return dict(rot={'Pelvis':(6+20*inn-16*up+18*buck+22*fw+8*sob,tr(52,1.2),tr(53,1.2)),'Spine':(9+16*inn-20*up+14*buck+8*fw+8*sob-4*sb,0,tr(54,1.5)),'Chest':(9+18*inn-30*up+12*buck+2*fw+10*sob-9*sb+tr(55,2.4),ry*.25,8*buck+tr(56,1.6)),
+        'Neck':(-4+14*inn-8*up+6*buck-34*fw+8*sob,ry*.4,0),'Jaw':(jaw,3*sh,0),'Clavicle.L':(0,0,3+6*inn+20*up+6*fw+9*sb),'Clavicle.R':(0,0,-3-6*inn-20*up-6*fw-9*sb),
+        'Ear1.L':(5-38*on+10*inn+tr(57,9),10*on,0),'Ear1.R':(5-38*on+10*inn+tr(58,9),-10*on,0),'Ear2.L':(-14*on+tr(59,9),0,0),'Ear2.R':(-14*on+tr(60,9),0,0)},
+        head=(4+42*inn-30*up+30*buck-3*fw+22*sob-8*sb+tr(61,3),ry,-6*(1-up)+7*sh*.8+26*buck+10*fw-14*sob,1),off={'Pelvis':(0,-.17-.20*inn+.11*up-.18*buck-.20*fw-.07*sob+.02*sb,-.04*inn-.05*up+.20*fw),'Jaw':(0,-.022*drop,.006*drop)},
+        feet={'L':dict(ball=(.31,sl,.09+.42*st),yaw=8,pitch=8*sin(pi*np.clip((t-3.08)/.2,0,1))),'R':dict(ball=(.31,0,.05-.0*st),yaw=8+8*st,pitch=20*np.clip(fw,0,1))},
+        arms={'L':dict(v=vL,pole=pol,hand=(8+20*inn-44*up-26*np.clip(fw,0,1)+tr(62,5),0,0)),'R':dict(v=vR,pole=pol,hand=(12+20*inn-44*up-30*np.clip(fw,0,1)+tr(63,5),0,0))},
+        fing={'L':((fc+tr(64,5),fc-3+tr(65,5),fc+3+tr(66,5),fc*.6),3+18*on),'R':((fc+tr(67,5),fc-3+tr(68,5),fc+3+tr(69,5),fc*.6),3+18*on)},scale=ribs(b,1.25),hack=k((0,.2),(.6,.4),(.85,1.4,'x'),(4.6,1.2),(6.6,.25)))
+# ------------------------------------------------------------------ 8 the strike
+@clip('Strike',2.6,False)
+def strike(t):
+    T=2.6;k=lambda *p:K(t,list(p)); w=k((0,0),(.36,1),(.53,1.12),(.64,0,'o'),(2.6,0)); lp=k((0,0),(.53,0),(.74,1,'o'),(.95,.9),(1.2,0),(2.6,0)); sw=k((0,0),(.72,0),(.90,1,'o'),(1.6,1),(2.3,0),(2.6,0)); la=k((0,0),(.9,0),(1.08,1,'o'),(1.5,.9),(2.35,0),(2.6,0)); sn=k((0,0),(1.5,0),(1.6,1,'x'),(2.6,0))
+    tr=lambda s,a:a*pn(t,T,s,22,34)*k((0,0),(.2,.4),(.5,1),(.56,0),(2.6,0)); b=k((0,.3),(.5,1.5),(.9,0),(1.3,.1),(1.7,1.2),(2.1,.2),(2.6,.3))
+    jaw=k((0,5),(.3,-3),(.5,2),(.66,50,'x'),(.88,46),(.95,-6,'o'),(1.15,2),(1.6,18),(2.6,5)); fc=k((0,10),(.4,-22),(.8,-22),(.93,46,'o'),(1.3,34),(1.7,-8),(2.6,10)); 
+    wa=k((0,0),(.36,1),(.53,1.05),(.78,0),(2.6,0)); la_=k((0,0),(.52,0),(.76,1),(.95,.9),(1.2,0),(2.6,0)); v=lerpd((.25,-.87,.12),(.62,.34,-.42),wa); v=lerpd(v,(.46,.50,.72),la_); vL=lerpd(v,(-.12,-.72,.56),sw); vR=lerpd(v,(-.22,-.60,.62),sw); hop=.0
+    st=k((0,0),(.1,0),(.36,-.22),(.53,-.22),(.80,.52),(1.6,.52),(2.2,.0),(2.6,0)); lft=.12*sin(pi*np.clip((t-.12)/.22,0,1))+.24*sin(pi*np.clip((t-.53)/.29,0,1))+.09*sin(pi*np.clip((t-1.62)/.56,0,1))
+    sr=k((0,0),(.53,0),(.66,-.28),(.98,.05),(2.6,0)); lr=.16*sin(pi*np.clip((t-.62)/.36,0,1))
+    return dict(rot={'Pelvis':(6+16*w+18*lp+26*la,8*w-6*sw,0),'Spine':(9-4*w-6*lp+18*la,6*w-10*sw,0),'Chest':(9-18*w-14*lp+16*la+tr(71,2),8*w-14*sw+6*sn,0),'Neck':(-4-12*w-24*lp-38*la-8*sn,0,0),'Jaw':(jaw+tr(72,3),0,0),
+        'Clavicle.L':(0,0,3+16*w+18*lp-6*sw),'Clavicle.R':(0,0,-3-16*w-18*lp+6*sw),'Ear1.L':(5-34*w-30*lp-12*la+30*sn,0,0),'Ear1.R':(5-34*w-30*lp-12*la+30*sn,0,0)},
+        head=(4+8*w-6*lp+8*la-10*sn,0,-6+16*w-12*lp+10*la-26*sn,1),off={'Pelvis':(0,-.17-.30*w+.05*lp-.40*la,-.20*w+.22*lp+.16*la),'Jaw':(0,-.018*np.clip((jaw-28)/22,0,1),0)},
+        feet={'L':dict(ball=(.30,lft,.09+st),yaw=8,pitch=26*sin(pi*np.clip((t-.53)/.29,0,1))),'R':dict(ball=(.31,lr,.05+sr),yaw=10,pitch=18*w+44*np.clip(lp+la,0,1),pole=(.35,0,1))},
+        arms={'L':dict(v=vL,pole=(1,.4*lp,-.7),hand=(8-40*w-34*lp*(1-sw)+30*sw,0,0)),'R':dict(v=vR,pole=(1,.4*lp,-.7),hand=(12-40*w-34*lp*(1-sw)+30*sw,0,0))},
+        fing={q:((fc+tr(73,4),fc-2+tr(74,4),fc+4,fc*.6),k((0,3),(.4,18),(.85,16),(1,4),(2.6,3))) for q in 'LR'},scale=ribs(b,1.3),hack=k((0,.3),(.4,1.2),(1.2,1),(2.6,.2)))
+# ------------------------------------------------------------------ 9 the cross burns it
+@clip('Recoil',1.3,True,speed=-1.15/1.2)
+def recoil(t):
+    T=1.3; ph=t/T; a=2*pi*ph; d=.6; S=1.15/1.2*T*d; L=leg(-ph,d,S,.12,.02,.33,up=16,swp=16,toe=14); R=leg(-ph+.5,d,S,.12,.02,.33,up=16,swp=16,toe=14)
+    # reversed cycle walks backwards
+    j=pn(t,T,81,6,14); j2=pn(t,T,82,6,14); fl=pn(t,T,83,1,3)
+    return dict(rot={'Pelvis':(-3+3*sin(2*a),12+4*sin(a),0),'Spine':(-8+3*j,10,6),'Chest':(-9+5*j2,14+3*j,9+2*j),'Neck':(12+4*j,18,8),'Jaw':(36+8*j2,5*j,0),'Clavicle.L':(0,-10,20+4*j),'Clavicle.R':(0,10,-16-4*j2),
+        'Ear1.L':(-42+8*j,14,0),'Ear1.R':(-42+8*j2,-14,0),'Ear2.L':(-18+9*j2,0,0),'Ear2.R':(-18+9*j,0,0)},head=(24+7*j,44+7*j2,22+6*fl,1),off={'Pelvis':(.02*sin(a),-.30+.015*cos(2*a),-.08),'Jaw':(0,-.012,0)},feet={'L':L,'R':R},
+        arms={'L':dict(v=(.02+.03*j,.12+.03*j2,.60),pole=(1,-.5,-.1),abs=((-.55,.75+.1*j,.18),(.1,.2,1)),w=.85),'R':dict(v=(-.05+.05*j2,-.10+.06*fl,.66+.03*j),pole=(1,-.6,-.1),abs=((-.25,.85,.35+.1*j2),(.1,-.2,1)),w=.85)},
+        fing={'L':((-6+16*j,-10+16*j2,4+16*j,6),15),'R':((8+20*j2,2+20*j,10+20*j2,6),15)},scale=ribs(.5+.5*j,1.2),hack=.9)
+# ------------------------------------------------------------------ 10 it has you
+_dk=[(.18,-.70,.13,76,34),(.42,-.30,.32,78,44),(.66,.24,.33,34,26),(.86,.55,.17,-2,-2),(.95,.56,.05,-12,-10)]
+_dL=Foot(2.5,.9,.52,-.10,.22,8,[(0,-14),(.12,-5),(.45,4),(.72,20),(1,54)],_dk,.6); _dR=Foot(2.5,.9,.52,-.10,.24,10,[(0,-14),(.12,-5),(.45,4),(.72,20),(1,54)],_dk,.6)
+@clip('Drag',1.8,True,speed=3.0/1.2)
+def drag(t):
+    T=1.8; ph=(2*t/T)%1; a=2*pi*ph; c=2*pi*t/T; d=.5; S=3.0/1.2*(T/2)*d; L=_dL(ph); R=_dR(ph+.5)
+    look=K(t,[(0,0),(.62,0),(.80,1,'x'),(1.35,1),(1.62,0),(1.8,0)]); w=cos(a-.35); tug=sin(2*a)
+    return dict(rot={'Pelvis':(26+3*tug,-12-7*w,3.5*sin(a)),'Spine':(12,-9+4*w,-2*sin(a)),'Chest':(9+3*tug,-15+9*w,-7),'Neck':(-18,-16*look,0),'Jaw':(9+4*sin(2*a+1)+13*look,0,0),'Clavicle.L':(0,7*w,8),'Clavicle.R':(0,-14,6),
+        'Ear1.L':(-6+9*sin(2*a+1.5)+12*look,0,0),'Ear1.R':(-6+9*sin(2*a+1.2)+20*look,0,0)},head=(8+3*sin(2*a+.8)+8*look,-78*look+3*sin(a),4-20*look,1),off={'Pelvis':(.04*sin(a),-.31-.032*cos(2*(a-2*pi*.10)),.06)},feet={'L':L,'R':R},
+        arms={'L':dict(v=(.22,-.72-.10*w,.34-.34*w),pole=(1,.1,-.8),hand=(4+18*sin(a),0,0)),'R':dict(v=(.10+.02*tug,-.70+.03*tug,-.62+.03*w),pole=(1,.5,.1),hand=(-24,0,0))},
+        fing={'L':((8+14*sin(a),4+14*sin(a-.4),8+14*sin(a-.8),4),9),'R':((52,55,52,40),0)},scale=ribs(.5+.5*sin(2*a),1.1),hack=.5)
+# ------------------------------------------------------------------ 11 it smells for you
+@clip('Search',8.0,True)
+def search(t):
+    T=8.; k=lambda *p:K(t,list(p)); up=k((0,0),(5.0,0),(5.14,1,'x'),(6.9,1),(7.7,0),(8,0)); b=.35+.65*(abs(sin(2*pi*2.5*t))**.6)*k((0,1),(1.7,1),(1.8,0),(2.4,0),(2.5,1),(4.3,1),(4.4,0),(8,0))+.3*up
+    sx=k((0,0),(1.2,34),(1.9,34),(3.4,-38),(4.4,-38),(5.0,-30),(5.12,0,'x'),(8,0)); jt=4*pn(t,T,91,18,30)*(1-up)
+    tl=k((0,8),(1.2,18),(3.4,-22),(5,-20),(5.12,6,'x'),(6.0,6),(6.1,30,'x'),(6.9,30),(7.7,8),(8,8)); hz=sin(2*pi*t/T)
+    e=k((0,0),(4.9,0),(5.05,44,'x'),(6.6,36),(8,0)); tap=lambda c:24*pulse(t,c,.07)
+    mv=lambda c,w=.34:np.clip((t-c)/w,0,1); lf=lambda c:sin(pi*mv(c))
+    aL=(.34+.05*mv(1.0)-.05*mv(7.2),.135+.12*(lf(1.0)+lf(7.2)),.40+.14*mv(1.0)-.14*mv(7.2)); aR=(.34+.06*mv(3.0)-.06*mv(7.5),.135+.12*(lf(3.0)+lf(7.5)),.36+.16*mv(3.0)-.16*mv(7.5))
+    H=lambda:((.12,-.30,1),(0,-1,-.30))
+    return dict(rot={'Pelvis':(48-10*up,sx*.12,2*hz),'Spine':(16-6*up,sx*.12,0),'Chest':(12-12*up-3*b,sx*.2,sx*.1),'Neck':(6-50*up,sx*.35,tl*.2),'Jaw':(7+5*b+k((0,0),(5,0),(5.1,-9,'x'),(6.2,-9),(6.8,14),(8,0)),0,0),
+        'Clavicle.L':(0,0,12+3*b),'Clavicle.R':(0,0,-12-3*b),'Ear1.L':(e+tap(1.75),-e*.3,0),'Ear1.R':(e+tap(3.9),e*.3,0),'Ear2.L':(e*.4,0,0),'Ear2.R':(e*.4,0,0)},
+        head=(k((0,52),(1.2,58),(2.4,50),(3.4,58),(5.0,54),(5.14,2,'x'),(6.9,4),(8,52))+jt+4*b*(1-up),sx,tl,1),off={'Pelvis':(.03*hz,-.74+.03*up,-.32)},
+        feet={'L':dict(ball=(.40,0,-.10),yaw=20,pitch=30,pole=(.7,.3,1)),'R':dict(ball=(.40,0,-.30),yaw=20,pitch=34,pole=(.7,.3,1))},
+        arms={'L':dict(at=aL,pole=(.9,.6,-.6),abs=H()),'R':dict(at=aR,pole=(.9,.6,-.6),abs=H())},
+        fing={'L':((-14+tap(2.0),-16+tap(2.1),-12+tap(2.2),0),14),'R':((-14+tap(5.6),-16+tap(5.72),-12+tap(5.84),0),14)},scale=ribs(b,.8),hack=.25+.6*up)
+
+# ================================================================== third version: recorded human motion (CMU mocap) on his skeleton
+from retarget import Take,lagarr
+class Moc:
+    def __init__(s,take,loops=1,**k):
+        s.t=take; s.k=k; s.T=take.T*loops; s.n=take.n; n=s.n; T=take.T; s.x={}
+        for q in 'LR':
+            v=take.arm[q][1]; ph=np.degrees(np.arctan2(v[:,2],-v[:,1])); z=lagarr(np.stack([ph,ph],1),T,2.1,.32)[:,0]; s.x[q]=np.clip(-(ph-z)*1.1,-34,34)      # hand trails the forearm
+            s.x['f'+q]=lagarr(np.stack([s.x[q]]*2,1),T,2.6,.35)[:,0]
+        y=take.hip[:,1]*100; s.x['b']=lagarr(np.stack([y,y],1),T,2.4,.28)[:,0]-y*.4; a=np.gradient(np.gradient(y)); s.x['imp']=np.clip(a/np.percentile(np.abs(a),95),-1,1)
+    def __call__(s,t):
+        i=int(round(t*FPS)); j=i%s.n; p=s.t.pose(i,**s.k); b=s.x['b'][j]; p['rot'].update({'Ear1.L':(6+2.2*b,-6,0),'Ear1.R':(6+2.0*b,6,0),'Ear2.L':(3*b,0,0),'Ear2.R':(2.8*b,0,0)}); p['fing']={}
+        for q in 'LR': h=s.x[q][j]; f=s.x['f'+q][j]; p['arms'][q]['hand']=(6+h,0,0); p['fing'][q]=((9-.5*f,7-.55*f,11-.5*f,6),6+.08*abs(f))
+        return p,b,s.x['imp'][j]
+def addhead(p,pitch=0,yaw=0,roll=0): p['head']=E(pitch,yaw,roll)@p['head'] if isinstance(p['head'],np.ndarray) else p['head']
+M_STALK=Moc(Take('132_15',21.20,22.57,1.4),2,hunch=(19,12,9),bob=1.25,sway=1.15,arm=(1.05,6,.12),head=(5,.45)); M_LIMP=Moc(Take('91_16',10.44,12.31,1.4),1,hunch=(17,11,9),bob=1.2,sway=1.2,arm=(.95,5,.13),head=(6,.5),base=-.23)
+M_RUN=Moc(Take('127_06',.54,1.19,6.8),2,hunch=(23,10,7),bob=1.1,arm=(1.05,8,.12),head=(2,.35),base=-.24); M_BACK=Moc(Take('111_01',.80,5.03,-1.15,back=True),1,hunch=(2,0,-2),bob=1.25,sway=1.3,base=-.28); M_DRAG=Moc(Take('91_16',10.44,12.31,3.0),1,hunch=(30,14,10),bob=1.2,sway=1.1,base=-.30,head=(6,.4))
+for k_ in('Walk','Run','Recoil','Drag'): CLIPS.pop(k_)
+@clip('Walk',M_STALK.T,True,speed=1.4/1.2)
+def walk3(t):
+    T=M_STALK.T; p,b,im=M_STALK(t); br=breath(t,T,1,.15); tw=K(t,[(0,0),(.55*T,0),(.55*T+.07,1,'x'),(.74*T,1),(.74*T+.07,-.3,'x'),(.84*T,0),(T,0)]); addhead(p,3*np.sin(2*pi*t/T),15*tw,24*tw)
+    p['rot'].update({'Jaw':(6+5*br+.5*b,0,0)}); p.update(scale=ribs(br),hack=.25+.4*abs(tw)); return p
+@clip('Limp',M_LIMP.T,True,speed=1.4/1.2)
+def limp3(t):
+    T=M_LIMP.T; p,b,im=M_LIMP(t); br=breath(t,T,1,.4); tw=K(t,[(0,0),(.30*T,0),(.30*T+.07,1,'x'),(.62*T,1.05),(.62*T+.08,0,'x'),(T,0)]); addhead(p,2,-9*tw,-26*tw)
+    p['rot'].update({'Jaw':(8+6*br+.6*b,0,0)}); p.update(scale=ribs(br),hack=.3+.3*abs(tw)); return p
+@clip('Run',M_RUN.T,True,speed=6.8/1.2)
+def run3(t):
+    T=M_RUN.T; p,b,im=M_RUN(t); g=.5+.5*np.sin(4*2*pi*t/T); p['rot'].update({'Jaw':(20+11*g,2*np.sin(4*pi*t/T),0),'Ear1.L':(-24+2.0*b,8,0),'Ear1.R':(-24+1.8*b,-8,0)}); p['off']['Jaw']=(0,-.007*g,0)
+    r=K(t,[(0,0),(.46*T,0),(.62*T,1),(.76*T,.85),(T,0)]); L=p['arms']['L']; v=np.array(L['v']); L['v']=tuple(lerpd(v,(.10,.02,.93),r)); L['pole']=tuple(lerpd(L['pole'],(.7,-.4,-.3),r)); L['hand']=(L['hand'][0]*(1-r)-24*r,0,0); c,sp=p['fing']['L']; p['fing']['L']=(tuple(q-24*r for q in c),sp+9*r)
+    p.update(scale=ribs(g,1.25),hack=.85+.1*g); return p
+@clip('Recoil',M_BACK.T,True,speed=-1.15/1.2)
+def recoil3(t):
+    T=M_BACK.T; p,b,im=M_BACK(t); j=pn(t,T,81,18,44); j2=pn(t,T,82,18,44); f=pn(t,T,83,2,6); R=p['rot']; R['Chest']=R['Chest']@E(5*j2,12+3*j,7+2*j); R['Neck']=(10+4*j,16,7); p['head']=(22+7*j,40+8*j2,20+7*f,1)
+    R.update({'Jaw':(34+9*j2,5*j,0),'Clavicle.L':(0,-10,20+4*j),'Clavicle.R':(0,10,-16-4*j2),'Ear1.L':(-42+8*j,14,0),'Ear1.R':(-42+8*j2,-14,0),'Ear2.L':(-18+9*j2,0,0),'Ear2.R':(-18+9*j,0,0)}); p['off']['Jaw']=(0,-.012,0)
+    p['arms']={'L':dict(v=(.02+.03*j,.12+.04*j2+.05*f,.60),pole=(1,-.5,-.1),abs=((-.55,.75+.1*j,.18),(.1,.2,1)),w=.85),'R':dict(v=(-.05+.05*j2,-.10+.08*f,.66+.03*j),pole=(1,-.6,-.1),abs=((-.25,.85,.35+.1*j2),(.1,-.2,1)),w=.85)}
+    p['fing']={'L':((-6+16*j,-10+16*j2,4+16*j,6),15),'R':((8+20*j2,2+20*j,10+20*j2,6),15)}; p.update(scale=ribs(.5+.5*j,1.2),hack=.9); return p
+@clip('Drag',M_DRAG.T,True,speed=3.0/1.2)
+def drag3(t):
+    T=M_DRAG.T; p,b,im=M_DRAG(t); look=K(t,[(0,0),(.32*T,0),(.32*T+.18,1,'x'),(.72*T,1),(.72*T+.28,0),(T,0)]); R=p['rot']; R['Chest']=R['Chest']@E(0,-13,-7); R['Clavicle.R']=(0,-14,6); addhead(p,4+6*look,-76*look,-16*look); R['Neck']=R['Neck']@E(0,-14*look,0); R['Jaw']=(9+.8*b+13*look,0,0)
+    p['arms']['R']=dict(v=(.10,-.70-.012*b,-.62-.010*b),pole=(1,.5,.1),hand=(-24,0,0)); p['fing']['R']=((52,55,52,40),0); p.update(scale=ribs(.5+.5*np.sin(4*pi*t/T),1.1),hack=.5); return p
+
+##### tools/bake.py
+from clips import *
+import copy,json as js
+TIP={}
+for s_ in 'LR':
+    for i,(pts,ax) in enumerate(HG[s_][0]): TIP[f"{FN[i]}{3 if i<3 else 2}.{s_}"]=pts[-1]+nrm(pts[-1]-pts[-2])*(.075 if i<3 else .045)
+def ev(p,nm):
+    o=evaluate(p,nm)
+    for _ in range(4):
+        X,D=evaluate.X,evaluate.D; bad=0
+        for s_ in 'LR':
+            y=min((X[b]+D[b]@(TIP[b]-P0[b]))[1] for b in TIP if b[-1]==s_)
+            if y<.012:
+                bad=1; a=dict(p['arms'][s_]); k='at' if 'at' in a else 'v'; q=list(a[k]); q[1]+=(.013-y)/(1 if k=='at' else ARM); a[k]=tuple(q); p['arms'][s_]=a
+        if not bad: break
+        o=evaluate(p,nm)
+    ev.low=min(ev.low,min((evaluate.X[b]+evaluate.D[b]@(TIP[b]-P0[b]))[1] for b in TIP)); return o
+ev.low=9
+def bake(only=None):
+    j=g.j; old=j['animations']
+    keep=[]
+    for a in old:
+        a=copy.deepcopy(a); a['name']='Old_'+a['name']; keep.append(a)
+    j['animations']=[]; rep={}
+    for nm,c in CLIPS.items():
+        n=int(round(c['T']*FPS)); ts=np.arange(n+1)/FPS*(c['T']*FPS/n); ts=ts.astype(np.float32); ts[-1]=c['T']
+        ev.low=9; fr=[]; toe={'L':[], 'R':[]}; low=[]
+        for q in ts:
+            tt=float(q); tt=0. if c['loop'] and q==ts[-1] else tt; p=c['f'](tt); p.setdefault('scale',{}); h=p.get('hack',0); p.setdefault('off',{}).update({'HackleChest':(0,.055*h,-.03*h),'HackleNeck':(0,.05*h,-.012*h)})
+            fr.append(ev(p,nm)); [toe[s].append(evaluate.X['Toe.'+s].copy()) for s in 'LR']; low.append(min(evaluate.X[x][1] for x in evaluate.X if x!='Root'))
+        an={'name':nm,'channels':[],'samplers':[]}; ti=g.add(ts,'SCALAR',minmax=True)
+        for b in NAMES:
+            if PAR[b] is None: continue
+            T_=np.array([f[b][0] for f in fr]); Q=np.array([f[b][1] for f in fr]); S_=np.array([f[b][2] for f in fr])
+            for i in range(1,len(Q)):
+                if Q[i]@Q[i-1]<0: Q[i]*=-1
+            for path,x,ty in(('translation',T_,'VEC3'),('rotation',Q,'VEC4'),('scale',S_,'VEC3')):
+                nd=j['nodes'][NODE[b]]; rest=np.array(nd.get(path,{'translation':[0,0,0],'rotation':[0,0,0,1],'scale':[1,1,1]}[path]))
+                if path!='rotation' and np.abs(x-rest).max()<1e-4: continue
+                an['samplers'].append({'input':ti,'output':g.add(x.astype(np.float32),ty),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':NODE[b],'path':path}})
+        j['animations'].append(an); rep[nm]=dict(T=c['T'],loop=c['loop'],speed=c['speed'],minBoneY=round(float(min(low)),3),minTip=round(float(ev.low),3))
+    j['animations']+=keep
+    for b in NAMES:   # keep node scale clean
+        pass
+    g.save('../out/drekavac_v2.glb'); [print(k,v) for k,v in rep.items()]; print('overreach',{k:round(v,3) for k,v in WARN.items() if v>.004})
+    js.dump(rep,open('../out/clips.json','w'))
+bake()
+
+##### tools/glb.py
+import json,struct,numpy as np
+CT={5120:np.int8,5121:np.uint8,5122:np.int16,5123:np.uint16,5125:np.uint32,5126:np.float32}
+NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
+class GLB:
+    def __init__(s,path):
+        d=open(path,'rb').read(); n=struct.unpack('<I',d[12:16])[0]
+        s.j=json.loads(d[20:20+n]); o=20+n; m=struct.unpack('<I',d[o:o+4])[0]
+        b=d[o+8:o+8+m]
+        s.bv=[bytes(b[v.get('byteOffset',0):v.get('byteOffset',0)+v['byteLength']]) for v in s.j['bufferViews']]
+    def acc(s,i):
+        a=s.j['accessors'][i]; v=s.j['bufferViews'][a['bufferView']]; assert 'byteStride' not in v or True
+        t=CT[a['componentType']]; c=NC[a['type']]
+        x=np.frombuffer(s.bv[a['bufferView']],t,a['count']*c,a.get('byteOffset',0)).reshape(a['count'],c).copy()
+        return x
+    def add(s,x,typ,target=None,minmax=False):
+        x=np.ascontiguousarray(x); ct={v:k for k,v in CT.items()}[x.dtype.type]
+        s.bv.append(x.tobytes()); v={'buffer':0}
+        if target: v['target']=target
+        s.j['bufferViews'].append(v)
+        a={'bufferView':len(s.bv)-1,'componentType':ct,'count':len(x),'type':typ}
+        if minmax:
+            y=x.reshape(len(x),-1); a['min']=[float(q) for q in y.min(0)]; a['max']=[float(q) for q in y.max(0)]
+        s.j['accessors'].append(a); return len(s.j['accessors'])-1
+    def save(s,path):
+        # drop unreferenced accessors / views
+        j=s.j; used=set()
+        for m in j['meshes']:
+            for p in m['primitives']: used|=set(p['attributes'].values())|{p['indices']}
+        for k in j['skins']: used.add(k['inverseBindMatrices'])
+        for a in j.get('animations',[]):
+            for q in a['samplers']: used|={q['input'],q['output']}
+        used=sorted(used); am={o:i for i,o in enumerate(used)}
+        accs=[j['accessors'][i] for i in used]
+        ub=sorted({a['bufferView'] for a in accs}|{im['bufferView'] for im in j['images']}); bm={o:i for i,o in enumerate(ub)}
+        for a in accs: a['bufferView']=bm[a['bufferView']]
+        for im in j['images']: im['bufferView']=bm[im['bufferView']]
+        for m in j['meshes']:
+            for p in m['primitives']:
+                p['attributes']={k:am[v] for k,v in p['attributes'].items()}; p['indices']=am[p['indices']]
+        for k in j['skins']: k['inverseBindMatrices']=am[k['inverseBindMatrices']]
+        for a in j.get('animations',[]):
+            for q in a['samplers']: q['input']=am[q['input']]; q['output']=am[q['output']]
+        buf=b''; views=[]
+        for i in ub:
+            v=dict(s.bv and j['bufferViews'][i]); b=s.bv[i]
+            while len(buf)%4: buf+=b'\0'
+            v['byteOffset']=len(buf); v['byteLength']=len(b); v['buffer']=0; views.append(v); buf+=b
+        while len(buf)%4: buf+=b'\0'
+        s.bv=[s.bv[i] for i in ub]
+        j['accessors']=accs; j['bufferViews']=views; j['buffers']=[{'byteLength':len(buf)}]
+        js=json.dumps(j,separators=(',',':')).encode(); js+=b' '*(-len(js)%4)
+        with open(path,'wb') as f:
+            f.write(struct.pack('<III',0x46546C67,2,12+8+len(js)+8+len(buf))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(buf),0x004E4942)+buf)
+def qmat(q):
+    x,y,z,w=np.moveaxis(np.asarray(q,float),-1,0)
+    return np.stack([np.stack([1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],-1),np.stack([2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],-1),np.stack([2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)],-1)],-2)
+def matq(m):
+    from scipy.spatial.transform import Rotation as R
+    return R.from_matrix(m).as_quat()
+
+##### tools/check.py
+import sys;sys.path.insert(0,'.')
+from glb import *
+from scipy.spatial.transform import Rotation as Rn
+g=GLB('../out/drekavac_v2.glb');j=g.j;N=j['nodes'];par={c:i for i,n in enumerate(N) for c in n.get('children',[])}; nm=[n['name'] for n in N]
+SP=dict(Walk=1.4,Limp=1.4,Run=6.8,Gallop=6.8,Recoil=-1.15,Drag=3.0)
+for a in j['animations']:
+    if a['name'][:3]=='Old': continue
+    tr={}
+    for c in a['channels']: s=a['samplers'][c['sampler']]; tr[(c['target']['node'],c['target']['path'])]=g.acc(s['output']).astype(float); t=g.acc(s['input']).ravel()
+    n=len(t);dt=t[1]-t[0]; W={}
+    def w(i):
+        if i in W: return W[i]
+        nd=N[i]; R=qmat(tr.get((i,'rotation'),np.tile(nd.get('rotation',[0,0,0,1]),(n,1)))); S=tr.get((i,'scale'),np.ones((n,3))); T=tr.get((i,'translation'),np.tile(nd.get('translation',[0,0,0]),(n,1))); M=np.tile(np.eye(4),(n,1,1)); M[:,:3,:3]=R*S[:,None,:]; M[:,:3,3]=T
+        W[i]=w(par[i])@M if i in par else M; return W[i]
+    out=[]
+    worst=(0,'')
+    for i in {k[0] for k in tr}:
+        q=tr.get((i,'rotation')); 
+        if q is None: continue
+        d=np.degrees(2*np.arccos(np.clip(np.abs((q[1:]*q[:-1]).sum(1)),0,1))); k=d.argmax()
+        if d[k]>worst[0]: worst=(d[k],nm[i],round(float(t[k]),2))
+    loop=a['name'] not in('Alert','Scream','Strike'); seam=''
+    if loop:
+        p=np.stack([w(nm.index(b))[:,:3,3] for b in('Head','Hand.L','Hand.R','Foot.L','Foot.R','Pelvis')]); v=np.diff(p,axis=1); acc=np.linalg.norm(np.diff(v,axis=1),axis=2); sj=np.linalg.norm(v[:,0]-v[:,-1],axis=1); seam=f"seam jump {sj.max()*1000:.1f} mm/frame (largest inside {acc.max()*1000:.1f}), closes {np.abs(p[:,0]-p[:,-1]).max()*1000:.2f} mm"
+    slide=''
+    if a['name'] in SP:
+        e=[]
+        for b in('Toe.L','Toe.R'):
+            p=w(nm.index(b))[:,:3,3]*1.2; pl=(p[1:,1]<.0365)&(p[:-1,1]<.0365); vz=np.diff(p[:,2])/dt; e+=list(np.abs(vz[pl]+SP[a['name']])*dt*1000)
+        slide=f'planted foot slides max {max(e):.1f} mm/frame over {len(e)} frames'
+    print(f"{a['name']:8s} fastest joint {worst}  {seam} {slide}")
+
+##### tools/sole.py
+import sys;sys.path.insert(0,'.')
+from glb import *
+def load(path):
+    g=GLB(path);j=g.j;N=j['nodes'];par={c:i for i,n in enumerate(N) for c in n.get('children',[])}; sk=j['skins'][0]; ib=g.acc(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1); return g,j,N,par,sk,ib
+def skin(path,clips,step=1,meshes=None):
+    g,j,N,par,sk,ib=load(path); nm=[n['name'] for n in N]; out={}
+    V=[]
+    for m in j['meshes']:
+        p=m['primitives'][0]['attributes']; V.append((g.acc(p['POSITION']).astype(float),g.acc(p['JOINTS_0']).astype(int),g.acc(p['WEIGHTS_0']).astype(float)))
+    P=np.concatenate([v[0] for v in V]);J=np.concatenate([v[1] for v in V]);w=np.concatenate([v[2] for v in V])
+    jn=[nm[i] for i in sk['joints']]; side={}
+    for s in 'LR':
+        ids=[k for k,b in enumerate(jn) if b in('Foot.'+s,'Toe.'+s)]; side[s]=np.where((w*np.isin(J,ids)).sum(1)>.6)[0]
+    for a in j['animations']:
+        if a['name'] not in clips: continue
+        tr={}
+        for c in a['channels']: s=a['samplers'][c['sampler']]; tr[(c['target']['node'],c['target']['path'])]=g.acc(s['output']).astype(float); t=g.acc(s['input']).ravel()
+        n=len(t);W={}
+        def wm(i):
+            if i in W: return W[i]
+            nd=N[i]; R=qmat(tr.get((i,'rotation'),np.tile(nd.get('rotation',[0,0,0,1]),(n,1)))); S=tr.get((i,'scale'),np.ones((n,3))); T=tr.get((i,'translation'),np.tile(nd.get('translation',[0,0,0]),(n,1))); M=np.tile(np.eye(4),(n,1,1)); M[:,:3,:3]=R*S[:,None,:]; M[:,:3,3]=T
+            W[i]=wm(par[i])@M if i in par else M; return W[i]
+        B=np.stack([wm(i)@ib[k] for k,i in enumerate(sk['joints'])],1); r={}
+        for s in 'LR':
+            v=side[s]; q=np.c_[P[v],np.ones(len(v))]; X=np.zeros((n,len(v),3))
+            for k in range(4): X+=w[v,k][None,:,None]*np.einsum('fvij,vj->fvi',B[:,J[v,k]],q)[:,:,:3]
+            r[s]=X
+        out[a['name']]=(t,r,{b:wm(nm.index(b))[:,:3,3] for b in jn})
+    return out,P,side
+if __name__=='__main__':
+    o,P,side=skin('../out/drekavac_v2.glb',('Walk','Limp','Recoil','Run','Gallop','Drag','Idle'))
+    print('rest sole y',{s:round(P[side[s]][:,1].min(),3) for s in 'LR'})
+    for n,(t,r,b) in o.items():
+        lo={s:r[s][:,:,1].min(1) for s in 'LR'}; print(n,'lowest skin of L foot over the clip',np.round(lo['L'][::max(1,len(t)//14)],3)); print('   pelvis y range',np.round([b['Pelvis'][:,1].min(),b['Pelvis'][:,1].max()],3),'head y',np.round([b['Head'][:,1].min(),b['Head'][:,1].max()],3))
+
+##### tools/preview_glb.py
+import sys;sys.path.insert(0,'.')
+from glb import *
+from PIL import Image
+import io
+g=GLB('../out/drekavac_v2.glb')
+for i,im in enumerate(g.j['images']):
+    x=Image.open(io.BytesIO(g.bv[im['bufferView']])).convert('RGB'); print(im['name'],x.size); x=x.resize((1024,1024),Image.LANCZOS) if x.size[0]>1024 else x
+    b=io.BytesIO(); x.save(b,'JPEG',quality=90 if 'Normal' in im['name'] else 86,subsampling=0 if 'Normal' in im['name'] else 2); g.bv[im['bufferView']]=b.getvalue(); im['mimeType']='image/jpeg'; print(len(b.getvalue()))
+for m in g.j['meshes']:
+    for p in m['primitives']: p['attributes'].pop('TANGENT',None)
+g.save('../site/drekavac.glb'); import os; print(os.path.getsize('../site/drekavac.glb')/1e6)
+
+##### snd/vox.py
+import ctypes,numpy as np
+from scipy.signal import butter,sosfilt,sosfiltfilt,fftconvolve,resample_poly
+SR=44100;CR=400.
+_l=ctypes.CDLL('/home/claude/drek/snd/tract.so');_d=ctypes.POINTER(ctypes.c_double)
+_l.synth.argtypes=[_d,ctypes.c_int,ctypes.c_double,ctypes.c_int,ctypes.c_double,ctypes.c_ulonglong,_d,ctypes.c_int]
+KEY=dict(f0=200,tense=.6,loud=0,asp=0,sub=0,rough=0,rhz=70,chaos=0,ti=13,td=2.6,lip=1.5,ci=30,cd=2,vel=.01,jaw=0);ORD=list(KEY)
+def cv(T,x):
+    t=np.arange(int(T*CR)+2)/CR
+    if callable(x): return x(t)
+    if np.isscalar(x): return np.full(len(t),float(x))
+    a=np.array(x,float); return np.interp(t,a[:,0],a[:,1])
+def sing(T,N=44,seed=1,wall=.9992,dc=True,**k):
+    """voice of N sections (44 = grown man, 30 = small child, 62 = something much bigger)"""
+    if np.isscalar(k.get('asp',0)) and not np.isscalar(k.get('loud',0)):   # breath noise follows the voice
+        L=cv(T,k['loud']); a=k.get('asp',0); k['asp']=lambda x,L=L,a=a:a*np.clip(L/(L.max()+1e-9),0,1)**.7
+    c=np.stack([cv(T,k.get(q,KEY[q])) for q in ORD],1).copy(); n=int(T*SR); o=np.zeros(n); _l.synth(c.ctypes.data_as(_d),len(c),CR,N,wall,seed,o.ctypes.data_as(_d),n)
+    o=np.diff(o,prepend=0)*.42+o*.58; o=lp(o,8200,1)
+    return hp(o,45) if dc else o
+def flt(x,b,f,o=2): return sosfilt(butter(o,f,b,fs=SR,output='sos'),x)
+hp=lambda x,f,o=2:flt(x,'high',f,o); lp=lambda x,f,o=2:flt(x,'low',f,o); bp=lambda x,a,b,o=2:flt(x,'band',[a,b],o)
+nz=lambda n,s:np.random.default_rng(s).standard_normal(n)
+def norm(x,p=1.): return x*p/(np.max(np.abs(x))+1e-9)
+def sn(n,f,s):
+    """smooth random curve, about f changes a second"""
+    r=np.random.default_rng(s); k=int(n*f/SR)+6; from_=r.standard_normal(k); u=np.linspace(1,k-3,n); i=u.astype(int); v=u-i; a,b,c,d=from_[i-1],from_[i],from_[i+1],from_[i+2]
+    return b+.5*v*(c-a+v*(2*a-5*b+4*c-d+v*(3*(b-c)+d-a)))
+def ncv(f,s,amp=1.,T=30):
+    r=sn(int(T*CR*1),f*SR/CR,s); return lambda t:amp*np.interp(t,np.arange(len(r))/CR,r)
+def env(n,pts): a=np.array(pts,float); return np.interp(np.arange(n)/SR,a[:,0],a[:,1])
+def put(y,x,at,g=1.):
+    i=int(at*SR); m=min(len(y)-i,len(x))
+    if m>0: y[i:i+m]+=x[:m]*g
+    return y
+def rate(x,r): return np.interp(np.arange(0,len(x)-1,r),np.arange(len(x)),x)
+def sat(x,d): return np.tanh(d*x)/np.tanh(d)
+def ir(T,damp,seed,taps=(),dens=3.,pre=.012):
+    n=int(T*SR);t=np.arange(n)/SR;h=nz(n,seed)*np.exp(-6.9*t/T*dens/3)*np.clip(t/.03,0,1);h=lp(h,damp,1)*.03;h[:int(pre*SR)]=0
+    for d,g in taps:h[int(d*SR)]+=g
+    return h
+FOREST=ir(2.2,2400,5,[(.093,.22),(.147,.17),(.233,.15),(.391,.12),(.62,.07)])
+def rev(x,mix=.25,h=FOREST,tail=1.2): y=np.r_[x,np.zeros(int(tail*SR))]; w=lp(fftconvolve(y,h)[:len(y)],3800,1); return y+mix*w/(np.max(np.abs(w))+1e-9)*np.max(np.abs(x))
+
+##### snd/rec.py
+"""Voices built from real recordings (CC0 freesound clips via ESC-50, plus two roars and the camp scream already in the project)."""
+from vox import *
+import os
+from scipy.io import wavfile
+from scipy.signal import resample_poly
+E_='/home/claude/drek/ext/esc/';P_='/home/claude/drek/ext/proj/'
+SRC=dict(pigscream='3-233151-A-2',pigA='1-260640-A-2',pigB='1-260640-B-2',pigC='1-260640-C-2',pigfight='4-132383-B-2',pigsnort='3-257858-A-2',pigmunch='5-127990-A-2',babyhard='3-151080-A-20',babyhard2='5-151085-A-20',babydown='3-151081-A-20',babydown2='3-151081-B-20',babyA='3-152007-A-20',babyB='3-152007-B-20',babyC='3-152007-C-20',newborn='1-211527-A-20',newbornC='1-211527-C-20',babyJ='4-167077-A-20',babyK='4-185575-B-20',cat='4-133047-B-5',catC='4-133047-C-5',howl='3-146965-A-5',cow='5-194899-A-3',cowB='5-194899-B-3',bull='1-202111-A-3',girl='4-164243-A-26',evil='4-167571-A-26',cackle='5-259514-A-26',scared='3-112557-A-23',scaredB='3-112557-B-23',wolfbr='5-261464-A-23',snore='5-234145-A-28',snoreM='5-236288-A-28',snork='2-52001-A-28',leafstep='3-94342-A-25',creak='3-103401-A-33',creakB='3-103401-B-33')
+PR=dict(roar='audiopapkin-monster-roar-ps-o23-326996',roar2='dffdv-monster-warrior-roar-195877',camp='girlCamp-scream-horror-sfx-490908')
+_c={}
+def src(k):
+    if k not in _c:
+        r,x=wavfile.read((E_+SRC[k] if k in SRC else P_+PR[k])+'.wav'); x=x/32768.; x=x if x.ndim==1 else x.mean(1); _c[k]=hp(x,55)
+    return _c[k]
+def grab(k,a,b,rt=1.,g=1.,fi=.006,fo=.05,bend=None,lo=None,hi=None,nrm=True):
+    """cut a..b seconds out of a recording and play it slower (rt<1: lower and bigger). bend: [(0..1, rate factor)]"""
+    x=src(k)[int(a*SR):int(b*SR)]; 
+    if bend is None: y=np.interp(np.arange(0,len(x)-1,rt),np.arange(len(x)),x)
+    else:
+        f=lambda i:rt*np.interp(i/len(x),*np.array(bend,float).T); pos=[0.]; st=64
+        while pos[-1]<len(x)-2: pos.append(pos[-1]+st*f(pos[-1]))
+        p=np.interp(np.arange((len(pos)-1)*st),np.arange(len(pos))*st,pos); y=np.interp(p,np.arange(len(x)),x)
+    if lo: y=hp(y,lo)
+    if hi: y=lp(y,hi)
+    if nrm: y=y/(np.percentile(np.abs(y),99.5)+1e-9)
+    n=len(y); i=min(int(fi*SR),n//2); o=min(int(fo*SR),n//2); y=y.copy(); y[:i]*=np.sin(np.linspace(0,np.pi/2,i)); y[n-o:]*=np.cos(np.linspace(0,np.pi/2,o))
+    return y*g
+def soft(x,p=.89):
+    """peak control only: leave the dynamics alone"""
+    x=x/(np.percentile(np.abs(x),99.9)+1e-9)*p; k=.75; a=np.abs(x); return np.where(a>k,np.sign(x)*(k+(1-k)*np.tanh((a-k)/(1-k))),x)
+
+##### snd/demon.py
+"""Demon voice: ONE human performance, played in unison with itself lower down, pushed through a torn throat. No animals."""
+from rec import *
+import subprocess,tempfile
+SRC.clear(); SRC.update(evil='4-167571-A-26',man='5-263775-B-26',manA='5-263775-A-26',sneeze='1-54505-A-21',sneezeB='3-143119-A-21',coughm='5-204604-A-24',snoreh='3-151557-B-28',snoreh2='2-52001-A-28',br1='1-30709-A-23',br2='1-30709-B-23',brlong='2-54962-A-23',brlong2='2-54961-A-23',scared='3-112557-A-23',girl='4-164243-A-26',babyB='3-152007-B-20',babyhard='3-151080-A-20',babydown='3-151081-A-20',leafstep='3-94342-A-25',creak='3-103401-A-33')
+def rb(x,st=0.,tempo=1.,formant='shifted'):
+    """move the pitch by st semitones and the length by 1/tempo, independently"""
+    d=tempfile.mkdtemp(); a,b=d+'/a.wav',d+'/b.wav'; m=np.max(np.abs(x))+1e-9; wavfile.write(a,SR,(np.r_[x,np.zeros(4000)]/m*.8*32767).astype(np.int16))
+    subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',a,'-af',f'rubberband=tempo={tempo}:pitch={2**(st/12)}:formant={formant}:transients=crisp:window=short',b],check=True)
+    y=wavfile.read(b)[1]/32768.; n=int(len(x)/tempo); y=np.r_[y,np.zeros(max(0,n-len(y)))][:n]; return y*m/.8
+def cords(n,hz,seed,depth):
+    """false vocal cords: heavy, uneven slaps under the voice (what makes a throat sound torn)"""
+    r=np.random.default_rng(seed); f=hz(np.arange(n)/SR) if callable(hz) else np.full(n,float(hz)); f=f*(1+.16*sn(n,9,seed)); ph=np.cumsum(f)/SR; k=ph.astype(int); a=1+.45*r.standard_normal(k.max()+2)[k]; u=ph-k
+    g=np.clip(a,.1,2)*(np.exp(-u*3.2)*(1-np.exp(-u*40))); g/=np.percentile(g,97); return 1-depth+depth*g
+def drive(x,d,lo=70,hi=7000):
+    """distort in three bands so it tears without turning to fizz"""
+    y=0
+    for a,b,k in((lo,420,.8),(420,1900,1.),(1900,hi,.8)):
+        z=bp(x,a,b,2); s=np.percentile(np.abs(z),98)+1e-9; w=np.tanh(d*z/s+.22)-np.tanh(.22); y=y+w*s*k
+    return y
+def ltas(x):
+    P=0;c=0
+    for i in range(0,len(x)-8192,4096): P=P+np.abs(np.fft.rfft(x[i:i+8192]*np.hanning(8192)))**2; c+=1
+    f=np.fft.rfftfreq(8192,1/SR); b=np.geomspace(60,12000,40); L=np.array([10*np.log10(np.mean((P/c)[(f>=u/1.12)&(f<u*1.12)])+1e-12) for u in b]); return b,L-L.max()
+_r=wavfile.read(P_+'demonicscream.wav')[1]/32768.; TB,TL=ltas(_r[int(.4*SR):int(2.4*SR)]); TL=TL+np.interp(TB,[60,140,300,500],[16,13,5,0])      # his own benchmark, with more chest for something 3 m tall
+def tone(x,amt=.7):
+    b,L=ltas(x); g=np.clip((TL-L)*amt,-14,14); g=np.convolve(np.pad(g,2,'edge'),np.ones(5)/5,'valid'); f=np.fft.rfftfreq(len(x),1/SR); return np.fft.irfft(np.fft.rfft(x)*10**(np.interp(np.log(f+1),np.log(b+1),g)/20),len(x))
+HELL=ir(2.6,1500,77,[(.041,.10),(.083,.14),(.131,.10),(.22,.08)],dens=2.2)
+def big(k,a,b,body=.72,up=6,bend=None,fo=.12):
+    """a dry human cry given an adult's chest and skull: slowed down (body), then only the pitch is raised again"""
+    x=grab(k,a,b,body,bend=bend,fi=.004,fo=fo); return rb(x,up,1.,'preserved')
+def demon(x,lead=-5,low=-12,sub=-19,seed=1,rough=.75,hz=38,d=2.0,mix=(1.,.85,.5,0.),tn=.7,one=1.):
+    """x: the raw human voice, in unison with itself lower down. one=1: every layer is torn by the SAME throat at the same instant"""
+    rough*=.74; mix=(mix[0],mix[1]*.68,mix[2]*.72,mix[3]); n=len(x); h=hz if callable(hz) else (lambda t:t*0+hz); q=lambda z:z/(np.percentile(np.abs(z),99)+1e-9)
+    c0=cords(n,h,seed,rough); c1=cords(n,lambda t:h(t)*2,seed+50,rough*.4); a,b,c=(q(rb(x,s_)) for s_ in(lead,low,sub))
+    y=mix[0]*a*(c1*(.55+.45*c0))+mix[1]*b*c0+mix[2]*c*c0
+    if mix[3]: y=y+mix[3]*q(np.r_[np.zeros(int(.019*SR)),rb(x,lead-.55)][:n])
+    y=drive(y,d); y=y*(1-.45*rough+.45*rough*c0); return norm(tone(y,tn)) if tn else norm(y)
+def swell(x,T=.62):
+    """the sound of the attack, sucked backwards into the mouth"""
+    w=fftconvolve(np.r_[x[:int(.5*SR)],np.zeros(int(1.2*SR))],HELL)[:int(1.4*SR)]; w=w[int(.05*SR):][:int(T*SR)][::-1]; n=len(w); return norm(w)*np.linspace(0,1,n)**2.2
+def dry(x,k=.72,dly=.045,t60=5.,fl=.20):
+    """take the baked-in echo out: subtract what the last moments would still be ringing"""
+    from scipy.signal import stft,istft
+    f,t,Z=stft(x,SR,nperseg=1024,noverlap=768); P=np.abs(Z)**2; h=256/SR; d=max(1,int(dly/h)); a=10**(-6*h/t60); R=np.zeros_like(P); s=np.zeros(P.shape[0])
+    for i in range(P.shape[1]):
+        if i>=d: s=np.maximum(s*a,0)*.86+.14*P[:,i-d]
+        R[:,i]=s
+    G=np.sqrt(np.maximum(1-k*R/(P+1e-12),fl**2)); G=.5*G+.25*np.roll(G,1,0)+.25*np.roll(G,-1,0); y=istft(Z*G,SR,nperseg=1024,noverlap=768)[1][:len(x)]; return np.r_[y,np.zeros(len(x)-len(y))]
+import rec as _rec; _rec._c['camp']=dry(src('camp')[:int(6*SR)])
+
+##### snd/gen3.py
+import sys; sys.path.insert(0,'/home/claude/drek/ext/yam')
+import demon as _D; globals().update({k:v for k,v in vars(_D).items() if not k.startswith("__")})
+import json,glob,shutil
+OUT='/home/claude/drek/out/wav3/'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT); META={}; O,P2=.74,3.26
+def Y(T): return np.zeros(int(T*SR))
+def save(n,x,peak=.9,fo=.05,loop=False):
+    x=np.asarray(x,float); x=hp(x,28) if not loop else x
+    if not loop: b=int(fo*SR); x[-b:]*=np.linspace(1,0,b)**1.5; x[:60]*=np.linspace(0,1,60)
+    x=x/np.max(np.abs(x))*peak; wavfile.write(OUT+n+'.wav',SR,(x*32767).astype(np.int16)); META[n]=len(x)/SR
+def hell(x,mix,tail=1.6): y=np.r_[x,np.zeros(int(tail*SR))]; w=fftconvolve(y,HELL)[:len(y)]; w=hp(w,90); return y+mix*w/(np.max(np.abs(w))+1e-9)*np.max(np.abs(x))
+def E(x,*p): return x*env(len(x),p)
+def boom(at,T,g=1.): n=int(T*SR);t=np.arange(n)/SR;u=np.clip(t-at,0,None); return g*np.where(t>=at,np.sin(2*np.pi*np.cumsum(31+48*np.exp(-u*9))/SR)*np.exp(-u*2.6)*np.clip(u/.006,0,1),0)
+TW=[(0,.82),(.12,1.12),(.5,1.),(.75,1.07),(1,.70)]
+def camp(a,b,bend=None):               # her scream, twisted harder than a person could
+    if bend is not None: q=np.linspace(0,1,24); w=np.interp(q,*np.array(bend,float).T)*(.45+.55*np.interp(q,*np.array(TW).T)); bend=list(zip(q,w))
+    return grab('camp',a+.08,b+.08,1.,bend=bend,fi=.004,fo=.12)
+def shout(T,which=0): a,b=((3.12,3.60),(.90,1.20))[which]; x=grab('man',a,b,1.,fi=.004,fo=.05); return E(rb(x,0,len(x)/SR/T),(0,1),(T*.7,.9),(T,0))
+def chuckle(T,st,rate=.42,seed=5):   # a real man laughing, sunk far below any human; rate .42 = natural speed
+    k=rate/.42; x=grab('man',1.26,min(2.72,1.26+T*k),1.,fi=.01,fo=.12); x=rb(x,0,len(x)/SR/T)[:int(T*SR)]; return demon(x,st,st-6,st-12,seed,.55,29,1.5,(1,.85,.5,0),.45)
+def deep(x,y_,st=-7,g=.8,**k):       # her scream on top, a man's shout as the chest under it, one throat for both
+    n=min(len(x),len(y_)); m=x[:n]/(np.percentile(np.abs(x),99)+1e-9)+g*rb(y_[:n],st)/(np.percentile(np.abs(y_),99)+1e-9); return demon(m,**k)
+def hiss(T,g=1.,a=.05,seed=2):   # breath squeezed through the same throat
+    x=grab('br1',3.42,4.55,1.,fi=.02,fo=.1); x=rb(x,-4,len(x)/SR/T)[:int(T*SR)]; return norm(x*cords(len(x),24,seed,.55))*g
+def end(y,x,tail=7.6,mix=.15): y=hell(y,mix); y=y/np.percentile(np.abs(y),99.9)*.95; return soft(y,1.02)[:int(tail*SR)]
+def body(p1,tear,p2,ch=-7,sw=.75,b=.55,mix=.15,gap=.018):
+    y=Y(6.8); s=swell(p1); s=s[-int(.60*SR):]; put(y,s,O-gap-len(s)/SR,sw); put(y,E(hiss(.62,1.,seed=9),(0,.1),(.55,1),(.6,0)),.10,.22)
+    put(y,p1,O,1.); put(y,tear,2.24,.80); put(y,E(swell(p2)[-int(.42*SR):],(0,.3),(.42,1)),P2-.012-.42,.55); put(y,p2,P2,1.06); put(y,chuckle(1.15,ch),4.60,.50); put(y,E(hiss(1.1),(0,0),(.15,1),(1.1,0)),5.62,.30)
+    y+=boom(O,6.8,b)+boom(P2,6.8,b*.9); return end(y,None,mix=mix)
+# 1 the demon: deep, torn, one voice an octave and more below a human scream
+def s1():
+    a=deep(camp(2.2,3.72,[(0,1.06),(.15,1.1),(1,.92)]),shout(1.5),-4,.8,lead=-6,low=-12,sub=-22,seed=1,rough=.78,hz=33,d=1.9,mix=(1.,.9,.5,0),tn=.6); t=demon(shout(1.05,1),-15,-20,-26,2,.9,22,2.3,(1,.7,.4,0),.5); b=deep(camp(0,1.35,[(0,.95),(.2,1.1),(1,.8)]),shout(1.35,1),-4,.8,lead=-6,low=-12,sub=-22,seed=3,rough=.8,hz=lambda t:38-7*t,d=2.2,mix=(1.,.95,.55,0),tn=.6); return body(a,t,b)
+# 2 possession: begins as the girl's own scream, the demon opens up under it and swallows it
+def s2():
+    x=camp(0,1.55,[(0,1.),(.35,1.),(1,.70)]); d=deep(x,shout(len(x)/SR),-6,.8,lead=-7,low=-12,sub=-22,seed=4,rough=.8,hz=lambda t:40-10*t,d=2.2,mix=(1,1,.6,0),tn=.6); g=norm(x); n=min(len(d),len(g)); a=g[:n]*env(n,[(0,.95),(.35,.75),(1.1,.1),(2,0)])+d[:n]*env(n,[(0,.12),(.3,.45),(.8,1),(2,1)])
+    t=demon(camp(1.5,2.5,[(0,.9),(1,.6)]),-12,-19,-24,5,.8,24,2.4,(1,.8,.5,0),.6); x2=camp(.05,1.4,[(0,.95),(.2,1.12),(1,.85)]); d2=deep(x2,shout(len(x2)/SR,1),-5,.8,lead=-5,low=-12,sub=-22,seed=6,rough=.75,hz=38,d=2.3,mix=(1,.9,.55,0),tn=.6); b=d2+.38*norm(x2)[:len(d2)]; return body(a,t,norm(b),-9)
+# 3 legion: many voices in one mouth, none of them together
+def s3():
+    def many(x,seed):
+        n=len(x); r=np.random.default_rng(seed); y=np.zeros(n)
+        for k,st in enumerate((-2,-4.6,-7.3,-9.1,-12,-15.5,-19)): z=rb(x,st); z/=np.percentile(np.abs(z),99)+1e-9; dl=int(r.uniform(0,.055)*SR); y+=np.r_[np.zeros(dl),z][:n]*cords(n,r.uniform(24,60),seed*9+k,.35+.05*k)*(1,.7,.9,.6,.9,.5,.5)[k]*(.65+.35*np.sin(2*np.pi*r.uniform(1.5,3.2)*np.arange(n)/SR+r.uniform(0,6)))
+        z=rb(x[::-1],-6); z/=np.percentile(np.abs(z),99)+1e-9; y+=.5*z; return norm(tone(drive(y,1.6),.6))
+    return body(many(camp(.0,1.55,[(0,.95),(.2,1.05),(1,.85)]),7),many(shout(1.05,1),8)*.9,many(camp(1.9,3.3,[(0,1.0),(.25,1.15),(1,.8)]),9),-10,mix=.22)
+# 4 the pit: hardly a scream any more, a huge slow roar out of a human throat
+def s4():
+    a=demon(E(rb(camp(.0,1.2),0,.78),(0,1),(1.6,.9)),-12,-17,-24,10,.85,24,2.4,(1,.8,.55,0),.7); m=demon(shout(1.4),-9,-14,-21,11,.7,34,2.2,(1,.8,.5,0),.6); n=min(len(a),len(m)); a[:n]+=.6*m[:n]
+    t=demon(shout(1.05,1),-16,-21,-26,12,.85,21,2.4,(1,.7,.4,0),.5); b=demon(E(rb(camp(2.0,3.1,[(0,.95),(.3,1.12),(1,.78)]),0,.8),(0,1),(1.4,.9)),-10,-15,-22,13,.85,28,2.6,(1,.9,.6,0),.7); return body(norm(a),t,b,-12,b=.8)
+# 5 backwards: air and voice run the wrong way, then it tears open
+def s5():
+    x=camp(.2,1.7); f=demon(x,-5,-12,-19,14,.8,34,2.2,(1,.9,.5,0),.6); rv=f[::-1]*np.linspace(.35,1,len(f)); a=np.zeros(len(f)); h=int(.55*SR); a[:h]=f[:h]*np.linspace(1,.55,h); a+=.75*rv; t=demon(shout(1.05)[::-1],-12,-19,-24,15,.8,25,2.2,(1,.8,.5,0),.5); b=demon(camp(0,1.4,[(0,.92),(.2,1.14),(1,.76)]),-4,-10,-17,16,.8,40,2.4,(1,.95,.5,0),.6); return body(norm(a),t,b,-8,sw=1.0,mix=.20)
+for i,f in enumerate((s1,s2,s3,s4,s5)): save(f'scream_{i+1}',f(),.96,.6)
+# ---------------------------------------------------- bait: a real child, until it answers with two voices
+def far(x): return rev(lp(hp(x,180),4300,1),.9,FOREST,2.0)
+y=Y(7.4); put(y,grab('babyhard',.0,3.3,1.,fo=.1),.1,.75); x=grab('babyB',2.66,3.42,1.,fo=.15); put(y,x,4.5,.8); put(y,E(demon(rb(x,0,.55),-12,-17,-24,20,.6,26,1.6),(0,0),(.35,.9),(1.38,0)),4.6,.75); save('cry_1',far(y),.8,.6)
+y=Y(7.2); put(y,grab('babydown',.0,3.2,1.,fo=.15),.1,.8); x=grab('babydown',2.75,4.9,1.,fo=.2); put(y,x,3.5,.7); put(y,E(demon(x,-14,-19,-26,21,.6,24,1.6),(0,0),(.8,.35),(1.7,.9),(2.15,0)),3.5,.7); save('cry_2',far(y),.8,.6)
+def lau(a,b,g,st,seed): x=grab('girl',a,b,1.,lo=170,fo=.15); d=demon(x,st,st-6,st-12,seed,.4,30,1.4,(1,.8,.5,0),.4); n=min(len(x),len(d)); return norm(x)[:n]*g*env(n,[(0,1),(.9,.8),(1.9,.15)])+d[:n]*env(n,[(0,.15),(.9,.7),(1.9,1)])
+save('laugh_1',hell(lau(2.3,4.2,.8,-12,22),.18,.8),.75,.3); save('laugh_2',hell(chuckle(2.4,-6,.62,23),.2,.8),.75,.3)
+# ---------------------------------------------------- throat
+def breath(s,st):
+    y=Y(2.67); i=rb(grab('br1',.02,1.12,1.,fi=.06,fo=.06),st,1.1); o=rb(grab('br1',3.40,4.65,1.,fi=.03,fo=.3),st-.5,.84)[:int(1.5*SR)]; put(y,E(i,(0,.35),(.8,1),(1.,.2)),.0,.55); o=o*cords(len(o),lambda t:19-5*t,s,.42); put(y,o,1.08,.85)
+    v=chuckle(1.3,-15,.5,s); put(y,E(v,(0,0),(.3,.8),(1.2,0)),1.12,.10); return lp(y,5200,1)
+for i,(s,st) in enumerate(((31,-2),(32,-3.5),(33,-1))): save(f'breath_{i+1}',breath(s,st),.6,.15)
+def rat(T,st,hz,s):                  # a dying breath, let out one click at a time
+    x=rb(grab('br1',3.40,4.65,1.,fi=.03,fo=.2),st,1.25/T)[:int(T*SR)]; v=rb(grab('evil',.05,1.9,1.,fo=.1),st-3,1.85/T)[:int(T*SR)]; n=min(len(x),len(v)); c=cords(n,hz,s,.97)**1.4; return hell(norm(drive((x[:n]*.8+v[:n]*.55)*c,1.4)),.12,.4)
+save('rattle_1',rat(1.6,-10,lambda t:21-7*t,41),.75,.2); save('rattle_2',rat(2.1,-14,lambda t:17-4.5*t,42),.75,.25); save('rattle_3',rat(1.1,-8,lambda t:13+9*t,43),.7,.2)
+def sniffs(ts,st):
+    y=Y(ts[-1]+.45)
+    for k,t in enumerate(ts): a,b=((3.02,3.28),(3.78,4.0),(4.42,4.62))[k%3]; put(y,rb(grab('scared',a,b,1.,lo=300,fi=.03,fo=.05),st+k%2),t,.7+.3*(k%2))
+    return y
+save('sniff_1',sniffs((.02,.26,.48,.74),-3),.55); save('sniff_2',sniffs((.02,.28,.54),-4),.55); save('sniff_3',sniffs((.02,.22,.42,.62,.9),-2),.55)
+for i,(a,b,st) in enumerate(((.90,1.16,-11),(3.14,3.42,-13),(1.36,1.56,-10),(3.72,3.95,-12))):
+    y=Y(.46); v=rb(grab('br1',(3.42,1.84,3.6,1.9)[i],(3.42,1.84,3.6,1.9)[i]+.40,1.,fi=.006,fo=.15),-1.5-i%2); v=v*cords(len(v),lambda t:44-40*t,50+i,.30); put(y,norm(v),0,.8); put(y,E(demon(grab('sneeze',1.44,1.80,1.,fo=.12),-9-i%3,-15,-22,60+i,.7,34,1.6),(0,.2),(.08,1),(.3,0)),.0,.10); save(f'pant_{i+1}',y,.75,.06)
+# ---------------------------------------------------- it notices you: its own scream, running backwards into its mouth
+for i,(a,st) in enumerate(((0.,-6),(1.7,-9))):
+    x=demon(camp(a,a+1.0),st,st-6,st-13,60+i,.5,36,1.8,(1,.9,.5,0),.55); z=x[::-1]; n=int(1.0*SR); n=min(n,len(z)); z=z[:n]*np.linspace(.03,1,n)**1.9; y=Y(1.5); put(y,rb(grab('br1',1.82,2.2,1.,fi=.02,fo=.05),-5),.09,.75); put(y,z,.49,.9); save(f'notice_{i+1}',y,.82,.012)
+# ---------------------------------------------------- strike
+src_=open('gen.py').read(); a_=src_.index('def mode('); b_=src_.index('# ---------------------------------------------------------------- the scream'); pi=np.pi; ax=lambda n:np.arange(n)/SR; exec(src_[a_:b_])
+for i in range(2):
+    y=Y(2.6); g=rat(.56,-12+i*2,lambda t:18+45*t,70+i)[:int(.555*SR)]; put(y,E(g,(0,.2),(.5,1),(.555,.6)),0,.6); c=camp(.0+1.8*i,.42+1.8*i,[(0,1.),(.3,1.1),(1,.9)]); v=demon(c,-5-i*2,-12,-19,72+i,.45,44,2.4,(1,.9,.6,0),.6)[:int(.37*SR)]; m=demon(shout(.37,1-i),-9,-14,-21,74+i,.6,40,2.,(1,.8,.5,0),.5)[:int(.37*SR)]
+    put(y,v,.585,1.); put(y,m,.585,.7); y+=boom(.585,2.6,.45); put(y,crack(540+i,2,.012,1.2),.945,.6); put(y,hiss(.8,1.,seed=76+i),1.62,.40); save(f'strike_voice_{i+1}',soft(hell(y,.16,.6)),.93,.25)
+# ---------------------------------------------------- the cross
+J=[(0,.88),(.25,1.16),(.55,.92),(.8,1.08),(1,.75)]
+def burn(L,s):
+    y=Y(3.9)
+    for k,(at,a,b,st,g,rv) in enumerate(L): x=camp(a,b,J); x=demon(x,st,st-7,st-14,s+k,.6,46,2.4,(1,.85,.5,0),.6); put(y,x[::-1] if rv else x,at,g)
+    put(y,demon(shout(1.2),-11,-16,-23,s+9,.8,28,2.2),1.2,.5); put(y,demon(shout(1.1,1),-12,-17,-24,s+10,.8,26,2.2),2.7,.45); return soft(hell(y,.2,.6))
+save('burn_1',burn([(0,0,.95,-4,.9,0),(.85,1.2,1.9,-7,.7,1),(1.5,2.1,3.2,-3,.95,0),(2.55,.4,1.0,-8,.75,1),(3.0,.0,.85,-5,.95,0)],80),.92,.3); save('burn_2',burn([(0,2.0,2.8,-6,.9,0),(.7,.3,1.2,-3,.9,0),(1.55,1.5,2.2,-9,.75,1),(2.1,0,1.1,-5,.95,0),(3.1,2.6,3.4,-4,.85,0)],100),.92,.3)
+# ---------------------------------------------------- it has you: a slow laugh kept behind the teeth
+def purr(st,s): y=Y(3.6); put(y,E(chuckle(1.7,st,.36,s),(0,0),(.4,1),(1.7,.1)),.05,.8); put(y,E(chuckle(1.6,st-2,.40,s+1),(0,0),(.3,1),(1.6,.1)),1.9,.9); put(y,hiss(1.4,1.,seed=s),.3,.22); put(y,hiss(1.4,1.,seed=s+1),2.1,.25); return lp(y,4200,1)
+save('purr_1',purr(-12,110),.75,.2); save('purr_2',purr(-15,112),.75,.2)
+for f in glob.glob('/home/claude/drek/out/wav2/*.wav'):
+    b=os.path.basename(f)[:-4]
+    if b not in META: shutil.copy(f,OUT); print('kept',b,end=' ')
+print('\n',len(glob.glob(OUT+'*')),'files')
+
+##### snd/gen2.py
+import sys; sys.path.insert(0,'/home/claude/drek/ext/yam')
+from rec import *; import json,glob
+import importlib.util
+OUT='/home/claude/drek/out/wav2/'; os.makedirs(OUT,exist_ok=True); META={}
+def Y(T): return np.zeros(int(T*SR))
+def save(n,x,peak=.9,fo=.05,loop=False):
+    x=np.asarray(x,float)
+    if not loop: x=x-np.mean(x); b=int(fo*SR); x[-b:]*=np.linspace(1,0,b)**1.5; x[:60]*=np.linspace(0,1,60)
+    x=x/np.max(np.abs(x))*peak; wavfile.write(OUT+n+'.wav',SR,(x*32767).astype(np.int16)); META[n]=len(x)/SR
+WOOD=ir(1.5,3000,9,[(.071,.12),(.118,.10),(.196,.08),(.31,.05)])
+def air(x,mix,tail=1.2,h=WOOD): return rev(x,mix,h,tail)
+def ev(x,pts): return x*env(len(x),pts)
+def breath_in(T,rt=.55): # a real gasp, slowed
+    x=grab('babyB',2.17,2.56,rt,hi=5200); n=int(T*SR); x=np.interp(np.linspace(0,len(x)-1,n),np.arange(len(x)),x) if abs(len(x)/n-1)<.35 else x[:n]; return x*np.linspace(.25,1,len(x))**1.3
+def low(rt,a,b,g): return grab('roar',a,b,rt,g,fi=.02,fo=.25,hi=900)
+O,P2=.74,3.26
+def sobs(y,k,rt,g,at=4.62):
+    for i,(a,b) in enumerate(((3.62,3.78),(3.86,4.02),(4.05,4.2),(3.86,4.02))): put(y,grab('babyB',a,b,rt*(1-.05*i),fo=.06),at+.303*i,g*(1-.17*i))
+    put(y,grab('scared',3.42,3.75,.55,fi=.05,fo=.2,hi=4500),5.75,g*.5)
+UPB=[(0,.90),(.12,1.06),(.6,1),(1,.88)]; FALL=[(0,1.05),(.4,1.0),(1,.72)]
+def s_child():
+    """one hurt, furious child, too big. One voice leads at any moment: stacked voices are what sounds fake"""
+    y=Y(6.9); put(y,breath_in(.60),.09,.40)
+    put(y,grab('babyB',0,1.45,.95,bend=UPB,fo=.16),O,1.); put(y,grab('pigC',.75,1.75,.70,fi=.05,fo=.3),O+.02,.33)
+    put(y,grab('babyhard',2.8,3.35,.62,bend=[(0,1),(1,.72)],fo=.2),2.36,.55); put(y,grab('pigscream',.2,.8,.60,fi=.03,fo=.25),2.32,.42); put(y,low(.8,.5,1.2,.22),2.32)
+    put(y,grab('babyhard',.52,1.27,.78,bend=UPB,fo=.16),P2,1.08); put(y,grab('cat',2.36,3.12,.80,fi=.05,fo=.3),P2+.05,.28); put(y,grab('babyhard2',1.55,2.2,.62,bend=FALL,fi=.10,fo=.3),P2+.80,.42)
+    sobs(y,1,.66,.5); return air(y,.15)
+def s_beast():
+    """an animal being killed that turns into a person"""
+    y=Y(6.9); put(y,breath_in(.60,.5),.09,.40)
+    put(y,grab('pigscream',0,1.55,1.08,bend=[(0,.95),(.25,1.05),(1,.86)],fo=.15),O,1.); put(y,grab('cat',2.36,3.12,.88,fi=.02,fo=.2),O+.02,.62); put(y,low(.8,.5,1.4,.20),O)
+    put(y,grab('pigB',2.0,2.6,.75,fo=.15),2.33,.58); put(y,grab('cow',.45,1.1,.66,fi=.05,fo=.3,hi=3000),2.32,.40)
+    put(y,grab('babyB',2.66,3.42,.72,bend=UPB,fo=.2),P2,1.05); put(y,grab('cat',2.36,3.12,.90,fi=.01,fo=.25),P2+.02,.42); put(y,grab('pigscream',.5,1.4,.85,fi=.15,fo=.35),P2+.45,.34)
+    sobs(y,2,.56,.45); return air(y,.15)
+def s_girl():
+    """the girl from the camp, come back wrong"""
+    y=Y(6.9); put(y,breath_in(.60,.62),.09,.38)
+    put(y,grab('camp',0,1.42,.90,bend=UPB,fo=.2),O,1.); put(y,grab('cat',2.36,3.12,.85,fi=.02,fo=.25),O+.02,.33)
+    put(y,grab('pigC',1.6,2.15,.66,fo=.2),2.36,.50); put(y,grab('babyhard',1.6,2.1,.58,bend=[(0,1),(1,.7)],fo=.2),2.33,.55)
+    put(y,grab('babyhard',.52,1.27,.86,bend=FALL,fo=.18),P2,1.02); put(y,grab('camp',.05,1.3,.96,bend=UPB,fi=.02,fo=.4),P2,.62)
+    sobs(y,3,.72,.5); return air(y,.15)
+def tail(x,T=7.4): return x[:int(T*SR)]
+for i,f in enumerate((s_child,s_beast,s_girl)): save(f'scream_{i+1}',soft(tail(f())),.95,.5)
+# ---- the bait: a real infant, far off
+def far(x): return air(lp(hp(x,220),4300,1),.9,2.0,FOREST)
+y=Y(7.4); put(y,grab('babyhard',.0,3.3,1.,nrm=False,fo=.1)*3,.1,.8); put(y,grab('babyB',2.66,3.42,1.,bend=[(0,1.0),(.35,.95),(1,.42)],fo=.3),4.5,1.1); put(y,grab('babyB',0,1.0,.42,fi=.25,fo=.5,hi=2600),4.9,.5); save('cry_1',far(y),.8,.6)
+y=Y(7.2); put(y,grab('babydown',.0,4.95,1.,fo=.15),.1,.8); put(y,grab('babydown',2.8,3.9,.45,fi=.4,fo=.6,hi=2400),4.2,.45); save('cry_2',far(y),.8,.6)
+def laugh(a,b,rt,bd): return air(grab('girl',a,b,rt,bend=bd,fo=.2,lo=180),.14,.5)
+save('laugh_1',laugh(2.3,4.2,.86,[(0,1.04),(.5,.95),(1,.62)]),.7,.2); save('laugh_2',laugh(.0,1.9,.72,[(0,1),(.6,.95),(1,.7)]),.7,.2)
+# ---- throat
+def breath(rt,s,T=2.67):
+    y=Y(T); i=grab('scared',2.62,2.92,.36*rt,fi=.12,fo=.10,hi=4200); o=grab('scared',3.42,3.75,.30*rt,fi=.03,fo=.5,hi=3300); put(y,i[:int(1.0*SR)],.0,.62); put(y,o[:int(1.45*SR)],1.08,.8)
+    put(y,ev(grab('snore',2.3,3.3,.78*rt,fi=.1,fo=.4,hi=2600),[(0,.2),(.4,1),(1.3,.1)]),1.12,.40+.1*s); return y
+for i,(r,s) in enumerate(((1,0),(.92,1),(1.08,.5))): save(f'breath_{i+1}',breath(r,s),.6,.15)
+save('rattle_1',air(grab('snore',2.28,3.35,.70,fi=.03,fo=.3,hi=4200),.1,.3),.75,.2); save('rattle_2',air(np.r_[grab('snore',2.28,3.3,.55,fi=.03,fo=.1,bend=[(0,1.1),(1,.8)],hi=3800),grab('snore',2.6,3.3,.48,fi=.05,fo=.3,hi=3200)*.7],.1,.3),.75,.2); save('rattle_3',air(grab('snore',2.5,3.3,.85,fi=.03,fo=.2,bend=[(0,.8),(1,1.15)]),.1,.3),.7,.2)
+def sniffs(ts,rt):
+    y=Y(ts[-1]+.45)
+    for k,t in enumerate(ts): a,b=((3.02,3.28),(3.78,4.0),(4.42,4.62))[k%3]; put(y,grab('scared',a,b,rt*(1+.05*(k%2)),lo=500,fi=.03,fo=.05),t,.7+.3*(k%2))
+    return y
+save('sniff_1',sniffs((.02,.24,.44,.68),1.35),.55); save('sniff_2',sniffs((.02,.26,.5),1.25),.55); save('sniff_3',sniffs((.02,.2,.38,.56,.84),1.45),.55)
+for i,(a,b,c,d) in enumerate(((2.6,2.92,.25,.46),(3.42,3.75,.76,.98),(4.1,4.38,2.76,3.0),(4.78,4.98,3.5,3.76))):
+    y=Y(.46); put(y,grab('scared',a,b,.80,fo=.1,hi=5200),0,.55); put(y,grab('pigsnort',c,d,.62,fo=.12,hi=3000),.01,.8); save(f'pant_{i+1}',y,.75,.06)
+# ---- it notices you
+for i,(rt,g) in enumerate(((.78,1.),(.66,.9))):
+    y=Y(1.5); x=grab('babyB',2.17,2.56,rt,fi=.02,fo=.05); put(y,x[:int(.40*SR)],.09,.85); put(y,ev(grab('roar',.55,2.2,.8+.1*i,fi=.3,fo=.05,hi=1600),[(0,.1),(.6,.5),(1.05,1)])[:int(1.0*SR)],.50,.8*g); put(y,ev(grab('snore',2.3,3.3,.9,fi=.1,fo=.05),[(0,.3),(1,1)])[:int(.95*SR)],.52,.42); save(f'notice_{i+1}',y,.8,.03)
+# ---- the strike
+tools=importlib.util
+src_=open('gen.py').read(); a_=src_.index('def mode('); b_=src_.index('# ---------------------------------------------------------------- the scream'); pi=np.pi; ax=lambda n:np.arange(n)/SR
+exec(src_[a_:b_])
+for i in range(2):
+    y=Y(2.6); put(y,ev(grab('roar2',.2,1.0,1.25-.15*i,fi=.15,fo=.04,hi=2200),[(0,.25),(.5,1)])[:int(.55*SR)],.0,.62)
+    if i==0: put(y,grab('babyhard',.52,1.1,.98,bend=[(0,.85),(.2,1.1),(1,.95)],fo=.03)[:int(.37*SR)],.585,1.); put(y,grab('pigscream',.0,.5,1.1,fo=.05)[:int(.37*SR)],.59,.6)
+    else: put(y,grab('cat',2.36,3.1,.92,fo=.03)[:int(.37*SR)],.585,1.); put(y,grab('pigB',2.0,2.6,1.0,fo=.05)[:int(.37*SR)],.59,.6)
+    put(y,low(1.,.5,1.0,.6)[:int(.4*SR)],.585); put(y,crack(540+i,2,.012,1.2),.945,.55); put(y,grab('pigsnort',2.76,3.0,.55,fo=.15,hi=2600),1.70,.4); put(y,grab('scared',3.42,3.75,.5,fi=.05,fo=.25,hi=4000),1.95,.32); save(f'strike_voice_{i+1}',soft(air(y,.12,.5)),.92,.2)
+# ---- the cross burns
+def burn(L):
+    y=Y(3.9)
+    for k,a,b,rt,at,g,bd in L: put(y,grab(k,a,b,rt*1.15,bend=bd,fi=.015,fo=.12),at,g)
+    return soft(air(y,.14,.5))
+J=[(0,.9),(.3,1.12),(.6,.95),(1,.8)]
+save('burn_1',burn([('pigA',.02,.85,.86,0,.9,J),('babyhard',1.55,2.3,.70,.55,.8,J),('pigB',1.72,2.75,.82,1.45,.95,J),('babyhard',2.6,3.3,.75,2.25,.75,J),('pigscream',0,.9,.8,2.85,.95,J),('roar2',.2,3.6,.95,.1,.28,None)]),.9,.3)
+save('burn_2',burn([('babyB',0,.9,.82,0,.95,J),('pigC',.75,1.6,.85,.75,.75,J),('cat',2.36,3.12,.78,1.5,.85,J),('pigscream',0,1.1,.9,2.05,.9,J),('babyhard',.52,1.25,.72,2.9,.85,J),('roar2',.2,3.6,.9,.1,.28,None)]),.9,.3)
+# ---- it has you
+def purr(rt): y=Y(3.6); [put(y,grab('snore',2.28,3.35,rt*r,fi=.15,fo=.35,hi=2400),t,g) for t,r,g in((.0,1,.9),(1.75,.93,1))]; put(y,grab('roar',2.4,4.6,.8,fi=.4,fo=.6,hi=500),.3,.35); return y
+save('purr_1',purr(.62),.75,.2); save('purr_2',purr(.54),.75,.2)
+# ---- feet on real wet leaves
+xs=src('leafstep'); e=np.convolve(np.abs(hp(xs,300)),np.ones(900)/900,'same'); 
+def leaf(i,T,rt=1.): a=LS[i%len(LS)]; return grab('leafstep',a,a+T*rt,rt,fi=.004,fo=T*.45,lo=120)
+h=int(.02*SR); q=np.array([e[i:i+h].mean() for i in range(0,len(e)-h,h)]); LS=[]
+for i in np.argsort(-(q[3:]-q[:-3])): 
+    t=(i+2)*.02
+    if t<4.3 and all(abs(t-z)>.35 for z in LS): LS.append(t)
+    if len(LS)==7: break
+print('leaf onsets',np.round(LS,2))
+for i in range(4):
+    r=np.random.default_rng(900+i); y=Y(.6); put(y,leaf(i,.5,1.05-.05*i),.012,.62); put(y,thud(100+i,74,.045,.25,.1),.03,.30); [put(y,tick(100+i+k),.01+.024*k+r.uniform(0,.008),.07) for k in range(3)]; save(f'step_creep_{i+1}',y,.5)
+    y=Y(.5); put(y,leaf(i+2,.36,.85),0,.9); put(y,thud(200+i,55,.085,.42,.35),0,.95); [put(y,tick(200+i+k),.004+.01*k,.10) for k in range(3)]; save(f'step_run_{i+1}',y,.85)
+    y=Y(.42); put(y,leaf(i+4,.3,1.),0,.85); put(y,thud(300+i,86,.05,.3,.5),0,.72); [put(y,tick(300+i+k),.002+.013*k,.16) for k in range(3)]; save(f'hand_{i+1}',y,.8)
+y=Y(1.0); put(y,leaf(0,.7,.7),0,1.); put(y,leaf(3,.5,.8),.07,.7); put(y,thud(6,52,.13,.6,.5),0,1.); put(y,thud(7,64,.10,.5,.4),.07,.7); save('land_1',y,.85)
+# drag: the same leaves, crossfaded into a loop
+n=int(round(1.8*SR)); x=lp(hp(src('leafstep'),150),5200,1)[:int(4.6*SR)]; a,b=x[:n],x[n:2*n]; w=.5-.5*np.cos(2*pi*np.arange(n)/n); y=a*w+np.roll(b,n//2)*(1-w); t=ax(n); save('drag_loop',y*(.6+.4*np.sin(2*pi*t/.9+.4))+.12*lp(y,300)*3,.55,loop=True)
+# joints: real wood fibres breaking, sped up and dry, under the clicks
+CK=src('creak'); ce=np.array([np.abs(CK[i:i+441]).max() for i in range(0,len(CK)-441,441)]); pk=[i*.01 for i in np.argsort(-ce)]; PK=[]
+for t in pk:
+    if .05<t<4.6 and all(abs(t-z)>.25 for z in PK): PK.append(t)
+    if len(PK)==8: break
+for i,(k,sp) in enumerate(((3,.06),(6,.16),(9,.30),(5,.09))):
+    y=.55*crack(500+i*3,k,sp); [put(y,grab('creak',PK[(i*2+m)%8]-.01,PK[(i*2+m)%8]+.09+.05*i,1.5-.15*i,fo=.05,lo=250),sp*m*.5,.75) for m in range(1+(i>0))]; save(f'crack_{i+1}',soft(y),.85)
+import shutil
+for f in('swipe_1','swipe_2','claw_1','claw_2','claw_3','claw_4','teeth_1','sizzle_loop','presence_loop'): shutil.copy(f'/home/claude/drek/out/wav/{f}.wav',OUT)
+print(len(glob.glob(OUT+'*')),'files')
+
+##### snd/gen.py
+from vox import *
+import json,sys,os
+from scipy.io import wavfile
+pi=np.pi; OUT='/home/claude/drek/out/wav/'; os.makedirs(OUT,exist_ok=True); META={}
+ax=lambda n:np.arange(n)/SR
+def save(name,x,peak=.9,fi=.002,fo=.03,loop=False):
+    x=np.asarray(x,float); x=x-np.mean(x)*(not loop)
+    if not loop:
+        a=int(fi*SR);b=int(fo*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b)**1.5
+    x=norm(x,peak); wavfile.write(OUT+name+'.wav',SR,(x*32767).astype(np.int16)); META[name]=len(x)/SR
+def lim(x,d,pc=99.6): x=x/(np.percentile(np.abs(x),pc)+1e-9); return np.tanh(d*x)/np.tanh(d)
+AH=dict(ti=10.5,td=3.1,lip=2.3,jaw=.9); EH=dict(ti=22,td=2.7,lip=1.9,jaw=.5); OH=dict(ti=12,td=2.2,lip=.8,jaw=.1)
+def mode(T,fs,ds,s,click=.5):
+    n=int(T*SR);t=ax(n);r=np.random.default_rng(s); y=sum(np.sin(2*pi*f*t+r.uniform(0,6))*np.exp(-t/d)*r.uniform(.5,1) for f,d in zip(fs,ds)); return y/len(fs)+click*nz(n,s)*np.exp(-t/.0012)
+# ---------------------------------------------------------------- foley atoms
+def tick(s,hard=1.):
+    r=np.random.default_rng(s);k=r.uniform(.85,1.2); return mode(.09,[1900*k,3350*k,5200*k,7400*k],[.013,.009,.006,.004],s,.6)*hard
+def leaves(T,s,dens=500,prof=None):
+    n=int(T*SR);r=np.random.default_rng(s);y=np.zeros(n+4000)
+    for _ in range(int(dens*T)):
+        at=r.random(); 
+        if prof is not None and r.random()>np.interp(at*T,*np.array(prof,float).T): continue
+        L=int(r.uniform(.0015,.012)*SR);g=r.standard_normal(L)*np.exp(-np.arange(L)/L*4.5)*r.uniform(.1,1)**2.2
+        i=int(at*n);y[i:i+L]+=g
+    y=y[:n]; return bp(y,900,7800,1)+.5*bp(y,2500,5200)
+def thud(s,f=62,d=.09,T=.45,click=.3):
+    n=int(T*SR);t=ax(n);r=np.random.default_rng(s);f=f*r.uniform(.9,1.1)
+    return np.sin(2*pi*np.cumsum(f*(1+1.1*np.exp(-t/.014)))/SR)*np.exp(-t/d)+click*lp(nz(n,s),420)*np.exp(-t/.03)*3
+def scrape(T,s,f=170,prof=((0,0),(.1,1),(.7,.8),(1,0))):
+    n=int(T*SR);t=ax(n);fr=f*(1+.25*sn(n,14,s));g=np.maximum(0,np.sin(2*pi*np.cumsum(fr)/SR))**6*(1+.6*sn(n,60,s+1)); x=bp(nz(n,s+2),1700,8800,1)*(.25+g)
+    x+=.5*bp(x,2900,3700)+.4*bp(x,5200,6100); return x*env(n,[(a*T,b) for a,b in prof])
+def crack(s,n=5,span=.12,big=1.):
+    r=np.random.default_rng(s);y=np.zeros(int(.5*SR));ts=np.sort(r.random(n)**.7)*span
+    for i,a in enumerate(ts):
+        k=r.uniform(.75,1.35);g=r.uniform(.35,1)*(1.25 if i==n-1 else .8)
+        put(y,mode(.07,[420*k,980*k,1750*k,2900*k,4600*k],[.012,.008,.006,.004,.003],s*31+i,.9),a,g)
+        put(y,bp(nz(int(.02*SR),s*7+i),500,3800)*np.exp(-ax(int(.02*SR))/.004),a+.001,g*1.4)
+        if i==n-1: put(y,thud(s+i,115*k,.022,.12,.6),a,big*.8)
+    y+=.25*bp(np.r_[np.zeros(300),y[:-300]],300,1200); return sat(norm(y),2.2)
+# ---------------------------------------------------------------- the scream
+def scream(seed,shift,twist):
+    T=6.6;n=int(T*SR);t=ax(n);O=.74;P=3.26; q=lambda *p:list(p)
+    r=np.random.default_rng(seed); w1=ncv(6,seed,.02);w2=ncv(2.2,seed+1,.035);bl=lambda x:np.sin(2*pi*10.5*x)
+    f0=np.array([(0,300),(O-.02,330),(O+.05,780),(O+.16,1120),(O+.5,1210),(1.7,1130),(2.2,1240),(2.31,560),(2.5,430),(2.8,520),(3.12,640),(P,1380),(P+.35,1560),(4.1,1390),(4.42,1010),(4.7,760),(5.1,600),(5.6,470),(6.6,360)])
+    def F(k,lag=0,bleat=.0): return lambda x:np.interp(x-lag,*f0.T)*k*shift*(1+w1(x)+w2(x)+bleat*bl(x)*np.interp(x,[4.3,4.7,5.7],[0,1,1]))
+    amp=q((0,0),(O-.015,0),(O+.03,1),(2.2,.95),(2.32,.6),(2.6,.75),(2.95,.5),(3.1,.25),(P-.03,.35),(P+.03,1.1),(4.25,1),(4.5,1),(5.5,.8),(5.75,0),(6.6,0))
+    def A(k,lag=0):
+        def g(x):
+            a=np.interp(x-lag,*np.array(amp).T); so=np.interp(x,[4.42,4.62,9],[0,1,1]); return k*a*(1-so*(1-np.clip(-np.sin(2*pi*3.3*(x-4.45))+.12,0,1)**.6))
+        return g
+    chaos=q((0,.1),(O+.1,.12),(1.6,.3),(2.2,.55),(2.32,1),(2.95,.95),(P,.25),(3.9,.5),(4.4,.35),(6.6,.5)); rough=q((0,.2),(O,.35),(O+.4,.6),(2.2,.78),(2.9,.8),(P,.5),(4.3,.7),(5.6,.5),(6.6,.5)); rh=lambda x:74+22*np.interp(x,[0,2.2,2.5,3.3,6.6],[0,.5,-1.2,1,-.6])+9*w1(x)*50
+    sub=q((0,0),(O+.6,.05),(1.7,.35),(2.32,.8),(2.9,.7),(P,.1),(3.8,.45),(4.5,.3),(6.6,.6)); jw=lambda x:np.interp(x,[0,O,O+.1,2.2,2.5,2.95,P,4.3,5.0,5.8],[0,.2,1,1,.45,.5,1.25,1,.4,.1]); op=lambda x:.9+1.7*jw(x)
+    ti=lambda x:np.interp(x,[0,O,1.6,2.3,2.9,P,4.0,4.6,5.6],[14,16,10.5,12,12,19,11,14,13])+1.2*w2(x)*28; td=lambda x:2.1+1.15*jw(x)
+    base=dict(tense=.93,asp=q((0,0),(O,.05),(2.2,.12),(2.4,.35),(3,.2),(4.4,.12),(5.7,.3),(6.6,0)),ti=ti,td=td,lip=op,jaw=jw,vel=lambda x:np.interp(x,[0,4.4,4.7,6.6],[.01,.01,.35,.35]))
+    child=norm(sing(T,29,seed,f0=F(1,0,.05),loud=A(1),sub=sub,rough=rough,rhz=rh,chaos=chaos,**base))
+    twin=norm(sing(T,31,seed+9,f0=F(1.058*twist,.045,.05),loud=A(1,.045),sub=sub,rough=rough,rhz=lambda x:rh(x)*1.13,chaos=chaos,**base))
+    woman=norm(sing(T,41,seed+3,f0=F(.503,.02,.03),loud=A(1,.02),sub=.45,rough=rough,rhz=lambda x:rh(x)*.8,chaos=lambda x:np.interp(x,*np.array(chaos).T)*.8+.1,**base))
+    beast=norm(sing(T,66,seed+5,f0=lambda x:np.interp(x,[0,O,O+.2,2.2,2.35,2.95,P,4.3,5.7,6.6],[60,70,128,112,74,82,150,108,62,46])*(1+3*w1(x)),loud=q((0,0),(O-.02,0),(O+.06,1),(2.2,.85),(2.35,1.2),(2.95,1.1),(P,1),(4.3,.8),(5.0,.5),(5.9,.35),(6.5,0)),sub=.7,rough=.6,rhz=31,chaos=.75,tense=.85,asp=.22,ti=11,td=2.8,lip=2.2,jaw=.8))
+    # tearing whistle that rides above everything
+    fw=2.71*F(1)(t);sq=np.sin(2*pi*np.cumsum(fw*(1+.010*sn(n,34,seed)))/SR+1.6*np.sin(2*pi*np.cumsum(fw*.387)/SR)); sq=bp(np.tanh(2*sq*(1-.75*(.5+.5*np.sin(2*pi*np.cumsum(88+16*sn(n,5,seed+2))/SR)))),2400,7000); sq=norm(sq)*A(1)(t)**1.5*env(n,[(0,0),(O+.1,.15),(1.5,.7),(2.2,1),(2.35,.2),(P,.5),(3.8,1),(4.4,.3),(4.8,0)])
+    # air ripped in backwards before it opens
+    inh=sing(T,44,seed+7,f0=q((0,95),(.5,170),(.7,240)),loud=q((0,0),(.05,.05),(.55,.28),(.67,.2),(.70,0)),asp=q((0,0),(.05,.35),(.5,1),(.66,1.1),(.70,0)),chaos=.9,rough=.85,rhz=q((0,22),(.7,58)),ti=20,td=1.9,lip=1.4,tense=.5); inh=norm(hp(inh,250))
+    exh=sing(T,58,seed+8,f0=q((0,60),(5.6,58),(6.6,24)),loud=q((5.5,0),(5.8,.5),(6.4,.2),(6.6,0)),asp=q((5.4,0),(5.7,.9),(6.5,.1),(6.6,0)),chaos=.8,rough=.5,rhz=24,ti=14,td=2.2,lip=1.2); exh=norm(exh)
+    hit=sum(np.where(t>=o,np.sin(2*pi*np.cumsum(36+60*np.exp(-np.clip(t-o,0,9)*11))/SR)*np.exp(-np.clip(t-o,0,9)*3.4),0)*g for o,g in((O,1),(P,.8)))
+    voice=child+.62*twin*env(n,[(0,0),(O+.2,.1),(O+.7,1),(9,1)])+.60*woman+.30*sq; voice=lim(voice,1.25,99.8)
+    beast=beast*env(n,[(0,1),(4.4,1),(4.7,.32),(5.6,.3),(9,.3)]); gap=env(n,[(0,1),(O-.06,1),(O-.035,0),(O-.008,0),(O,1),(9,1)]); dry=(voice+.66*lim(beast,1.3,99.8))*gap+.20*inh+.20*exh+.60*hit; fr=np.interp(t,CV:=np.arange(0,T,.01),rh(CV)); dry*=1-.72*np.interp(t,*np.array(rough).T)*(.5+.5*np.sin(2*pi*np.cumsum(fr)/SR))**1.4; dry=dry+.22*bp(dry,2500,4600)
+    y=rev(lim(hp(dry,34),.9,99.9),.30,tail=1.6); return lim(y,1.0,99.95)
+for i,(s,a,b) in enumerate(((11,1.0,1.0),(47,.88,1.012),(83,1.10,.985))): save(f'scream_{i+1}',scream(s,a,b),.94,fo=.5)
+# ---------------------------------------------------------------- crying in the trees
+def cry(seed,mode_):
+    T=8.4;n=int(T*SR); w=ncv(5,seed,.018);w2=ncv(1.6,seed+1,.03); ev=[]
+    if mode_=='mama':  # ma - ma ... maaa
+        syl=[(.3,.52,395,430),(.86,.95,440,372),(2.55,.5,400,455),(3.1,1.35,470,350),(5.35,2.3,455,250)]
+        def L(x): return sum(np.interp(x,[a,a+.05,a+.16,a+d*.6,a+d],[0,.45,1,.85,0]) for a,d,_,_ in syl)
+        def f(x):
+            y=np.full(len(x),380.)
+            for a,d,p,e in syl: m=(x>=a-.05)&(x<=a+d+.05); y[m]=np.interp(x[m],[a,a+d*.3,a+d],[p*.94,p*1.04,e])
+            return y*(1+w(x)+w2(x)+.03*np.sin(2*pi*6.3*x))
+        lip=lambda x:np.clip(1.9-1.9*sum(np.interp(x,[a-.05,a-.01,a+.07,a+.13],[0,1,1,0]) for a,*_ in syl),.0,2); vel=lambda x:.06+.5*sum(np.interp(x,[a-.05,a,a+.08,a+.2],[0,1,1,0]) for a,*_ in syl)
+        kid=sing(T,28,seed,f0=f,loud=L,asp=lambda x:.10*L(x)+.02,lip=lip,vel=vel,ti=12,td=3.0,jaw=.4,tense=.72,chaos=.04,rough=.05); under=sing(T,60,seed+4,f0=lambda x:f(x)*.247,loud=lambda x:L(x)*np.interp(x,[0,5.3,6.2,7.7],[0,0,1,1]),asp=.12,lip=lip,vel=.05,ti=11,td=2.8,jaw=.6,tense=.85,chaos=.55,sub=.7,rough=.6,rhz=28)
+    else:  # wet sobbing that stops when you listen
+        r=np.random.default_rng(seed); a=.25; hh=[]
+        for g,(cnt,p) in enumerate(((4,520),(5,560),(3,500))):
+            for k in range(cnt): d=r.uniform(.17,.24)*(1.9 if k==cnt-1 else 1); hh.append((a,d,p*(1-.045*k)*r.uniform(.97,1.03))); a+=d+r.uniform(.05,.09)
+            a+=r.uniform(.55,.8)
+        L=lambda x:sum(np.interp(x,[a,a+.03,a+d*.5,a+d],[0,1,.7,0]) for a,d,_ in hh)
+        def f(x):
+            y=np.full(len(x),480.)
+            for a,d,p in hh: m=(x>=a-.02)&(x<=a+d+.02); y[m]=np.interp(x[m],[a,a+d*.25,a+d],[p*.9,p*1.1,p*.78])
+            return y*(1+w(x)+w2(x))
+        kid=sing(T,28,seed,f0=f,loud=L,asp=lambda x:.25*L(x)+.10*np.abs(np.sin(2*pi*.55*x))**3,lip=1.5,vel=.22,ti=14,td=2.7,jaw=.3,tense=.7,chaos=.10,rough=.12); under=sing(T,60,seed+4,f0=lambda x:f(x)*.21,loud=lambda x:L(x)*np.interp(x,[0,3.6,5.6],[0,0,1]),asp=.1,ti=12,td=2.6,lip=1.6,chaos=.6,sub=.6,rough=.5,rhz=30,tense=.8)
+    y=norm(kid)+.42*norm(under); y=lp(hp(y,170),5200,1); return rev(y,.75,FOREST,2.0)
+save('cry_mama',cry(5,'mama'),.8,fo=.6); save('cry_sob',cry(19,'sob'),.8,fo=.6)
+# a child's laugh, coming apart
+def laugh(seed):
+    T=2.6; r=np.random.default_rng(seed); hh=[(.08+.165*k+.012*k*k*.6,.095+.004*k,640-34*k) for k in range(11)]
+    L=lambda x:sum(np.interp(x,[a,a+.02,a+d*.6,a+d],[0,1,.6,0]) for a,d,_ in hh); f=lambda x:np.interp(x,[a for a,*_ in hh],[p for *_,p in hh])*(1+.05*np.sin(2*pi*31*x)*np.interp(x,[0,1,2.4],[0,.3,1]))
+    k=sing(T,29,seed,f0=f,loud=L,asp=lambda x:.35*L(x)+.05,ti=20,td=2.5,lip=1.7,jaw=.4,tense=.72,chaos=.08,rough=.1); u=sing(T,62,seed+1,f0=lambda x:f(x)*.16,loud=lambda x:L(x)*np.interp(x,[0,.7,1.7],[0,.1,1]),asp=.12,ti=13,td=2.4,lip=1.3,tense=.85,chaos=.7,sub=.7,rough=.5,rhz=26)
+    return rev(norm(k)*env(int(T*SR),[(0,1),(1.3,.9),(2.4,.35)])+.85*norm(u),.16,tail=.5)
+save('laugh_1',laugh(3),.7,fo=.2); save('laugh_2',rate(laugh(8),.86),.7,fo=.2)
+# ---------------------------------------------------------------- throat: rattle, breath, sniff
+def rattle(seed,T=1.7,a=34,b=15):
+    n=int(T*SR); f=lambda x:np.interp(x,[0,T*.25,T],[a*.8,a,b])*(1+ncv(7,seed,.10)(x)); y=sing(T,52,seed,f0=f,loud=[(0,0),(.05,.8),(T*.7,1),(T,.4)],asp=.10,tense=.96,chaos=.55,sub=.25,ti=lambda x:np.interp(x,[0,T*.5,T],[14,21,12]),td=lambda x:np.interp(x,[0,T*.5,T],[2.2,1.9,2.6]),lip=lambda x:np.interp(x,[0,T*.4,T],[.7,1.6,1.0]),jaw=.3)
+    y=norm(y); return sat(y+.5*bp(y,900,3200),2.0)
+for i,(s,T,a,b) in enumerate(((2,1.6,36,17),(6,2.1,44,13),(13,1.1,28,22))): save(f'rattle_{i+1}',rattle(s,T,a,b),.75)
+def breath(seed,T=2.67,deep=1.):
+    """in (38%) with a hitch, out with a shudder: same curve the ribs follow"""
+    i=T*.38; wet=ncv(26,seed,1.); 
+    a=lambda x:np.interp(x,[0,.08*T,.2*T,.24*T,.27*T,i-.06,i,i+.06,i+.22,T*.75,T],[0,.55,.8,.25,.85,1.0,0,.1,.85,.35,0])
+    v=lambda x:np.interp(x,[0,i,i+.1,i+.3,T*.8,T],[.05,.08,.12,.30,.16,0])
+    y=sing(T,56,seed,f0=lambda x:np.interp(x,[0,i,i+.05,T],[88,120,62,38])*(1+ncv(9,seed+1,.06)(x)),loud=v,asp=lambda x:a(x)*(1+.25*wet(x)),tense=.55,chaos=.85,sub=.5,rough=lambda x:np.interp(x,[0,i,i+.05,T],[.45,.55,.75,.8]),rhz=lambda x:np.interp(x,[0,i,i+.05,T],[17,31,24,13]),ti=lambda x:np.interp(x,[0,i,i+.1,T],[24,19,12,14]),td=lambda x:np.interp(x,[0,i,i+.1,T],[1.5,1.9,2.3,2.0]),lip=1.3,ci=33,cd=lambda x:np.interp(x,[0,i,i+.1,T],[.55,.65,1.0,.9]),vel=.12)
+    n=len(y);r=np.random.default_rng(seed);b=np.zeros(n)     # spit catching in the throat
+    for _ in range(26):
+        L=int(r.uniform(.006,.02)*SR);tt=ax(L);f=r.uniform(350,1100);put(b,np.sin(2*pi*np.cumsum(f*(1+tt/.02*.5))/SR)*np.exp(-tt/.004)*r.uniform(.2,1),r.uniform(.3,.95)*T)
+    return norm(y)+.10*b
+for i,s in enumerate((4,9,15)): save(f'breath_{i+1}',breath(s,2.67),.6,.03,.12)
+def sniffs(seed,k):
+    T=.22*k+.35;y=np.zeros(int(T*SR));r=np.random.default_rng(seed)
+    for j in range(k):
+        L=.13+.02*r.random(); s=sing(L,46,seed+j,loud=0,asp=[(0,0),(.02,.9),(L*.6,1),(L,0)],vel=1.6,lip=.05,cd=.4,ci=34,td=1.9,rough=.3,rhz=40); put(y,norm(bp(s,500,6500,1)),.02+.2*j+.02*r.random(),r.uniform(.6,1))
+    return y
+save('sniff_1',sniffs(3,4),.6); save('sniff_2',sniffs(8,3),.6); save('sniff_3',sniffs(21,5),.6)
+def pant(seed,T=.40):
+    r=np.random.default_rng(seed);k=r.uniform(.9,1.12); y=sing(T,58,seed,f0=[(0,118*k),(.06,150*k),(T,70*k)],loud=[(0,0),(.025,1),(.14,.8),(.27,.15),(T,0)],asp=[(0,.2),(.03,.9),(.2,1),(T,0)],tense=.8,chaos=.8,sub=.6,rough=.7,rhz=34,ti=13,td=2.7,lip=1.9,jaw=.6)
+    z=sing(T,31,seed+2,f0=[(0,520*k),(.05,760*k),(T,380*k)],loud=[(0,0),(.03,1),(.12,.5),(.2,0)],asp=.1,chaos=.6,rough=.7,rhz=62,ti=12,td=3,lip=2,jaw=.7,tense=.9); return lim(norm(y)+.34*norm(z),1.1,99.9)
+for i in range(4): save(f'pant_{i+1}',pant(20+i*7),.7)
+# ---------------------------------------------------------------- it notices you
+def notice(seed):
+    T=1.5;n=int(T*SR); g=sing(T,40,seed,f0=[(0,150),(.1,260),(.3,300)],loud=[(0,0),(.095,0),(.11,.25),(.26,.3),(.30,0)],asp=[(0,0),(.09,0),(.10,1.1),(.27,1.2),(.31,0)],chaos=.8,rough=.5,rhz=48,ti=22,td=1.8,lip=1.3,cd=.6,ci=32,tense=.6)
+    r=sing(T,58,seed+1,f0=[(0,24),(.42,24),(.8,46),(1.5,112)],loud=[(0,0),(.42,0),(.5,.5),(1.4,1.2),(1.5,1)],asp=[(0,0),(.42,0),(.6,.2),(1.5,.6)],chaos=.6,sub=.5,rough=.4,rhz=[(0,18),(1.5,44)],ti=[(0,14),(1.5,10)],td=2.6,lip=[(0,.9),(.9,1.1),(1.5,2.0)],tense=.95)
+    h=sing(T,30,seed+2,f0=[(0,300),(.8,320),(1.5,690)],loud=[(0,0),(.85,0),(1.5,.8)],asp=.05,chaos=.3,rough=.7,rhz=60,ti=14,td=2.6,lip=1.6,tense=.9); return norm(g)*.8+norm(r)+.35*norm(h)
+save('notice_1',notice(5),.8,fo=.02); save('notice_2',notice(12),.8,fo=.02)
+# ---------------------------------------------------------------- the strike
+def strikev(seed):
+    T=2.6;n=int(T*SR);t=ax(n); lo=sing(T,64,seed,f0=[(0,42),(.3,58),(.52,96),(.60,170),(.9,150),(1.1,80),(2.6,40)],loud=[(0,0),(.05,.4),(.5,1),(.55,.4),(.60,1.3),(.92,1),(1.1,0),(1.6,0),(1.75,.5),(2.4,.2),(2.6,0)],asp=[(0,.1),(.5,.4),(.6,.6),(1,.3),(1.4,.1),(1.75,.8),(2.6,0)],chaos=.8,sub=.7,rough=.6,rhz=33,ti=12,td=2.8,lip=[(0,.7),(.5,.9),(.62,2.3),(.95,2),(1.0,.5),(1.7,1.4)],jaw=[(0,0),(.6,1),(.95,.8),(1.1,0)],tense=.9)
+    hi=sing(T,30,seed+1,f0=[(0,500),(.54,520),(.62,1250),(.78,1480),(.95,880),(1.05,500)],loud=[(0,0),(.55,0),(.585,1),(.88,.9),(.98,0)],chaos=[(0,.3),(.8,.5),(1,.9)],rough=.7,rhz=82,asp=.12,ti=12,td=3.2,lip=2.5,jaw=1,tense=.95)
+    bite=np.zeros(n);put(bite,crack(seed+40,2,.012,1.2),.945,1.); return rev(lim(norm(lo)*.8+norm(hi)+.55*bite,1.1,99.9),.18,tail=.6)
+save('strike_voice_1',strikev(3),.92,fo=.2); save('strike_voice_2',strikev(14),.92,fo=.2)
+def swipe(seed):
+    n=int(.42*SR);t=ax(n);c=2600*np.exp(-((t-.17)/.10)**2)+500;x=nz(n,seed);y=np.zeros(n)
+    for f in(400,900,1700,3000,5000): y+=bp(x,f*.75,f*1.35,1)*np.exp(-((np.log(c/f))/.5)**2)
+    y=norm(y)*np.exp(-((t-.17)/.075)**2)
+    for k in range(4): y+=.12*norm(scrape(.42,seed+k*3,230+40*k))*np.exp(-((t-.16-.012*k)/.04)**2)
+    return y
+save('swipe_1',swipe(4),.7); save('swipe_2',swipe(17),.7)
+def land(seed): T=.9;y=np.zeros(int(T*SR));put(y,thud(seed,52,.13,.6,.5),0);put(y,thud(seed+1,64,.10,.5,.4),.07,.7);put(y,norm(leaves(.8,seed,900,[(0,1),(.12,.8),(.8,0)])),0,.5);put(y,norm(scrape(.35,seed+4,140)),.05,.28);return y
+save('land_1',land(6),.85)
+# ---------------------------------------------------------------- the cross
+def burn(seed):
+    T=3.9;n=int(T*SR);f=lambda x:(820+260*np.sin(2*pi*x/1.3*1+.6)+170*np.sin(2*pi*x/3.9*5))*(1+ncv(11,seed,.09)(x)); L=lambda x:np.clip(.62+.5*np.sin(2*pi*x/1.3*2+1.)+.25*ncv(9,seed+1)(x),.02,1.1)*np.interp(x,[0,.05,3.6,3.9],[0,1,1,0])
+    a=sing(T,30,seed,f0=f,loud=L,asp=.25,chaos=lambda x:.55+.4*np.sin(2*pi*x/1.95),sub=.45,rough=.8,rhz=lambda x:66+16*np.sin(2*pi*x/1.3),ti=lambda x:15+5*np.sin(2*pi*x/.65),td=2.7,lip=lambda x:1.7+.6*np.sin(2*pi*x/.65+1),jaw=.8,tense=.93,vel=.1)
+    b=sing(T,62,seed+2,f0=lambda x:f(x)*.131,loud=L,asp=.4,chaos=.9,sub=.8,rough=.7,rhz=29,ti=12,td=2.6,lip=2,jaw=.6,tense=.88); return rev(lim(norm(a)+.7*norm(b),1.1,99.9),.2,tail=.6)
+save('burn_1',burn(7),.9,fo=.3); save('burn_2',burn(29),.9,fo=.3)
+def perio(T,lo,hi,s,tilt=0):
+    """noise that loops without a seam"""
+    n=int(round(T*SR));r=np.random.default_rng(s);f=np.fft.rfftfreq(n,1/SR);m=((f>lo)&(f<hi))*np.maximum(f,1)**(-tilt/2); X=m*(r.standard_normal(len(f))+1j*r.standard_normal(len(f)));return norm(np.fft.irfft(X,n))
+def psm(T,k,s): r=np.random.default_rng(s);t=ax(int(round(T*SR)))/T;return sum(np.sin(2*pi*(j*t+r.random()))*r.uniform(.4,1) for j in range(1,k))/np.sqrt(k)
+def sizzle():
+    T=2.6;x=perio(T,2600,14000,3);n=len(x);g=np.clip(.45+.3*psm(T,40,4),0,1);r=np.random.default_rng(8);c=np.zeros(n)
+    for _ in range(420): i=r.integers(n);L=int(r.uniform(.001,.005)*SR);idx=(i+np.arange(L))%n;c[idx]+=r.standard_normal(L)*np.exp(-np.arange(L)/L*5)*r.uniform(.2,1)**3
+    return x*g*.35+norm(c)*.8
+save('sizzle_loop',sizzle(),.45,loop=True)
+# ---------------------------------------------------------------- it has you
+def purr(seed):
+    T=3.6;y=sing(T,64,seed,f0=lambda x:(41+6*np.sin(2*pi*x/1.8))*(1+ncv(5,seed,.05)(x)),loud=lambda x:.5+.45*np.sin(2*pi*x/1.8-.8),asp=lambda x:.18+.16*np.sin(2*pi*x/1.8+1.5),chaos=.45,sub=.55,rough=.35,rhz=21,ti=lambda x:13+3*np.sin(2*pi*x/.9),td=2.3,lip=lambda x:1.0+.35*np.sin(2*pi*x/.9),tense=.92,vel=.1); y=norm(y);return sat(y+.4*bp(y,700,2600),1.8)
+save('purr_1',purr(4),.75,.05,.2); save('purr_2',purr(16),.75,.05,.2)
+def dragloop():
+    T=1.8;n=int(round(T*SR));t=ax(n);g=.45+.55*np.clip(np.sin(2*pi*t/.9*1+.4),0,1);y=perio(T,90,900,6,1.2)*.9*g; L=leaves(T,9,900);L2=np.roll(L,n//2);w=.5-.5*np.cos(2*pi*t/T);y+=norm(L*w+L2*(1-w))*.7*g;return y
+save('drag_loop',dragloop(),.55,loop=True)
+# ---------------------------------------------------------------- feet, hands, claws, bones
+def step(seed,kind):
+    r=np.random.default_rng(seed); T=.62;y=np.zeros(int(T*SR))
+    if kind=='creep': put(y,thud(seed,74,.045,.25,.15),.03,.42);put(y,norm(leaves(.45,seed,520,[(0,.25),(.05,1),(.2,.5),(.45,0)])),0,.42);[put(y,tick(seed+k),.012+.021*k+r.uniform(0,.008),.17) for k in range(4)]
+    if kind=='run': put(y,thud(seed,56,.085,.45,.45),0,1.);put(y,norm(leaves(.4,seed,1000,[(0,1),(.08,.9),(.4,0)])),0,.5);[put(y,tick(seed+k),.004+.009*k,.26) for k in range(4)];put(y,norm(scrape(.16,seed+6,190)),.07,.22)
+    if kind=='hand': put(y,thud(seed,88,.05,.3,.7),0,.8);put(y,norm(leaves(.35,seed,900,[(0,1),(.07,.7),(.35,0)])),0,.42);[put(y,tick(seed+k,1.),.002+.013*k,.38) for k in range(3)];put(y,norm(scrape(.2,seed+5,240)),.06,.3)
+    return y
+for i in range(4): save(f'step_creep_{i+1}',step(100+i,'creep'),.6); save(f'step_run_{i+1}',step(200+i,'run'),.85)
+for i in range(4): save(f'hand_{i+1}',step(300+i,'hand'),.8)
+for i in range(4): save(f'claw_{i+1}',np.r_[tick(400+i),np.zeros(800)],.4)
+for i,(k,sp) in enumerate(((3,.06),(6,.16),(9,.30),(5,.09))): save(f'crack_{i+1}',crack(500+i*3,k,sp),.85)
+def teeth(seed):
+    y=np.zeros(int(.8*SR));r=np.random.default_rng(seed);a=.0
+    while a<.66: k=r.uniform(.9,1.15);put(y,mode(.05,[1250*k,2350*k,3900*k,6100*k],[.009,.006,.004,.003],int(a*9999)+seed,.7),a,r.uniform(.5,1)*(1-.5*a));a+=1/19*r.uniform(.8,1.2)
+    return y
+save('teeth_1',teeth(5),.5)
+# ---------------------------------------------------------------- standing near it
+def presence():
+    T=16.;n=int(T*SR);t=ax(n);c=lambda f:round(f*T)/T; y=sum(g*np.sin(2*pi*c(f)*t+p)*(1+.5*np.sin(2*pi*k*t/T+p)) for f,g,p,k in((36.5,1,0,1),(39.1,.8,1,2),(55.3,.45,2,3),(58.7,.4,.5,1),(82.4,.18,3,2),(87.9,.16,1.4,3),(311.,.020,.2,2),(329.5,.018,2.2,3),(466.,.012,1.,5)))
+    y+=.5*perio(T,28,120,2,1)*(1+.5*np.sin(2*pi*2*t/T)); hb=np.zeros(n)
+    for k in range(14):
+        for d,g in((0,1),(.27,.65)):
+            i=int((k*T/14+d)*SR);z=thud(3,47,.07,.4,.1)*g;hb[(i+np.arange(len(z)))%n]+=z
+    y+=.75*hb; w=perio(T,350,2600,9,1.)*np.clip(psm(T,9,3),0,2)**2*.10; return y+w
+save('presence_loop',presence(),.8,loop=True)
+json.dump(META,open('/home/claude/drek/out/sounds.json','w')); print(len(META),'files',round(sum(META.values())),'s')
+
+##### snd/tract.c
+/* Physical voice model: LF glottal pulse -> Kelly-Lochbaum waveguide throat, mouth and nose.
+   Controls arrive at CR Hz. gcc -O3 -march=native -ffast-math -shared -fPIC */
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#define SR 44100.0
+#define MX 96
+enum{F0,TENSE,LOUD,ASP,SUB,ROUGH,RHZ,CHAOS,TI,TD,LIP,CI,CD,VEL,JAW,NC};
+static unsigned long long S=88172645463325252ULL;
+static double rnd(){S^=S<<13;S^=S>>7;S^=S<<17;return (S>>11)*(1.0/9007199254740992.0)*2-1;}
+typedef struct{double Te,Tp,eps,sh,D,al,E0,om;}LF;
+static void lf(LF*g,double tense){double Rd=3*(1-tense);if(Rd<.35)Rd=.35;if(Rd>2.7)Rd=2.7;double Ra=-.01+.048*Rd,Rk=.224+.118*Rd,Rg=(Rk/4)*(.5+1.2*Rk)/(.11*Rd-Ra*(.5+1.2*Rk));if(Ra<.006)Ra=.006;
+ double Tp=1/(2*Rg),Te=Tp+Tp*Rk;g->eps=1/Ra;g->sh=exp(-g->eps*(1-Te));g->D=1-g->sh;double R=(1/g->eps)*(g->sh-1)+(1-Te)*g->sh;R/=g->D;double lo=-(Te-Tp)/2+R,up=-lo;g->om=M_PI/Tp;double s=sin(g->om*Te),y=-M_PI*s*up/(Tp*2);g->al=log(y)/(Tp/2-Te);g->E0=-1/(s*exp(g->al*Te));g->Te=Te;g->Tp=Tp;}
+static double wf(LF*g,double t){return t>g->Te?(-exp(-g->eps*(t-g->Te))+g->sh)/g->D:g->E0*exp(g->al*t)*sin(g->om*t);}
+void synth(const double*c,int nf,double CR,int N,double wall,unsigned long long seed,double*out,int n){
+ S=seed*2654435761ULL+88172645463325252ULL;int NN=(int)(N*.64),NS=N-NN;double R[MX]={0},L[MX]={0},R2[MX+1],L2[MX+1],nR[MX]={0},nL[MX]={0},nR2[MX+1],nL2[MX+1],d[MX],A[MX],r[MX+1],nd[MX],nr[MX+1],rest[MX];
+ for(int i=0;i<NN;i++){double t=2.0*i/NN;double x=t<1?.4+1.6*t:.5+1.5*(2-t);nd[i]=x>1.9?1.9:x;}
+ for(int i=1;i<NN;i++){double a=nd[i-1]*nd[i-1],b=nd[i]*nd[i];nr[i]=(a-b)/(a+b);}
+ for(int i=0;i<N;i++)d[i]=1.5;
+ LF g;lf(&g,.6);double ph=0,per=1,camp=1,jit=0,rp=0,rj=0,n1=0,n2=0,hp=0,lipo=0,noseo=0,rr[4]={0};long cyc=0;double p[NC];
+ double bl=0,rL=0,rR=0,rN=0;
+ for(int s=0;s<n;s++){
+  double x=s/SR*CR;int k=(int)x;double f=x-k;if(k>=nf-1){k=nf-2;f=1;}
+  for(int j=0;j<NC;j++)p[j]=c[k*NC+j]*(1-f)+c[(k+1)*NC+j]*f;
+  if(s%32==0){ /* area function */
+   double bi=p[TI]*N/44.0,bd=p[TD];int bs=(int)(10.0*N/44),ts=(int)(32.0*N/44),ls=(int)(39.0*N/44);
+   for(int i=0;i<N;i++){double t=i<7.0*N/44-.5?.6:i<12.0*N/44?1.1:1.5;
+    if(i>=bs&&i<ls){double u=1.1*M_PI*(bi-i)/(ts-bs);double fd=2+(bd-2)/1.5,cu=(1.5-fd+1.7)*cos(u);if(i==bs-2||i==ls-1)cu*=.8;if(i==bs||i==ls-2)cu*=.94;if(fabs(u)<M_PI*.9)t=1.5-cu;}
+    if(i>=ts)t=t*(1+.9*p[JAW]*(i-ts)/(double)(N-ts));
+    if(i>=N-3)t=p[LIP];
+    if(p[CD]<1.2){double q=fabs(i-p[CI]*N/44.0),w=3.0*N/44;if(q<w){double sh=.5*(1+cos(M_PI*q/w));double m=t+(p[CD]-t)*sh;if(m<t)t=m;}}
+    if(t<.02)t=.02;rest[i]=t;}
+   for(int i=0;i<N;i++)d[i]+=(rest[i]-d[i])*.18;
+   for(int i=0;i<N;i++)A[i]=d[i]*d[i];
+   for(int i=1;i<N;i++)r[i]=(A[i-1]-A[i])/(A[i-1]+A[i]+1e-12);
+   nd[0]=p[VEL];double na=nd[0]*nd[0];double sum=A[NS-1]+A[NS]+na;rL=(2*A[NS-1]-sum)/sum;rR=(2*A[NS]-sum)/sum;rN=(2*na-sum)/sum;double b=nd[1]*nd[1];nr[1]=(na-b)/(na+b+1e-12);
+  }
+  /* glottis, one new shape per cycle so that every fold closure differs */
+  double fr=p[F0]*(1+jit);if(fr<8)fr=8;ph+=fr/SR;rp+=p[RHZ]*(1+.35*rj)/SR;if(rp>1){rp-=1;rj=rnd();}
+  if(ph>=1){ph-=1;cyc++;lf(&g,p[TENSE]);double ch=p[CHAOS];jit=.012*rnd()+ch*.16*rnd();camp=1+.06*rnd()+ch*.75*rnd();if(cyc&1)camp*=1-p[SUB];if(cyc%3==0)camp*=1-.6*p[SUB]*ch;if(ch>.5&&rnd()>1.55-ch)camp*=.12;if(camp<0)camp=0;}
+  double w=rnd();n1+=.20*(w-n1);n2+=.02*(n1-n2);double noi=(n1-n2)*1.7;
+  double op=ph<g.Te?sin(M_PI*ph/g.Te):0;if(op<0)op=0;
+  double am=1-p[ROUGH]*(.5+.5*sin(2*M_PI*rp));
+  double e=p[LOUD]*(wf(&g,ph)*camp*am)+p[ASP]*noi*(.35+(p[LOUD]>.02?1.3*op:.65))*am*.9;
+  bl+=.9*(e-bl);
+  double o=0;
+  for(int z=0;z<2;z++){
+   double tn=0;int ci=-1;if(p[CD]<.9&&p[CD]>.03){ci=(int)(p[CI]*N/44.0);double op2=(.9-p[CD])/.87;tn=noi*op2*.30*(p[ASP]+.35*p[LOUD])*am;}
+   R2[0]=L[0]*.72+bl;L2[N]=R[N-1]*-.84;
+   for(int i=1;i<N;i++){double q=r[i]*(R[i-1]+L[i]);R2[i]=R[i-1]-q;L2[i]=L[i]+q;}
+   int i=NS;double l=rL,q;L2[i]=l*R[i-1]+(1+l)*(nL[0]+L[i]);R2[i]=rR*L[i]+(1+rR)*(R[i-1]+nL[0]);nR2[0]=rN*nL[0]+(1+rN)*(L[i]+R[i-1]);
+   for(i=0;i<N;i++){R[i]=R2[i]*wall;L[i]=L2[i+1]*wall;}
+   if(ci>1&&ci<N-1){R[ci]+=tn;L[ci]+=tn;}
+   lipo=R[N-1];
+   nL2[NN]=nR[NN-1]*-.85;for(i=1;i<NN;i++){q=nr[i]*(nR[i-1]+nL[i]);nR2[i]=nR[i-1]-q;nL2[i]=nL[i]+q;}
+   for(i=0;i<NN;i++){nR[i]=nR2[i]*wall*.9985;nL[i]=nL2[i+1]*wall*.9985;}
+   noseo=nR[NN-1];o+=lipo+noseo;}
+  if(!(fabs(o)<1e4)){memset(R,0,sizeof R);memset(L,0,sizeof L);memset(nR,0,sizeof nR);memset(nL,0,sizeof nL);o=0;}
+  out[s]=o*.5;}
+}
+
+##### added at the end of tools/clips.py for the game
+# in-between gait for the game: a long, low, grounded lope for 2.4 - 4.3 m/s (searching, following, slipping away)
+M_TROT=Moc(Take('91_16',12.31,13.30,3.2),2,hunch=(27,13,9),bob=1.2,sway=1.05,arm=(1.05,9,.12),head=(3,.4),base=-.27)
+@clip('Trot',M_TROT.T,True,speed=3.2/1.2)
+def trot3(t):
+    T=M_TROT.T; p,b,im=M_TROT(t); br=breath(t,T,2,.2); addhead(p,2*np.sin(4*pi*t/T),6*np.sin(2*pi*t/T),5*np.sin(2*pi*t/T+.8))
+    p['rot'].update({'Jaw':(11+7*br+.5*b,0,0),'Ear1.L':(-14+2.2*b,4,0),'Ear1.R':(-14+2.0*b,-4,0)}); p.update(scale=ribs(br,1.1),hack=.55+.1*br); return p

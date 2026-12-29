@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_hand_pillar.res" id="1_mdarf"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kchxi"]
+size = Vector3(1.8, 0.75, 1.8)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_eaw4i"]
+height = 4.75
+radius = 0.55
+
+[node name="HandPillar" type="Node3D" unique_id=1185264934]
+metadata/symbol = "Hand"
+metadata/meaning = "Sacrifice"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=542674671]
+mesh = ExtResource("1_mdarf")
+
+[node name="Symbol" type="Marker3D" parent="." unique_id=1742934472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.47)
+metadata/symbol = "Hand"
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1686566777]
+
+[node name="base_0" type="CollisionShape3D" parent="Collision" unique_id=1190680934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_kchxi")
+
+[node name="shaft_1" type="CollisionShape3D" parent="Collision" unique_id=1468275311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.075, 0)
+shape = SubResource("CylinderShape3D_eaw4i")
+
+[node name="InteractionAnchor" type="Marker3D" parent="." unique_id=1123104153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.02)
+metadata/prompt = "hand_pillar"
+
+[node name="EffectsAnchor" type="Marker3D" parent="." unique_id=1376929567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.67)

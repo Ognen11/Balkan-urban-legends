@@ -1,6 +1,6 @@
 # Drekavac level
 
-A forest camp with a church, two ruined houses, a river with a log bridge, and an abandoned palace. The monster is [[Drekavac]].
+A forest at night: a ruined village with a church and two houses, a river with two log crossings, an abandoned palace, and a mountain with a forgotten sanctuary. The monster is [[Drekavac]].
 
 ## Goals
 At the camp, after the first scream:
@@ -14,18 +14,31 @@ In the palace, a separate line of goals:
 3. Find the specimen marked with the broken circle and take the sealed vial, the Blood of a Dead Drekavac.
 4. Leave through the main gate.
 
-The trail sign that leads out is open from the start. The map, the cross and the palace are not required to leave.
+The ritual, which ends the monster:
+1. Read *The Last Cry* in the vault. It marks the sanctuary on the map.
+2. Climb the mountain west of the river. The Drekavac follows but does not attack.
+3. Set the cross in the altar, then pour the blood. He comes to the sanctuary.
+4. Wake the guardians in the order Eye, Hand, Heart, while he is there. A wrong order resets them.
+5. Lure him into the circle. He is bound and killed, dawn breaks, and the titles lead back to the main menu.
+
+## Wheelbarrows
+Two stand on the village green. One player pushes, one rides. A pushed one draws the Drekavac from 16 m.
+
+The trail sign that leads out is open from the start. The map, the cross, the palace and the ritual are not required to leave.
 
 ## Look
-- Night with a moon: everything is dark, but nothing the player has to walk on is pure black. The flashlight is strong here, because the eye is set for the dark.
-- `DrekavacTerrainData/night_environment.tres` holds the sky, fog and exposure, the `Moon` node the moonlight. Low graphics leaves out the lit fog.
-- Ground: fallen leaves in the forest and trodden, wet mud on the trail and in the camp (`forest_ground.gdshader`).
-- `forest_floor.scn` (weeds, ferns, shrubs, dead branches), the packed ground textures and the flashlight's beam pattern are made by `Models/DrekavacCamp/Source/build_camp_look.gd`.
-- The church and the ruined houses share one stone, `materials/old_stone.tres`.
+- A dark night with a painted moon and stars. The moonlight, colours and mist come from `optimization/graphics/visual_upgrade/visual_upgrade.gd`, which runs in this level only.
+- The flashlight has its own pattern here. The other levels use `beam_pattern.png`.
+- `use_physical_light_units` stays off. The level was first lit with it on, and its lights were converted on 2026-12-29. New lights use plain `light_energy`, without lumens.
+- The current goal also stands on a card in the top left corner, in this level only (`UI/objective_tracker.gd`).
 
 ## Where it lives
 - Camp goals: `Models/DrekavacCamp/camp_objectives.gd`
 - Palace: `Models/DrekavacCamp/drekavacoldbigruin/scripts/`
+- Mountain and ritual: `Models/DrekavacCamp/drekavacmountainritual/`, with its own `README.md`
+- Village: `Models/DrekavacCamp/villageoverhaul/`
+- Level border: `Models/DrekavacCamp/worldbounds/`
+- Wheelbarrow: `Models/DrekavacCamp/wheelbarrow/`
 - Trail exit: `Items/city_trail_exit.gd`, which leads to the [[Karakundzula level]]
 
 Related: [[Items]], [[Saves and checkpoints]]

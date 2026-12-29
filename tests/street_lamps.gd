@@ -45,9 +45,9 @@ func _run() -> void:
 	var settings: CanvasLayer = current_scene.get_node("CharacterBody3D2/SettingsMenu")
 	var night: Environment = current_scene.get_node("WorldEnvironment").environment
 	# _apply() does not save, so the player's own settings stay as they are.
-	for preset in 3:
+	for preset in 4:
 		settings._apply(settings.defaults.merged(settings.QUALITY_PRESETS[preset], true).merged({"quality_preset": preset}, true), false)
-		_check(night.volumetric_fog_enabled == (preset > 0), "lamp fog on preset %d" % preset)
+		_check(night.volumetric_fog_enabled == (preset > 1), "lamp fog on preset %d" % preset)
 	print("STREET LAMPS %d %s" % [poles.size(), "OK" if _failures == 0 else "%d FAILED" % _failures])
 	quit(mini(_failures, 1))
 

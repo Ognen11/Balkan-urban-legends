@@ -67,6 +67,12 @@ The following Poly Haven assets are licensed under [CC0 1.0](https://polyhaven.c
 
 The [Cross from the collection of patriotic jewelry](https://sketchfab.com/3d-models/none-a23d4bc9cf254d8e9a0388ccdac10edd) was scanned by [Virtual Museums of Małopolska](https://sketchfab.com/WirtualneMuzeaMalopolski) and is [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (checked 2026-12-23). The files are in `Models/DrekavacCamp/`.
 
+## Night sky of the Drekavac level
+
+- [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) by ESO/S. Brunier, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), used in modified form (blurred and paler). It comes with the Sky3D addon.
+- Star positions, brightness and colours from [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, BSD 3-Clause. The licence is in `DrekavacTerrainData/sky/LICENSE_stars.txt`.
+- The moon map comes with the Sky3D addon, © 2019 GPoSM, MIT License.
+
 ## Character base meshes
 
 The remade Baba Roga and Serbian Dancing Lady start from the realistic female body, jaw and teeth in the [Human Base Meshes bundle v1.4.1](https://download.blender.org/demo/asset-bundles/human-base-meshes/) by Blender Studio and community contributors, licensed [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The reshaping, sculpted detail, textures, hair, clothing, rigs and animations were generated for this project by the scripts in `Models/CharacterRemake/BlenderSource/` and, for the Dancing Lady, `Models/SerbianDancingLady/BlenderSource/Screaming/scripts/`. Her skin and the blood on her dress are painted from reference pictures made for this project with an AI image tool, in `Models/SerbianDancingLady/BlenderSource/ModelingReferences/Screaming/`. The player's first-person hands start from the realistic male body in the same bundle, built by `Models/Player/Emotes/BlenderSource/build_hands.py`. The hanging body in `Models/BabaRoga/HangedBody/` starts from the same male body, built by `build_hanged_body.py` in its `BlenderSource` folder, with the CC0 Rough Linen, Poly Wool Herringbone and Fir Tree 01 textures listed above. The family in the photo of the Karakundzula village (`KarakundzulaVillage/Photo/`) starts from the bodies in the same bundle, posed and dressed by `KarakundzulaVillage/Source/family_photo.py`. The pipe, scarf, wooden horse, bell and house insides there were modeled for this project by `build_village_models.py`, and the sounds in `KarakundzulaVillage/Sounds/` and `Houses/hearth_fire.wav` were synthesized for this project (the first ones by `make_sounds.py`).
@@ -113,6 +119,30 @@ Each recording was edited into individual footsteps for the game under the [Pixa
 | Grass | [Walking through grass](https://pixabay.com/sound-effects/film-special-effects-walking-through-grass-80308/) | freesound_community |
 | Dirt | [Running on dirt road](https://pixabay.com/sound-effects/film-special-effects-running-on-dirt-road-345729/) | spinopel |
 
+## Drekavac wheelbarrow and scream
+
+The old wheelbarrow (`Models/DrekavacCamp/wheelbarrow/`: model, wood and iron materials, wheel) was made for this project and is released as CC0. Its sounds are made by `gen_barrow.py` from the footstep recordings listed under Footsteps, plus synthesised creaks. The scripts that build it are in its `source/` folder. The straw sack material uses the village's burlap texture.
+
+The Drekavac's earlier screams (`SFX/DrekavacSFX/drekavac_scream_a/b/c.res`) are synthesised by `SFX/DrekavacSFX/source/gen_scream.py`. They are no longer used.
+
+## Drekavac movement and voice
+
+**Movement.** The two walks, the trot, the sprint, the retreat from the cross and the dragging use recorded human motion from the CMU Graphics Lab Motion Capture Database (takes 132_15, 91_16, 127_06 and 111_01, BVH conversion by Bruce Hahne), free for research and commercial projects. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. All other clips were animated for this project.
+
+**Voice and body sounds** (`SFX/DrekavacSFX/demon/`) were made for this project from the camp scream already in the game (girlCamp scream 490908) and the recordings below, plus synthesised claws, joints and rumble. Each recording is listed as CC0 on freesound.org. They were taken as 5-second clips from the ESC-50 collection, and **that collection as a whole is licensed CC BY-NC: before a paid release, download the same recordings from freesound.org directly, or ask whether this matters.**
+
+- evil-laugh.wav, by dlovere, CC0, http://www.freesound.org/people/dlovere/sounds/167571/
+- Laughing Man, by scottemoil, CC0, http://www.freesound.org/people/scottemoil/sounds/263775/
+- sneeze.wav, by sagetyrtle, CC0, http://www.freesound.org/people/sagetyrtle/sounds/54505/
+- breath.wav, by UncleSigmund, CC0, http://www.freesound.org/people/UncleSigmund/sounds/30709/
+- Frightened Breathing.aiff, by nickrave, CC0, http://www.freesound.org/people/nickrave/sounds/112557/
+- Young girl laughing uncontrollably.mp3, by caculo, CC0, http://www.freesound.org/people/caculo/sounds/164243/
+- babys crying.mp3, by winsx87, CC0, http://www.freesound.org/people/winsx87/sounds/152007/
+- 01 baby crying hard and long.wav, by PickleJones, CC0, http://www.freesound.org/people/PickleJones/sounds/151080/
+- 01 baby crying winding down.wav, by PickleJones, CC0, http://www.freesound.org/people/PickleJones/sounds/151081/
+- Fotsteg i på våta löv.wav, by Ryding, CC0, http://www.freesound.org/people/Ryding/sounds/94342/
+- kast_extreem_kraken.mp3, by stijnjobse, CC0, http://www.freesound.org/people/stijnjobse/sounds/103401/
+
 ## Flip phone
 
 The flip phone in `Models/Phone/` (fictional brand "Zvono") was modeled and textured for this project in Blender. It uses no third-party assets. The model is built by `Models/Phone/BlenderSource/build_flip_phone.py`. The video message that opens the Dancing Lady chapter was filmed in the game itself; apart from her song and scream, which the chapter already used, its sounds and `SFX/Phone/static.wav` are synthesized by `tools/video/lady_phone_video.py`. The sounds of the three later videos (`SFX/Phone/clip_*.ogg`) are made the same way by `tools/video/phone_clip_sounds.py`.
@@ -141,6 +171,6 @@ The writing painted on labels, papers and cards uses these fonts under the [SIL 
 
 The medical room, ladder, hatch, wheelchair and torn patient list in `Models/Buildings/Hospital/PatientPieces/` were modeled and painted for this project by the scripts in its `BlenderSource` folder. The dead patient starts from the CC0 female body in the Human Base Meshes bundle listed above, and the cloth is the CC0 Rough Linen texture.
 
-The flashlight's beam pattern (`Models/Flashlight/beam_pattern.png`) and `Textures/soft_noise.png` were generated for this project by `Models/DrekavacCamp/Source/build_camp_look.gd`.
+The flashlight's beam pattern (`Models/Flashlight/beam_pattern.png`) was generated for this project by `Models/Flashlight/build_beam_pattern.gd`.
 
 The item pictures in `Items/Icons/`, the bag in `UI/Bag/`, and the films and the picture behind the main menu in `UI/Menu/` are rendered or filmed from this game's own models and levels. The bag uses the CC0 Poly Haven scans Rough Linen, Wood Table Worn and Poly Wool Herringbone listed above, and the leather of `CityAssets/Landmarks/`.

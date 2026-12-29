@@ -60,6 +60,8 @@
 [ext_resource type="PackedScene" uid="uid://bvuy3x2o4qbuv" path="res://Models/BabaRoga/Props/SaltLine.glb" id="house_SaltLine"]
 [ext_resource type="PackedScene" uid="uid://ccugtlpiwvuf6" path="res://Models/BabaRoga/Props/WellRope.glb" id="house_WellRope"]
 [ext_resource type="PackedScene" path="res://Models/BabaRoga/interior_lamp.tscn" id="InteriorLamp"]
+[ext_resource type="PackedScene" path="res://Models/DrekavacCamp/candle_flame.tscn" id="VillageFlame"]
+[ext_resource type="Material" path="res://Models/DrekavacCamp/lamp_glass.tres" id="LampGlass"]
 [ext_resource type="ArrayMesh" path="res://Models/BabaRoga/Props/LanternPost.res" id="LanternPost"]
 [ext_resource type="Script" uid="uid://c0eycwj4bvml" path="res://Models/BabaRoga/baba_roga_level.gd" id="Level"]
 [ext_resource type="Terrain3DAssets" uid="uid://hhgy58mbjg8s" path="res://BabaRogaTerrainData/terrain_assets.tres" id="LevelTerrainAssets"]
@@ -4465,9 +4467,13 @@ visibility_range_end = 52.0
 visibility_range_end_margin = 7.0
 
 [node name="Lantern_01_glass" parent="BabaRogasHouse/YardDressing/PorchLanternSwing/PorchLantern" index="1" unique_id=176688167]
+surface_material_override/0 = ExtResource("LampGlass")
 cast_shadow = 0
 visibility_range_end = 52.0
 visibility_range_end_margin = 7.0
+
+[node name="CandleFlame" parent="BabaRogasHouse/YardDressing/PorchLanternSwing" instance=ExtResource("VillageFlame")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, -0.444, 0)
 
 [node name="FrontDoorWarmPool" type="OmniLight3D" parent="BabaRogasHouse/YardDressing/PorchLanternSwing" unique_id=364917680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0.19)

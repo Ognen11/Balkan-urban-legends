@@ -7,6 +7,9 @@ extends Area3D
 ## The smallest party this one is there for. Bigger parties find more.
 @export var party_size := 1
 @export var show_while_unavailable := false
+## No longer drawn (focus_glow.gd does that now). Kept because Drekavac's pickup scenes still set them.
+@export var outline_model: Node3D
+@export var outline_width := 0.006
 var collected := false
 
 

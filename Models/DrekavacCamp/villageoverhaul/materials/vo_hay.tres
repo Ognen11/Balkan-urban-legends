@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/villageoverhaul/textures/hay_body_albedo.jpg" id="e1"]
+
+[resource]
+resource_name = "vo_hay"
+albedo_color = Color(0.86, 0.8, 0.68, 1)
+albedo_texture = ExtResource("e1")
+roughness = 1.0
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5

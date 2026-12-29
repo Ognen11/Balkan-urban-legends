@@ -58,4 +58,5 @@ All textures are 1K (1024×1024) or smaller; nothing here depends on the origina
 - Architecture, rubble, props (cages, chains, doors, portcullis, mechanisms, shelves, notes, ivy cards) — procedurally modelled in Blender for this project (models/source/*.glb, models/meshes/*.res)
 - Generated textures in textures/generated/ (symbols, decals, paper, noise) — procedurally generated; ivy leaves recoloured from ambientCG LeafSet017 (CC0), leaks from ambientCG Leaking009 (CC0)
 - All audio in audio/ — synthesised for this project; pr_creature_cry_distant is processed from the project's own Drekavac scream
+- Guardian stones: textures in textures/guardian/ and meshes PR_MechFrame / PR_MechPanel_*, procedurally generated; colour and grain sampled from Poly Haven modular_fort_01 (trim, plaster) and mossy_rock (CC0)
 - Shaders, materials, scripts, scenes, particles and animations in this folder

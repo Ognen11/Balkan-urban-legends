@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_altar.res" id="1_ghneh"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ob1jo"]
+size = Vector3(3, 0.4, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8c4dm"]
+size = Vector3(2.45, 0.65, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t4ftj"]
+size = Vector3(2.74, 0.24, 1.74)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nolc6"]
+size = Vector3(0.62, 0.75, 0.3)
+
+[node name="CentralAltar" type="Node3D" unique_id=342119709]
+
+[node name="AltarMesh" type="MeshInstance3D" parent="." unique_id=2009955172]
+mesh = ExtResource("1_ghneh")
+
+[node name="BloodBasin" type="Marker3D" parent="." unique_id=1679204185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.155, 0.1)
+metadata/purpose = "Pour the Blood of a Dead Drekavac here"
+
+[node name="BloodChannels" type="Node3D" parent="." unique_id=324421650]
+
+[node name="Front" type="Marker3D" parent="BloodChannels" unique_id=824560892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.155, 0.9)
+
+[node name="Left" type="Marker3D" parent="BloodChannels" unique_id=1157458638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.155, 0.2)
+
+[node name="Right" type="Marker3D" parent="BloodChannels" unique_id=1299797025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.155, 0.2)
+
+[node name="CrossSocket" type="Marker3D" parent="." unique_id=1784778265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.855, -0.6)
+metadata/purpose = "The village cross stands upright in this slot"
+
+[node name="CarvedInscriptions" type="Marker3D" parent="." unique_id=87032659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.765, 0.74)
+metadata/info = "Runic band, recessed panels with Eye, Hand and Heart reliefs"
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=308060599]
+
+[node name="plinth_0" type="CollisionShape3D" parent="Collision" unique_id=1278769260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BoxShape3D_ob1jo")
+
+[node name="body_1" type="CollisionShape3D" parent="Collision" unique_id=2099097332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_8c4dm")
+
+[node name="slab_2" type="CollisionShape3D" parent="Collision" unique_id=1967178904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.065, 0)
+shape = SubResource("BoxShape3D_t4ftj")
+
+[node name="headstone_3" type="CollisionShape3D" parent="Collision" unique_id=1588744895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.525, -0.6)
+shape = SubResource("BoxShape3D_nolc6")
+
+[node name="InteractionAnchor" type="Marker3D" parent="." unique_id=680263177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 1.15)
+metadata/prompt = "altar"
+
+[node name="EffectsAnchors" type="Node3D" parent="." unique_id=911832251]
+
+[node name="BloodEffect" type="Marker3D" parent="EffectsAnchors" unique_id=1336083483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.275, 0.1)
+
+[node name="CrossEffect" type="Marker3D" parent="EffectsAnchors" unique_id=1839628669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.225, -0.6)
+
+[node name="AltarAudio" type="Marker3D" parent="EffectsAnchors" unique_id=157739215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
+
+[node name="AnimationPivot" type="Marker3D" parent="EffectsAnchors" unique_id=1530034532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.185, 0)

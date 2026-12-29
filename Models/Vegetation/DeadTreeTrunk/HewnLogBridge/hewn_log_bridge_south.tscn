@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/Vegetation/DeadTreeTrunk/HewnLogBridge/log_bridge_south_mesh.res" id="1_mesh"]
+[ext_resource type="Shape3D" path="res://Models/Vegetation/DeadTreeTrunk/HewnLogBridge/log_bridge_south_collision.res" id="2_shape"]
+[ext_resource type="Material" path="res://Models/Vegetation/DeadTreeTrunk/HewnLogBridge/hewn_log_bark.tres" id="3_bark"]
+[ext_resource type="Material" path="res://Models/Vegetation/DeadTreeTrunk/HewnLogBridge/log_end_grain.tres" id="4_top"]
+
+[node name="HewnLogBridge" type="Node3D" groups=["drekavac_log_bridge"]]
+physics_interpolation_mode = 2
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="dead_tree_trunk" type="MeshInstance3D" parent="Model"]
+mesh = ExtResource("1_mesh")
+surface_material_override/0 = ExtResource("3_bark")
+surface_material_override/1 = ExtResource("4_top")
+
+[node name="TrunkCollision" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrunkCollision"]
+shape = ExtResource("2_shape")

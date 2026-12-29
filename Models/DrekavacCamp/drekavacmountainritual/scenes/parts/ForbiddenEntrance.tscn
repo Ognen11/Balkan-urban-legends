@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_entrance_arch.res" id="1_75y71"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_wood_cross_a.res" id="2_edf35"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_wood_cross_b.res" id="3_3cwit"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_warning_sign_a.res" id="4_3bdip"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_warning_sign_b.res" id="5_wm2jg"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/mr_candle_stubs.res" id="6_ujeud"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vqrki"]
+size = Vector3(1.23, 5.3292, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8m4aa"]
+size = Vector3(1.23, 2.4118, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_04hso"]
+size = Vector3(4.54, 0.3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iyfmh"]
+size = Vector3(0.643, 0.4137, 0.6131)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ktkmg"]
+size = Vector3(0.7368, 0.4171, 0.8167)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_58yi2"]
+size = Vector3(0.6337, 0.4827, 0.6556)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_olht3"]
+size = Vector3(0.6216, 0.3376, 0.8762)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gba62"]
+size = Vector3(0.55, 1.7, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_36ita"]
+size = Vector3(0.55, 1.2, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ytvym"]
+size = Vector3(0.55, 1.45, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pltgt"]
+size = Vector3(0.55, 2, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_euwk3"]
+size = Vector3(10, 6, 12)
+
+[node name="ForbiddenEntrance" type="Node3D" unique_id=797121126]
+
+[node name="StoneArchway" type="Node3D" parent="." unique_id=1186363980]
+
+[node name="CollapsedArch" type="MeshInstance3D" parent="StoneArchway" unique_id=581969681]
+mesh = ExtResource("1_75y71")
+
+[node name="Collision" type="StaticBody3D" parent="StoneArchway" unique_id=664328988]
+
+[node name="wall_0" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=461863396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.885, 2.2354, 4)
+shape = SubResource("BoxShape3D_vqrki")
+
+[node name="wall_1" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=138426248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.885, 0.7767, 4)
+shape = SubResource("BoxShape3D_8m4aa")
+
+[node name="wall_2" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=211571122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2792, 4)
+shape = SubResource("BoxShape3D_04hso")
+
+[node name="block_3" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=1362009157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2856, 0.1331, 4.8769)
+shape = SubResource("BoxShape3D_iyfmh")
+
+[node name="block_4" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=259101580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0545, 0.1353, 4.1443)
+shape = SubResource("BoxShape3D_ktkmg")
+
+[node name="block_5" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=978497632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.216, 0.1589, 3.8496)
+shape = SubResource("BoxShape3D_58yi2")
+
+[node name="block_6" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=1080128328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8395, 0.1285, 1.7164)
+shape = SubResource("BoxShape3D_olht3")
+
+[node name="standing_stone_7" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=805386924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.5785, -1)
+shape = SubResource("BoxShape3D_gba62")
+
+[node name="standing_stone_8" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=1397996521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.3749, -2.2)
+shape = SubResource("BoxShape3D_36ita")
+
+[node name="standing_stone_9" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=14988674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.5121, 7.5)
+shape = SubResource("BoxShape3D_ytvym")
+
+[node name="standing_stone_10" type="CollisionShape3D" parent="StoneArchway/Collision" unique_id=1659658916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.8126, 8.6)
+shape = SubResource("BoxShape3D_pltgt")
+
+[node name="WoodenCrosses" type="Node3D" parent="." unique_id=1820481761]
+
+[node name="Cross_0" type="MeshInstance3D" parent="WoodenCrosses" unique_id=737028173]
+transform = Transform3D(0.9889401, 0.13898648, -0.051770072, -0.1391731, 0.99026805, 0, 0.05126625, 0.0072050015, 0.998659, -3.2, -0.025439221, 1.2)
+mesh = ExtResource("2_edf35")
+
+[node name="Cross_1" type="MeshInstance3D" parent="WoodenCrosses" unique_id=1415494663]
+transform = Transform3D(0.7769342, -0.19371146, -0.59904015, 0.2419219, 0.9702957, 0, 0.5812461, -0.14492093, 0.80071896, -4.4, -0.04572235, 3)
+mesh = ExtResource("3_3cwit")
+
+[node name="Cross_2" type="MeshInstance3D" parent="WoodenCrosses" unique_id=1317799481]
+transform = Transform3D(0.8851909, 0.28761595, 0.36566946, -0.309017, 0.95105654, 0, -0.34777233, -0.11299808, 0.93074477, 3.9, 0.035785608, 0.4)
+mesh = ExtResource("2_edf35")
+
+[node name="Cross_3" type="MeshInstance3D" parent="WoodenCrosses" unique_id=1389652648]
+transform = Transform3D(0.8417909, -0.08847579, 0.53250355, 0.104528464, 0.9945219, 0, -0.52958643, 0.05566178, 0.84642774, 5.6, 0.03197705, 6.4)
+mesh = ExtResource("3_3cwit")
+
+[node name="Cross_4" type="MeshInstance3D" parent="WoodenCrosses" unique_id=1992538926]
+transform = Transform3D(0.84347874, 0.37554094, 0.38407362, -0.40673664, 0.9135454, 0, -0.3508687, -0.15621682, 0.9233025, -5.8, 0.026670711, 6.8)
+mesh = ExtResource("2_edf35")
+
+[node name="WarningSigns" type="Node3D" parent="." unique_id=1444820546]
+
+[node name="WarningSign_A" type="MeshInstance3D" parent="WarningSigns" unique_id=1517650393]
+transform = Transform3D(-0.96862835, -0.13613184, 0.20791161, -0.1391731, 0.99026805, 0, -0.20588823, -0.028935704, -0.9781476, 2.4, -0.08036343, -2)
+mesh = ExtResource("4_3bdip")
+
+[node name="WarningSign_B" type="MeshInstance3D" parent="WarningSigns" unique_id=174918639]
+transform = Transform3D(-0.9224278, 0.1793018, -0.34202015, 0.190809, 0.98162717, 0, 0.33573627, -0.06526052, -0.9396926, -2.6, -0.09041679, -3.2)
+mesh = ExtResource("5_wm2jg")
+
+[node name="StoneMarkers" type="Node3D" parent="." unique_id=987767177]
+
+[node name="StoneMarker0" type="Marker3D" parent="StoneMarkers" unique_id=1801090572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.998492, -1)
+
+[node name="StoneMarker1" type="Marker3D" parent="StoneMarkers" unique_id=269932688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.7449287, -2.2)
+
+[node name="StoneMarker2" type="Marker3D" parent="StoneMarkers" unique_id=988905782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.90714955, 7.5)
+
+[node name="StoneMarker3" type="Marker3D" parent="StoneMarkers" unique_id=1821723386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.2626247, 8.6)
+
+[node name="Decorations" type="Node3D" parent="." unique_id=289833404]
+
+[node name="CandleStubs_0" type="MeshInstance3D" parent="Decorations" unique_id=752078038]
+transform = Transform3D(0.17645514, 0, -0.98430866, 0, 1, 0, 0.98430866, 0, 0.17645514, -1.2, -0.016761461, 2.6)
+cast_shadow = 0
+mesh = ExtResource("6_ujeud")
+
+[node name="CandleStubs_1" type="MeshInstance3D" parent="Decorations" unique_id=2070052793]
+transform = Transform3D(-0.90778035, 0, 0.41944584, 0, 1, 0, -0.41944584, 0, -0.90778035, 1.6, 0.006137131, 5.4)
+cast_shadow = 0
+mesh = ExtResource("6_ujeud")
+
+[node name="ScatterExclusion" type="CollisionShape3D" parent="." unique_id=247727145 groups=["terrain_scatter_exclusion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 3)
+shape = SubResource("BoxShape3D_euwk3")

@@ -1,0 +1,45 @@
+mr_altar.glb Altar surfaces=1 err=0
+mr_pillar_eye.glb EyePillar surfaces=1 err=0
+mr_pillar_hand.glb HandPillar surfaces=1 err=0
+mr_pillar_heart.glb HeartPillar surfaces=1 err=0
+mr_binding_circle.glb BindingCircleStone surfaces=1 err=0
+mr_sanctuary.glb SanctuaryColonnade surfaces=2 err=0
+mr_sanctuary.glb SanctuaryGate surfaces=1 err=0
+mr_sanctuary.glb SanctuaryOuterWall surfaces=1 err=0
+mr_sanctuary.glb SanctuaryPlatform surfaces=3 err=0
+mr_shelter.glb ShelterRoof surfaces=3 err=0
+mr_shelter.glb ShelterStone surfaces=3 err=0
+mr_entrance.glb EntranceArch surfaces=3 err=0
+mr_path_structures.glb ApproachStairs surfaces=1 err=0
+mr_path_structures.glb PassageStairs surfaces=2 err=0
+mr_path_structures.glb Railings surfaces=1 err=0
+mr_path_structures.glb RetainingWalls surfaces=1 err=0
+mr_props.glb CandleStubs surfaces=1 err=0
+mr_props.glb GraveStela_A surfaces=1 err=0
+mr_props.glb GraveStela_B surfaces=1 err=0
+mr_props.glb GraveStela_C surfaces=1 err=0
+mr_props.glb OfferingSlab surfaces=1 err=0
+mr_props.glb Roots_A surfaces=1 err=0
+mr_props.glb Roots_B surfaces=1 err=0
+mr_props.glb Roots_C surfaces=1 err=0
+mr_props.glb StatuePedestal surfaces=1 err=0
+mr_props.glb StoneCross_A surfaces=1 err=0
+mr_props.glb StoneCross_B surfaces=1 err=0
+mr_props.glb WarningSign_A surfaces=3 err=0
+mr_props.glb WarningSign_B surfaces=2 err=0
+mr_props.glb WoodCross_A surfaces=1 err=0
+mr_props.glb WoodCross_B surfaces=1 err=0
+mr_statue_broken.glb StatueBroken_Lower surfaces=1 err=0
+mr_statue_broken.glb StatueBroken_Upper surfaces=1 err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/CentralAltar.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/RitualPillar_Eye.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/RitualPillar_Hand.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/RitualPillar_Heart.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/BindingCircle.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/SanctuaryArchitecture.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/HermitShelter.tscn err=0
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/parts/ForbiddenEntrance.tscn err=0
+cliff skin tiles=99
+navmesh ArenaNavigation polygons=2943
+navmesh MountainNavigation polygons=1034
+saved res://Models/DrekavacCamp/drekavacmountainritual/scenes/DrekavacMountainRitual.tscn err=0

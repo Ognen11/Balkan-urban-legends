@@ -15,11 +15,18 @@ const SOURCES := [
 	preload("res://demo/assets/models/RockB.glb"),
 	preload("res://demo/assets/models/RockC.glb"),
 ]
-const STONE := preload("res://demo/assets/materials/M_rock23_tp.tres")
+# World-space rock (same as the mountain cliffs). The old demo material showed wasp-nest stripes up close.
+const STONE := preload("res://Models/DrekavacCamp/drekavacmountainritual/materials/mr_cliff_rock.tres")
+const WorldBounds := preload("res://Models/DrekavacCamp/worldbounds/scripts/world_bounds.gd")
+const TerrainHeight := preload("res://DrekavacTerrainData/terrain_height.gd")
 const CHUNK_SIZE := 32.0
 const RADIUS := 3
 const TRAIL_ID := 5
 const SEED := 47819
+## How much of each rock is buried on flat ground.
+const SUNK := 0.36
+## Steepest ground (normal.y) that still gets loose rocks.
+const MIN_UP := 0.80
 
 @onready var terrain: Terrain3D = $"../Terrain3D"
 @onready var river = $"../River"
@@ -30,7 +37,7 @@ const SEED := 47819
 var meshes: Array[Mesh] = []
 var fits: Array[Transform3D] = []
 var hulls: Array[ConvexPolygonShape3D] = []
-var material: StandardMaterial3D
+var material: Material
 var bridge_a: Vector2
 var bridge_b: Vector2
 var spawn_point: Vector2
@@ -53,8 +60,7 @@ func _xz(p: Vector3) -> Vector2:
 	return Vector2(p.x, p.z)
 
 func _load_meshes() -> void:
-	material = STONE.duplicate()
-	material.uv1_scale = Vector3.ONE * 0.85
+	material = STONE
 	for source: PackedScene in SOURCES:
 		var model := source.instantiate()
 		var instance: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
@@ -65,7 +71,7 @@ func _load_meshes() -> void:
 		var bounds := Transform3D(rotation, Vector3.ZERO) * mesh.get_aabb()
 		var scale_factor := 1.0 / maxf(bounds.size.x, bounds.size.z)
 		var pivot := bounds.get_center()
-		pivot.y = bounds.position.y + bounds.size.y * 0.18
+		pivot.y = bounds.position.y + bounds.size.y * SUNK
 		fits.append(Transform3D(rotation.scaled(Vector3.ONE * scale_factor), -pivot * scale_factor))
 		hulls.append(_simple_hull(mesh))
 		model.free()
@@ -119,7 +125,8 @@ func _physics_process(_delta: float) -> void:
 		for z in range(-RADIUS, RADIUS + 1):
 			for x in range(-RADIUS, RADIUS + 1):
 				var key := cell + Vector2i(x, z)
-				if not chunks.has(key):
+				var middle := (Vector2(key) + Vector2(0.5, 0.5)) * CHUNK_SIZE
+				if not chunks.has(key) and WorldBounds.keeps_area(middle, CHUNK_SIZE * 0.5, WorldBounds.KEEP_SMALL_DETAIL):
 					pending.append(key)
 		pending.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 			return a.distance_squared_to(cell) > b.distance_squared_to(cell))
@@ -162,6 +169,17 @@ func _can_place(point: Vector3, radius: float) -> bool:
 				return false
 	return true
 
+func _gap_below(centre: Vector3, up: Vector3, radius: float) -> float:
+	var gap := 0.0
+	for i in 8:
+		var way := Vector2.from_angle(TAU * i / 8.0) * radius
+		var on_plane := centre.y - (up.x * way.x + up.z * way.y) / up.y
+		var ground := TerrainHeight.at(terrain, centre + Vector3(way.x, 0.0, way.y))
+		if not is_finite(ground):
+			return INF
+		gap = maxf(gap, on_plane - ground)
+	return gap
+
 func _build_chunk(key: Vector2i) -> Node3D:
 	var origin := Vector3(key.x, 0.0, key.y) * CHUNK_SIZE
 	var chunk := Node3D.new()
@@ -185,12 +203,18 @@ func _build_chunk(key: Vector2i) -> Node3D:
 			if i != 0:
 				var offset := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.6, 3.4)
 				stone += Vector3(offset.x, 0, offset.y)
-			stone.y = terrain.data.get_height(stone)
+			stone.y = TerrainHeight.at(terrain, stone)
 			if not is_finite(stone.y) or not _can_place(stone, size):
 				continue
 			var up := terrain.data.get_normal(stone)
-			if not up.is_finite() or up.y < 0.76:
+			if not up.is_finite() or up.y < MIN_UP:
 				continue
+			# The ground may drop away next to the centre point: bury the rock by the deepest gap under
+			# its rim so that no side floats, and leave it out where the edge is too sharp.
+			var gap := _gap_below(stone, up, size * 0.5)
+			if gap > size * 0.22:
+				continue
+			stone -= up * gap
 			var right := up.cross(Vector3.BACK).normalized()
 			var basis := Basis(right, up, right.cross(up)).rotated(up, angle).scaled(Vector3.ONE * size)
 			var placement := Transform3D(basis, stone - origin) * fits[model]

@@ -1,0 +1,47 @@
+{
+ "BloodBasin": [
+  0,
+  1.33,
+  0.1
+ ],
+ "CrossSocket": [
+  0,
+  2.03,
+  -0.6
+ ],
+ "InteractionAnchor": [
+  0,
+  1.0,
+  1.15
+ ],
+ "BloodChannelFront": [
+  0,
+  1.33,
+  0.9
+ ],
+ "BloodChannelLeft": [
+  -1.4,
+  1.33,
+  0.2
+ ],
+ "BloodChannelRight": [
+  1.4,
+  1.33,
+  0.2
+ ],
+ "BloodEffect": [
+  0,
+  1.45,
+  0.1
+ ],
+ "CrossEffect": [
+  0,
+  2.4,
+  -0.6
+ ],
+ "AltarAudio": [
+  0,
+  1.2,
+  0
+ ]
+}

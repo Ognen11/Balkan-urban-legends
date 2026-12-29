@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/villageoverhaul/textures/burlap_albedo.jpg" id="e1"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/villageoverhaul/textures/burlap_normal.png" id="e2"]
+
+[resource]
+resource_name = "vo_burlap"
+albedo_color = Color(0.82, 0.78, 0.72, 1)
+albedo_texture = ExtResource("e1")
+normal_enabled = true
+normal_texture = ExtResource("e2")
+roughness = 1.0
+cull_mode = 2
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+texture_filter = 5

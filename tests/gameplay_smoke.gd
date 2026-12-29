@@ -28,7 +28,7 @@ func _run() -> void:
 			Vector3(0.725, 1.528, -11.6), Vector3(0.725, 3.0, -7.4)]
 		await _stairs(hospital, route, speed, "Hospital at %.0f m/s" % speed)
 	player._update_crouch(true)
-	_check(player.is_crouching and is_equal_approx(player.body_capsule.height, 1.43), "Crouch resizes the capsule")
+	_check(player.is_crouching and is_equal_approx(player.body_capsule.height, player.CROUCH_HEIGHT), "Crouch resizes the capsule")
 	var overhead := StaticBody3D.new()
 	var blocker := CollisionShape3D.new()
 	var volume := BoxShape3D.new()

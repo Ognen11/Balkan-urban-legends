@@ -64,7 +64,7 @@ func _run() -> void:
 	_check(_inventory.equipped_slot == -1 and player.item_in_hands() == &"camcorder", "raising the camcorder puts the hammer away")
 	player.set_camcorder_active(false)
 
-	# The Drekavac exception: the cross in the right hand and the flashlight in the left.
+	# The Drekavac exception: the cross in the left hand and the flashlight in the right.
 	_inventory.take(&"drekavac_cross", "Metal Cross")
 	var cross: int = _inventory.find(&"drekavac_cross")
 	light.cycle_mode()
@@ -73,15 +73,15 @@ func _run() -> void:
 	await _ticks(10)
 	_check(light.mode != 0 and _inventory.equipped_slot == cross and player.has_raised_drekavac_cross(),
 		"the cross comes up without putting the flashlight away")
-	_check(player.caretaker.cross_side == ".R" and player.caretaker.flashlight_side == ".L",
-		"the cross is in the right hand and the flashlight in the left")
+	_check(player.caretaker.cross_side == ".L" and player.cross_in_left_hand,
+		"the cross is in the left hand and the flashlight in the right")
 	light.switch_off()
 	light.cycle_mode()
 	await _ticks(10)
 	_check(_inventory.equipped_slot == cross and player.has_raised_drekavac_cross(), "turning the flashlight on keeps the cross up")
 	player.use_inventory_slot(cross)
 	await _ticks(10)
-	_check(player.caretaker.flashlight_side == ".R" and light.mode != 0, "lowering the cross moves the flashlight back to the right hand")
+	_check(light.mode != 0, "lowering the cross leaves the flashlight on")
 	player.use_inventory_slot(hammer)
 	_check(light.mode == 0, "other items still put the flashlight away")
 

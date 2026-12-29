@@ -230,8 +230,7 @@ func shot(name: String, from_local: Vector3, at_local: Vector3, fov: float, over
 	var torch := SpotLight3D.new()
 	torch.spot_range = 28.0
 	torch.spot_angle = 32.0
-	torch.light_energy = 4.5
-	torch.light_intensity_lumens = 480000.0  # same as the player's flashlight in Drekavac.tscn
+	torch.light_energy = 6.7  # same as the player's flashlight in Drekavac.tscn
 	torch.shadow_enabled = true
 	torch.position = Vector3(0.25, -0.25, 0)
 	torch.visible = not overhead and from_local.z < -4.5

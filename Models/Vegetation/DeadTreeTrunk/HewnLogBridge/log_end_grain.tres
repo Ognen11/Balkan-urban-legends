@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/Vegetation/DeadTreeTrunk/HewnLogBridge/hewn_log_surface.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://Models/Vegetation/DeadTreeTrunk/HewnLogBridge/textures/log_end_grain_albedo.png" id="2_alb"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_Color.jpg" id="5_ma"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_NormalGL.jpg" id="6_mn"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/ruin_breakup_noise.png" id="7_nz"]
+
+[resource]
+resource_name = "Round log bridge - sawn end grain"
+render_priority = 0
+shader = ExtResource("1_sh")
+shader_parameter/albedo_tint = Color(0.85, 0.8, 0.74, 1)
+shader_parameter/albedo_texture = ExtResource("2_alb")
+shader_parameter/roughness_channel = Vector4(1, 0, 0, 0)
+shader_parameter/roughness = 0.95
+shader_parameter/specular_amount = 0.12
+shader_parameter/normal_depth = 1.0
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/moss_albedo = ExtResource("5_ma")
+shader_parameter/moss_normal = ExtResource("6_mn")
+shader_parameter/moss_tint = Color(0.55, 0.62, 0.42, 1)
+shader_parameter/moss_meters = 1.2
+shader_parameter/moss_strength = 0.0
+shader_parameter/moss_from_world_up = 0.0
+shader_parameter/breakup_noise = ExtResource("7_nz")
+shader_parameter/damp_darkening = 0.45
+shader_parameter/occlusion_strength = 0.85
