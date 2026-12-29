@@ -56,7 +56,7 @@ func _run() -> void:
 	var stones := village.get_node("Graveyard/Stones").get_children()
 	_check(stones.size() == 48 - 4, "44 headstones and crosses, because four open graves have none yet, not %d" % stones.size())
 	for stone: Node3D in stones:
-		_check(absf(stone.global_position.y - ground.get_height(stone.global_position)) < 0.1, "%s does not stand on the ground" % stone.name)
+		_check(absf(stone.global_position.y - ground.get_surface_height(stone.global_position)) < 0.1, "%s does not stand on the ground" % stone.name)
 
 	var smokes := village.get_node("Lights").get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Smoke"))
 	var fires := 0

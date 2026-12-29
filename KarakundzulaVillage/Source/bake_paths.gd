@@ -45,7 +45,7 @@ func _initialize() -> void:
 		var center := Vector3.ZERO
 		for vertex in polygon:
 			center += points[vertex] / polygon.size()
-		if absf(center.y - ground.data.get_height(center)) < 0.8:
+		if absf(center.y - ground.data.get_surface_height(center)) < 0.8:
 			kept.append(polygon)
 	print("BAKE %d areas, %d on the ground" % [mesh.get_polygon_count(), kept.size()])
 	mesh.clear_polygons()

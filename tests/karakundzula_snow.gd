@@ -1,6 +1,7 @@
 extends SceneTree
 ## No snow in the Karakundzula level floats: the open edge of every snow piece touches the ground, a roof or a wall.
-## godot --headless --script res://tests/karakundzula_snow.gd [-- all]   (all: lists every loose edge)
+## godot --windowed --resolution 320x180 --script res://tests/karakundzula_snow.gd [-- all]   (all: lists every loose edge)
+## Headless, Godot forgets where MultiMeshes stand.
 
 const ON_GROUND := 0.03  # metres of air allowed under an edge
 const ON_THINGS := 0.2  # snow hangs over eaves and round logs a little
@@ -87,7 +88,8 @@ func _rim(points: PackedVector3Array, index: PackedInt32Array) -> Array:
 
 ## How far an edge is from anything that could carry it, or 0 when it lies on something.
 func _gap(p: Vector3, carrier: TriangleMesh, hard: PackedVector3Array) -> float:
-	var best := p.y - ground.get_height(p)
+	var under := ground.get_surface_height(p)
+	var best := p.y - (under if is_finite(under) else ground.get_height(p))  # over an open grave: where the ground was
 	if best <= ON_GROUND:
 		return 0.0
 	if hard.is_empty():

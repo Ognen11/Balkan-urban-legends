@@ -34,13 +34,13 @@ func _run() -> void:
 	body.exclude = [player.get_rid()]
 	var space := level.get_world_3d().direct_space_state
 	for i in range(30, road.size()):
-		body.transform.origin = Vector3(road[i].x, ground.get_height(road[i]) + 1.45, road[i].z)
+		body.transform.origin = Vector3(road[i].x, ground.get_surface_height(road[i]) + 1.45, road[i].z)
 		for hit in space.intersect_shape(body, 4):
 			_check(hit.collider is Terrain3D, "%s blocks the road at %s" % [hit.collider.name, road[i]])
 		var before := road[i - 3]  # three points back, because neighbours can be a hand apart
 		var run := Vector2(road[i].x - before.x, road[i].z - before.z).length()
 		if run > 1.0:
-			_check(absf(rad_to_deg(atan2(ground.get_height(road[i]) - ground.get_height(before), run))) < 32.0, "The road is too steep at %s" % road[i])
+			_check(absf(rad_to_deg(atan2(ground.get_surface_height(road[i]) - ground.get_surface_height(before), run))) < 32.0, "The road is too steep at %s" % road[i])
 
 	# Everything that stands in the village reaches down to the ground on every side.
 	for thing in village.get_node("Houses").get_children() + village.get_node("Props").get_children() + [village.get_node("Fences")]:
@@ -56,7 +56,7 @@ func _run() -> void:
 			for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 				var size: Vector3 = foot[0].shape.size / 2
 				var at: Vector3 = foot[0].global_transform * Vector3(corner.x * size.x, -size.y, corner.y * size.z)
-				_check(ground.get_height(at) > at.y - (0.45 if thing.name == &"Fences" else 0.0), "%s floats at %s" % [thing.name, at])
+				_check(ground.get_surface_height(at) > at.y - (0.45 if thing.name == &"Fences" else 0.0), "%s floats at %s" % [thing.name, at])
 
 	# The way from the road to the door of every open house is free, up to the door itself.
 	for house in village.get_node("Houses").get_children():
@@ -68,7 +68,7 @@ func _run() -> void:
 					from = p
 			for k in 21:
 				var at := from.lerp(door, k / 20.0)
-				body.transform.origin = Vector3(at.x, ground.get_height(at) + 1.75, at.z)
+				body.transform.origin = Vector3(at.x, ground.get_surface_height(at) + 1.75, at.z)
 				for hit in space.intersect_shape(body, 4):
 					_check(hit.collider is Terrain3D, "%s stands in the way to %s" % [hit.collider.name, house.name])
 
@@ -97,7 +97,7 @@ func _run() -> void:
 	level.add_child(friend)
 	for i in 60:
 		var along := road[60 + i]
-		friend.global_position = Vector3(along.x, ground.get_height(along) + player.global_position.y - ground.get_height(player.global_position), along.z)
+		friend.global_position = Vector3(along.x, ground.get_surface_height(along) + player.global_position.y - ground.get_surface_height(player.global_position), along.z)
 		await physics_frame
 	_check(snow.trail(friend).size() > 5, "A friend in co-op left only %d prints" % snow.trail(friend).size())
 	var before_jump := snow.trail(friend).size()

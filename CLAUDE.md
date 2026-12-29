@@ -85,4 +85,5 @@ explanations. Only add things that will save time in future sessions.
 - Run every test with `scripts/Run-Tests.ps1`; `-Only party` picks by name.
 - Connect only methods to Steam signals; a lambda crashes the game on exit.
 - Tests that capture the mouse fail with `--headless`; give them a window.
+- Terrain3D: use `get_surface_height()`; `get_height()` ignores slopes between whole metres.
 - Terrain3D: all textures need the same size and format, and every one needs a normal.

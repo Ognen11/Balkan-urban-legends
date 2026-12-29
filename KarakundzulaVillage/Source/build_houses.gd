@@ -36,21 +36,21 @@ const ROOMS := {
 	"house_1": ["cabin_a", [-2.35, -1.0, 90], SUPPER, [
 		["bench", -3.02, -1.0, 90], ["bench", -1.66, -1.0, 90], ["straw", -2.3, -0.9, 80], ["cabinet", -3.1, 2.5, 180], ["basket", -3.25, 2.45, 200, 1.18],
 		["chest", -1.1, -2.6, 0], ["bucket", -0.45, -2.5, 30], ["can", -3.5, 1.3, 0, 0, 1.5], ["herbs", -1.2, -2.72, 0, 2.2, 1.6],
-		["bed", 3.15, -1.8, 0], ["cot", 3.33, 0.9, 0], ["chest", 2.0, -2.62, 0], ["candle", 2.0, -2.62, 30, 0.36], ["stool", 2.1, 2.5, 20]]],
+		["bed", 3.15, -1.8, 0], ["cot", 3.33, 0.9, 0], ["chest", 2.0, -2.62, 0], ["candle", 2.0, -2.62, 30, 0.33], ["stool", 2.1, 2.5, 20]]],
 	# One big table for the whole family, and beds upstairs.
 	"house_2": ["stone_open", [0.75, -1.35, 0], SUPPER, [
-		["bench", 0.75, -2.02, 0], ["bench", 0.8, -0.66, 0], ["straw", 0.7, -1.3, 5], ["shelf", -1.3, -2.52, 0], ["pot", -1.55, -2.5, 30, 1.02, 0.5], ["bowl", -1.0, -2.5, 0, 1.02, 1.5], ["bowl", -1.05, -2.5, 60, 0.68, 1.4],
-		["barrel", 3.15, 2.3, 0], ["barrel", 3.15, 1.45, 70], ["bucket", 2.3, 2.45, 0], ["rocker", -1.9, 0.9, -130], ["chest", -3.2, 1.9, 90], ["basket", -3.2, 1.9, 40, 0.36], ["herbs", -3.0, 2.72, 180, 1.9, 1.6]]],
+		["bench", 0.75, -2.02, 0], ["bench", 0.8, -0.66, 0], ["straw", 0.7, -1.3, 5], ["shelf", -1.3, -2.52, 0], ["pot", -1.55, -2.5, 30, 0.96, 0.5], ["bowl", -1.0, -2.5, 0, 0.96, 1.5], ["bowl", -1.05, -2.5, 60, 0.68, 1.4],
+		["barrel", 3.15, 2.3, 0], ["barrel", 3.15, 1.45, 70], ["bucket", 2.3, 2.45, 0], ["rocker", -1.9, 0.9, -130], ["chest", -3.2, 1.9, 90], ["basket", -3.2, 1.9, 40, 0.33], ["herbs", -3.0, 2.72, 180, 1.9, 1.6]]],
 	# They got up in the middle of it.
 	"house_3": ["cabin_a", [-2.35, -1.0, 84], [["loaf", 0.1, 0.05], ["candle", -0.5, 0.1], ["plate_full", -0.55, -0.25], ["plate_empty", 0.5, 0.26], ["bowl", 0.65, -0.2, 40, 0, 1.5], ["pot", 0.2, -0.22, 0, 0, 0.5]], [
 		["bench", -3.05, -1.0, 90], ["bench", -1.5, -0.75, 108, 0.17, 1.0, 90], ["plate_full", -1.25, 0.55, 0], ["straw", -2.1, -0.6, 70], ["cabinet", -3.1, 2.5, 180], ["rakija", -2.9, 2.5, 0, 1.18],
 		["chair", -0.6, 0.55, 150], ["chest", -1.1, -2.6, 4], ["bucket", -0.4, -2.45, 0], ["herbs", -1.2, -2.72, 0, 2.2, 1.6],
-		["bed_messy", 3.15, -1.8, 0], ["bed_messy", 3.12, 1.35, 0], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.36]]],
+		["bed_messy", 3.15, -1.8, 0], ["bed_messy", 3.12, 1.35, 0], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.33]]],
 	# An old couple's house: two places at the table.
 	"house_4": ["cabin_a", [-2.7, -1.9, 0], [["loaf", 0, 0.05], ["candle", -0.3, -0.1], ["plate_full", -0.55, 0.2], ["plate_full", 0.5, 0.2], ["rakija", 0.2, -0.15], ["bowl", 0.7, -0.15, 0, 0, 1.6]], [
 		["chair", -3.1, -1.05, 175], ["chair", -2.15, -1.05, 190], ["straw", -2.4, -1.3, 0], ["rocker", -1.75, 0.55, 120], ["cabinet", -3.45, 0.9, 90], ["pot", -3.45, 0.9, 80, 1.18, 0.6],
 		["barrel", -3.3, 2.4, 0], ["bucket", -0.5, -2.5, 0], ["can", -2.65, 2.5, 0, 0, 1.5], ["herbs", -2.6, -2.72, 0, 2.2, 1.6],
-		["bed", 3.15, -1.8, 0], ["shelf", 3.4, 1.6, -90], ["basket", 3.4, 1.4, 0, 0.68], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.36]]],
+		["bed", 3.15, -1.8, 0], ["shelf", 3.4, 1.6, -90], ["basket", 3.4, 1.4, 0, 0.68], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.33]]],
 	# The Christmas table, see _christmas_table(). Nothing that burns stands near the fourth chair.
 	"house_5": ["stone_open", [0.5, -0.45, 90], [["loaf", 0, 0]], [
 		["chair", -0.32, -0.45, 90], ["chair", 1.32, -0.85, -90], ["chair", 1.32, 0.05, -90], ["photo", 0.5, -2.79, 0, 1.86, 1.3],
@@ -61,7 +61,7 @@ const ROOMS := {
 	"house_6": ["cabin_b", [-2.35, -1.0, 92], SUPPER, [
 		["bench", -3.02, -1.0, 90], ["bench", -1.62, -1.05, 93], ["straw", -2.3, -0.9, 80], ["cabinet", -3.1, 2.5, 180], ["can", -3.4, 2.5, 0, 1.18, 1.2], ["rocker", -2.4, 1.1, 150],
 		["chest", -1.1, -2.6, 0], ["bucket", -0.45, -2.5, 30], ["herbs", -1.2, -2.72, 0, 2.2, 1.6],
-		["bed_messy", 3.15, -1.8, 0], ["cot", 3.33, 0.6, 0], ["stool", 2.95, 2.3, 0], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.36]]],
+		["bed_messy", 3.15, -1.8, 0], ["cot", 3.33, 0.6, 0], ["stool", 2.95, 2.3, 0], ["chest", 2.0, -2.62, 0], ["candle", 1.8, -2.62, 0, 0.33]]],
 }
 
 ## The outside of each house. A room fits any shell of its kind: cabin_a, cabin_b or stone.
@@ -69,8 +69,8 @@ const SHELLS := {"house_1": "cabin_a_open", "house_2": "stone_open", "house_3": 
 
 ## What the family left in other houses, each by the candle in the bedroom: house, thing, x, z, turn, height.
 const LEFT_BEHIND := {
-	"house_4": [&"family_pipe", 2.24, -2.5, 25, 0.36],
-	"house_6": [&"red_scarf", 2.16, -2.55, 12, 0.36],
+	"house_4": [&"family_pipe", 2.24, -2.5, 25, 0.33],
+	"house_6": [&"red_scarf", 2.16, -2.55, 12, 0.33],
 	"house_3": [&"wooden_horse", 1.75, -2.05, 160, 0.0],
 }
 ## thing: name for the player, model, size

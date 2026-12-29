@@ -23,7 +23,7 @@ func _run() -> void:
 	var table: Node3D = get_first_node_in_group(&"christmas_table")
 	var church: Vector3 = level.get_node("ChurchExit").global_position
 	await _seconds(1.0)
-	var ground: float = level.get_node("Village/Terrain3D").data.get_height(church)
+	var ground: float = level.get_node("Village/Terrain3D").data.get_surface_height(church)
 	_check(absf(ground - church.y) < 0.4, "the way out is on the ground (%.2f m off)" % (church.y - ground))
 	player.global_position = church + Vector3.UP * 1.2
 	await _seconds(1.0)

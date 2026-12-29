@@ -395,7 +395,7 @@ def shed(m, s, x, z0, z1, high, low, reach=2.2):
     m.grid("Snow", rows if s < 0 else rows[::-1])
     for r in range(6):  # firewood against the wall
         for k in range(int((z1 - z0 - .5) / .2)):
-            rad = m.rng.uniform(.16, .21)
+            rad = m.rng.uniform(.17, .215)
             m.log(P(.25, .1 + r * .17, z0 + .35 + k * .2 + (r % 2) * .1), P(1.05, .1 + r * .17, z0 + .35 + k * .2 + (r % 2) * .1), rad, rad, True)
     m.solid((s * (x + reach / 2), low / 2, (z0 + z1) / 2), (reach, low + .8, z1 - z0))
 
@@ -779,6 +779,7 @@ def table(name, L, W, H=.76):
         for q in (-1, 1):
             m.log((s * (L / 2 - .2), 0, q * (W / 2 - .06)), (s * (L / 2 - .26), H - .06, q * (W / 2 - .16)), .1, .1)
         m.box("Boards", (s * (L / 2 - .23), H - .12, 0), (.09, .11, W - .16), None, 2)
+        m.box("Boards", (s * (L / 2 - .22), .2, 0), (.07, .09, W - .16), None, 2)
     m.box("Boards", (0, .2, 0), (L - .44, .09, .07), None, 0)
     m.solid((0, H / 2, 0), (L, H, W))
     return m
@@ -1117,7 +1118,10 @@ def barn(seed, name="barn", cover="Shingles"):
             m.box("Boards", (s * hx, y + h / 2 - .1, z), (.05, h, (2 * hz + .2) / n - .012), None, 1)
     roof(m, hx + .5, hz + .7, y - .08, top, hx, gable=True, seed=seed, thick=.36, cover=cover)
     for k in range(3):
-        m.box("Boards", (0, b * (2 - k) / 3 + .02, hz + .3 + k * .33), (1.5, .07, .3), None, 0)
+        y = b * (2 - k) / 3 + .02
+        m.box("Boards", (0, y, hz + .3 + k * .33), (1.5, .07, .3), None, 0)
+        for s in (-1, 1):  # legs down into the snow
+            m.box("Boards", (s * .66, (y - .7) / 2, hz + .3 + k * .33), (.08, y + .7, .24), None, 1)
     drift(m, hx, hz, [("front", -1, 1)], seed, .5, raised=True)
     m.solid((0, 1.9, 0), (2 * hx + .1, 4.6, 2 * hz + .1)); m.solid((0, .1, hz + .5), (1.5, .4, .9))
     return m
@@ -1373,9 +1377,9 @@ def belltower(seed):
     m.box("Boards", (0, 3.0, 0), (2.4, .08, 2.4), None, 0)
     # bell
     prof = [(.02, .62), (.14, .6), (.2, .5), (.23, .3), (.28, .14), (.38, .0), (.34, -.02), (.3, .05)]
-    rows = [[V((r * math.cos(t * math.pi / 8), 4.2 + y, r * math.sin(t * math.pi / 8))) for t in range(17)] for r, y in prof]
+    rows = [[V((r * math.cos(t * math.pi / 8), 4.6 + y, r * math.sin(t * math.pi / 8))) for t in range(17)] for r, y in prof]
     m.grid("Iron", rows, .75)
-    m.box("Boards", (0, 4.95, 0), (2.1, .2, .2), None, 0)
+    m.box("Boards", (0, 5.3, 0), (2.1, .2, .2), None, 0)  # rests in the top frame
     roof(m, 1.75, 1.75, 5.4, 8.3, .03, seed=seed, thick=.26, step=.2, course=.3)
     cross(m, 0, 8.2, 0, 1.0)
     m.solid((0, 2, 0), (3.3, 5, 3.3))
@@ -1448,7 +1452,7 @@ def well(seed):
         m.box("Stone", R @ V((.82, .2, 0)), (.3, 1.4, .5), R)
         c = R @ V((.82, .9, 0)); dome(m, c.x, .885, c.z, .2, .2, .09, 5)
     for s in (-1, 1):
-        m.box("Boards", (s * 1.05, 1.1, 0), (.17, 2.7, .17), None, 1)
+        m.box("Boards", (s * 1.05, 1.42, 0), (.17, 3.36, .17), None, 1)
     m.log((-1.15, 1.75, 0), (1.15, 1.75, 0), .17, .17, True)
     m.box("Iron", (0, 1.4, 0), (.02, .6, .02), None, 1, .5)
     roof(m, 1.5, 1.05, 2.35, 3.2, 1.5, gable=True, seed=seed, thick=.24, step=.18, course=.28)

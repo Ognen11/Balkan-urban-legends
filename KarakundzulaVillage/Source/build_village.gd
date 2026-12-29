@@ -13,6 +13,7 @@ var town: Node3D
 var mats := {}
 var meshes := {}
 var trunks := PackedVector3Array()
+var undersides := {}  # mesh: its lowest points
 
 
 func _initialize() -> void:
@@ -188,7 +189,8 @@ func _terrain(from: String, layout: Dictionary) -> void:
 	terrain.data.import_images([height, control, null], Vector3(-256, 0, -256), 0.0, 1.0)
 	var placed := [[], [], []]
 	for t: Array in layout.trees:
-		var foot := Vector3(t[0], t[1], t[2])
+		var foot := Vector3(t[0], 0, t[2])
+		foot.y = _foot(terrain.data, foot, 0.4 * t[4]) - 0.05
 		placed[int(t[5])].append(Transform3D(Basis(Vector3.UP, deg_to_rad(t[3])).scaled(Vector3.ONE * t[4]), foot))
 		trunks.append(foot)
 	for k in 3:
@@ -286,7 +288,7 @@ func _lay_snow(kind: String, where: Transform3D) -> void:
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			for k in points.size():
 				if arrays[Mesh.ARRAY_TEX_UV][k].is_equal_approx(Vector2(0, 1)):
-					points[k].y += minf(ground.get_height(where * points[k]) - where.origin.y, 0.0)
+					points[k].y += minf(ground.get_surface_height(where * points[k]) - where.origin.y, 0.0)
 			arrays[Mesh.ARRAY_VERTEX] = points
 			var tool := SurfaceTool.new()
 			tool.create_from_arrays(arrays)
@@ -494,29 +496,31 @@ func _forest_floor(layout: Dictionary) -> void:
 		if off < 2.6 or near < 7.5:
 			continue
 		var at := Vector3(x, 0, z)
-		at.y = ground.get_height(at)
+		at.y = ground.get_surface_height(at)
 		var up := ground.get_normal(at)
-		var turn := Basis(Quaternion(Vector3.UP, up.slerp(Vector3.UP, 0.4))) * Basis(Vector3.UP, dice.randf() * TAU)
+		var spin := Basis(Vector3.UP, dice.randf() * TAU)
+		var turn := Basis(Quaternion(Vector3.UP, up.slerp(Vector3.UP, 0.4))) * spin
+		var flat := Basis(Quaternion(Vector3.UP, up)) * spin
 		var dart := dice.randf()
 		if dart < 0.02:
 			var size := dice.randf_range(0.3, 1.0)
-			_lay(floor_, rock, Transform3D(turn.scaled(Vector3.ONE * size), at - up * 0.12), 90.0, "Rock", size > 0.55)
+			_lay(floor_, rock, _settle(rock, Transform3D(flat.scaled(Vector3.ONE * size), at), 0.2 * size), 90.0, "Rock", size > 0.55)
 			counts.rocks += 1
 		elif dart < 0.026 and near > 14.0:
-			_lay(floor_, stump, Transform3D(turn.scaled(Vector3.ONE * dice.randf_range(0.6, 1.0)), at - up * 0.02), 70.0, "Stump", true)
+			_lay(floor_, stump, _settle(stump, Transform3D(turn.scaled(Vector3.ONE * dice.randf_range(0.6, 1.0)), at), 0.02), 70.0, "Stump", true)
 			counts.stumps += 1
 		elif dart < 0.05 and near > 13.0 and off > 6.0:
-			young[dice.randi() % 3].append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * dice.randf_range(0.07, 0.2)), at))
+			young[dice.randi() % 3].append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * dice.randf_range(0.07, 0.2)), Vector3(x, _foot(ground, at, 0.08) - 0.02, z)))
 			counts["young firs"] += 1
 		elif dart < 0.08:
 			var stick: Mesh = sticks[dice.randi() % 3]
-			_lay(floor_, stick, Transform3D(turn.scaled(Vector3.ONE * dice.randf_range(1.2, 2.2)), at) * Transform3D(Basis.IDENTITY, -stick.get_aabb().get_center()), 45.0, "Branch", false)
+			_lay(floor_, stick, _settle(stick, Transform3D(flat.scaled(Vector3.ONE * dice.randf_range(1.2, 2.2)), at) * Transform3D(Basis.IDENTITY, -stick.get_aabb().get_center()), 0.02), 45.0, "Branch", false)
 			counts.sticks += 1
 		elif thick > 0.16:
 			var key := Vector2i(floori(x / 16.0), floori(z / 16.0))
 			if not tufts.has(key):
 				tufts[key] = []
-			tufts[key].append(Transform3D(turn.scaled(Vector3(2.2, dice.randf_range(1.8, 3.4), 2.2)), at - up * 0.05))
+			tufts[key].append(Transform3D(flat.scaled(Vector3(2.2, dice.randf_range(1.8, 3.4), 2.2)), at - up * 0.05))
 			counts.tufts += 1
 	for key: Vector2i in tufts:
 		var many := MultiMesh.new()
@@ -539,6 +543,39 @@ func _forest_floor(layout: Dictionary) -> void:
 		town.get_node("Terrain3D").instancer.add_transforms(kind, list, white)
 	ground.save_directory(HOME + "TerrainData")
 	print("FLOOR ", counts)
+
+
+## The lowest ground around a trunk. get_height() is only right on whole metres, get_surface_height() everywhere.
+func _foot(ground: Terrain3DData, at: Vector3, radius: float) -> float:
+	var low := ground.get_surface_height(at)
+	for k in 8:
+		low = minf(low, ground.get_surface_height(at + Vector3(radius, 0, 0).rotated(Vector3.UP, k * TAU / 8)))
+	return low
+
+
+## Moves a thing down or up until no side of it hangs in the air: both ends of a long one, eight sides of a round one.
+func _settle(mesh: Mesh, where: Transform3D, deep: float) -> Transform3D:
+	var ground: Terrain3DData = town.get_node("Terrain3D").data
+	if not undersides.has(mesh):
+		var low := {}
+		for p in mesh.get_faces():
+			var cell := Vector2i((Vector2(p.x, p.z) / 0.05).floor())
+			if not low.has(cell) or p.y < low[cell].y:
+				low[cell] = p
+		undersides[mesh] = PackedVector3Array(low.values())
+	var box := mesh.get_aabb()
+	var middle := box.get_center()
+	var long := box.size.z > box.size.x * 3.0
+	var sides := {}
+	for p: Vector3 in undersides[mesh]:
+		var from := p - middle
+		if long and absf(from.z) < box.size.z * 0.3:
+			continue
+		var side := int(from.z > 0) if long else int((atan2(from.z, from.x) + PI) / TAU * 7.999)
+		var at := where * p
+		sides[side] = minf(sides.get(side, INF), at.y - ground.get_surface_height(at))
+	where.origin.y -= sides.values().max() + deep
+	return where
 
 
 ## The village's own copy of a scanned model, with snow on top. label: which of the pieces in the file.

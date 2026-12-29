@@ -149,7 +149,7 @@ func _leave_trail(snow: SnowFootprints, way: PackedVector3Array) -> void:
 	for corner: Vector3 in way.slice(1):
 		while at.distance_to(corner) > SnowFootprints.STRIDE:
 			var next := at.move_toward(corner, SnowFootprints.STRIDE)
-			at = Vector3(next.x, snow.terrain.data.get_height(next), next.z)
+			at = Vector3(next.x, snow.terrain.data.get_surface_height(next), next.z)
 			corner.y = at.y
 			snow.clock += 0.2
 			snow.press(walker, at, (corner - at).normalized() if at.distance_to(corner) > 0.01 else Vector3.FORWARD, false)

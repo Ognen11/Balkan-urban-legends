@@ -52,7 +52,7 @@ func set_weight(walker: Node3D, weight: float) -> void:
 ## Leaves a print under point if that is snow. Floors, steps and the air are skipped.
 func press(walker: Node3D, point: Vector3, forward: Vector3, left: bool, weight := 1.0) -> bool:
 	var spot := point + forward.cross(Vector3.UP) * (-0.11 if left else 0.11)
-	var ground := terrain.data.get_height(spot)
+	var ground := terrain.data.get_surface_height(spot)
 	var feet := point.y
 	var body := walker as CharacterBody3D
 	if body:
