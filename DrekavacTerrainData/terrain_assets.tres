@@ -1,16 +1,29 @@
 [gd_resource type="Terrain3DAssets" format=3 uid="uid://c55i0irbls4hc"]
 
-[ext_resource type="Texture2D" uid="uid://dp3am756evgbk" path="res://Textures/Ground037_1K-JPG_Color.jpg" id="2_yfnct"]
-[ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="4_1a8ki"]
-[ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="6_6nxjq"]
-[ext_resource type="Texture2D" uid="uid://dfrh8u5qdpjfe" path="res://Textures/leaf_scattered_gravel_diff_1k.jpg" id="8_y1tdt"]
-[ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="10_du7qt"]
-[ext_resource type="Texture2D" uid="uid://bfmo7mvr0v0xw" path="res://Textures/ground/rocky_trail_02_diff_1k.jpg" id="11_m2kyd"]
-[ext_resource type="Texture2D" uid="uid://fec01l8upyjn" path="res://Textures/ground/dry_river_pebbles_diff_1k.jpg" id="13_30vpj"]
+[ext_resource type="Texture2D" uid="uid://bv3a4u7c3t7v7" path="res://Textures/forest_ground_texture_withHeight.png" id="2_yfnct"]
+[ext_resource type="Texture2D" uid="uid://kxnr0f4jocvy" path="res://Textures/gray_rocks_withHeight.png" id="4_1a8ki"]
+[ext_resource type="Texture2D" uid="uid://bf4cjyooenpbs" path="res://Textures/rock_face_withHeight.png" id="6_6nxjq"]
+[ext_resource type="Texture2D" uid="uid://d2536clwg4h8x" path="res://Textures/leaf_scattered_withHeight.png" id="8_y1tdt"]
+[ext_resource type="Texture2D" uid="uid://cwcdx7bg28wq0" path="res://Textures/grass_ground_withHeight.png" id="10_du7qt"]
+[ext_resource type="Texture2D" uid="uid://dp6aeyh6t74pd" path="res://Textures/ground/rocky_trail_02_withHeight.png" id="11_m2kyd"]
+[ext_resource type="Texture2D" uid="uid://c7v65hvjin3b0" path="res://Textures/ground/River/packed_albedo_height.png" id="13_30vpj"]
+[ext_resource type="Texture2D" uid="uid://ces7ebqwm7pgi" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_mossy_rock_albedo_height.png" id="14_0kh3g"]
+[ext_resource type="Texture2D" uid="uid://dk5ksbhfw6cn3" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_mossy_rock_normal_roughness.png" id="15_5ilvq"]
+[ext_resource type="Texture2D" uid="uid://cudqbos5oayn7" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_moss_albedo_height.png" id="16_fchr4"]
+[ext_resource type="Texture2D" uid="uid://qsy3qe2fe25t" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_moss_normal_roughness.png" id="17_i8qnj"]
+[ext_resource type="Texture2D" uid="uid://csay8ceqld2rg" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_scree_albedo_height.png" id="18_202wo"]
+[ext_resource type="Texture2D" uid="uid://dqao0cwwo7abx" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_scree_normal_roughness.png" id="19_f371v"]
 [ext_resource type="PackedScene" uid="uid://bouc6knfhgkt3" path="res://Models/polyhaven/moss_01/moss_patch.glb" id="19_moss"]
-[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_ground037_normal_roughness.res" id="Ground037Normal"]
-[ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
-[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_rocky_trail_normal_roughness.res" id="TrailNormal"]
+[ext_resource type="Texture2D" uid="uid://cytxeud2a0027" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_dead_leaves_albedo_height.png" id="20_g6vfk"]
+[ext_resource type="Texture2D" uid="uid://c510nq70b18qy" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_dead_leaves_normal_roughness.png" id="21_t2lo6"]
+[ext_resource type="Texture2D" uid="uid://ctmexn6q8qbdj" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_ancient_paving_albedo_height.png" id="22_vscn4"]
+[ext_resource type="Texture2D" uid="uid://dytsx5dtvgqd7" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/terrain/mtn_ancient_paving_normal_roughness.png" id="23_avyjb"]
+[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_rock_face_normal_roughness.res" id="RockFaceNormal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/detail/gray_rocks_normal_roughness_ao.res" id="GrayRocksDetail"]
+[ext_resource type="Texture2D" path="res://Textures/ground/detail/riverbed_dirt_normal_roughness_ao.res" id="RiverbedDetail"]
+[ext_resource type="Texture2D" path="res://Textures/ground/detail/leaf_gravel_normal_roughness_ao.res" id="LeafGravelDetail"]
+[ext_resource type="Texture2D" path="res://Textures/ground/detail/rocky_trail_normal_roughness_ao.res" id="TrailDetail"]
+[ext_resource type="Texture2D" path="res://Textures/ground/detail/forest_ground_normal_roughness_ao.res" id="ForestGroundDetail"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_fn0pm"]
 name = "moss_patch"
@@ -20,13 +33,21 @@ last_lod = 0
 last_shadow_lod = 0
 lod0_range = 128.0
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_yfnct"]
+load_path = "res://.godot/imported/mud_Forest.png-a13392e8bbafc157b170b219f576964f.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_1a8ki"]
+load_path = "res://.godot/imported/mud_Forest_roughness.png-f2b1862f1904ff96a0201802c10ac759.s3tc.ctex"
+
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_6nxjq"]
 name = "mud_Forest"
 albedo_color = Color(0.70980394, 0.68235296, 0.654902, 1)
-albedo_texture = ExtResource("2_yfnct")
-normal_texture = ExtResource("Ground037Normal")
+albedo_texture = SubResource("CompressedTexture2D_yfnct")
+normal_texture = SubResource("CompressedTexture2D_1a8ki")
 normal_depth = 2.0
 roughness = -1.0
+displacement_scale = 0.411
+displacement_offset = 0.341
 uv_scale = 0.5
 detiling_rotation = 0.471
 detiling_shift = 0.18
@@ -36,22 +57,27 @@ name = "Gray rocks"
 id = 1
 albedo_color = Color(0.7, 0.73, 0.69, 1)
 albedo_texture = ExtResource("4_1a8ki")
-normal_texture = ExtResource("TerrainNormal")
+normal_texture = ExtResource("GrayRocksDetail")
+ao_strength = 0.85
+ao_light_affect = 0.35
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_rock_face"]
 name = "Rock face"
 id = 2
-albedo_color = Color(0.24780053, 0.24780053, 0.2347951, 1)
+albedo_color = Color(0.68, 0.68, 0.648, 1)
 albedo_texture = ExtResource("6_6nxjq")
-normal_texture = ExtResource("TerrainNormal")
+normal_texture = ExtResource("RockFaceNormal")
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_leaf_gravel"]
 name = "Leaf scattered gravel"
 id = 3
-albedo_color = Color(0.33183, 0.3623615, 0.2974853, 1)
+albedo_color = Color(0.7, 0.76, 0.632, 1)
 albedo_texture = ExtResource("8_y1tdt")
-normal_texture = ExtResource("TerrainNormal")
-roughness = 1.0
+normal_texture = ExtResource("LeafGravelDetail")
+ao_strength = 0.85
+ao_light_affect = 0.35
+roughness = 0.05
+displacement_scale = 1.01
 uv_scale = 0.768
 detiling_rotation = 0.252
 detiling_shift = 0.291
@@ -61,7 +87,9 @@ name = "Riverbed dirt"
 id = 4
 albedo_color = Color(0.78, 0.74, 0.66, 1)
 albedo_texture = ExtResource("10_du7qt")
-normal_texture = ExtResource("TerrainNormal")
+normal_texture = ExtResource("RiverbedDetail")
+ao_strength = 0.85
+ao_light_affect = 0.35
 uv_scale = 0.609
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_kvjo6"]
@@ -69,20 +97,28 @@ name = "rocky_trail_02_diff_1k"
 id = 5
 albedo_color = Color(0.51219213, 0.4565437, 0.41483003, 1)
 albedo_texture = ExtResource("11_m2kyd")
-normal_texture = ExtResource("TrailNormal")
-roughness = 1.0
+normal_texture = ExtResource("TrailDetail")
+ao_strength = 0.85
+ao_light_affect = 0.35
+roughness = 0.05
+displacement_scale = 2.0
+displacement_offset = 0.168
 uv_scale = 2.0
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_h7ipe"]
+load_path = "res://.godot/imported/packed_normal_roughness.png-d168805ffbdbcdb860447757f49ef616.s3tc.ctex"
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_yfnct"]
 name = "new_compressed_texture_2d"
 id = 6
-albedo_color = Color(0.27730417, 0.27730417, 0.27730417, 1)
+albedo_color = Color(0.44, 0.44, 0.44, 1)
 albedo_texture = ExtResource("13_30vpj")
-normal_texture = ExtResource("TerrainNormal")
+normal_texture = SubResource("CompressedTexture2D_h7ipe")
 normal_depth = 2.0
 ao_strength = 0.854
 ao_light_affect = 1.0
 roughness = 1.0
+displacement_scale = 0.3
 uv_scale = 2.0
 detiling_rotation = 0.102
 detiling_shift = 0.1
@@ -90,15 +126,74 @@ detiling_shift = 0.1
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_vu3le"]
 name = "grass_ground_diff_1k"
 id = 7
-albedo_color = Color(0.36862746, 0.32941177, 0.29411766, 1)
+albedo_color = Color(0.425, 0.38, 0.34, 1)
 albedo_texture = ExtResource("2_yfnct")
-normal_texture = ExtResource("Ground037Normal")
+normal_texture = ExtResource("ForestGroundDetail")
+ao_strength = 0.85
+ao_light_affect = 0.35
 normal_depth = 1.509
-roughness = 1.0
+roughness = 0.05
+displacement_scale = 0.17
 uv_scale = 2.0
 detiling_rotation = 0.398
 detiling_shift = 0.26
 
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_1sh15"]
+name = "Mountain mossy rock"
+id = 8
+albedo_color = Color(0.7, 0.71, 0.67, 1)
+albedo_texture = ExtResource("14_0kh3g")
+normal_texture = ExtResource("15_5ilvq")
+normal_depth = 1.4
+displacement_scale = 0.55
+uv_scale = 0.32
+detiling_rotation = 0.3
+detiling_shift = 0.25
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_epa3e"]
+name = "Mountain moss"
+id = 9
+albedo_color = Color(0.6, 0.52, 1, 1)
+albedo_texture = ExtResource("16_fchr4")
+normal_texture = ExtResource("17_i8qnj")
+displacement_scale = 0.15
+uv_scale = 0.55
+detiling_rotation = 0.45
+detiling_shift = 0.3
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_uaqj8"]
+name = "Mountain scree"
+id = 10
+albedo_color = Color(0.46, 0.45, 0.42, 1)
+albedo_texture = ExtResource("18_202wo")
+normal_texture = ExtResource("19_f371v")
+normal_depth = 1.3
+displacement_scale = 0.45
+uv_scale = 0.8
+detiling_rotation = 0.4
+detiling_shift = 0.3
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_fy2hn"]
+name = "Mountain dead leaves"
+id = 11
+albedo_color = Color(0.6, 0.55, 0.5, 1)
+albedo_texture = ExtResource("20_g6vfk")
+normal_texture = ExtResource("21_t2lo6")
+displacement_scale = 0.2
+uv_scale = 0.55
+detiling_rotation = 0.45
+detiling_shift = 0.3
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_bb87w"]
+name = "Mountain ancient paving"
+id = 12
+albedo_color = Color(0.6, 0.6, 0.58, 1)
+albedo_texture = ExtResource("22_vscn4")
+normal_texture = ExtResource("23_avyjb")
+normal_depth = 1.2
+displacement_scale = 0.35
+uv_scale = 0.3
+
 [resource]
 mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_fn0pm")])
-texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_6nxjq"), SubResource("Terrain3DTextureAsset_gray_rocks"), SubResource("Terrain3DTextureAsset_rock_face"), SubResource("Terrain3DTextureAsset_leaf_gravel"), SubResource("Terrain3DTextureAsset_riverbed_dirt"), SubResource("Terrain3DTextureAsset_kvjo6"), SubResource("Terrain3DTextureAsset_yfnct"), SubResource("Terrain3DTextureAsset_vu3le")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_6nxjq"), SubResource("Terrain3DTextureAsset_gray_rocks"), SubResource("Terrain3DTextureAsset_rock_face"), SubResource("Terrain3DTextureAsset_leaf_gravel"), SubResource("Terrain3DTextureAsset_riverbed_dirt"), SubResource("Terrain3DTextureAsset_kvjo6"), SubResource("Terrain3DTextureAsset_yfnct"), SubResource("Terrain3DTextureAsset_vu3le"), SubResource("Terrain3DTextureAsset_1sh15"), SubResource("Terrain3DTextureAsset_epa3e"), SubResource("Terrain3DTextureAsset_uaqj8"), SubResource("Terrain3DTextureAsset_fy2hn"), SubResource("Terrain3DTextureAsset_bb87w")])

@@ -32,9 +32,9 @@ const RED_INK := Color("#941d27")
 const CAKE_NOTE_TEXT := "Happy birthday Lilith!"
 
 class BatteryBars extends Control:
-	const BAR_SIZE := Vector2(8, 10)
-	const BAR_STEP := 11.0
-	const WIDTH := 41.0
+	const BAR_SIZE := Vector2(6, 8)
+	const BAR_STEP := 9.0
+	const WIDTH := 33.0
 	var filled := -1
 
 	func _init() -> void:
@@ -122,9 +122,11 @@ func _ready() -> void:
 
 
 func _build_quick_controls(controls: VBoxContainer) -> void:
+	controls.modulate.a = 0.8
+	controls.add_theme_constant_override("separation", 6)
 	flashlight_row = HBoxContainer.new()
 	flashlight_row.alignment = BoxContainer.ALIGNMENT_END
-	flashlight_row.add_theme_constant_override("separation", 10)
+	flashlight_row.add_theme_constant_override("separation", 8)
 	flashlight_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	controls.add_child(flashlight_row)
 
@@ -133,7 +135,7 @@ func _build_quick_controls(controls: VBoxContainer) -> void:
 	flashlight_row.add_child(flashlight_battery)
 	if owner.unlimited_flashlight:
 		flashlight_battery.hide()
-		var unlimited := _label("∞", 24, Color.WHITE)
+		var unlimited := _label("∞", 19, Color.WHITE)
 		unlimited.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		unlimited.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		unlimited.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -141,9 +143,9 @@ func _build_quick_controls(controls: VBoxContainer) -> void:
 		flashlight_row.add_child(unlimited)
 
 	var slot := Panel.new()
-	slot.custom_minimum_size = Vector2(74, 72)
+	slot.custom_minimum_size = Vector2(59, 58)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_theme_stylebox_override("panel", hotbar_style(false))
+	slot.add_theme_stylebox_override("panel", _style(Color(0.06, 0.06, 0.06, 0.45), Color(0.38, 0.38, 0.38, 0.6), 1, 4))
 	flashlight_row.add_child(slot)
 
 	var icon := TextureRect.new()
@@ -153,12 +155,12 @@ func _build_quick_controls(controls: VBoxContainer) -> void:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	icon.offset_left = 8.0
-	icon.offset_top = 6.0
-	icon.offset_right = -8.0
-	icon.offset_bottom = -8.0
+	icon.offset_left = 6.0
+	icon.offset_top = 5.0
+	icon.offset_right = -6.0
+	icon.offset_bottom = -6.0
 
-	flashlight_key = _label("", 16, Color.WHITE)
+	flashlight_key = _label("", 13, Color.WHITE)
 	flashlight_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	flashlight_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	flashlight_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -166,10 +168,10 @@ func _build_quick_controls(controls: VBoxContainer) -> void:
 	flashlight_key.add_theme_constant_override("outline_size", 4)
 	slot.add_child(flashlight_key)
 	flashlight_key.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	flashlight_key.offset_right = -7.0
-	flashlight_key.offset_bottom = -4.0
+	flashlight_key.offset_right = -6.0
+	flashlight_key.offset_bottom = -3.0
 
-	control_hints = _label("", 18, Color.WHITE)
+	control_hints = _label("", 14, Color.WHITE)
 	control_hints.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	control_hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	control_hints.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -488,7 +490,9 @@ func refresh() -> void:
 	elif item == &"baba_roga_eye":
 		detail_label.text = "Baba Roga's Eye  ·  A trophy from defeating her."
 	elif item == &"drekavac_blood":
-		detail_label.text = "Blood of a Dead Drekavac  ·  A sealed glass vial containing the preserved blood of a deceased Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh. Its true purpose is unknown."
+		detail_label.text = "Blood of a Dead Drekavac  ·  A sealed glass vial containing the preserved blood of a deceased Drekavac. The liquid remains unnaturally fresh. The old alchemist believed it contained the creature's final cry, something another Drekavac could still hear."
+	elif item == &"drekavac_cross":
+		detail_label.text = "Old Cross  ·  An old weathered cross. Strange symbols have been carved into its back. Despite its age, the carvings remain unusually clear."
 	else:
 		detail_label.text = AdventureInventory.slots[selected]["name"]
 

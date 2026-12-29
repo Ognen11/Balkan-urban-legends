@@ -1,7 +1,7 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b40unn2humpc8"]
 
-[ext_resource type="Shader" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/dusty_glass.gdshader" id="sh"]
-[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/dust_noise.png" id="d"]
+[ext_resource type="Texture2D" uid="uid://bbkm36o3e7ij7" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/dust_noise.png" id="d"]
+[ext_resource type="Shader" uid="uid://dql156b4nqnfl" path="res://Models/DrekavacCamp/drekavacoldbigruin/shaders/dusty_glass.gdshader" id="sh"]
 
 [resource]
 resource_name = "pr_glass_vial"

@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/villageoverhaul/textures/straw_strands_albedo.png" id="e1"]
+
+[resource]
+resource_name = "vo_straw"
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 1
+cull_mode = 2
+albedo_color = Color(0.9, 0.84, 0.72, 1)
+albedo_texture = ExtResource("e1")
+roughness = 1.0
+backlight_enabled = true
+backlight = Color(0.18, 0.14, 0.06, 1)
+texture_filter = 5

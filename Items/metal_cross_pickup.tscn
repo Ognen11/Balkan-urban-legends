@@ -12,8 +12,8 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1")
 item_id = &"drekavac_cross"
-display_name = "Metal Cross"
-pickup_message = "Metal cross collected. Equip it and aim at Drekavac."
+display_name = "Old Cross"
+pickup_message = "An old weathered cross. Strange symbols are carved into its back. Equip it and aim it at the Drekavac to hold it back."
 
 [node name="Model" parent="." instance=ExtResource("2")]
 

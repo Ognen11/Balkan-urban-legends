@@ -1,0 +1,16 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/wood/weathered_planks_diff_1k.jpg" id="a"]
+[ext_resource type="Texture2D" path="res://Textures/wood/weathered_planks_nor_gl_1k.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://Textures/wood/weathered_planks_arm_1k.jpg" id="o"]
+
+[resource]
+resource_name = "wb_wood"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.94, 0.86, 1)
+albedo_texture = ExtResource("a")
+orm_texture = ExtResource("o")
+metallic_specular = 0.16
+normal_enabled = true
+normal_texture = ExtResource("n")
+texture_filter = 5

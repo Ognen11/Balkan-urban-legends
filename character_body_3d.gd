@@ -25,6 +25,9 @@ const METAL_CROSS := preload("res://Items/metal_cross.tscn")
 const METAL_CROSS_PICKUP := preload("res://Items/metal_cross_pickup.tscn")
 const DREKAVAC_CROSS := &"drekavac_cross"
 const DREKAVAC_KNOCKDOWN_TIME := 1.45
+const CROUCH_HEIGHT := 1.30
+const CROUCH_VIEW_DROP := 0.36
+const CROUCH_VIEW_FORWARD := 0.17
 const WHISTLE_RADIUS := 32.0
 const WHISTLE_COOLDOWN := 1.6
 var health := MAX_HEALTH
@@ -33,6 +36,10 @@ var aimed_door: Node3D
 var aimed_pickup: Area3D
 var aimed_interaction: Node3D
 var hiding_spot: Node3D
+## Set while this player pushes the old wheelbarrow (&"push") or sits in its tub (&"ride").
+var wheelbarrow: Node3D
+var wheelbarrow_role: StringName
+var _wheelbarrow_eye := 0.0
 var hiding_collision_layer := 0
 var hiding_entry_position: Vector3
 var peek_held := false
@@ -46,6 +53,8 @@ var struggle_time := 0.0
 var struggle_drain_delay := 0.0
 var last_struggle_direction := 0
 const PICKUP_DISTANCE := 2.5
+## The forest level is built around the higher jump; the other chapters use jump_velocity.
+const DREKAVAC_JUMP_VELOCITY := 4.5
 ## How far the flashlight is drawn back in a hiding spot, so its lens is not against the wall in front.
 const HIDING_LIGHT_PULL := 0.45
 const HEADLAMP_BEAM_POSITION := Vector3(0, 0.12, -0.11)
@@ -58,7 +67,7 @@ const HELD_ITEM_HINTS := {
 	&"red_scarf": "Somebody at the Christmas table wore this.",
 	&"wooden_horse": "Somebody at the Christmas table played with this.",
 	&"church_bell": "For the one who is missing at the Christmas table.",
-	&"drekavac_blood": "Blood of a Dead Drekavac. Despite its age, the dark crimson liquid remains unnaturally fresh.",
+	&"drekavac_blood": "Blood of a Dead Drekavac. The liquid remains unnaturally fresh. The old alchemist believed it contained the creature's final cry.",
 }
 const TOO_BIG_TO_HIDE_WITH: Array[StringName] = [&"sledgehammer", &"blinding_despair", DREKAVAC_CROSS]
 
@@ -115,13 +124,13 @@ var invert_mouse_y := false
 @export var ground_acceleration: float = 12.0
 @export var air_acceleration: float = 3.0
 @export var permanent_flashlight := false
+@export var flashlight_intensity_scale := 1.0
+## Terrain slope in degrees at which direct uphill movement starts to slow. Zero disables it.
+@export_range(0.0, 45.0, 1.0, "suffix:°") var uphill_slowdown_start_angle := 0.0
 @export var uses_headlamp := false
 var unlimited_flashlight: bool:
 	get:
 		return permanent_flashlight or uses_headlamp
-@export var flashlight_intensity_scale := 1.0
-## Terrain slope in degrees at which direct uphill movement starts to slow. Zero disables it.
-@export_range(0.0, 45.0, 1.0, "suffix:°") var uphill_slowdown_start_angle := 0.0
 @export_group("Potion Aim")
 ## Turn off to throw immediately on left-click without a trajectory guide.
 @export var show_potion_arc := true
@@ -159,6 +168,7 @@ var capture_committed := false
 var scripted_capture := false
 var dragging_captor: Node3D
 var held_cross: Node3D
+var cross_in_left_hand := false
 var cross_aim_pitch := 0.0
 var dropped_cross: Area3D
 var _drekavac_knockdown_left := 0.0
@@ -180,20 +190,37 @@ var preview_node: MeshInstance3D
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 const STEP_HEIGHT := 0.32
-const CROUCH_DROP := 0.57
+## Uneven faces can break floor contact for a frame or two. The view, walk animation and jump ignore that.
+const GROUND_GRACE := 0.1
+var _ground_grace := 0.0
+var _pressed_still := false
 @onready var body_collider: CollisionShape3D = $CollisionShape3D
-@onready var body_capsule := body_collider.shape as CapsuleShape3D
-@onready var standing_height := body_capsule.height
 @onready var head: Node3D = $Head
 @onready var standing_head_position := head.position
-var is_crouching := false
+@onready var standing_capsule := body_collider.shape as CapsuleShape3D
+@onready var standing_collision_position := body_collider.position
+var crouched_capsule: CapsuleShape3D
+var is_crouched := false
+## Same state under the name the shared chapter, audio and co-op scripts use.
+var is_crouching: bool:
+	get:
+		return is_crouched
+var body_capsule: CapsuleShape3D:
+	get:
+		return body_collider.shape as CapsuleShape3D
+var _crouch_weight := 0.0
+var _whistle_left := 0.0
 var is_sprinting := false
 var _head_step_offset := 0.0
 var _turn_blur := Vector2.ZERO
 var _blur_velocity := Vector2.ZERO
-var _stand_probe := SphereShape3D.new()
+## Smearing the picture while turning and sprinting. Off unless it is switched on in the settings.
+var motion_blur_enabled := false
+## Where the body and the head stood when the current physics tick began. The engine draws between
+## these and the present place, see _show_turn_now().
+var _tick_body := Transform3D.IDENTITY
+var _tick_head := Transform3D.IDENTITY
 var _steps := StepUp.new()
-var _whistle_left := 0.0
 var sprint_energy := 1.0
 var exhausted := false
 var movement_phase := 0.0
@@ -272,13 +299,18 @@ func _ready() -> void:
 	AdventureInventory.save_checkpoint(get_parent().scene_file_path)
 	_refresh_inventory()
 	_setup_input()
+	crouched_capsule = standing_capsule.duplicate() as CapsuleShape3D
+	crouched_capsule.height = clampf(CROUCH_HEIGHT, 2.0 * standing_capsule.radius, standing_capsule.height)
 	_has_witch = get_tree().has_group(&"baba_roga")
-	_stand_probe.radius = body_capsule.radius
-	caretaker.set_first_person(true)
+	if get_parent().has_node("FirForest"):
+		jump_velocity = DREKAVAC_JUMP_VELOCITY
+	caretaker.set_first_person(true, uses_headlamp)
 	breath_meter.max_value = BREATH_HOLD_LIMIT
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_window().focus_exited.connect(cancel_peek)
+	_remember_tick()
+	get_tree().physics_frame.connect(_remember_tick)
 	Controller.register_player(self)
 	Controller.device_changed.connect(_on_input_device_changed)
 
@@ -306,6 +338,7 @@ func take_damage(amount: int) -> void:
 				Party.send_game("battle", [party_member_id, ["death"]])
 				return
 			_end_sighting_focus()
+			_drop_wheelbarrow()
 			set_camcorder_active(false)
 			_release_hiding_spot()
 			inventory_menu.close()
@@ -414,16 +447,51 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	_pose_cross_hand(delta)
-	if caretaker.held_item != &"" and not online_replica:
-		caretaker.hold_item(caretaker.held_item, head.rotation.x)
 	var turn := Controller.look_turn(delta)
 	if turn != Vector2.ZERO:
 		_apply_look(turn, Controller.invert_look_y)
+	_pose_cross_hand(delta)
+	if caretaker.held_item != &"" and not online_replica:
+		caretaker.hold_item(caretaker.held_item, head.rotation.x)
 
 
 ## Turns the view by `turn` radians (x = yaw, y = pitch) from the mouse or the right stick.
 func _apply_look(turn: Vector2, invert_y: bool) -> void:
+	var body_before := basis
+	var head_before := head.basis
+	_turn_view(turn, invert_y)
+	_tick_body = _show_turn_now(self, body_before, _tick_body)
+	_tick_head = _show_turn_now(head, head_before, _tick_head)
+
+
+## Physics interpolation draws every node between its last two physics ticks (60 per second). That keeps
+## walking smooth, but it also spread each mouse movement over the following tick: the view trailed behind
+## the hand and turned by uneven amounts from frame to frame. Here the turn is added to both ends of the
+## interpolation, so it is drawn at once and in full, while the position stays interpolated.
+func _show_turn_now(node: Node3D, before: Basis, tick: Transform3D) -> Transform3D:
+	if node.basis == before or not node.is_physics_interpolated_and_enabled():
+		return tick
+	var present := node.transform
+	var turned := Transform3D(present.basis * before.inverse() * tick.basis, tick.origin)
+	node.transform = turned
+	# Only this node: reset_physics_interpolation() would also reset everything below it.
+	node.notification(NOTIFICATION_RESET_PHYSICS_INTERPOLATION)
+	node.transform = present
+	return turned
+
+
+func _remember_tick() -> void:
+	_tick_body = transform
+	_tick_head = head.transform
+
+
+## After a teleport nothing may be drawn between the old and the new place.
+func _reset_view_smoothing() -> void:
+	reset_physics_interpolation()
+	_remember_tick()
+
+
+func _turn_view(turn: Vector2, invert_y: bool) -> void:
 	if _drekavac_knockdown_left > 0.0 or is_instance_valid(captor) or _roof_fall or is_sighting_focus_active():
 		return
 	var vertical_direction := 1.0 if invert_y else -1.0
@@ -438,6 +506,13 @@ func _apply_look(turn: Vector2, invert_y: bool) -> void:
 		return
 	turn = held_phone.take_look(turn)
 	if turn == Vector2.ZERO:
+		return
+	if is_on_wheelbarrow():
+		# The body faces along the barrow. The head looks around, and the barrow turns after it.
+		var reach := 1.15 if wheelbarrow_role == &"push" else 2.3
+		head.rotation = Vector3(clampf(head.rotation.x + vertical_direction * turn.y, -1.25, 1.25),
+			clampf(head.rotation.y - turn.x, -reach, reach), 0.0)
+		_turn_blur += Vector2(turn.x, -turn.y * vertical_direction)
 		return
 	rotate_y(-turn.x)
 	camera_sway.x = clampf(camera_sway.x - turn.x / maxf(mouse_sensitivity, 0.0001) * 0.00045, -0.035, 0.035)
@@ -480,9 +555,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if capture_light.visible:
 		end_capture()
+	if is_on_wheelbarrow():
+		_update_wheelbarrow(delta)
+		return
 	var can_control := is_gameplay_input_available()
-	if can_control:
-		_update_crouch(Input.is_action_pressed("crouch"))
+	var wants_crouch := can_control and Input.is_action_pressed("crouch") and (is_on_floor() or is_crouched)
+	_update_crouch(wants_crouch, delta)
 	pickup_check_left -= delta
 	if pickup_check_left <= 0.0:
 		pickup_check_left = 0.05
@@ -506,15 +584,16 @@ func _physics_process(delta: float) -> void:
 
 	# Jump
 	var ridden := is_instance_valid(rider)
-	if can_control and not ridden and not is_crouching and Input.is_action_just_pressed("jump") and is_on_floor():
+	if can_control and not ridden and not is_crouched and Input.is_action_just_pressed("jump") and _ground_grace > 0.0:
 		velocity.y = jump_velocity
+		_ground_grace = 0.0
 
 	# Movement direction relative to where the player is facing
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_control else Vector2.ZERO
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Sprint only while moving forward
-	var wants_sprint := not ridden and not is_crouching and Input.is_action_pressed("sprint") and input_dir.y < 0.0
+	var wants_sprint := not ridden and not is_crouched and Input.is_action_pressed("sprint") and input_dir.y < 0.0
 	is_sprinting = wants_sprint and not exhausted and is_on_floor()
 	if is_sprinting:
 		sprint_energy = maxf(0.0, sprint_energy - delta / maxf(1.0, sprint_duration))
@@ -523,7 +602,7 @@ func _physics_process(delta: float) -> void:
 		sprint_energy = minf(1.0, sprint_energy + delta * (0.12 if wants_sprint else 0.22))
 		if sprint_energy > 0.28 and not wants_sprint:
 			exhausted = false
-	var target_speed := crouch_speed if is_crouching else (sprint_speed if is_sprinting else walk_speed)
+	var target_speed := crouch_speed if is_crouched else (sprint_speed if is_sprinting else walk_speed)
 
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
 	var target_velocity := direction * target_speed * _get_uphill_speed_multiplier(direction)
@@ -541,20 +620,175 @@ func _physics_process(delta: float) -> void:
 	# Step up onto stairs before moving
 	var horizontal_motion := Vector3(velocity.x, 0.0, velocity.z) * delta
 	var rise := _steps.climb(self, horizontal_motion, STEP_HEIGHT)
-	move_and_slide()
+	_pressed_still = false
+	if rise <= 0.0 and velocity.y <= 0.0:
+		var pushed := velocity.slide(Vector3.UP).length_squared()
+		velocity = _steps.hold_off_steep(self, velocity, delta)
+		_pressed_still = was_grounded and pushed > 0.0004 and velocity.slide(Vector3.UP).length_squared() < 0.0004
+	if _pressed_still:
+		# Leaning on a slope that cannot be climbed: stand still instead of being re-seated every frame.
+		velocity = Vector3.ZERO
+	else:
+		move_and_slide()
+	_ground_grace = GROUND_GRACE if is_on_floor() else maxf(0.0, _ground_grace - delta)
 	if rise > 0.0:
 		apply_floor_snap()
 		_head_step_offset -= rise
 	_head_step_offset = move_toward(_head_step_offset, 0.0, 3.5 * delta)
-	var eye_height := standing_head_position.y - (CROUCH_DROP if is_crouching else 0.0)
+	var crouch_blend := smoothstep(0.0, 1.0, _crouch_weight)
+	var eye_height := standing_head_position.y - CROUCH_VIEW_DROP * crouch_blend
 	head.position.y = move_toward(head.position.y, eye_height + _head_step_offset, 7.0 * delta)
-	caretaker.update_locomotion(get_real_velocity().slide(Vector3.UP).length() if is_on_floor() else 0.0,
+	head.position.z = standing_head_position.z - CROUCH_VIEW_FORWARD * crouch_blend
+	caretaker.update_locomotion(_travel_speed() if _ground_grace > 0.0 else 0.0,
 		is_sprinting, is_crouching)
 	var drop := previous_height - global_position.y
 	if was_grounded and is_on_floor() and drop > 0.03 and drop < 0.38:
 		_descent_camera_offset = minf(0.16, _descent_camera_offset + drop)
 	_update_camera_feel(delta)
+	if not uses_headlamp:
+		caretaker.pose_crouch(crouch_blend, velocity.slide(Vector3.UP) / crouch_speed, movement_phase * 2.8)
 	_update_sighting_focus(delta)
+
+
+# ---------------------------------------------------------------- wheelbarrow
+func is_on_wheelbarrow() -> bool:
+	return is_instance_valid(wheelbarrow)
+
+
+func is_pushing_wheelbarrow() -> bool:
+	return is_on_wheelbarrow() and wheelbarrow_role == &"push"
+
+
+## Bodies that aiming and throwing pass through: this player, and whoever shares the wheelbarrow.
+func aim_exclusions() -> Array[RID]:
+	var list: Array[RID] = [get_rid()]
+	if is_on_wheelbarrow():
+		for member in [wheelbarrow.pusher, wheelbarrow.rider]:
+			if is_instance_valid(member) and member != self:
+				list.append(member.get_rid())
+	return list
+
+
+## Called by the wheelbarrow once this player has taken the handles or the tub.
+func board_wheelbarrow(barrow: Node3D, role: StringName) -> void:
+	wheelbarrow = barrow
+	wheelbarrow_role = role
+	caretaker.set_wheelbarrow(barrow, role)
+	if online_replica:
+		return
+	set_camcorder_active(false)
+	_end_potion_preview()
+	_set_crouched(false)
+	_crouch_weight = 0.0
+	caretaker.pose_crouch(0.0, Vector3.ZERO, 0.0)
+	aimed_door = null
+	aimed_pickup = null
+	aimed_interaction = null
+	is_sprinting = false
+	velocity = Vector3.ZERO
+	head.rotation = Vector3(clampf(head.rotation.x, -0.5, 0.5), 0.0, 0.0)
+	_update_equipped_model()
+	var key := _interact_key_label()
+	pickup_prompt.text = "%s  Push    %s  Steer    %s  Let go" % [control_key_label(&"move_forward", "W"),
+		Controller.pick("Look or A / D", "Right stick"), key] if role == &"push" else "%s  Climb out" % key
+	pickup_prompt.show()
+
+
+## Called by the wheelbarrow after this player has been set back on their feet.
+func leave_wheelbarrow() -> void:
+	wheelbarrow = null
+	wheelbarrow_role = &""
+	caretaker.set_wheelbarrow(null, &"")
+	if online_replica:
+		return
+	# Keep looking the same way: the head's turn becomes the body's.
+	rotation.y += head.rotation.y
+	head.rotation = Vector3(head.rotation.x, 0.0, 0.0)
+	is_sprinting = false
+	if is_instance_valid(pickup_prompt):
+		pickup_prompt.hide()
+	if health > 0:
+		_update_equipped_model()
+
+
+func _drop_wheelbarrow() -> void:
+	if is_on_wheelbarrow():
+		wheelbarrow.leave(self, true)
+
+
+func _update_wheelbarrow(delta: float) -> void:
+	var can_control := is_gameplay_input_available()
+	if wheelbarrow_role == &"ride":
+		# The barrow places the passenger after the pusher has moved.
+		var speed: float = wheelbarrow.speed
+		head.position = head.position.lerp(Vector3(0.0, wheelbarrow.EYE_ABOVE_SEAT - 1.0 + wheelbarrow.body_roll() * 0.4, 0.04), 1.0 - exp(-9.0 * delta))
+		breath_phase += delta * 1.5
+		camera.position = camera.position.lerp(camera_rest + Vector3(0.0, sin(breath_phase) * 0.004, 0.0), 1.0 - exp(-10.0 * delta))
+		camera.rotation.z = lerpf(camera.rotation.z, wheelbarrow.body_roll() * 0.8, 1.0 - exp(-8.0 * delta))
+		sprint_energy = minf(1.0, sprint_energy + delta * 0.22)
+		caretaker.update_locomotion(0.0, false, false)
+		_blur_velocity = Vector2.ZERO
+		_turn_blur = Vector2.ZERO
+		motion_blur.visible = false
+		if absf(speed) < 0.1 and not can_control:
+			velocity = Vector3.ZERO
+		_update_sighting_focus(delta)
+		return
+
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if can_control else Vector2.ZERO
+	var careful := can_control and Input.is_action_pressed("crouch")
+	var yaw_before := rotation.y
+	var pace: float = wheelbarrow.push(self, input, head.rotation.y, careful, delta)
+	# The view keeps its heading while the barrow comes round to it.
+	head.rotation.y = clampf(head.rotation.y - angle_difference(yaw_before, rotation.y), -1.15, 1.15)
+	if absf(input.x) > 0.05:
+		head.rotation.y = move_toward(head.rotation.y, 0.0, delta * 1.4)
+	var forward := -global_basis.z
+	velocity.x = forward.x * pace
+	velocity.z = forward.z * pace
+	velocity.y = velocity.y - gravity * delta if not is_on_floor() else 0.0
+	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
+	_pressed_still = false
+	var rise := _steps.climb(self, motion, STEP_HEIGHT)
+	if rise <= 0.0 and velocity.y <= 0.0:
+		velocity = _steps.hold_off_steep(self, velocity, delta)
+	var before := global_position
+	move_and_slide()
+	if rise > 0.0:
+		apply_floor_snap()
+		_head_step_offset -= rise
+	_ground_grace = GROUND_GRACE if is_on_floor() else maxf(0.0, _ground_grace - delta)
+	var moved := (global_position - before).slide(Vector3.UP).dot(forward) / delta
+	if absf(moved) < absf(pace) * 0.6:
+		wheelbarrow.speed = move_toward(pace, moved, 12.0 * delta)  # the pusher's own body met something
+	is_sprinting = moved > walk_speed * 1.2
+	sprint_energy = minf(1.0, sprint_energy + delta * 0.12)
+	_head_step_offset = move_toward(_head_step_offset, 0.0, 3.5 * delta)
+	head.position = head.position.move_toward(Vector3(standing_head_position.x, standing_head_position.y - 0.05 + _head_step_offset, standing_head_position.z), 7.0 * delta)
+	caretaker.update_locomotion(absf(moved), false, false)
+	_update_camera_feel(delta)
+	_update_sighting_focus(delta)
+
+
+func _update_crouch(wants_crouch: bool, delta := 0.0) -> void:
+	if wants_crouch != is_crouched and (wants_crouch or _has_standing_clearance()):
+		_set_crouched(wants_crouch)
+	_crouch_weight = move_toward(_crouch_weight, 1.0 if is_crouched else 0.0, delta * 5.5)
+
+
+func _set_crouched(crouched: bool) -> void:
+	is_crouched = crouched
+	body_collider.shape = crouched_capsule if crouched else standing_capsule
+	body_collider.position.y = standing_collision_position.y - (standing_capsule.height - crouched_capsule.height) * 0.5 if crouched else standing_collision_position.y
+
+
+func _has_standing_clearance() -> bool:
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	clearance.shape = standing_capsule
+	clearance.transform = global_transform * Transform3D(body_collider.basis, standing_collision_position + Vector3.UP * 0.035)
+	clearance.collision_mask = collision_mask
+	clearance.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(clearance, 1).is_empty()
 
 
 func _whistle() -> void:
@@ -586,9 +820,13 @@ func _get_uphill_speed_multiplier(direction: Vector3) -> float:
 	return 1.0
 
 
+func _travel_speed() -> float:
+	return 0.0 if _pressed_still else get_real_velocity().slide(Vector3.UP).length()
+
+
 func _update_camera_feel(delta: float) -> void:
-	var speed := get_real_velocity().slide(Vector3.UP).length()
-	var motion := clampf(speed / sprint_speed, 0.0, 1.0) if is_on_floor() else 0.0
+	var speed := _travel_speed()
+	var motion := clampf(speed / sprint_speed, 0.0, 1.0) if _ground_grace > 0.0 else 0.0
 	movement_phase += speed * delta * lerpf(1.65, 2.15, mental_health_effect)
 	breath_phase += delta * (lerpf(1.4, 3.2, 1.0 - sprint_energy) + mental_health_effect * 3.0)
 	camera_sway.x = move_toward(camera_sway.x, 0.0, delta * 0.17)
@@ -606,7 +844,7 @@ func _update_camera_feel(delta: float) -> void:
 		_blur_velocity = _blur_velocity.lerp(target, 1.0 - exp(-17.0 * delta))
 		_turn_blur = Vector2.ZERO
 		var sprint_blur := smoothstep(walk_speed, sprint_speed, speed) * 0.008 if is_sprinting else 0.0
-		motion_blur.visible = _blur_velocity.length_squared() > 0.00000016 or sprint_blur > 0.0004
+		motion_blur.visible = motion_blur_enabled and (_blur_velocity.length_squared() > 0.00000016 or sprint_blur > 0.0004)
 		if motion_blur.visible:
 			motion_blur.material.set_shader_parameter("turn", _blur_velocity)
 			motion_blur.material.set_shader_parameter("sprint", sprint_blur)
@@ -616,32 +854,6 @@ func _clear_motion_blur() -> void:
 	motion_blur.hide()
 	_turn_blur = Vector2.ZERO
 	_blur_velocity = Vector2.ZERO
-
-
-func _update_crouch(wants_crouch: bool) -> void:
-	if wants_crouch == is_crouching:
-		return
-	if wants_crouch and not is_on_floor():
-		return
-	if not wants_crouch:
-		var cap := body_collider.global_position + Vector3.UP * (body_capsule.height * 0.5 - body_capsule.radius)
-		var probe := PhysicsShapeQueryParameters3D.new()
-		probe.shape = _stand_probe
-		probe.transform.origin = cap
-		probe.motion = Vector3.UP * CROUCH_DROP
-		probe.exclude = [get_rid()]
-		probe.collision_mask = collision_mask
-		var sweep := get_world_3d().direct_space_state.cast_motion(probe)
-		if sweep.size() != 2 or sweep[0] < 1.0:
-			return
-	_set_crouching(wants_crouch)
-
-
-func _set_crouching(crouching: bool) -> void:
-	is_crouching = crouching
-	var drop := CROUCH_DROP if is_crouching else 0.0
-	body_capsule.height = standing_height - drop
-	body_collider.position.y = -drop * 0.5
 
 
 func begin_sighting_focus(focus_point: Callable) -> void:
@@ -717,6 +929,7 @@ func begin_capture(by: Node3D, allow_struggle := true) -> bool:
 	if not can_be_captured():
 		return false
 	_end_sighting_focus()
+	_drop_wheelbarrow()
 	set_camcorder_active(false)
 	held_phone.put_away(true)
 	captor = by
@@ -857,21 +1070,43 @@ func begin_drekavac_drag(by: Node3D) -> bool:
 	return true
 
 
-func follow_drekavac_drag(feet: Vector3, focus: Vector3, delta: float) -> void:
-	var motion := feet + Vector3.UP - global_position
-	move_and_collide(motion.limit_length(5.5 * delta))
+## Pulls the player along behind the creature. `feet` is a point the creature has just walked over.
+## The body lies low, slides round corners and over kerbs; `freed` draws it past whatever still holds it.
+func follow_drekavac_drag(feet: Vector3, focus: Vector3, delta: float, freed := false) -> void:
+	if not is_crouched and not online_replica:
+		_set_crouched(true)
+	var target := feet + Vector3.UP * 1.02
+	var motion := (target - global_position).limit_length((3.4 if freed else 5.5) * delta)
+	if freed:
+		global_position += motion
+	else:
+		for slide in 4:
+			var hit := move_and_collide(motion, false, 0.001, true)
+			if not hit:
+				break
+			var normal := hit.get_normal()
+			var rest := hit.get_remainder()
+			if normal.y < 0.6 and rest.slide(Vector3.UP).length() > 0.002:
+				# A kerb or low prop: lift over it when there is room above.
+				var lift := Vector3.UP * minf(0.42, maxf(0.06, 2.6 * delta))
+				if not test_move(global_transform, lift) and not test_move(global_transform.translated(Vector3.UP * 0.42), rest.slide(Vector3.UP).normalized() * 0.12):
+					global_position += lift
+			motion = rest.slide(normal)
+			if motion.length_squared() < 0.000001:
+				break
 	struggle_time += delta
 	capture_pressure = 0.65
 	_pose_capture(focus, delta)
 
 
-func hit_by_drekavac_charge(attacker: CharacterBody3D) -> bool:
+func hit_by_drekavac_charge(attacker: CharacterBody3D, drop_cross := true) -> bool:
 	if not can_be_captured():
 		return false
 	if online_replica:
-		Party.send_game("battle", [party_member_id, ["knockdown"]])
+		Party.send_game("battle", [party_member_id, ["knockdown", drop_cross]])
 		return true
 	_end_sighting_focus()
+	_drop_wheelbarrow()
 	set_camcorder_active(false)
 	_end_potion_preview()
 	inventory_menu.close()
@@ -885,7 +1120,8 @@ func hit_by_drekavac_charge(attacker: CharacterBody3D) -> bool:
 	camera_sway = Vector2.ZERO
 	var away := (global_position - attacker.global_position).slide(Vector3.UP).normalized()
 	velocity = away * 4.0
-	_drop_drekavac_cross(attacker)
+	if drop_cross:
+		_drop_drekavac_cross(attacker)
 	_update_equipped_model()
 	return true
 
@@ -894,7 +1130,7 @@ func _update_drekavac_knockdown(delta: float) -> void:
 	_drekavac_knockdown_left = maxf(0.0, _drekavac_knockdown_left - delta)
 	var elapsed := DREKAVAC_KNOCKDOWN_TIME - _drekavac_knockdown_left
 	var fallen := smoothstep(0.0, 0.23, elapsed) * smoothstep(0.0, 0.62, _drekavac_knockdown_left)
-	var recovery_height := standing_head_position.y - (CROUCH_DROP if is_crouching else 0.0)
+	var recovery_height := standing_head_position.y - CROUCH_VIEW_DROP * smoothstep(0.0, 1.0, _crouch_weight)
 	head.position.y = lerpf(recovery_height, standing_head_position.y - 1.12, fallen)
 	head.rotation.x = lerpf(_knockdown_start_pitch, -0.42, fallen)
 	camera.rotation.z = -0.95 * fallen
@@ -976,13 +1212,14 @@ func end_capture() -> void:
 	if is_instance_valid(pot_cutscene):
 		pot_cutscene.stop()
 	pot_cutscene = null
+	if is_instance_valid(dragging_captor):
+		pickup_prompt.hide()
+		_stand_clear.call_deferred()
+	dragging_captor = null
 	if online_replica:
 		Party.send_game("battle", [party_member_id, ["release", global_transform]])
 		collision_mask = 0
 		_roof_fall = false
-	if is_instance_valid(dragging_captor):
-		pickup_prompt.hide()
-	dragging_captor = null
 	captor = null
 	scripted_capture = false
 	capture_scream.stop()
@@ -997,6 +1234,22 @@ func end_capture() -> void:
 	capture_light.hide()
 	capture_light.light_energy = 0.65
 	struggle_hud.hide()
+
+
+## After being dragged: make sure the body is not left inside a wall or under a beam.
+func _stand_clear() -> void:
+	if health <= 0 or _has_standing_clearance():
+		return
+	for radius: float in [0.35, 0.7, 1.1, 1.6]:
+		for index in 8:
+			var offset := Vector3.FORWARD.rotated(Vector3.UP, TAU * index / 8.0) * radius
+			for lift: float in [0.05, 0.35]:
+				var home_position := global_position
+				global_position += offset + Vector3.UP * lift
+				if _has_standing_clearance():
+					_reset_view_smoothing()
+					return
+				global_position = home_position
 
 
 func follow_bite_capture(feet: Vector3, mouth: Vector3, lunge: float, delta: float) -> void:
@@ -1196,12 +1449,12 @@ func _update_equipped_model() -> void:
 	var equipped_item := AdventureInventory.item_at(AdventureInventory.equipped_slot)
 	potion_in_hand.visible = can_show_equipment and equipped_item == &"blinding_despair"
 	hammer_pivot.visible = can_show_equipment and equipped_item == &"sledgehammer"
-	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
 	var show_cross := equipped_item == DREKAVAC_CROSS and (hands_free or (is_instance_valid(dragging_captor) and health > 0))
 	if show_cross and not held_cross:
 		_create_held_cross()
 	if held_cross:
 		held_cross.visible = show_cross
+	caretaker.hammer_equipped = can_show_equipment and equipped_item == &"sledgehammer"
 	_pose_held_item(can_show_equipment)
 
 
@@ -1224,6 +1477,8 @@ func _create_held_cross() -> void:
 func _update_cross_hand() -> void:
 	if not held_cross:
 		return
+	# The flashlight stays visible until the right arm finishes lowering.
+	cross_in_left_hand = flashlight_model.is_visible_in_tree()
 	_pose_cross_hand(0.0)
 
 
@@ -1232,8 +1487,7 @@ func _pose_cross_hand(delta: float) -> void:
 		return
 	var pitch: float = get_node("Head").rotation.x
 	cross_aim_pitch = pitch if delta <= 0.0 else lerp_angle(cross_aim_pitch, pitch, 1.0 - exp(-delta * 17.0))
-	# The cross is always in the right hand; the flashlight moves to the left (flashlight.gd).
-	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, false)
+	caretaker.hold_cross(1.0 if held_cross.visible else 0.0, cross_aim_pitch, cross_in_left_hand)
 
 
 func show_replica_cross(raised: bool) -> void:
@@ -1241,7 +1495,7 @@ func show_replica_cross(raised: bool) -> void:
 		_create_held_cross()
 	if held_cross and (raised or held_cross.visible):
 		held_cross.visible = raised
-		_pose_cross_hand(0.0)
+		_update_cross_hand()
 
 
 func has_raised_drekavac_cross() -> bool:
@@ -1360,6 +1614,8 @@ func set_camcorder_active(active: bool) -> void:
 	if active:
 		free_hands_for(&"camcorder")
 	camcorder.set_active(active)
+	if is_on_wheelbarrow():
+		pickup_prompt.visible = not active  # both hints stand in the same place
 	if active:
 		_end_potion_preview()
 	_update_equipped_model()
@@ -1376,7 +1632,9 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	velocity = Vector3.ZERO
 	watching_witch = false
 	_end_potion_preview()
-	_set_crouching(false)
+	_set_crouched(false)
+	_crouch_weight = 0.0
+	caretaker.pose_crouch(0.0, Vector3.ZERO, 0.0)
 	_update_equipped_model()
 	global_position = seat.global_position
 	global_rotation = Vector3(0.0, seat.global_rotation.y, 0.0)
@@ -1388,7 +1646,7 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	peek_amount = 0.0
 	peek_exposed = false
 	_set_body_in_hiding(true)
-	reset_physics_interpolation()
+	_reset_view_smoothing()
 	var light_hint := "    %s  Light" % control_key_label(&"flashlight_toggle", "F") if has_inventory_item(&"flashlight") else ""
 	var phone_hint := "    %s  Phone" % Controller.pick(control_key_label(&"phone", "T"), "Tap %s" % control_key_label(&"push_to_talk", "D-pad ↑"))
 	var photo_hint := "    %s  Camcorder" % control_key_label(&"camera_mode", "C") if hiding_spot.allows_photography else ""
@@ -1399,10 +1657,9 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 
 func exit_hiding_spot(exit_point: Marker3D) -> bool:
 	set_camcorder_active(false)
-	_set_crouching(false)
 	var space := get_world_3d().direct_space_state
 	var clearance := PhysicsShapeQueryParameters3D.new()
-	clearance.shape = body_capsule
+	clearance.shape = standing_capsule
 	clearance.collision_mask = collision_mask
 	clearance.exclude = [get_rid()]
 	var exits := [exit_point.global_position, exit_point.to_global(Vector3(-0.95, 0, 0)),
@@ -1413,13 +1670,16 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 		if floor_hit.is_empty() or floor_hit.normal.dot(Vector3.UP) < cos(floor_max_angle):
 			continue
 		var standing_position: Vector3 = floor_hit.position + Vector3.UP * 1.05
-		clearance.transform = Transform3D(Basis.IDENTITY, standing_position) * body_collider.transform
+		clearance.transform = Transform3D(body_collider.basis, standing_position + standing_collision_position)
 		if not space.intersect_shape(clearance, 1).is_empty():
 			continue
 		_end_sighting_focus()
 		hiding_spot = null
 		collision_layer = hiding_collision_layer
 		global_position = standing_position
+		_set_crouched(false)
+		_crouch_weight = 0.0
+		caretaker.pose_crouch(0.0, Vector3.ZERO, 0.0)
 		head.position = standing_head_position
 		head.rotation = Vector3.ZERO
 		camera.position = camera_rest
@@ -1430,7 +1690,7 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 		_set_body_in_hiding(false)
 		_update_equipped_model()
 		pickup_prompt.hide()
-		reset_physics_interpolation()
+		_reset_view_smoothing()
 		return true
 	return false
 
@@ -1510,6 +1770,7 @@ func _update_potion_preview(delta: float) -> void:
 
 func _exit_tree() -> void:
 	_release_hiding_spot()
+	wheelbarrow = null
 	if preview_projectile:
 		preview_projectile.free()
 
@@ -1531,13 +1792,15 @@ func _update_pickup_target() -> void:
 		aimed_pickup = target
 		var has_space: bool = AdventureInventory.has_space_for(target.get("item_id"))
 		pickup_prompt.text = "%s  Pick up %s" % [key, target.display_name] if has_space else "Inventory full"
+		_focus_glow.show_on(target if has_space else null)
+		pickup_prompt.show()
+		return
+	aimed_pickup = null
+	if target.is_in_group("interactable"):
+		aimed_interaction = target
 	else:
-		aimed_pickup = null
-		if target.is_in_group("interactable"):
-			aimed_interaction = target
-		else:
-			aimed_door = target
-		pickup_prompt.text = target.interaction_prompt(key)
+		aimed_door = target
+	pickup_prompt.text = target.interaction_prompt(key)
 	# Every prompt that offers something names the key; "The chest is empty" does not.
 	_focus_glow.show_on(target if pickup_prompt.text.contains(key + "  ") else null)
 	pickup_prompt.show()
@@ -1569,6 +1832,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if held_phone.presenting:
 		return  # only the menu's keys work until the cutscene is over
+	if is_on_wheelbarrow() and is_gameplay_input_available():
+		if event.is_action_pressed("interact") and not event.is_echo():
+			var zone: Node = wheelbarrow.get_node("Handles" if wheelbarrow_role == &"push" else "TubSeat")
+			if not Party.route_interaction(zone, self):
+				wheelbarrow.leave(self)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action_pressed(&"world_map") and inventory_menu.can_open_world_map():
 			if inventory_menu.is_open() and inventory_menu.world_map_panel.visible:
@@ -1592,14 +1862,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if not is_gameplay_input_available():
 		return
-	if not held_phone.is_focused() and event is InputEventJoypadButton and _handle_pad_hotbar(event):
-		get_viewport().set_input_as_handled()
-		return
-	if held_phone.handle_input(event):
+	if held_phone.is_focused() and held_phone.handle_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("whistle") and not event.is_echo():
 		_whistle()
+		get_viewport().set_input_as_handled()
+		return
+	if not held_phone.is_focused() and event is InputEventJoypadButton and _handle_pad_hotbar(event):
+		get_viewport().set_input_as_handled()
+		return
+	if held_phone.handle_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("camera_mode") and not event.is_echo() and not is_sighting_focus_active():

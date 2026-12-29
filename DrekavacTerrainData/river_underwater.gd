@@ -1,3 +1,4 @@
+@tool
 extends MeshInstance3D
 
 @export var underwater_color := Color(0.025,0.16,0.18)
@@ -13,11 +14,17 @@ var player_submerged := false
 
 
 func _ready() -> void:
-	var surface_light := get_node_or_null("RiverSurfaceLight") as DirectionalLight3D
-	if surface_light:
-		surface_light.light_specular = 0.32
-		surface_light.light_energy *= 0.76
+	if Engine.is_editor_hint():
+		set_process(false)
+	_rebuild_channel()
+
+
+func _rebuild_channel() -> void:
 	# Derive the water volume from the mesh so width and height edits remain supported.
+	rows.clear()
+	row_positions.clear()
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
 	var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for vertex in vertices:
 		var z := vertex.z

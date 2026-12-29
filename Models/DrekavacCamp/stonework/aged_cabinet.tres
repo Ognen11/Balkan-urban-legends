@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_diff.jpg" id="diff"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_metal-painted_wooden_cabinet_rough.png" id="mr"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/painted_wooden_cabinet_1k_painted_wooden_cabinet_nor_gl.png" id="nor"]
+
+[resource]
+resource_name = "aged_cabinet"
+cull_mode = 2
+albedo_color = Color(0.92, 0.88, 0.82, 1)
+albedo_texture = ExtResource("diff")
+metallic = 1.0
+metallic_specular = 0.25
+metallic_texture = ExtResource("mr")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("mr")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("nor")

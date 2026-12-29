@@ -18,6 +18,7 @@ var _cross_found := false
 
 func _ready() -> void:
 	add_to_group(&"shared_objectives")
+	_carry_scream_to_spawn()
 	_scream.finished.connect(_start_objectives)
 	_entrance.body_entered.connect(_on_camp_entered)
 	AdventureInventory.item_added.connect(_on_item_added)
@@ -27,6 +28,19 @@ func _ready() -> void:
 	_scream.play()
 	await get_tree().create_timer(5.0, false).timeout
 	_start_objectives()
+
+
+## The camp scream opens the level, so it must reach the player wherever they start.
+## The range follows the start point, so moving the player in the scene cannot silence it again.
+func _carry_scream_to_spawn() -> void:
+	var distance := _scream.global_position.distance_to(_player.global_position)
+	_scream.max_distance = maxf(_scream.max_distance, distance * 2.5)
+	_scream.unit_size = maxf(_scream.unit_size, distance * 0.5)
+	# Louder the closer they are, up to very loud in the camp itself.
+	_scream.max_db = 6.0
+	# Only the distance counts, not where the player looks or what stands in between (world_audio.gd).
+	_scream.panning_strength = 0.0
+	_scream.set_meta(&"proximity_voice", true)
 
 
 func _was_found(item: StringName, pickup: Area3D) -> bool:
@@ -71,10 +85,15 @@ func _on_item_added(item: StringName) -> void:
 func _update_objective() -> void:
 	if not _objectives_started:
 		return
+	var ritual := get_tree().get_first_node_in_group(&"ritual_quest")
+	if ritual and ritual.has_objective():
+		ritual.refresh()
+		return
 	if not _camp_entered:
 		_tracker.present("Investigate the camp")
 	elif not _map_found:
 		_tracker.present_checklist("Find the map")
 	else:
 		var cross_line := "[s]Find the cross[/s]" if _cross_found else "Find the cross"
-		_tracker.present_checklist("[s]Find the map[/s]\n" + cross_line)
+		var palace_line := "\nSearch the abandoned palace beyond the village" if _cross_found else ""
+		_tracker.present_checklist("[s]Find the map[/s]\n" + cross_line + palace_line)

@@ -6,12 +6,18 @@ extends CharacterBody3D
 signal scream_started
 signal scream_finished
 
-const SCREAM_AUDIO_CUE := 0.74
+const Moves := preload("res://Models/Drekavac/drekavac_moves.gd")
+const Voice := preload("res://Models/Drekavac/drekavac_voice.gd")
+const ScreamFx := preload("res://Models/Drekavac/drekavac_scream_fx.gd")
+## Both screams open with an indrawn breath, together with the clip. The scream itself lands SCREAM_ATTACK
+## later, as he throws himself open.
+const SCREAM_ATTACK := 0.74
 const SCREAM_RISE_END := 0.8
-const SCREAM_DESCENT_START := 3.1
+const SCREAM_DESCENT_START := 5.6
+const SCREAM_LENGTH := 6.6
 
 @export_group("Editor preview")
-@export_enum("Hunched idle", "Stalking walk", "Scream") var editor_pose := 0:
+@export_enum("Hunched idle", "Stalking walk", "Scream", "Watching", "Limping", "Trot", "On all fours", "Strike", "Searching", "Burned by the cross", "Dragging") var editor_pose := 0:
 	set(value):
 		editor_pose = value
 		editor_animation_time = 1.6 if value == 2 else 0.0
@@ -32,7 +38,20 @@ const SCREAM_DESCENT_START := 3.1
 @export_range(1.0,30.0,0.5) var patrol_distance := 5.0
 @export var scream_sound_enabled := true
 
+const EDITOR_POSES := ["Idle", "Walk", "Scream", "Watch", "Limp", "Trot", "Gallop", "Strike", "Search", "Recoil", "Drag"]
 var animation_player: AnimationPlayer
+var voice: Voice
+## How much longer or shorter his steps are than in the clip (set_pace).
+var stride := 1.0
+var gait_velocity := Vector3.ZERO
+## A clip that is played whatever he does: the showcase and the final ritual use it. Empty for none.
+var pinned_move := &""
+## Set once drekavac_foot_placement.gd looks after his bones: it also leads from one clip to the next.
+var grounded_pose := false
+## Seconds into the strike, -1 when he is not striking.
+var strike_clock := -1.0
+var strike_rate := 1.0
+var strike_held := false
 var is_screaming := false
 var is_walking := true
 var scream_elapsed := 0.0
@@ -64,9 +83,9 @@ func _setup() -> void:
 	if not animation_player:
 		push_error("Drekavac model has no AnimationPlayer.")
 		return
-	for name in ["Idle","Walk"]:
-		animation_player.get_animation(name).loop_mode = Animation.LOOP_LINEAR
-	animation_player.get_animation("Scream").loop_mode = Animation.LOOP_NONE
+	for name: StringName in Moves.TABLE:
+		if animation_player.has_animation(name):
+			animation_player.get_animation(name).loop_mode = Animation.LOOP_LINEAR if Moves.TABLE[name].loop else Animation.LOOP_NONE
 	if Engine.is_editor_hint():
 		_apply_editor_pose()
 		return
@@ -74,6 +93,14 @@ func _setup() -> void:
 	standalone = get_tree().current_scene == self
 	if standalone:
 		_create_showcase()
+	voice = Voice.new()
+	voice.name = "Voice"
+	voice.creature = self
+	add_child(voice)
+	var scream_fx := ScreamFx.new()
+	scream_fx.name = "ScreamFx"
+	scream_fx.creature = self
+	add_child(scream_fx)
 	animation_player.animation_finished.connect(_on_animation_finished)
 	_play_locomotion()
 
@@ -81,7 +108,7 @@ func _setup() -> void:
 func _apply_editor_pose() -> void:
 	if not animation_player:
 		return
-	var name: String = ["Idle","Walk","Scream"][editor_pose]
+	var name: String = _available(StringName(EDITOR_POSES[editor_pose]))
 	animation_player.play(name)
 	animation_player.seek(minf(editor_animation_time,animation_player.get_animation(name).length-0.001),true)
 	animation_player.advance(0.0)
@@ -92,7 +119,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		if animate_in_editor and animation_player:
 			editor_time += delta
-			var name: String = ["Idle","Walk","Scream"][editor_pose]
+			var name: String = _available(StringName(EDITOR_POSES[editor_pose]))
 			animation_player.play(name)
 			animation_player.seek(fmod(editor_time,animation_player.get_animation(name).length),true)
 			animation_player.advance(0.0)
@@ -101,7 +128,7 @@ func _process(delta: float) -> void:
 	if preview_camera:
 		_update_preview_camera()
 	if preview_status:
-		preview_status.text = "SCREAM" if is_screaming else ("STALKING WALK" if is_walking else "HUNCHED IDLE")
+		preview_status.text = animation_player.assigned_animation.to_upper() if animation_player else ""
 
 
 func _physics_process(delta: float) -> void:
@@ -110,12 +137,11 @@ func _physics_process(delta: float) -> void:
 	if is_screaming:
 		scream_elapsed += delta
 		var pose_time := animation_player.current_animation_position
-		animation_player.speed_scale = 0.5 if pose_time >= SCREAM_RISE_END and pose_time < SCREAM_DESCENT_START else 1.0
-		if pose_time >= SCREAM_AUDIO_CUE and not scream_audio_played:
+		if not scream_audio_played:
 			scream_audio_played = true
 			if scream_sound_enabled:
 				$ScreamSound.play()
-		var stand := smoothstep(0.0, SCREAM_RISE_END, pose_time) * (1.0 - smoothstep(SCREAM_DESCENT_START, 3.9, pose_time))
+		var stand := smoothstep(0.0, SCREAM_RISE_END, pose_time) * (1.0 - smoothstep(SCREAM_DESCENT_START, SCREAM_LENGTH, pose_time))
 		_update_collision(stand)
 	else:
 		_update_collision(0.0)
@@ -123,6 +149,11 @@ func _physics_process(delta: float) -> void:
 			scream_timer += delta
 			if scream_timer >= scream_interval:
 				scream()
+	_advance_strike(delta)
+	if standalone and not is_screaming:
+		_play_locomotion()
+		var shown: Dictionary = Moves.TABLE.get(StringName(animation_player.assigned_animation), {})
+		set_pace(absf(shown.get("speed", 0.0)) * clip_scale() * 1.05)
 	var motion := Vector3.ZERO if is_screaming else _horizontal_motion(delta)
 	velocity.x = motion.x
 	velocity.z = motion.z
@@ -130,7 +161,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity",9.8))*delta
 	else:
 		velocity.y = -0.1
+	_before_move(delta)
 	move_and_slide()
+
+
+func _before_move(_delta: float) -> void:
+	pass
 
 
 func _horizontal_motion(_delta: float) -> Vector3:
@@ -157,8 +193,9 @@ func scream() -> void:
 	scream_elapsed = 0.0
 	scream_audio_played = false
 	scream_timer = 0.0
+	cancel_strike()
 	animation_player.speed_scale = 1.0
-	animation_player.play("Scream",0.12)
+	_start_clip(&"", &"Scream")
 	scream_started.emit()
 
 
@@ -169,15 +206,116 @@ func _on_animation_finished(name: StringName) -> void:
 		_update_collision(0.0)
 		_play_locomotion()
 		scream_finished.emit()
+	elif name == pinned_move:
+		_play_locomotion()
+
+
+## Which clip fits what he is doing. His mind (drekavac_ai.gd) knows more of them.
+func _choose_move() -> StringName:
+	return &"Walk" if is_walking else &"Idle"
+
+
+func _available(move: StringName) -> StringName:
+	return move if not animation_player or animation_player.has_animation(move) else Moves.STAND_IN.get(move, &"Idle")
 
 
 func _play_locomotion() -> void:
-	if animation_player and not is_screaming:
-		animation_player.play("Walk" if is_walking else "Idle",0.15)
+	if not animation_player or is_screaming:
+		return
+	var move := _available(pinned_move if pinned_move != &"" else _choose_move())
+	var current := StringName(animation_player.assigned_animation)
+	if current == move and animation_player.is_playing():
+		return
+	_start_clip(current, move)
+	if move == &"Strike" and strike_clock >= 0.0:
+		animation_player.seek(strike_clock, true)
+
+
+func _start_clip(from: StringName, to: StringName) -> void:
+	animation_player.play(to, 0.0 if grounded_pose else Moves.blend(from, to))
+
+
+## Metres in the level for one metre in the clips. The level makes him narrower than he is tall.
+func clip_scale() -> float:
+	return $Visual.global_basis.z.length()
+
+
+## Fits the clip to the speed he really has: partly longer or shorter steps, partly quicker or slower ones.
+func set_pace(speed: float) -> void:
+	stride = 1.0
+	var move: Dictionary = Moves.TABLE.get(StringName(animation_player.assigned_animation), {})
+	if strike_clock >= 0.0 and animation_player.assigned_animation == "Strike":
+		animation_player.speed_scale = 0.0 if strike_held and strike_clock >= Moves.STRIKE_COIL else strike_rate
+		return
+	if absf(move.get("speed", 0.0)) < 0.01:
+		animation_player.speed_scale = 1.0
+		return
+	var ratio: float = speed / (absf(move.speed) * clip_scale())
+	stride = clampf(sqrt(ratio), move.stride.x, move.stride.y)
+	var rate := ratio / stride
+	if rate < move.slowest:
+		rate = move.slowest
+		stride = ratio / rate
+	animation_player.speed_scale = minf(rate, 2.2)
+
+
+## Plays one clip until it is let go (an empty name). `rate` is its speed; 1 is as it was made.
+func pin_move(move: StringName, rate := 1.0) -> void:
+	pinned_move = move
+	if not animation_player or is_screaming:
+		return
+	_play_locomotion()
+	stride = 1.0 if gait_velocity.length() > 0.3 or standalone else 0.35
+	animation_player.speed_scale = rate
+
+
+# ---------------------------------------------------------------- the strike
+## He coils up, for as long as `windup` lasts, and stays coiled until release_strike().
+func begin_strike(windup: float) -> void:
+	strike_clock = 0.0
+	strike_rate = Moves.STRIKE_COIL / maxf(windup, 0.05)
+	strike_held = true
+	if voice:
+		voice.strike(-0.001, 0.0)
+
+
+func release_strike() -> void:
+	if strike_clock < 0.0:
+		begin_strike(0.05)
+	strike_held = false
+	strike_rate = 1.35
+
+
+func cancel_strike() -> void:
+	strike_clock = -1.0
+	strike_held = false
+
+
+func _advance_strike(delta: float) -> void:
+	if strike_clock < 0.0:
+		return
+	var before := strike_clock
+	strike_clock += delta * strike_rate
+	if strike_held:
+		strike_clock = minf(strike_clock, Moves.STRIKE_COIL)
+	elif strike_clock > Moves.STRIKE_THROUGH:
+		strike_rate = 1.0
+	if voice:
+		voice.strike(before, strike_clock)
+	if strike_clock >= Moves.STRIKE_LENGTH:
+		cancel_strike()
+
+
+## How much of the strike is laid over his upper body. Nothing while the whole clip plays anyway.
+func strike_weight() -> float:
+	if strike_clock < 0.0 or animation_player.assigned_animation == "Strike":
+		return 0.0
+	return smoothstep(0.0, 0.18, strike_clock) * (1.0 - smoothstep(Moves.STRIKE_THROUGH + 0.1, Moves.STRIKE_THROUGH + 0.75, strike_clock))
 
 
 func toggle_walk() -> void:
 	is_walking = not is_walking
+	pinned_move = &""
 	_play_locomotion()
 
 
@@ -270,6 +408,17 @@ func _create_showcase() -> void:
 	controls.position = Vector2(36,110)
 	controls.add_theme_constant_override("separation",12)
 	hud.add_child(controls)
+	var moves := HBoxContainer.new()
+	moves.position = Vector2(36,196)
+	moves.add_theme_constant_override("separation",8)
+	hud.add_child(moves)
+	for move: StringName in Moves.TABLE:
+		if move == &"Scream" or not animation_player.has_animation(move):
+			continue
+		var pick := Button.new()
+		pick.text = move
+		pick.pressed.connect(pin_move.bind(move))
+		moves.add_child(pick)
 	for entry in [["Scream · Space",scream],["Walk / Idle · W",toggle_walk]]:
 		var button := Button.new()
 		button.text = entry[0]

@@ -11,7 +11,7 @@ physics_interpolation_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.06611, 1.1700057, 12.9277315)
 
 [node name="Shrub01" type="MeshInstance3D" parent="WestBank01" unique_id=381528964]
-transform = Transform3D(0.16632035, 0, -0.75411445, 0, 0.6079147, 0, 0.75411445, 0, 0.16632035, 0.05858612, 0.03400457, 0.96006775)
+transform = Transform3D(0.16632035, 0, -0.75411445, 0, 0.6079147, 0, 0.75411445, 0, 0.16632035, 0.0585861, -0.0406199, 0.960068)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -19,7 +19,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Shrub02" type="MeshInstance3D" parent="WestBank01" unique_id=340960134]
-transform = Transform3D(-0.72906077, 0, -0.39073586, 0, 0.7076816, 0, 0.39073586, 0, -0.72906077, 2.488121, -0.20944077, 1.2125139)
+transform = Transform3D(-0.72906077, 0, -0.39073586, 0, 0.7076816, 0, 0.39073586, 0, -0.72906077, 2.48812, -0.251283, 1.21251)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -46,7 +46,7 @@ mesh = ExtResource("3_uusyu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.49822, 1.3011633, -12.014963)
 
 [node name="Shrub01" type="MeshInstance3D" parent="WestBank02" unique_id=1174010734]
-transform = Transform3D(0.69966316, 0, 0.5134647, 0, 0.5431599, 0, -0.5134647, 0, 0.69966316, 0.3774948, 0.026614308, 0.7603712)
+transform = Transform3D(0.69966316, 0, 0.5134647, 0, 0.5431599, 0, -0.5134647, 0, 0.69966316, 0.377495, -0.0440297, 0.760371)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -54,7 +54,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("2_s2yo0")
 
 [node name="Shrub02" type="MeshInstance3D" parent="WestBank02" unique_id=1342379739]
-transform = Transform3D(-0.32689247, 0, 0.7563678, 0, 0.85885215, 0, -0.7563678, 0, -0.32689247, -2.3029213, 0.45225215, 1.9693956)
+transform = Transform3D(-0.32689247, 0, 0.7563678, 0, 0.85885215, 0, -0.7563678, 0, -0.32689247, -2.30292, 0.266358, 1.9694)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -70,7 +70,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("2_s2yo0")
 
 [node name="Fern04" type="MeshInstance3D" parent="WestBank02" unique_id=475089860]
-transform = Transform3D(-0.7045301, 0, 0.5469508, 0, 1.0329245, 0, -0.5469508, 0, -0.7045301, -0.3799324, 0.10458529, 2.148549)
+transform = Transform3D(-0.7045301, 0, 0.5469508, 0, 1.0329245, 0, -0.5469508, 0, -0.7045301, -0.379932, 0.0684318, 2.14855)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0
@@ -78,7 +78,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("3_uusyu")
 
 [node name="Fern05" type="MeshInstance3D" parent="WestBank02" unique_id=2121176392]
-transform = Transform3D(0.94405633, 0, -0.2913947, 0, 0.93776083, 0, 0.2913947, 0, 0.94405633, -1.8147469, 0.061514854, -2.6186895)
+transform = Transform3D(0.94405633, 0, -0.2913947, 0, 0.93776083, 0, 0.2913947, 0, 0.94405633, -1.81475, 0.0172564, -2.61869)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0
@@ -89,7 +89,7 @@ mesh = ExtResource("3_uusyu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.98674, 1.3712149, 30.378294)
 
 [node name="Shrub01" type="MeshInstance3D" parent="WestBank03" unique_id=341854885]
-transform = Transform3D(-0.9173762, 0, 0.09986813, 0, 0.6846621, 0, -0.09986813, 0, -0.9173762, -2.3628464, 0.42152596, 0.7062397)
+transform = Transform3D(-0.9173762, 0, 0.09986813, 0, 0.6846621, 0, -0.09986813, 0, -0.9173762, -2.36285, 0.246947, 0.70624)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -97,7 +97,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Shrub02" type="MeshInstance3D" parent="WestBank03" unique_id=1180160166]
-transform = Transform3D(0.23269935, 0, -0.7663363, 0, 0.84191394, 0, 0.7663363, 0, 0.23269935, -1.0842285, 0.12986362, -0.2660389)
+transform = Transform3D(0.23269935, 0, -0.7663363, 0, 0.84191394, 0, 0.7663363, 0, 0.23269935, -1.08423, 0.0708295, -0.266039)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -113,7 +113,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Shrub04" type="MeshInstance3D" parent="WestBank03" unique_id=1333800185]
-transform = Transform3D(-0.13318048, 0, -0.780609, 0, 0.72401136, 0, 0.780609, 0, -0.13318048, 3.2671967, -0.13697398, 0.25639915)
+transform = Transform3D(-0.13318048, 0, -0.780609, 0, 0.72401136, 0, 0.780609, 0, -0.13318048, 3.2672, -0.201844, 0.256399)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -121,7 +121,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("2_s2yo0")
 
 [node name="Fern05" type="MeshInstance3D" parent="WestBank03" unique_id=1330789952]
-transform = Transform3D(-0.5783892, 0, 0.4152348, 0, 0.8608018, 0, -0.4152348, 0, -0.5783892, -1.2446442, 0.248932, 2.0663967)
+transform = Transform3D(-0.5783892, 0, 0.4152348, 0, 0.8608018, 0, -0.4152348, 0, -0.5783892, -1.24464, 0.17799, 2.0664)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0
@@ -129,7 +129,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("3_uusyu")
 
 [node name="Fern06" type="MeshInstance3D" parent="WestBank03" unique_id=2114401746]
-transform = Transform3D(0.77032405, 0, -0.6460859, 0, 0.82369155, 0, 0.6460859, 0, 0.77032405, -2.2920914, 0.24865162, -1.3711853)
+transform = Transform3D(0.77032405, 0, -0.6460859, 0, 0.82369155, 0, 0.6460859, 0, 0.77032405, -2.29209, 0.143748, -1.37119)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0
@@ -277,7 +277,7 @@ mesh = ExtResource("3_uusyu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.011936, 1.9586546, -35.932198)
 
 [node name="Shrub01" type="MeshInstance3D" parent="WestBank07" unique_id=1703918709]
-transform = Transform3D(0.60631514, 0, -0.6252416, 0, 0.7198414, 0, 0.6252416, 0, 0.60631514, 1.4368095, -0.1837666, -1.3192253)
+transform = Transform3D(0.60631514, 0, -0.6252416, 0, 0.7198414, 0, 0.6252416, 0, 0.60631514, 1.43681, -0.278509, -1.31923)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -301,7 +301,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Shrub04" type="MeshInstance3D" parent="WestBank07" unique_id=360940639]
-transform = Transform3D(0.938019, 0, 0.34828418, 0, 0.848922, 0, -0.34828418, 0, 0.938019, -0.054527283, -0.0727905, -0.71430206)
+transform = Transform3D(0.938019, 0, 0.34828418, 0, 0.848922, 0, -0.34828418, 0, 0.938019, -0.0545273, -0.124393, -0.714302)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -309,7 +309,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("2_s2yo0")
 
 [node name="Fern05" type="MeshInstance3D" parent="WestBank07" unique_id=1969227220]
-transform = Transform3D(0.8464298, 0, 0.5100006, 0, 0.91469383, 0, -0.5100006, 0, 0.8464298, -0.2366867, -0.0727905, -2.1070747)
+transform = Transform3D(0.8464298, 0, 0.5100006, 0, 0.91469383, 0, -0.5100006, 0, 0.8464298, -0.236687, -0.165883, -2.10707)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0
@@ -363,7 +363,7 @@ mesh = ExtResource("3_uusyu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.727005, 2.2448754, 58.762318)
 
 [node name="Shrub01" type="MeshInstance3D" parent="WestBank09" unique_id=2067539544]
-transform = Transform3D(-0.64731413, 0, 0.39408246, 0, 0.76007634, 0, -0.39408246, 0, -0.64731413, -2.4227219, 0.1639967, -2.6000328)
+transform = Transform3D(-0.64731413, 0, 0.39408246, 0, 0.76007634, 0, -0.39408246, 0, -0.64731413, -2.42272, 0.100277, -2.60003)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -379,7 +379,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("2_s2yo0")
 
 [node name="Shrub03" type="MeshInstance3D" parent="WestBank09" unique_id=1876314253]
-transform = Transform3D(-0.80459416, 0, 0.20009016, 0, 0.74659836, 0, -0.20009016, 0, -0.80459416, 3.2108612, -0.2652315, 0.18041992)
+transform = Transform3D(-0.80459416, 0, 0.20009016, 0, 0.74659836, 0, -0.20009016, 0, -0.80459416, 3.21086, -0.308834, 0.18042)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -387,7 +387,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Fern04" type="MeshInstance3D" parent="WestBank09" unique_id=1169486161]
-transform = Transform3D(-0.31998596, 0, 0.6215072, 0, 0.8987717, 0, -0.6215072, 0, -0.31998596, 2.0796509, -0.21091056, -1.7054291)
+transform = Transform3D(-0.31998596, 0, 0.6215072, 0, 0.8987717, 0, -0.6215072, 0, -0.31998596, 2.07965, -0.256357, -1.70543)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0
@@ -414,7 +414,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("2_s2yo0")
 
 [node name="Shrub02" type="MeshInstance3D" parent="EastBank10" unique_id=315554294]
-transform = Transform3D(-0.5077195, 0, 0.57021624, 0, 0.7612485, 0, -0.57021624, 0, -0.5077195, 0.9783325, 0.1599716, -0.5297394)
+transform = Transform3D(-0.5077195, 0, 0.57021624, 0, 0.7612485, 0, -0.57021624, 0, -0.5077195, 0.978333, 0.140631, -0.529739)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -449,7 +449,7 @@ mesh = ExtResource("3_uusyu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.007307, 1.7727982, -66.47456)
 
 [node name="Shrub01" type="MeshInstance3D" parent="WestBank11" unique_id=330125161]
-transform = Transform3D(-0.83125365, 0, 0.0016708385, 0, 0.76655555, 0, -0.0016708385, 0, -0.83125365, 0.3821869, -0.024999976, -0.5755768)
+transform = Transform3D(-0.83125365, 0, 0.0016708385, 0, 0.76655555, 0, -0.0016708385, 0, -0.83125365, 0.382187, -0.0915634, -0.575577)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -457,7 +457,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Shrub02" type="MeshInstance3D" parent="WestBank11" unique_id=1888750081]
-transform = Transform3D(-0.9416961, 0, -0.031036312, 0, 0.83350813, 0, 0.031036312, 0, -0.9416961, -0.06709671, 0.063812375, 2.0855103)
+transform = Transform3D(-0.9416961, 0, -0.031036312, 0, 0.83350813, 0, 0.031036312, 0, -0.9416961, -0.0670967, 0.00367634, 2.08551)
 cast_shadow = 0
 visibility_range_end = 48.0
 visibility_range_end_margin = 4.0
@@ -473,7 +473,7 @@ visibility_range_fade_mode = 1
 mesh = ExtResource("1_isf5s")
 
 [node name="Fern04" type="MeshInstance3D" parent="WestBank11" unique_id=700681650]
-transform = Transform3D(0.5892825, 0, -0.35965806, 0, 0.824328, 0, 0.35965806, 0, 0.5892825, 0.46470642, 0.018871546, 0.62914276)
+transform = Transform3D(0.5892825, 0, -0.35965806, 0, 0.824328, 0, 0.35965806, 0, 0.5892825, 0.464706, -0.0582921, 0.629143)
 cast_shadow = 0
 visibility_range_end = 34.0
 visibility_range_end_margin = 4.0

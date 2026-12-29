@@ -13,7 +13,7 @@ const WHISPERS := preload("res://SFX/BabaRogaSFX/whispers.mp3")
 const CREAK := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const CATEGORIES := [&"Music", &"SFX", &"Ambience", &"Voice/Monster"]
 const ROOM_WET := {"Outdoors": 0.0, "VillageInterior": 0.10, "SmallRoom": 0.10, "Hallway": 0.16, "Bedroom": 0.08, "Cellar": 0.23,
-	"Street": 0.14, "PalaceHall": 0.2, "PalaceVault": 0.3}
+	"PalaceHall": 0.2, "PalaceVault": 0.3, "Street": 0.14}
 const Tones := preload("res://SFX/ambience_tones.gd")
 const STAFF_REACH := 26.0
 const PLAYER_MOVEMENT_GAIN := 0.8
@@ -35,11 +35,11 @@ const PLAYER_MOVEMENT_GAIN := 0.8
 @onready var player := get_parent() as CharacterBody3D
 var listener: Camera3D
 var house: Node3D
-var city: Node3D
-var street_pilot: Node3D
 var village_rooms: Dictionary[MeshInstance3D, AABB] = {}
 ## Box zones (CollisionShape3D with a BoxShape3D in group "acoustic_zone") with meta "room" and "surface".
 var acoustic_zones: Array[CollisionShape3D] = []
+var city: Node3D
+var street_pilot: Node3D
 var witch: CharacterBody3D
 var drekavac: CharacterBody3D
 var terrain_data: Object
@@ -55,8 +55,8 @@ var staff_tap_left := 0.0
 var monster_step_left := 0.0
 var acoustics_left := 0.0
 var ambience_left := 8.0
-var exertion := 0.0
 var last_distant_cue := -1
+var exertion := 0.0
 var last_position := Vector3.INF
 var bed: AudioStreamPlayer3D
 var pulse: AudioStreamPlayer
@@ -64,8 +64,20 @@ var distant_sounds: Array[AudioStream] = []
 var tones: Dictionary = {}
 var current_room := ""
 var hush := 0.0
+## 0..1, set by the final chapter (ritual/return_journey_director.gd): the forest falls quiet.
+var ambience_scarcity := 0.0
 var bite_muted := false
 var signature_left := 1.4
+## Seconds the forest keeps quiet after the Drekavac has screamed nearby.
+var dread_left := 0.0
+const DREAD_SILENCE := 5.0
+const DREAD_RANGE := 75.0
+## Sources with this meta work like a proximity voice: only the distance decides how loud they are. The same
+## in both ears whichever way the player looks (panning_strength 0), and never muffled by what stands in
+## between. The eyes sit in front of the neck, so merely turning put a trunk in the way or took it out again,
+## and the voice cut off and came back.
+const PROXIMITY := &"proximity_voice"
+var _drekavac_level := false
 
 
 func _ready() -> void:
@@ -80,8 +92,6 @@ func _setup() -> void:
 	var scene := get_tree().current_scene
 	listener = player.camera
 	house = scene.get_node_or_null("BabaRogasHouse") as Node3D
-	city = scene as Node3D if scene.is_in_group("city_level") else null
-	street_pilot = get_tree().get_first_node_in_group(&"residential_street_pilot") as Node3D
 	for path in ["Campside/EastHouseRuin/WeatheredPlankFloor", "Campside/WestHouseRuin/WeatheredPlankFloor",
 			"Campside/RuinedChurch/WeatheredPlankFloor/WeatheredPlankFloor"]:
 		var floor_mesh := scene.get_node_or_null(path) as MeshInstance3D
@@ -93,8 +103,11 @@ func _setup() -> void:
 	for zone in get_tree().get_nodes_in_group("acoustic_zone"):
 		if zone is CollisionShape3D and zone.shape is BoxShape3D:
 			acoustic_zones.append(zone)
+	city = scene as Node3D if scene.is_in_group("city_level") else null
+	street_pilot = get_tree().get_first_node_in_group(&"residential_street_pilot") as Node3D
 	witch = get_tree().get_first_node_in_group("baba_roga") as CharacterBody3D
 	drekavac = scene.get_node_or_null("DrekavacCreature") as CharacterBody3D
+	_drekavac_level = is_instance_valid(drekavac)
 	var terrain := scene.get_node_or_null("Terrain3D") as Terrain3D
 	if terrain:
 		terrain_data = terrain.data
@@ -164,11 +177,16 @@ func _physics_process(delta: float) -> void:
 				_update_source(source)
 	_update_breathing(delta)
 	var on_pilot_street: bool = street_pilot and street_pilot.contains(listener.global_position)
+	dread_left = maxf(0.0, dread_left - delta)
+	if is_instance_valid(drekavac) and drekavac.is_inside_tree() and drekavac.voice_state() == 1 and player.global_position.distance_to(drekavac.global_position) < DREAD_RANGE:
+		dread_left = DREAD_SILENCE
+	if dread_left > 0.0:
+		ambience_left = maxf(ambience_left, 2.0)
 	ambience_left -= delta
 	if ambience_left <= 0.0:
-		if hush < 0.35 and not on_pilot_street:
+		if hush < 0.35 and not on_pilot_street and randf() >= ambience_scarcity * 0.8:
 			_play_ambience()
-		ambience_left = randf_range(house_cue_min_delay, house_cue_max_delay)
+		ambience_left = randf_range(house_cue_min_delay, house_cue_max_delay) * (1.0 + ambience_scarcity * 1.5)
 	var tension := -58.0
 	if is_instance_valid(witch) and witch.is_in_group("baba_roga") and not AdventureInventory.baba_roga_blinded:
 		var distance := player.global_position.distance_to(witch.global_position)
@@ -179,9 +197,9 @@ func _physics_process(delta: float) -> void:
 		var distance := player.global_position.distance_to(drekavac.global_position)
 		tension = lerpf(-56.0, -30.0, 1.0 - smoothstep(5.0, 24.0, distance))
 	music.volume_db = move_toward(music.volume_db, -72.0 if bite_muted else tension, delta * 10.0)
-	var street_offset: float = street_pilot.ambience_offset() if on_pilot_street else 0.0
 	var wind_reduction := 9.0 if current_room == "VillageInterior" else (6.0 if current_room == "PalaceHall" else (14.0 if current_room == "PalaceVault" else 0.0))
-	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted else room_tone_volume - wind_reduction - 43.0 * hush + street_offset, delta * 25.0)
+	var street_offset: float = street_pilot.ambience_offset() if on_pilot_street else 0.0
+	bed.volume_db = move_toward(bed.volume_db, -72.0 if bite_muted or dread_left > 0.0 else room_tone_volume - wind_reduction - 43.0 * hush + street_offset, delta * (60.0 if dread_left > 0.0 else 25.0))
 
 
 func _update_room_tone() -> void:
@@ -198,7 +216,7 @@ func _update_room_tone() -> void:
 		player.get_node("Whistle").bus = _acoustic_bus(&"SFX", room, false, false)
 	var origins := {"SmallRoom": Vector3(12, 2.6, 4), "Hallway": Vector3(13.5, 2.3, 0),
 		"Bedroom": Vector3(10, 6.4, 4.1), "Cellar": Vector3(9, -1.3, -1.4)}
-	if origins.has(room):
+	if origins.has(room) and is_instance_valid(house):
 		bed.global_position = house.to_global(origins[room])
 	var next_tone: AudioStream = tones.get(room, tones["Outdoors"])
 	if bed.stream == next_tone:
@@ -251,6 +269,9 @@ func play_at(clip: AudioStream, origin: Vector3, category: StringName, volume: f
 	source.stream = clip
 	source.volume_db = volume
 	source.pitch_scale = pitch
+	if _drekavac_level and category == &"Voice/Monster":
+		source.panning_strength = 0.0   # his far cries
+		source.set_meta(PROXIMITY, true)
 	source.finished.connect(source.queue_free, CONNECT_ONE_SHOT)
 	play_source(source)
 
@@ -261,6 +282,8 @@ func play_source(source: AudioStreamPlayer3D) -> void:
 
 
 func register_source(source: AudioStreamPlayer3D) -> void:
+	if emitters.has(source):
+		return
 	emitters[source] = source.bus
 	source.tree_exiting.connect(_forget_source.bind(source), CONNECT_ONE_SHOT)
 
@@ -334,6 +357,9 @@ func _update_source(source: AudioStreamPlayer3D) -> void:
 	if not is_instance_valid(listener) or not emitters.has(source):
 		return
 	var category: StringName = emitters[source]
+	if source.get_meta(PROXIMITY, false):
+		source.bus = _acoustic_bus(category, _room(player.global_position), false, false)
+		return
 	var start := listener.global_position
 	var end := source.global_position
 	var blocked := false
@@ -393,20 +419,16 @@ func _update_steps(delta: float) -> void:
 		return
 	step_distance -= stride
 	var surface := _surface(point - Vector3.UP)
-	var clip: AudioStream = STEP_STREAMS[surface]
+	var clip: AudioStream = STEP_STREAMS.get(surface, STEP_STREAMS[&"dirt"])
 	if footsteps.stream != clip:
 		footsteps.stream = clip
 	footsteps.pitch_scale = 1.10 if running else (0.92 if crouched else 1.0)
-	footsteps.volume_db = -22.0 + (3.0 if running else (-4.0 if crouched else 0.0)) + _movement_volume_offset()
+	footsteps.volume_db = -22.0 + (3.0 if running else (-4.0 if crouched else 0.0)) + player_movement_volume_offset_db
 	footsteps.position.y = -0.75
 	footsteps.attenuation_filter_cutoff_hz = 2600.0 if surface == &"grass" else 8500.0
 	_update_source(footsteps)
 	footsteps.play()
-	report_noise(point, 19.0 if running else (3.5 if crouched else 6.0))
-
-
-func _movement_volume_offset() -> float:
-	return player_movement_volume_offset_db + linear_to_db(PLAYER_MOVEMENT_GAIN)
+	report_noise(point, 19.0 if running else (2.0 if crouched else 6.0))
 
 
 func _update_breathing(delta: float) -> void:
@@ -414,7 +436,8 @@ func _update_breathing(delta: float) -> void:
 	exertion = move_toward(exertion, 1.0 if running else 0.0, delta * (0.44 if running else 0.19))
 	var active: bool = (not bite_muted and not is_instance_valid(player.captor) and player.oxygen >= player.MAX_OXYGEN
 		and not player.is_hiding())
-	var gain := lerpf(-50.0, -26.0, smoothstep(0.13, 0.87, exertion)) + _movement_volume_offset() if active else -60.0
+	var gain := lerpf(-50.0, -26.0, smoothstep(0.13, 0.87, exertion)) if active else -60.0
+	gain = maxf(gain + player_movement_volume_offset_db, -60.0)
 	breathing.volume_db = move_toward(breathing.volume_db, gain, delta * 20.0)
 	if active and exertion > 0.26 and not breathing.playing:
 		breathing.pitch_scale = randf_range(0.91, 1.00)
@@ -498,12 +521,13 @@ func _surface(point: Vector3) -> StringName:
 	if terrain_data:
 		var texture: Vector3 = terrain_data.get_texture_id(hit.get("position", point))
 		if texture.is_finite():
-			var index := int(texture.y if texture.z >= 0.5 else texture.x)
 			if not village_rooms.is_empty():
-				match index:
+				var layer := int(texture.y if texture.z >= 0.5 else texture.x)
+				match layer:
 					0, 3: return &"grass"
 					1, 2, 5: return &"stone"
 					_: return &"dirt"
+			var index := int(texture.y if texture.z > 0.5 else texture.x)
 			if index >= 0 and index < terrain_surfaces.size():
 				return terrain_surfaces[index]
 	return &"dirt"

@@ -11,6 +11,8 @@ uniform sampler2D roughness_texture : hint_default_white, filter_linear_mipmap_a
 // Which channel holds roughness (R for single-channel maps, G for Poly Haven ARM maps).
 uniform vec4 roughness_channel = vec4(1.0, 0.0, 0.0, 0.0);
 uniform float roughness = 1.0;
+// Lowest roughness allowed. Raise it for maps that turn into a white mirror under the flashlight.
+uniform float roughness_floor = 0.0;
 uniform float normal_depth = 1.0;
 uniform vec2 uv_scale = vec2(1.0);
 
@@ -39,6 +41,7 @@ void fragment() {
 	vec2 uv = UV * uv_scale;
 	vec3 base = texture(albedo_texture, uv).rgb * albedo_tint.rgb;
 	float rough = dot(texture(roughness_texture, uv), roughness_channel) * roughness;
+	rough = mix(roughness_floor, 1.0, clamp(rough, 0.0, 1.0));
 
 	vec3 an = abs(world_nrm);
 	vec2 muv = an.y > max(an.x, an.z) ? world_pos.xz : (an.x > an.z ? world_pos.zy : world_pos.xy);

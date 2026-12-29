@@ -25,6 +25,9 @@ var _waiting_photo: Texture2D
 var _door_states: Dictionary = {}
 var _quest_states: Dictionary = {}
 var _hold_after: Dictionary = {}
+## member: [pose to reach, seconds left]
+var _poses: Dictionary = {}
+const POSE_INTERVAL := 0.05
 var _gear_claims := {&"headlamp": {}, &"sledgehammer": {}}
 
 
@@ -80,12 +83,16 @@ func _ready() -> void:
 	layer.layer = 12
 	add_child(layer)
 	status = Label.new()
-	status.position = Vector2(30, 24)
-	status.add_theme_color_override("font_color", Color("#e6d9c2"))
+	# Top centre: the objective card already stands in the top left corner.
+	status.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	status.offset_top = 6.0
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.add_theme_color_override("font_color", Color(0.90, 0.85, 0.76, 0.75))
 	status.add_theme_color_override("font_shadow_color", Color.BLACK)
 	status.add_theme_constant_override("shadow_offset_x", 1)
 	status.add_theme_constant_override("shadow_offset_y", 2)
-	status.add_theme_font_size_override("font_size", 19)
+	status.add_theme_font_size_override("font_size", 15)
 	layer.add_child(status)
 
 
@@ -111,16 +118,19 @@ func _physics_process(delta: float) -> void:
 			Party.retry_chapter()
 	if _has_world_pose and is_instance_valid(monster):
 		monster.global_transform = monster.global_transform.interpolate_with(_world_pose, 1.0 - exp(-14.0 * delta))
+		if monster.has_method("follow_leader"):
+			monster.follow_leader(delta)
+	_glide_replicas(delta)
 	_timer -= delta
 	if _timer > 0.0:
 		return
-	_timer = 0.05
+	_timer = POSE_INTERVAL
 	if _waiting_photo:
 		_take_shared_photo()
 	while not _waiting_items.is_empty() and AdventureInventory.has_space():
 		_receive_item(_waiting_items.pop_front())
 	var avatar: Node3D = local.caretaker
-	var pose := [local.global_transform, avatar.observed_speed, avatar.observed_sprint,
+	var pose := [_own_pose(), avatar.observed_speed, avatar.observed_sprint,
 		avatar.observed_crouch, avatar.hammer_equipped, avatar.headlamp_mode,
 		local.head.rotation.x, local.health > 0, local.flashlight.mode,
 		local.is_hiding() or is_instance_valid(local.pot_cutscene), local.is_peeking()]
@@ -134,6 +144,8 @@ func _physics_process(delta: float) -> void:
 			var world := [monster.global_transform, monster.visible, _monster_animation()]
 			if monster.has_method(&"party_state"):
 				world.append(monster.party_state())
+			elif monster.has_method(&"pose_state"):
+				world.append_array([monster.voice_state(), monster.pose_state()])
 			Party.send_game("world", world, 1)
 		for recipient: int in replicas:
 			var replica: CharacterBody3D = replicas[recipient]
@@ -141,6 +153,28 @@ func _physics_process(delta: float) -> void:
 				Party.send_game("drag", [recipient, [replica.global_transform, replica.head.rotation.x]], 1)
 		_sync_doors()
 		_sync_quest_props()
+
+
+## Poses arrive 20 times a second. The others glide from one to the next instead of jumping.
+func _glide_replicas(delta: float) -> void:
+	for member: int in _poses.keys():
+		var player := replicas.get(member) as CharacterBody3D
+		if not is_instance_valid(player) or is_instance_valid(player.captor):
+			_poses.erase(member)
+			continue
+		var left: float = _poses[member][1]
+		player.global_transform = player.global_transform.interpolate_with(_poses[member][0], clampf(delta / maxf(left, 0.001), 0.0, 1.0))
+		if left <= delta:
+			_poses.erase(member)
+		else:
+			_poses[member][1] = left - delta
+
+
+## The wheelbarrow places its passenger on every machine, so there the pose carries where they look.
+func _own_pose() -> Transform3D:
+	if local.is_on_wheelbarrow() and local.wheelbarrow_role == &"ride":
+		return local.global_transform.rotated_local(Vector3.UP, local.head.rotation.y)
+	return local.global_transform
 
 
 func _everyone_dead() -> bool:
@@ -167,7 +201,10 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 				_alert_monster(payload)
 		"alarm":
 			if Party.is_leader() and is_instance_valid(monster):
-				monster.hear_call(payload)
+				if monster.has_method(&"hear_call"):
+					monster.hear_call(payload)
+				elif not monster.chasing:
+					monster._hear_whistle(payload, INF)  # the Drekavac goes to a caller the way he goes to a whistle
 		"progress":
 			_apply_progress(sender, payload)
 		"call":
@@ -188,8 +225,12 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 					monster.apply_party_state(payload[3][0], local if carrier == Party.player_id() else replicas.get(carrier), _world_pose.origin)
 				var animation := monster.get("animation_player") as AnimationPlayer
 				var clip: String = payload[2]
-				if animation and not monster.get(&"burial") and not clip.is_empty() and animation.current_animation != clip and animation.has_animation(clip):
+				if payload.size() > 4 and monster.has_method("echo_pose"):
+					monster.echo_pose(clip, payload[4])
+				elif animation and not monster.get(&"burial") and not clip.is_empty() and animation.current_animation != clip and animation.has_animation(clip):
 					animation.play(clip, 0.15)
+				if payload.size() > 3 and monster.has_method("echo_voice"):
+					monster.echo_voice(payload[3])
 		"interact", "hold":
 			if Party.is_leader() and replicas.has(sender) and Time.get_ticks_msec() - int(seen_at[sender]) < 1000:
 				_remote_interaction(sender, payload, command == "hold")
@@ -215,7 +256,7 @@ func _receive(command: String, sender: int, payload: Variant) -> void:
 						local.begin_capture(monster, false)
 				"knockdown":
 					if is_instance_valid(monster):
-						local.hit_by_drekavac_charge(monster)
+						local.hit_by_drekavac_charge(monster, payload.size() < 2 or payload[1])
 				"hurt":
 					local.take_damage(payload[1])
 				"sanity":
@@ -325,7 +366,15 @@ func _update_replica(sender: int, pose: Array) -> void:
 				if entry.has("id"):
 					_share_quest_item(entry["id"])
 	if not is_instance_valid(player.captor):
-		player.global_transform = pose[0]
+		if player.is_on_wheelbarrow() and player.wheelbarrow_role == &"ride":
+			_poses.erase(sender)  # the wheelbarrow carries its passenger
+			player.head.rotation.y = angle_difference(player.global_rotation.y, pose[0].basis.get_euler().y)
+		elif player.global_position.distance_squared_to(pose[0].origin) > 9.0:
+			player.global_transform = pose[0]
+			player.reset_physics_interpolation()
+			_poses.erase(sender)
+		else:
+			_poses[sender] = [pose[0], POSE_INTERVAL * 1.1]
 		player.head.rotation.x = clampf(pose[6], -1.49, 1.49)
 		player.health = player.MAX_HEALTH if pose[7] else 0
 		player.replica_hidden = pose[9]
@@ -375,6 +424,10 @@ func _remote_interaction(sender: int, path: String, holding: bool) -> void:
 			var impact: Dictionary = player._sledgehammer_impact()
 			if impact.get("collider") == node:
 				node.strike_instrument(impact.shape)
+		return
+	# Letting go of the wheelbarrow never needs the player to look at it.
+	if not holding and node.has_method("is_used_by") and node.is_used_by(player):
+		node.interact(player)
 		return
 	var probe := Probe.new()
 	probe.exclude(player.get_rid())

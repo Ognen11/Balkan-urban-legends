@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Models/DrekavacCamp/wheelbarrow/wheelbarrow.gd" id="script"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/wheelbarrow/wheelbarrow_zone.gd" id="zone"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/wheelbarrow/wheelbarrow_body.res" id="body"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/wheelbarrow/wheelbarrow_wheel.res" id="wheel"]
+[ext_resource type="AudioStream" path="res://Models/DrekavacCamp/wheelbarrow/audio/wb_roll_loop.res" id="roll"]
+
+[sub_resource type="BoxShape3D" id="TubBox"]
+size = Vector3(0.74, 0.44, 1.22)
+
+[sub_resource type="BoxShape3D" id="WheelBox"]
+size = Vector3(0.2, 0.56, 0.56)
+
+[sub_resource type="BoxShape3D" id="LegBox"]
+size = Vector3(0.68, 0.36, 0.1)
+
+[sub_resource type="BoxShape3D" id="HandleZoneBox"]
+size = Vector3(0.95, 0.6, 0.75)
+
+[sub_resource type="BoxShape3D" id="TubZoneBox"]
+size = Vector3(0.84, 0.66, 1.32)
+
+[node name="Wheelbarrow" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0)
+mesh = ExtResource("body")
+visibility_range_end = 160.0
+
+[node name="Wheel" type="MeshInstance3D" parent="Body"]
+mesh = ExtResource("wheel")
+visibility_range_end = 160.0
+
+[node name="Solid" type="StaticBody3D" parent="."]
+metadata/footstep_surface = &"wood"
+
+[node name="Tub" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.86)
+shape = SubResource("TubBox")
+
+[node name="WheelShape" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0)
+shape = SubResource("WheelBox")
+
+[node name="Legs" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.2)
+shape = SubResource("LegBox")
+
+[node name="Handles" type="Area3D" parent="." groups=["interactable", "party_quest"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.82)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("zone")
+
+[node name="Shape" type="CollisionShape3D" parent="Handles"]
+shape = SubResource("HandleZoneBox")
+
+[node name="TubSeat" type="Area3D" parent="." groups=["interactable", "party_quest"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0.8)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("zone")
+role = "ride"
+
+[node name="Shape" type="CollisionShape3D" parent="TubSeat"]
+shape = SubResource("TubZoneBox")
+
+[node name="RollSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+stream = ExtResource("roll")
+volume_db = -50.0
+unit_size = 4.0
+max_distance = 45.0
+bus = &"SFX"
+
+[node name="RattleSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.9)
+unit_size = 4.0
+max_distance = 45.0
+bus = &"SFX"
+
+[node name="CreakSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.6)
+unit_size = 4.0
+max_distance = 45.0
+bus = &"SFX"
+
+[node name="KnockSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.6)
+unit_size = 5.0
+max_distance = 50.0
+bus = &"SFX"

@@ -3,6 +3,8 @@
 /android/
 /build/
 /party_relay.cfg
+/override.cfg
+/addons/latency_upscaling/bin/nvidia/
 
 # Temporary session handover notes: keep the folder, never track the files
 /handovers/*

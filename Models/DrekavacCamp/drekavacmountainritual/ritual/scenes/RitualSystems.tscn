@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/altar_ritual.gd" id="1_altar"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/ritual_readable.gd" id="2_readable"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/ritual_pillar.gd" id="3_pillar"]
+[ext_resource type="AudioStream" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/audio/rt_pillar_eye.wav" id="4_snd_eye"]
+[ext_resource type="AudioStream" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/audio/rt_pillar_hand.wav" id="5_snd_hand"]
+[ext_resource type="AudioStream" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/audio/rt_pillar_heart.wav" id="6_snd_heart"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/textures/rt_sym_eye_albedo.png" id="7_eye_a"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/textures/rt_sym_eye_emission.png" id="8_eye_e"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/textures/rt_sym_hand_albedo.png" id="9_hand_a"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/textures/rt_sym_hand_emission.png" id="10_hand_e"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/textures/rt_sym_heart_albedo.png" id="11_heart_a"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/textures/rt_sym_heart_emission.png" id="12_heart_e"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/binding_circle.gd" id="13_circle"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/ritual_manager.gd" id="14_manager"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/ritual_channel.gd" id="15_channel"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/boss_encounter_manager.gd" id="16_boss"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/ritual_quest_tracker.gd" id="17_tracker"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/sanctuary_atmosphere.gd" id="18_atmos"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/world_clue_spawner.gd" id="19_clues"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/return_journey_director.gd" id="20_return"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/drekavac_audio.gd" id="21_dk_audio"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/summoning_sequence.gd" id="22_summon"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/binding_sequence.gd" id="23_binding"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/death_sequence.gd" id="24_death"]
+[ext_resource type="Script" path="res://Models/DrekavacCamp/drekavacmountainritual/ritual/scripts/ending_sequence.gd" id="25_ending"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_inscription"]
+size = Vector3(2.3, 0.42, 0.07)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_zone"]
+height = 3.0
+radius = 4.25
+
+[node name="RitualSystems" type="Node3D"]
+metadata/info = "Final chapter (the Last Cry). All quest/ritual logic for the sanctuary lives here; see ritual/README.md. Local space = ForgottenSanctuary."
+
+[node name="AltarRitual" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.355, -9.5)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_altar")
+
+[node name="CrossSocket" type="Marker3D" parent="AltarRitual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.655, -0.452)
+metadata/purpose = "The village cross is set into the cross-shaped recess of the headstone (it stays there)"
+
+[node name="BloodBasin" type="Node3D" parent="AltarRitual"]
+
+[node name="BloodChannels" type="Node3D" parent="AltarRitual"]
+
+[node name="RitualEffects" type="Node3D" parent="AltarRitual"]
+
+[node name="Inscription" type="StaticBody3D" parent="AltarRitual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0.775)
+collision_mask = 0
+script = ExtResource("2_readable")
+title = "Carved into the Altar"
+text = "Here the dead cry once more, and the living come to hear it.
+
+The cross closes the circle.
+
+First the Eye, that it may witness.
+Then the Hand, that it may take.
+Last the Heart, that it may remember.
+
+None of them wakes until the beast is near."
+verb = "Examine"
+object_name = "the carvings"
+ritual_flag = "altar_inscription_read"
+
+[node name="Shape" type="CollisionShape3D" parent="AltarRitual/Inscription"]
+shape = SubResource("BoxShape3D_inscription")
+
+[node name="RitualPillars" type="Node3D" parent="."]
+
+[node name="EyePillar" type="Area3D" parent="RitualPillars"]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_pillar")
+symbol = &"eye"
+display_name = "Eye"
+pillar_path = NodePath("../../../RitualPillars/EyePillar")
+mechanism_sound = ExtResource("4_snd_eye")
+symbol_albedo = ExtResource("7_eye_a")
+symbol_emission = ExtResource("8_eye_e")
+symbol_centre_y = 2.75
+symbol_size = 0.9
+niche_y = 1.25
+niche_z = 0.45
+
+[node name="HandPillar" type="Area3D" parent="RitualPillars"]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_pillar")
+symbol = &"hand"
+display_name = "Hand"
+pillar_path = NodePath("../../../RitualPillars/HandPillar")
+mechanism_sound = ExtResource("5_snd_hand")
+symbol_albedo = ExtResource("9_hand_a")
+symbol_emission = ExtResource("10_hand_e")
+symbol_centre_y = 2.72
+symbol_size = 0.9
+niche_y = 1.2
+niche_z = 0.49
+
+[node name="HeartPillar" type="Area3D" parent="RitualPillars"]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_pillar")
+symbol = &"heart"
+display_name = "Heart"
+pillar_path = NodePath("../../../RitualPillars/HeartPillar")
+mechanism_sound = ExtResource("6_snd_heart")
+symbol_albedo = ExtResource("11_heart_a")
+symbol_emission = ExtResource("12_heart_e")
+symbol_centre_y = 2.6
+symbol_size = 1.05
+niche_y = 1.2
+niche_z = 0.45
+
+[node name="BindingCircle" type="Node3D" parent="."]
+script = ExtResource("13_circle")
+
+[node name="BindingZone" type="Area3D" parent="BindingCircle"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/info = "Reference volume of the trap. BindingCircle.contains() validates the creature position against radius/height."
+
+[node name="Shape" type="CollisionShape3D" parent="BindingCircle/BindingZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_zone")
+
+[node name="ActivationEffects" type="Node3D" parent="BindingCircle"]
+
+[node name="Gameplay" type="Node3D" parent="."]
+
+[node name="RitualManager" type="Node" parent="Gameplay"]
+script = ExtResource("14_manager")
+
+[node name="Channel" type="Node" parent="Gameplay/RitualManager"]
+script = ExtResource("15_channel")
+
+[node name="BossEncounterManager" type="Node3D" parent="Gameplay"]
+script = ExtResource("16_boss")
+
+[node name="QuestTriggers" type="Node3D" parent="Gameplay"]
+
+[node name="QuestTracker" type="Node" parent="Gameplay/QuestTriggers"]
+script = ExtResource("17_tracker")
+
+[node name="SanctuaryAtmosphere" type="Node3D" parent="Gameplay/QuestTriggers"]
+script = ExtResource("18_atmos")
+
+[node name="WorldClues" type="Node" parent="Gameplay/QuestTriggers"]
+script = ExtResource("19_clues")
+
+[node name="ReturnJourney" type="Node" parent="Gameplay/QuestTriggers"]
+script = ExtResource("20_return")
+
+[node name="SpawnAndNavigationPoints" type="Node3D" parent="Gameplay"]
+metadata/info = "Uses the existing anchors: GameplayAnchors/DrekavacSpawnPoints (rim), RitualStartPoint (respawn), MountainPaths/MainWindingPath/RouteCurve (ascent), Navigation/ArenaNavigation + MountainNavigation (hunt)."
+
+[node name="Audio" type="Node3D" parent="."]
+
+[node name="RitualAudio" type="Node3D" parent="Audio"]
+metadata/info = "Ritual one-shots are played through the level's world_audio (acoustics); sources: ritual/audio/rt_*.wav"
+
+[node name="DrekavacAudio" type="Node3D" parent="Audio"]
+script = ExtResource("21_dk_audio")
+
+[node name="Cinematics" type="Node" parent="."]
+
+[node name="SummoningSequence" type="Node" parent="Cinematics"]
+script = ExtResource("22_summon")
+
+[node name="BindingSequence" type="Node" parent="Cinematics"]
+script = ExtResource("23_binding")
+
+[node name="DeathSequence" type="Node" parent="Cinematics"]
+script = ExtResource("24_death")
+
+[node name="EndingSequence" type="Node" parent="Cinematics"]
+script = ExtResource("25_ending")

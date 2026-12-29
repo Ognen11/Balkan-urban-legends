@@ -2,27 +2,75 @@ extends CanvasLayer
 
 const CONFIG_PATH := "user://settings.cfg"
 const FPS_SLIDER_UNCAPPED := 250.0
-const PRESET_VERSION := 4
-const PRESET_NAMES := ["Low","Medium","High","Ultra"]
-# Preserve full texture resolution and native rendering even on the faster presets.
+const PRESET_VERSION := 9
+const FOG_REPROJECTION := 0.65
+const PRESET_NAMES := ["Potato","Low","Medium","High","Ultra"]
+# Every preset keeps the original 1K textures at full resolution; lower presets save GPU time
+# through render scale, distance, density and effect settings instead of blurrier textures.
+# High reproduces the authored look. The last line of each preset (light_beams, color_grade, ...) is the
+# visual upgrade of the Drekavac level: the other levels ignore it.
 const QUALITY_PRESETS := [
-	{"msaa":0, "fxaa":true, "render_scale":100, "texture_detail":0, "world_detail":0,
+	{"msaa":0, "fxaa":true, "taa":false, "render_scale":70, "upscaler":1, "texture_detail":0, "anisotropic":1,
+		"world_detail":0, "tree_detail":14, "tree_distance":200, "tree_shadows":false, "grass_quality":1,
+		"terrain_detail":0, "shadows":true, "shadow_resolution":0, "shadow_quality":0, "shadow_distance":40,
+		"sdfgi":false, "ssil":false, "ssao":false, "ssr":false, "reflections":0, "fog":true, "volumetric_fog":false,
+		"particles":0, "detail_distance":0, "depth_of_field":false, "water_refraction":false,
+		"light_beams":false, "color_grade":true, "vignette":true, "glow":false, "planar_reflections":0, "skin_light":false},
+	{"msaa":0, "fxaa":true, "taa":false, "render_scale":85, "upscaler":1, "texture_detail":0, "anisotropic":2,
+		"world_detail":1, "tree_detail":18, "tree_distance":250, "tree_shadows":true, "grass_quality":2,
+		"terrain_detail":1, "shadows":true, "shadow_resolution":0, "shadow_quality":1, "shadow_distance":60,
+		"sdfgi":false, "ssil":false, "ssao":false, "ssr":false, "reflections":0, "fog":true, "volumetric_fog":false,
+		"particles":0, "detail_distance":0, "depth_of_field":false, "water_refraction":true,
+		"light_beams":false, "color_grade":true, "vignette":true, "glow":false, "planar_reflections":0, "skin_light":false},
+	{"msaa":1, "fxaa":false, "taa":false, "render_scale":100, "upscaler":0, "texture_detail":0, "anisotropic":3,
+		"world_detail":2, "tree_detail":22, "tree_distance":350, "tree_shadows":true, "grass_quality":2,
+		"terrain_detail":1, "shadows":true, "shadow_resolution":1, "shadow_quality":1, "shadow_distance":80,
+		"sdfgi":false, "ssil":false, "ssao":false, "ssr":false, "reflections":0, "fog":true, "volumetric_fog":false,
+		"particles":1, "detail_distance":1, "depth_of_field":false, "water_refraction":true,
+		"light_beams":false, "color_grade":true, "vignette":true, "glow":true, "planar_reflections":0, "skin_light":false},
+	{"msaa":1, "fxaa":false, "taa":false, "render_scale":100, "upscaler":0, "texture_detail":0, "anisotropic":4,
+		"world_detail":3, "tree_detail":28, "tree_distance":450, "tree_shadows":true, "grass_quality":3,
+		"terrain_detail":2, "shadows":true, "shadow_resolution":1, "shadow_quality":2, "shadow_distance":100,
+		"sdfgi":false, "ssil":false, "ssao":true, "ssr":false, "reflections":0, "fog":true, "volumetric_fog":false,
+		"particles":2, "detail_distance":1, "depth_of_field":true, "water_refraction":true,
+		"light_beams":true, "color_grade":true, "vignette":true, "glow":true, "planar_reflections":1, "skin_light":true},
+	{"msaa":2, "fxaa":false, "taa":false, "render_scale":100, "upscaler":0, "texture_detail":0, "anisotropic":4,
+		"world_detail":3, "tree_detail":48, "tree_distance":600, "tree_shadows":true, "grass_quality":4,
+		"terrain_detail":2, "shadows":true, "shadow_resolution":2, "shadow_quality":3, "shadow_distance":120,
+		"sdfgi":true, "ssil":false, "ssao":true, "ssr":true, "reflections":2, "fog":true, "volumetric_fog":true,
+		"particles":2, "detail_distance":2, "depth_of_field":true, "water_refraction":true,
+		"light_beams":true, "color_grade":true, "vignette":true, "glow":true, "planar_reflections":2, "skin_light":true},
+]
+# Presets saved before version 5 (Low, Medium, High, Ultra) are migrated from this table.
+const LEGACY_PRESETS := [
+	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
 		"tree_detail":18, "tree_distance":250, "shadows":true, "shadow_resolution":0,
-		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false,
-		"depth_of_field":false, "water_refraction":false, "particles":0, "detail_distance":0},
+		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":0, "detail_distance":0},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":1,
 		"tree_detail":22, "tree_distance":350, "shadows":true, "shadow_resolution":1,
-		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false,
-		"depth_of_field":false, "water_refraction":true, "particles":1, "detail_distance":1},
+		"sdfgi":false, "ssao":false, "ssr":false, "fog":true, "volumetric_fog":false, "particles":1, "detail_distance":1},
 	{"msaa":1, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":28, "tree_distance":450, "shadows":true, "shadow_resolution":1,
-		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false,
-		"depth_of_field":false, "water_refraction":true, "particles":2, "detail_distance":1},
+		"sdfgi":false, "ssao":true, "ssr":false, "fog":true, "volumetric_fog":false, "particles":2, "detail_distance":1},
 	{"msaa":2, "fxaa":false, "render_scale":100, "texture_detail":0, "world_detail":2,
 		"tree_detail":48, "tree_distance":600, "shadows":true, "shadow_resolution":2,
-		"sdfgi":true, "ssao":true, "ssr":true, "fog":true, "volumetric_fog":true,
-		"depth_of_field":true, "water_refraction":true, "particles":2, "detail_distance":2},
+		"sdfgi":true, "ssao":true, "ssr":true, "fog":true, "volumetric_fog":true, "particles":2, "detail_distance":2},
 ]
+const NvidiaFeatures := preload("res://UI/nvidia_features.gd")
+const UPSCALERS := ["Off (simple scaling)", "AMD FSR 1.0", "AMD FSR 2.2", "NVIDIA DLSS"]
+const UPSCALE_QUALITIES := ["Native (best image)", "Quality", "Balanced", "Performance", "Ultra Performance"]
+const FRAME_GENERATION := ["Off", "Auto", "2×", "3×", "4×"]
+const TARGET_FPS := [30, 45, 60, 120]
+const ANISOTROPY := [Viewport.ANISOTROPY_DISABLED, Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X]
+const LOD_THRESHOLDS := [8.0, 4.0, 2.0, 1.0]
+const DIRECTIONAL_SHADOW_SIZES := [2048, 4096, 4096, 8192]
+const POSITIONAL_SHADOW_SIZES := [1024, 2048, 4096, 8192]
+const SOFT_SHADOW_QUALITY := [RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
+	RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM]
+const AdaptiveResolution := preload("res://optimization/graphics/adaptive_resolution.gd")
+const PerformanceOverlay := preload("res://optimization/tools/performance_overlay.gd")
+const AutoDetect := preload("res://optimization/graphics/graphics_autodetect.gd")
+const VisualUpgrade := preload("res://optimization/graphics/visual_upgrade/visual_upgrade.gd")
 const RESOLUTIONS := [Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440)]
 const ACTIONS := {"move_forward":KEY_W, "move_back":KEY_S, "move_left":KEY_A, "move_right":KEY_D,
 	"jump":KEY_SPACE, "sprint":KEY_SHIFT, "crouch":KEY_CTRL, "interact":KEY_E, "flashlight_toggle":KEY_F,
@@ -57,9 +105,15 @@ var menu_open := false
 var _party_mute_row: HBoxContainer
 var player: CharacterBody3D
 var forest: Node3D
+var directional_lights: Array[DirectionalLight3D] = []
+var adaptive: Node
+var overlay: CanvasLayer
+var visuals: Node
+var nvidia := NvidiaFeatures.new()
+var upscaling_info: Label
+var first_run := false
 var terrain_tree_assets: Dictionary[Terrain3DMeshAsset, PackedFloat32Array] = {}
 var woodland_batches: Array[GeometryInstance3D] = []
-var directional_ranges: Dictionary[DirectionalLight3D, float] = {}
 var depth_attributes: CameraAttributesPractical
 var river_material: ShaderMaterial
 var category_buttons: Array[Button] = []
@@ -130,9 +184,8 @@ func _initialize() -> void:
 			environments.append(node.environment)
 		if node is Light3D:
 			lights[node] = node.shadow_enabled
-		if node is DirectionalLight3D:
-			var directional := node as DirectionalLight3D
-			directional_ranges[directional] = directional.directional_shadow_max_distance
+			if node is DirectionalLight3D:
+				directional_lights.append(node)
 		if node is GPUParticles3D or node is CPUParticles3D:
 			particles[node] = node.amount
 		if node is AudioStreamPlayer or node is AudioStreamPlayer3D:
@@ -161,10 +214,20 @@ func _initialize() -> void:
 		"particles":2, "fov":player.camera.fov, "sensitivity":player.mouse_sensitivity*1000,
 		"invert_y":false, "master_volume":100, "music_volume":100, "effects_volume":100,
 		"ambience_volume":100, "monster_volume":100, "player_voice_volume":100,
-		"brightness":100, "show_fps":false, "crosshair":true, "hud":true, "camera_shake":true, "detail_distance":1,
-		"look_speed":150.0, "invert_look_y":false, "vibration":true, "subtitles":true, "subtitle_size":1}
-	defaults.merge(QUALITY_PRESETS[2],true)
-	defaults.quality_preset = 2
+		"look_speed":150.0, "invert_look_y":false, "vibration":true, "subtitles":true, "subtitle_size":1,
+		"brightness":100, "show_fps":false, "crosshair":true, "hud":true, "camera_shake":true, "scream_effect":true, "motion_blur":false,
+		"detail_distance":1}
+	defaults.merge({"upscaler":0, "dynamic_resolution":false, "target_fps":2, "anisotropic":4, "taa":false,
+		"tree_shadows":true, "grass_quality":3, "terrain_detail":2, "shadow_quality":2, "shadow_distance":100,
+		"ssil":false, "reflections":0, "upscale_quality":1, "frame_generation":0, "reflex":1, "graphics_api":0}, true)
+	defaults.merge(QUALITY_PRESETS[3],true)
+	if forest:
+		# Drekavac only. The other levels keep the look they were made with.
+		visuals = VisualUpgrade.new()
+		visuals.name = "VisualUpgrade"
+		add_child(visuals)
+		visuals.setup(scene, player, environments, river_material)
+	defaults.quality_preset = 3
 	if int(defaults.resolution) < 0:
 		defaults.resolution = 2
 	for action in ACTIONS:
@@ -174,8 +237,9 @@ func _initialize() -> void:
 	values = defaults.duplicate()
 	var config := ConfigFile.new()
 	var loaded_config := config.load(CONFIG_PATH) == OK
+	first_run = not loaded_config
 	if loaded_config:
-		var saved_preset := clampi(int(config.get_value("settings", "quality_preset", 2)), 0, QUALITY_PRESETS.size() - 1)
+		var saved_preset := clampi(int(config.get_value("settings", "quality_preset", 3)), 0, QUALITY_PRESETS.size() - 1)
 		for option in ["depth_of_field", "water_refraction"]:
 			values[option] = QUALITY_PRESETS[saved_preset][option]
 		for key in defaults:
@@ -189,20 +253,49 @@ func _initialize() -> void:
 		var quality := [15,25,38,60].find(legacy_detail)
 		if quality < 0:
 			quality = 2
-		values.merge(QUALITY_PRESETS[quality],true)
+		values.merge(LEGACY_PRESETS[quality],true)
 		values.quality_preset = quality
 	if loaded_config and loaded_preset_version < 3 and int(values.quality_preset) == 3:
-		values.merge(QUALITY_PRESETS[3], true)
+		values.merge(LEGACY_PRESETS[3], true)
 	elif loaded_preset_version == 3 and int(values.quality_preset) == 3:
 		var old_ultra := {"msaa":3, "fxaa":true, "tree_detail":100, "tree_distance":1500, "shadow_resolution":3}
 		for key in old_ultra:
 			if values[key] == old_ultra[key]:
-				values[key] = QUALITY_PRESETS[3][key]
+				values[key] = LEGACY_PRESETS[3][key]
+	if loaded_config and loaded_preset_version < 5:
+		# Version 5 inserted the Potato preset and a "Very low" geometry level in front of the old ones.
+		var migrated := clampi(int(values.quality_preset), 0, 3) + 1
+		values.quality_preset = migrated
+		values.world_detail = clampi(int(config.get_value("settings", "world_detail", 1)) + 1, 0, 3)
+		for key in QUALITY_PRESETS[migrated]:
+			if not config.has_section_key("settings", key):
+				values[key] = QUALITY_PRESETS[migrated][key]
+		values.reflections = 2 if bool(values.ssr) else 0
+	if loaded_config and loaded_preset_version < 6:
+		# Version 6 added the visual upgrade options: start them at what the saved preset uses.
+		var saved: Dictionary = QUALITY_PRESETS[clampi(int(values.quality_preset), 0, QUALITY_PRESETS.size() - 1)]
+		for key in ["light_beams", "color_grade", "vignette", "glow", "planar_reflections", "skin_light"]:
+			values[key] = saved[key]
+	elif loaded_config and loaded_preset_version == 6:
+		# Version 6 used the shared volumetric fog switch for Drekavac and turned it on for High.
+		values.light_beams = values.volumetric_fog
+		if int(values.quality_preset) == 3:
+			values.volumetric_fog = false
+	if loaded_config and loaded_preset_version < 8 and int(values.fps_limit) <= 0:
+		# Version 8: without vertical sync and without a frame limit the picture tears on every fast turn.
+		values.vsync = true
+	if loaded_config and loaded_preset_version < 9 and int(values.upscaler) == 2:
+		# Version 9: FSR 2.2 uses the quality levels it shares with DLSS instead of the resolution slider.
+		var scale := float(values.render_scale) / 100.0
+		values.upscale_quality = 0 if scale > 0.85 else (1 if scale > 0.62 else (2 if scale > 0.54 else 3))
 	values.fps_limit = 0 if float(values.fps_limit) <= 0 else clampi(int(values.fps_limit),30,240)
 	draft = values.duplicate()
 	_build_menu()
 	_apply(values, loaded_config)
 	get_tree().node_added.connect(_on_node_added)
+	if first_run and not OS.get_cmdline_user_args().has("--no-autodetect") and not Engine.has_meta(&"no_autodetect"):
+		# First launch: measure this computer in the opening seconds and pick a starting preset.
+		AutoDetect.run(self, true)
 
 
 func _setup_quality_targets(scene: Node) -> void:
@@ -280,6 +373,11 @@ func _setup_audio() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3 and listening_action.is_empty():
+		if PerformanceOverlay.is_allowed():
+			toggle_performance_overlay()
+			get_viewport().set_input_as_handled()
+			return
 	if not listening_pad_action.is_empty():
 		_listen_for_pad_button(event)
 		return
@@ -360,7 +458,11 @@ func _listen_for_pad_button(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if fps_label:
-		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+		var shown := nvidia.shown_per_frame()
+		var drawn := int(Engine.get_frames_per_second())
+		fps_label.text = "%d FPS" % drawn if shown == 1 else "%d FPS (%d drawn)" % [drawn * shown, drawn]
+	if upscaling_info and upscaling_info.is_visible_in_tree() and Engine.get_process_frames() % 30 == 0:
+		upscaling_info.text = nvidia.describe(draft)
 	if confirmation_seconds > 0:
 		confirmation_seconds -= delta
 		confirm.dialog_text = "Keep these display settings?\nReverting in %d seconds." % ceili(confirmation_seconds)
@@ -448,6 +550,7 @@ func _build_menu() -> void:
 		theme.set_stylebox("hover",type,_surface(Color("241613"),RED,14))
 		theme.set_stylebox("pressed",type,_surface(Color("542722"),RED,14))
 		theme.set_stylebox("focus",type,_surface(Color.TRANSPARENT,RED,0))
+		theme.set_stylebox("disabled",type,_surface(Color("0b0a09"),Color("26231f"),14))
 	theme.set_stylebox("panel","PanelContainer",StyleBoxEmpty.new())
 	theme.set_stylebox("panel","TabContainer",_surface(Color("0b0a09"),Color("302d28"),0))
 	theme.set_stylebox("panel","PopupMenu",_surface(Color("14110f"),Color("45413b"),10))
@@ -463,7 +566,7 @@ func _build_menu() -> void:
 		theme.set_icon(icon,"CheckButton",load("res://UI/toggle_on.svg"))
 	for icon in ["unchecked","unchecked_disabled"]:
 		theme.set_icon(icon,"CheckButton",load("res://UI/toggle_off.svg"))
-	for state in ["normal","hover","pressed"]:
+	for state in ["normal","hover","pressed","disabled"]:
 		theme.set_stylebox(state,"CheckButton",StyleBoxEmpty.new())
 	backdrop = ColorRect.new()
 	var background_material := ShaderMaterial.new()
@@ -534,7 +637,7 @@ func _build_menu() -> void:
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(tabs)
-	for category in ["Display","Graphics","Controls","Audio","Accessibility"]:
+	for category in ["Display","Upscaling","Graphics","Controls","Audio","Accessibility"]:
 		var index := category_buttons.size()
 		var button := _pause_button(categories,category,_select_category.bind(index))
 		button.toggle_mode = true
@@ -546,24 +649,63 @@ func _build_menu() -> void:
 	_choice(display,"Resolution (windowed / exclusive)","resolution",["1280 × 720","1600 × 900","1920 × 1080","2560 × 1440"])
 	_toggle(display,"Vertical sync","vsync")
 	_slider(display,"FPS limit","fps_limit",30,FPS_SLIDER_UNCAPPED,10)
-	_slider(display,"3D resolution scale (%)","render_scale",50,100,5)
 	_toggle(display,"Show FPS","show_fps")
+	var upscaling := _tab("Upscaling")
+	upscaling_info = _caption("",18)
+	upscaling_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	upscaling_info.add_theme_color_override("font_color",INK)
+	upscaling.add_child(upscaling_info)
+	_choice(upscaling,"Upscaling","upscaler",UPSCALERS)
+	_choice(upscaling,"Upscaling quality (FSR 2.2 and DLSS)","upscale_quality",UPSCALE_QUALITIES)
+	_choice(upscaling,"NVIDIA DLSS Frame Generation","frame_generation",FRAME_GENERATION)
+	_choice(upscaling,"NVIDIA Reflex Low Latency","reflex",["Off","On","On + Boost"])
+	if nvidia.windows:
+		_choice(upscaling,"Graphics API (needs a restart)","graphics_api",["Direct3D 12","Vulkan"])
+	_slider(upscaling,"3D resolution scale (%), without FSR 2.2 or DLSS","render_scale",50,100,5)
+	_toggle(upscaling,"Dynamic resolution","dynamic_resolution")
+	_choice(upscaling,"Dynamic resolution target","target_fps",["30 FPS","45 FPS","60 FPS","120 FPS"])
+	widgets.upscaler.item_selected.connect(_on_upscaler_selected)
+	widgets.frame_generation.item_selected.connect(_on_frame_generation_selected)
+	if widgets.has("graphics_api"):
+		widgets.graphics_api.item_selected.connect(_on_graphics_api_selected)
 	var graphics := _tab("Graphics")
 	var presets := HBoxContainer.new()
 	graphics.add_child(presets)
 	for quality in PRESET_NAMES:
-		_button(presets,quality,_preset.bind(quality))
+		_button(presets,quality,_preset.bind(quality)).custom_minimum_size.x = 110
+	_button(presets,"Auto-detect",func(): AutoDetect.run(self, false)).custom_minimum_size.x = 150
 	_choice(graphics,"MSAA","msaa",["Off","2×","4×","8×"])
 	_toggle(graphics,"FXAA","fxaa")
+	_toggle(graphics,"TAA (temporal anti-aliasing)","taa")
 	_choice(graphics,"Texture detail","texture_detail",["High","Medium","Low"])
-	_choice(graphics,"World geometry detail","world_detail",["Low","Medium","High"])
+	_choice(graphics,"Anisotropic filtering","anisotropic",["Off","2×","4×","8×","16×"])
+	_choice(graphics,"World geometry detail (mesh LOD)","world_detail",["Very low","Low","Medium","High"])
+	_slider(graphics,"Tree detail distance (m)","tree_detail",10,60,1)
+	_slider(graphics,"View distance (m)","tree_distance",150,800,10)
+	_toggle(graphics,"Tree shadows","tree_shadows")
+	_choice(graphics,"Grass & forest plants","grass_quality",["Off","Low","Medium","High","Ultra"])
+	_choice(graphics,"Terrain detail","terrain_detail",["Low","Medium","High"])
 	_toggle(graphics,"Shadows","shadows")
-	_toggle(graphics,"Global illumination (SDFGI)","sdfgi")
+	_choice(graphics,"Shadow resolution","shadow_resolution",["Low","Medium","High","Ultra"])
+	_choice(graphics,"Shadow filtering","shadow_quality",["Very low","Low","Medium","High"])
+	_slider(graphics,"Shadow distance (m)","shadow_distance",30,200,10)
+	_toggle(graphics,"Global illumination (SDFGI, not used in this level)" if visuals else "Global illumination (SDFGI)","sdfgi")
+	_toggle(graphics,"Indirect light (SSIL)","ssil")
 	_toggle(graphics,"Ambient occlusion (SSAO)","ssao")
-	_toggle(graphics,"Screen-space reflections","ssr")
+	_choice(graphics,"Reflections (SSR)","reflections",["Off","Low","High"])
+	if visuals:
+		_choice(graphics,"Water reflections (planar)","planar_reflections",["Off","Low","High"])
 	_toggle(graphics,"Distance fog","fog")
-	_toggle(graphics,"Volumetric fog","volumetric_fog")
+	if visuals:
+		_toggle(graphics,"Volumetric fog and light beams","light_beams")
+		_toggle(graphics,"Glow","glow")
+		_toggle(graphics,"Colour grade","color_grade")
+		_toggle(graphics,"Vignette","vignette")
+		_toggle(graphics,"Skin light scattering","skin_light")
+	else:
+		_toggle(graphics,"Volumetric fog","volumetric_fog")
 	_toggle(graphics,"Depth of field","depth_of_field")
+	_toggle(graphics,"Motion blur","motion_blur")
 	_toggle(graphics,"Water refraction","water_refraction")
 	_choice(graphics,"Particle detail","particles",["Low","Medium","High"])
 	_choice(graphics,"Small detail distance","detail_distance",["Short","Normal","Far"])
@@ -605,9 +747,10 @@ func _build_menu() -> void:
 	_slider(accessibility,"Brightness (%)","brightness",60,150,5)
 	_toggle(accessibility,"Crosshair","crosshair")
 	_toggle(accessibility,"Health and inventory HUD","hud")
+	_toggle(accessibility,"Camera shake","camera_shake")
+	_toggle(accessibility,"Scream blur and rings","scream_effect")
 	_toggle(accessibility,"Subtitles","subtitles")
 	_choice(accessibility,"Subtitle size","subtitle_size",["Small","Medium","Large"])
-	_toggle(accessibility,"Camera shake","camera_shake")
 	_select_category(0)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -640,7 +783,7 @@ func _build_menu() -> void:
 	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fps_label)
 	fps_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	fps_label.offset_left = -112.0
+	fps_label.offset_left = -260.0
 	fps_label.offset_right = -24.0
 	backdrop.hide()
 
@@ -666,6 +809,7 @@ func _tab(title: String) -> VBoxContainer:
 	margins.add_child(box)
 	box.add_child(_heading(title,40))
 	var descriptions := {"Display":"How the world looks on your screen.",
+		"Upscaling":"DLSS, FSR and frame generation: more frames from the same graphics card.",
 		"Graphics":"Find the balance between detail and performance.",
 		"Controls":"Choose how you move through the dark.",
 		"Audio":"Every sound has a place.",
@@ -746,6 +890,20 @@ func _choice(parent: Node, label: String, key: String, options: Array) -> void:
 		option.tooltip_text = "Adjusts mipmap sharpness. Lower detail uses coarser texture mipmaps."
 	if key == "world_detail":
 		option.tooltip_text = "Controls how quickly meshes switch to simpler geometry over distance."
+	if key == "upscaler":
+		option.tooltip_text = "Draws the 3D image smaller and enlarges it. Menus and HUD always stay at full resolution. DLSS needs a GeForce RTX card."
+	if key == "upscale_quality":
+		option.tooltip_text = "How small the 3D image is drawn. Native only smooths edges, Performance draws a quarter of the pixels."
+	if key == "frame_generation":
+		option.tooltip_text = "Adds AI-made frames between the drawn ones. Looks smoother, but does not make the controls faster. Best above 50 FPS. Turns vertical sync off."
+	if key == "reflex":
+		option.tooltip_text = "Shortens the delay between mouse and picture when the graphics card is at its limit. Always on with frame generation."
+	if key == "graphics_api":
+		option.tooltip_text = "DLSS, frame generation and Reflex only work with Vulkan. The first start after a change takes longer."
+	if key == "grass_quality":
+		option.tooltip_text = "Grass and forest-floor plants (weeds, nettles, ferns, moss): density and how far they are drawn."
+	if key == "planar_reflections":
+		option.tooltip_text = "The forest and the log crossings mirrored in the river. Costs nothing away from the water."
 	if key == "detail_distance":
 		option.tooltip_text = "How far away props, rubble, plants and stains stay visible (for example in the palace ruins)."
 	option.custom_minimum_size.x = 240
@@ -816,6 +974,55 @@ func _refresh_widgets() -> void:
 			widget.text = Controller.button_name(int(draft[key]))
 		elif widget is Button:
 			widget.text = OS.get_keycode_string(int(draft[key]))
+	_refresh_upscaling()
+
+
+func _on_upscaler_selected(index: int) -> void:
+	if index == 3:
+		draft.graphics_api = 1  # DLSS only runs on Vulkan
+	else:
+		draft.frame_generation = 0
+	_refresh_widgets()
+
+
+func _on_frame_generation_selected(index: int) -> void:
+	if index > 0:
+		draft.upscaler = 3
+		draft.graphics_api = 1
+	_refresh_widgets()
+
+
+func _on_graphics_api_selected(index: int) -> void:
+	if index == 0:
+		draft.frame_generation = 0
+		if int(draft.upscaler) == 3:
+			draft.upscaler = 2
+	_refresh_widgets()
+
+
+## Greys out what has no effect with the chosen method or on this computer.
+func _refresh_upscaling() -> void:
+	if upscaling_info == null:
+		return
+	var method := int(draft.upscaler)
+	var temporal := method >= 2
+	var dlss_missing := not nvidia.dlss_problem().is_empty()
+	widgets.upscaler.set_item_disabled(3, dlss_missing)
+	widgets.upscale_quality.disabled = not temporal
+	widgets.render_scale[0].editable = not temporal
+	widgets.render_scale[0].get_parent().modulate.a = 0.45 if temporal else 1.0
+	widgets.dynamic_resolution.disabled = temporal
+	widgets.target_fps.disabled = temporal or not bool(draft.dynamic_resolution)
+	for key in ["msaa", "fxaa", "taa"]:
+		widgets[key].disabled = temporal
+		widgets[key].tooltip_text = "FSR 2.2 and DLSS smooth the edges themselves." if temporal else ""
+	widgets.frame_generation.disabled = not nvidia.frame_generation_problem().is_empty()
+	for index in range(2, 5):
+		widgets.frame_generation.set_item_disabled(index, index > nvidia.max_multiplier())
+	widgets.reflex.disabled = nvidia.addon == null
+	widgets.vsync.disabled = nvidia.wants_frame_generation(draft)
+	widgets.vsync.tooltip_text = "Frame generation needs vertical sync off." if widgets.vsync.disabled else ""
+	upscaling_info.text = nvidia.describe(draft)
 
 
 func _listen(action: String) -> void:
@@ -835,10 +1042,18 @@ func _preset(quality: String) -> void:
 	var index := PRESET_NAMES.find(quality)
 	if index < 0:
 		return
-	draft.merge(QUALITY_PRESETS[index],true)
-	draft.quality_preset = index
+	_merge_preset(draft,index)
 	_refresh_widgets()
 	status.text = quality + " preset selected. Apply to save."
+
+
+## A preset sets the upscaler too, but someone who chose DLSS keeps it.
+func _merge_preset(target: Dictionary, index: int) -> void:
+	var keep_dlss := int(target.upscaler) == 3
+	target.merge(QUALITY_PRESETS[index],true)
+	target.quality_preset = index
+	if keep_dlss:
+		target.upscaler = 3
 
 
 func apply_draft() -> void:
@@ -848,11 +1063,15 @@ func apply_draft() -> void:
 	var display_changed: bool = draft.window_mode != values.window_mode or draft.resolution != values.resolution
 	values = draft.duplicate()
 	_apply(values,display_changed)
+	var restart := nvidia.write_startup_file(values)
 	if display_changed:
 		confirmation_seconds = 20
 		confirm.popup_centered(Vector2i(480,180))
 	else:
 		_save()
+	if not restart.is_empty():
+		status.text = restart
+	_refresh_upscaling()
 
 
 func _keep_display() -> void:
@@ -866,6 +1085,7 @@ func _revert_display() -> void:
 	values = previous_values.duplicate()
 	draft = values.duplicate()
 	_apply(values,true)
+	nvidia.write_startup_file(values)
 	_refresh_widgets()
 	status.text = "Previous settings restored."
 
@@ -880,17 +1100,42 @@ func _save() -> void:
 
 func _apply(settings: Dictionary, change_display: bool) -> void:
 	var viewport := get_viewport()
-	var detail := clampi(int(settings.world_detail), 0, 2)
-	viewport.msaa_3d = clampi(int(settings.msaa),0,3)
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if settings.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
-	viewport.scaling_3d_scale = clampf(float(settings.render_scale)/100,0.5,1)
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if viewport.scaling_3d_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
-	viewport.fsr_sharpness = 0.2
-	viewport.anisotropic_filtering_level = Viewport.ANISOTROPY_16X
+	var upscaler := clampi(int(settings.upscaler), 0, 3)
+	var dynamic := bool(settings.dynamic_resolution) and upscaler < 2
+	if dynamic and upscaler == 0:
+		upscaler = 1
+	var was_dlss := nvidia.is_drawing()
+	var dlss := nvidia.apply(settings)
+	if upscaler == 3 and not dlss:
+		upscaler = 2  # until DLSS can run (another computer, or before the restart), FSR 2.2 takes its place
+	viewport.msaa_3d = 0 if upscaler >= 2 else clampi(int(settings.msaa),0,3)
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if settings.fxaa and upscaler < 2 else Viewport.SCREEN_SPACE_AA_DISABLED
+	viewport.use_taa = bool(settings.taa) and upscaler < 2
+	var quality_scale: float = NvidiaFeatures.QUALITY_SCALES[clampi(int(settings.upscale_quality), 0, 4)]
+	var scale := quality_scale if upscaler >= 2 else clampf(float(settings.render_scale)/100,0.5,1)
+	# While DLSS draws, the add-on sets scaling mode and scale itself.
+	if not (dlss and bool(nvidia.addon.is_dlss_active())):
+		_set_scaling(upscaler, scale, dynamic)
+	if was_dlss and not dlss:
+		# The add-on hands the picture back a frame later, with the scaling it found when it started.
+		_scale_after_dlss(upscaler, scale, dynamic)
+	viewport.anisotropic_filtering_level = ANISOTROPY[clampi(int(settings.anisotropic),0,4)]
 	viewport.texture_mipmap_bias = [0.0,0.75,1.5][clampi(int(settings.texture_detail),0,2)]
-	viewport.mesh_lod_threshold = [4.0,2.0,1.0][detail]
-	viewport.positional_shadow_atlas_size = [1024,2048,4096,8192][clampi(int(settings.shadow_resolution),0,3)]
-	var ultra := int(settings.quality_preset) == 3
+	viewport.mesh_lod_threshold = LOD_THRESHOLDS[clampi(int(settings.world_detail),0,3)]
+	var shadow_res := clampi(int(settings.shadow_resolution),0,3)
+	viewport.positional_shadow_atlas_size = POSITIONAL_SHADOW_SIZES[shadow_res]
+	RenderingServer.directional_shadow_atlas_set_size(DIRECTIONAL_SHADOW_SIZES[shadow_res], true)
+	var soft_quality: int = SOFT_SHADOW_QUALITY[clampi(int(settings.shadow_quality),0,3)]
+	RenderingServer.directional_soft_shadow_filter_set_quality(soft_quality)
+	RenderingServer.positional_soft_shadow_filter_set_quality(soft_quality)
+	for light in directional_lights:
+		if is_instance_valid(light):
+			light.directional_shadow_max_distance = clampf(float(settings.shadow_distance), 20.0, 400.0)
+			light.directional_shadow_mode = [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
+				DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][clampi(int(settings.shadow_quality),0,3)]
+	_apply_world_systems(settings)
+	_apply_adaptive(settings, dynamic, scale)
+	var ultra := int(settings.quality_preset) == 4
 	var ao_quality := RenderingServer.ENV_SSAO_QUALITY_HIGH if ultra else RenderingServer.ENV_SSAO_QUALITY_MEDIUM
 	RenderingServer.environment_set_ssao_quality(ao_quality, true, 0.5, 2, 30.0, 80.0)
 	RenderingServer.environment_set_volumetric_fog_volume_size(96 if ultra else 64, 64)
@@ -898,7 +1143,7 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	# A third cheaper, and the glow looks the same.
 	RenderingServer.environment_glow_set_use_bicubic_upscale(false)
 	Engine.max_fps = 0 if float(settings.fps_limit) <= 0 else clampi(int(settings.fps_limit),30,240)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync and not (dlss and nvidia.wants_frame_generation(settings)) else DisplayServer.VSYNC_DISABLED)
 	if change_display:
 		var mode := clampi(int(settings.window_mode),0,2)
 		DisplayServer.window_set_mode([DisplayServer.WINDOW_MODE_WINDOWED,DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN][mode])
@@ -910,22 +1155,27 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 		depth_attributes.dof_blur_far_enabled = settings.depth_of_field
 	if river_material:
 		river_material.set_shader_parameter("full_refraction", settings.water_refraction)
+	var volumetric: bool = settings.light_beams if visuals else settings.volumetric_fog
 	for environment in environments:
 		var baseline: Array = environment_baselines[environment]
 		environment.sdfgi_enabled = settings.sdfgi
 		environment.ssao_enabled = settings.ssao
-		environment.ssr_enabled = settings.ssr
-		# Bounce light costs several milliseconds, so it comes with the other Ultra effects.
-		environment.ssil_enabled = baseline[6] and settings.ssao and settings.volumetric_fog
+		var reflections := clampi(int(settings.reflections), 0, 2)
+		environment.ssr_enabled = reflections > 0
+		environment.ssr_max_steps = 64 if reflections == 2 else 32
+		# Bounce light costs several milliseconds. Levels that ask for it get it with the other Ultra effects.
+		environment.ssil_enabled = bool(settings.ssil) or (not visuals and baseline[6] and settings.ssao and settings.volumetric_fog)
 		environment.fog_enabled = settings.fog
 		# The Dancing Lady's street lamps light up the fog, which is cheap enough for Medium.
 		var lamp_fog: bool = environment.has_meta(&"lamp_fog") and settings.fog and int(settings.quality_preset) > 0
-		environment.volumetric_fog_enabled = settings.volumetric_fog or lamp_fog
+		environment.volumetric_fog_enabled = volumetric or lamp_fog
 		environment.fog_density = baseline[4]
 		environment.volumetric_fog_density = baseline[5]
 		if environment.volumetric_fog_enabled:
 			environment.volumetric_fog_length = 64.0
 			environment.volumetric_fog_temporal_reprojection_enabled = true
+			# The default (0.9) keeps old light for about 20 frames: the flashlight beam dragged behind fast turns.
+			environment.volumetric_fog_temporal_reprojection_amount = FOG_REPROJECTION
 			environment.volumetric_fog_density = float(baseline[5])*0.25
 			if settings.fog and not lamp_fog:
 				environment.fog_density = float(baseline[4])*0.85
@@ -944,16 +1194,17 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	for light in lights:
 		if is_instance_valid(light):
 			light.shadow_enabled = bool(settings.shadows) and lights[light]
-	for light in directional_ranges:
-		if is_instance_valid(light):
-			light.directional_shadow_max_distance = minf(directional_ranges[light], [32.0, 48.0, 80.0][detail])
+	if visuals:
+		visuals.apply(settings)
 	for effect in particles:
 		if is_instance_valid(effect):
 			_apply_particle(effect,int(settings.particles))
 	player.camera.fov = clampf(float(settings.fov),55,110)
 	player.mouse_sensitivity = clampf(float(settings.sensitivity)/1000,0.0002,0.006)
 	player.invert_mouse_y = settings.invert_y
+	player.motion_blur_enabled = bool(settings.motion_blur)
 	player.set_meta(&"camera_shake", bool(settings.camera_shake))
+	player.set_meta(&"scream_effect", bool(settings.scream_effect))
 	get_tree().call_group(&"detail_distance_listener", &"set_detail_scale",
 		DETAIL_DISTANCE_SCALES[clampi(int(settings.detail_distance), 0, 2)])
 	player.get_node("HealthHUD").visible = settings.hud and not player.held_phone.presenting
@@ -984,11 +1235,90 @@ func _apply(settings: Dictionary, change_display: bool) -> void:
 	player.inventory_menu.refresh_control_hints()
 
 
+## Level systems that are not part of the Environment: grass density, fir detail and shadows,
+## terrain tessellation. Missing nodes (other levels) are simply skipped.
+func _apply_world_systems(settings: Dictionary) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var grass := scene.get_node_or_null("ShortGrass")
+	if grass and grass.has_method("set_quality_level"):
+		grass.set_quality_level(clampi(int(settings.grass_quality), 0, 4))
+	var plants := scene.get_node_or_null("ForestVegetation")
+	if plants and plants.has_method("set_quality_level"):
+		plants.set_quality_level(clampi(int(settings.grass_quality), 0, 4))
+	if forest and "tree_shadows" in forest:
+		forest.tree_shadows = bool(settings.tree_shadows)
+	for terrain in scene.find_children("*", "Terrain3D", false, false):
+		if not terrain.has_meta("authored_tessellation"):
+			terrain.set_meta("authored_tessellation", int(terrain.get("tessellation_level")))
+		var authored: int = terrain.get_meta("authored_tessellation")
+		var wanted := mini(authored, [0, 1, authored][clampi(int(settings.terrain_detail), 0, 2)])
+		if int(terrain.get("tessellation_level")) != wanted:
+			terrain.set("tessellation_level", wanted)
+
+
+func _set_scaling(upscaler: int, scale: float, dynamic: bool) -> void:
+	var viewport := get_viewport()
+	viewport.scaling_3d_scale = scale
+	if upscaler >= 2:
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+		viewport.fsr_sharpness = 0.5
+	elif upscaler == 1 and (scale < 1.0 or dynamic):
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+		# Mild sharpening: strong FSR 1 sharpening makes the grass and fir needles shimmer.
+		viewport.fsr_sharpness = 0.35
+	else:
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+
+
+func _scale_after_dlss(upscaler: int, scale: float, dynamic: bool) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	if not nvidia.is_drawing():
+		_set_scaling(upscaler, scale, dynamic)
+
+
+func _apply_adaptive(settings: Dictionary, dynamic: bool, scale: float) -> void:
+	if dynamic:
+		if adaptive == null:
+			adaptive = AdaptiveResolution.new()
+			add_child(adaptive)
+		adaptive.configure(get_viewport(), TARGET_FPS[clampi(int(settings.target_fps), 0, 3)],
+			clampf(float(settings.render_scale) / 100.0, 0.5, 1.0))
+	elif adaptive:
+		adaptive.queue_free()
+		adaptive = null
+		get_viewport().scaling_3d_scale = scale
+
+
+func toggle_performance_overlay() -> void:
+	if overlay and is_instance_valid(overlay):
+		overlay.queue_free()
+		overlay = null
+	else:
+		overlay = PerformanceOverlay.new()
+		overlay.settings = self
+		get_tree().root.add_child(overlay)
+
+
+## Applies a preset by index and saves it (used by Auto-detect).
+func apply_preset_index(index: int, message: String) -> void:
+	index = clampi(index, 0, QUALITY_PRESETS.size() - 1)
+	_merge_preset(values, index)
+	draft = values.duplicate()
+	_apply(values, false)
+	_save()
+	_refresh_widgets()
+	if status:
+		status.text = message
+
+
 func _apply_vegetation(settings: Dictionary) -> void:
 	var near_distance := clampf(float(settings.tree_detail), 10.0, 100.0)
 	var far_distance := maxf(float(settings.tree_distance), 0.0)
 	if forest:
-		forest.set_quality(near_distance, far_distance, settings.shadows and int(settings.world_detail) > 0)
+		forest.set_quality(near_distance, far_distance, settings.shadows and bool(settings.tree_shadows))
 	for asset in terrain_tree_assets:
 		var ranges := terrain_tree_assets[asset]
 		for lod in ranges.size():

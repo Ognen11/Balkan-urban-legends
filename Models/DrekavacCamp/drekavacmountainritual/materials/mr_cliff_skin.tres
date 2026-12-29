@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/drekavacmountainritual/shaders/mr_cliff_rock.gdshader" id="sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/mossy_rock/mossy_rock_diff_1k.jpg" id="alb"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/mossy_rock/mossy_rock_nor_gl_1k.jpg" id="nor"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/mossy_rock/mossy_rock_arm_1k.jpg" id="arm"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_Color.jpg" id="ma"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/Moss002/Moss002_1K-JPG_NormalGL.jpg" id="mn"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacmountainritual/textures/generated/mr_breakup_noise.png" id="nz"]
+
+[resource]
+resource_name = "mr_cliff_skin"
+shader = ExtResource("sh")
+shader_parameter/rock_albedo = ExtResource("alb")
+shader_parameter/rock_normal = ExtResource("nor")
+shader_parameter/rock_arm = ExtResource("arm")
+shader_parameter/rock_tint = Color(0.8, 0.8, 0.77, 1)
+shader_parameter/desaturate = 0.45
+shader_parameter/tile_meters = 2.6
+shader_parameter/detail_meters = 0.55
+shader_parameter/normal_strength = 1.0
+shader_parameter/moss_albedo = ExtResource("ma")
+shader_parameter/moss_normal = ExtResource("mn")
+shader_parameter/moss_tint = Color(0.5, 0.58, 0.38, 1)
+
+shader_parameter/breakup_noise = ExtResource("nz")
+shader_parameter/use_vertex_masks = true
+shader_parameter/moss_amount = 0.75

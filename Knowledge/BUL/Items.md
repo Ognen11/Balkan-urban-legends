@@ -14,7 +14,7 @@ The inventory has 15 slots, and the first 5 are the hotbar. You hold **one thing
 | Baba Roga's eye | Baba Roga | Trophy for defeating her |
 | World map | Drekavac | Opens with M |
 | Metal cross | Drekavac | Holds back the [[Drekavac]] |
-| Blood of a Dead Drekavac | Drekavac | Found in the palace. No use for it yet. |
+| Blood of a Dead Drekavac | Drekavac | Found in the palace. Poured on the altar in the ritual. |
 | Headlamp | [[Dancing Lady level]] | Worn, so it leaves the hands free |
 | Sledgehammer | Dancing Lady | Breaks gramophones |
 | Patient list | Dancing Lady | Torn in four pieces that share one slot. All four are needed for the last dance |

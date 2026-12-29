@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://cladtuxabcmcc" path="res://Items/adventure_menu.gd" id="AdventureMenu"]
 [ext_resource type="PackedScene" path="res://UI/camcorder.tscn" id="Camcorder"]
 [ext_resource type="AudioStream" uid="uid://ld718p0j5cac" path="res://SFX/BabaRogaSFX/demonicscream.mp3" id="CaptureScream"]
-[ext_resource type="PackedScene" path="res://Models/Player/player_avatar.tscn" id="Avatar"]
 [ext_resource type="Texture2D" uid="uid://688pmpox2cfd" path="res://Items/cigarette_box_icon.png" id="CigaretteIcon"]
 [ext_resource type="AudioStream" uid="uid://dr141paovjae6" path="res://SFX/BabaRogaSFX/damage_taken.mp3" id="DamageSound"]
 [ext_resource type="PackedScene" path="res://Items/blinding_despair_bottle.tscn" id="DespairBottle"]
@@ -16,10 +15,11 @@
 [ext_resource type="Script" path="res://Models/Phone/held_phone.gd" id="HeldPhone"]
 [ext_resource type="Script" uid="uid://dm37bfpsu5n0h" path="res://UI/game_settings.gd" id="SettingsMenu"]
 [ext_resource type="PackedScene" path="res://CityAssets/Props/sledgehammer.tscn" id="Sledgehammer"]
-[ext_resource type="Shader" path="res://UI/motion_blur.gdshader" id="MotionBlur"]
 [ext_resource type="Script" uid="uid://cdlhc2jl13vs6" path="res://UI/vital_meters.gd" id="Vitals"]
 [ext_resource type="AudioStream" uid="uid://x1yrgddhwbc2" path="res://Models/DrekavacCamp/Sounds/player_whistle_clean.wav" id="WhistleSound"]
 [ext_resource type="Script" uid="uid://bvwpb61jfu75k" path="res://SFX/world_audio.gd" id="WorldAudio"]
+[ext_resource type="Shader" path="res://UI/motion_blur.gdshader" id="MotionBlur"]
+[ext_resource type="PackedScene" path="res://Models/Player/player_avatar.tscn" id="Avatar"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 resource_local_to_scene = true

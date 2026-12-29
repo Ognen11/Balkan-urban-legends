@@ -1,0 +1,38 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/worldbounds/props/aged_prop.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_vase_03/textures/ceramic_vase_03_diff_1k.jpg" id="2_alb"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/models/polyhaven/ceramic_vase_03/textures/ceramic_vase_03_nor_gl_1k.jpg" id="3_nor"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/worldbounds/props/textures/earthenware_albedo.png" id="5_clay"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/worldbounds/props/textures/earthenware_normal.png" id="6_clayn"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/generated/ruin_breakup_noise.png" id="7_nz"]
+[ext_resource type="Texture2D" path="res://Models/DrekavacCamp/drekavacoldbigruin/textures/mossy_rock/mossy_rock_diff_1k.jpg" id="8_grime"]
+
+[resource]
+resource_name = "Slipped terracotta vase"
+render_priority = 0
+shader = ExtResource("1_sh")
+shader_parameter/albedo_tex = ExtResource("2_alb")
+shader_parameter/normal_tex = ExtResource("3_nor")
+shader_parameter/base_mix = 1.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/metallic_scale = 0.0
+shader_parameter/roughness_scale = 0.85
+shader_parameter/surface_tex = ExtResource("5_clay")
+shader_parameter/surface_normal = ExtResource("6_clayn")
+shader_parameter/surface_amount = 1.0
+shader_parameter/surface_scale = 3.0
+shader_parameter/surface_roughness = 0.88
+shader_parameter/glaze_amount = 0.85
+shader_parameter/glaze_color = Color(0.6, 0.53, 0.4, 1)
+shader_parameter/glaze_line = 0.5
+shader_parameter/glaze_roughness = 0.45
+shader_parameter/grime_tex = ExtResource("8_grime")
+shader_parameter/grime_amount = 0.3
+shader_parameter/grime_scale = 4.0
+shader_parameter/grime_tint = Color(0.7, 0.7, 0.62, 1)
+shader_parameter/base_dirt = 0.6
+shader_parameter/base_dirt_height = 0.22
+shader_parameter/breakup_noise = ExtResource("7_nz")
+shader_parameter/noise_scale = 3.0
+shader_parameter/object_height = 0.41

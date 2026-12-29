@@ -15,6 +15,8 @@ const MATERIALS := {
 	"PR_SpecimenFlesh": "pr_specimen_flesh", "PR_Leather": "pr_leather", "PR_PaperJournal": "pr_paper_journal",
 	"PR_PaperA": "pr_paper_a", "PR_PaperB": "pr_paper_b", "PR_PaperC": "pr_paper_c",
 }
+## Re-fits stretched UV islands (stone blocks squeezed into square trim-sheet cells, 45 degree bevels).
+const UVFix := preload("res://Models/DrekavacCamp/drekavacmountainritual/scripts/tools/uv_stretch_fix.gd")
 const CHEMISTRY := ROOT + "quest_items/chemistry_set/chemistry_set_1k.gltf"
 ## Multi-object CC0 sets split into single meshes (for MultiMesh scattering and placement).
 const SPLIT := {
@@ -50,6 +52,7 @@ func _run() -> void:
 				else:
 					report.append("UNMAPPED material %s on %s" % [key, mi.name])
 			mesh.resource_name = String(mi.name)
+			UVFix.fix_mesh(mesh)
 			var err := ResourceSaver.save(mesh, MESH_DIR + String(mi.name) + ".res", ResourceSaver.FLAG_COMPRESS)
 			report.append("%s %s surfaces=%d err=%d" % [source.get_file(), mi.name, mesh.get_surface_count(), err])
 		scene.free()

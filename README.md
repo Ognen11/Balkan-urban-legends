@@ -1,6 +1,6 @@
 # Balkan Urban Legends
 
-A Godot 4.7 horror game. Open `baba_roga.tscn`, `Drekavac.tscn`, or `SerbianDancingLady.tscn` and press **F6** to play that chapter. All three use `player.tscn`. Hold **Ctrl** to crouch. **F1** gives a thumbs-up and **F2** gives the middle-finger gesture.
+A Godot 4.7 horror game. Open `baba_roga.tscn`, `Drekavac.tscn`, `Karakundzula.tscn`, or `SerbianDancingLady.tscn` and press **F6** to play that chapter. All of them use `player.tscn`. Hold **Ctrl** to crouch. **F1** gives a thumbs-up and **F2** gives the middle-finger gesture.
 
 ## Playing co-op
 
@@ -72,7 +72,7 @@ Run the save flow and smoke checks with `godot --headless --script res://tests/c
 
 ## Baba Roga level
 
-Open the summit chest for the flashlight. Hold **E** at the well to raise the key, then use it to unlock the house. Collect the salt in the basement, the lighter from the campsite crate, and the birthday card from the cake in the upstairs bedroom. Photograph Baba Roga while she stirs her pot. The objectives are on the phone (**T**). After all four are complete, go to the glowing hollow on the western mountain. Aim at each labeled recess and press **E** to place the lighter, salt, birthday card, and photo. Then press **E** at the center to enter the city and start Serbian Dancing Lady.
+Open the summit chest for the flashlight. Hold **E** at the well to raise the key, then use it to unlock the house. Collect the salt in the basement, the lighter from the campsite crate, and the birthday card from the cake in the upstairs bedroom. Photograph Baba Roga while she stirs her pot. The objectives are on the phone (**T**). After all four are complete, go to the glowing hollow on the western mountain. Aim at each labeled recess and press **E** to place the lighter, salt, birthday card, and photo. Then press **E** at the center to go on to Drekavac.
 
 Baba Roga patrols the rock trail, searches around the campsite, and visits the ritual site. She senses when you enter the house and can open the house door while it is locked to you. Every minute she heads for the basement to stir the pot, where she focuses on cooking. Photograph her and the pot while she's stirring to unlock the use of Blinding Despair. You can shoot from anywhere with a clear view or hide in the basement crate, hold **RMB** to peek, and press **C** to use the camcorder. When she grabs you, alternate **A** and **D** or the left and right arrows to break free. Each capture makes the struggle harder, including after a checkpoint retry. The flashlight's high beam can also help you survive.
 
@@ -89,17 +89,55 @@ Sanity below 50 makes the picture dim, swaying and double, as if blackout drunk,
 - Select **WorldEnvironment** and open its **Environment** resource to edit fog and background lighting. The outdoor depth-of-field settings are in `Models/BabaRoga/baba_roga_exterior.gd` and take effect with **Graphics → Volumetric fog** enabled.
 - Shared materials live in `materials/`. The plaster, wood, roof, and stone use normal maps for surface detail. See [CREDITS.md](CREDITS.md) for the Poly Haven assets.
 
-## Drekavac campsite
+## Drekavac level
 
-The forest campsite has a restored stone church and two ruined houses. The buildings use weathered plank floors. The houses have glazed windows with dark wood frames, and their doors and furniture have collision. The west house entrance has a splintered door leaf and a second leaf folded against the wall. Inside the church, 14 candle flames flicker independently.
+A night in the forest in five places: the ruined village, the river with two log crossings, the abandoned palace, the mountain, and the forgotten sanctuary near its top.
 
-### Latest Drekavac updates
+### Walkthrough
 
-- The camp scream leads into objectives to investigate the campsite, collect the map, and find the altar cross. The map and pickups highlight when aimed at.
-- Drekavac roams near the village, investigates whistles, crosses the log bridge, and breaks off a chase when the player gets away. The cross can repel him while equipped. An enraged charge can knock it out of the player's hand for recovery.
-- Press **Left Ctrl** to crouch and **H** to whistle. The whistle plays at a consistent level for the player while Drekavac can hear it from farther away than he can see.
-- Updated the forest floor and vegetation, added matching normal maps, and improved candle, lantern, and flashlight lighting. Ultra keeps full resolution textures with lighter fog and shadow processing.
-- An abandoned palace stands in the forest north-east of the campsite, reached by an overgrown path. Solve the guardian puzzle inside to reach the hidden vault and the **Blood of a Dead Drekavac**. See [Drekavac palace ruins](#drekavac-palace-ruins--2026-12-12) below.
+1. A scream from the village opens the level. Investigate the camp, then find the map and the **Old Cross** in the church.
+2. Follow the road to the abandoned palace. Solve the guardian puzzle, open the vault, and take the **Blood of a Dead Drekavac** and the note *The Last Cry* beside it. Reading the note marks the sanctuary on the map. See [Drekavac palace ruins](#drekavac-palace-ruins--2026-12-12).
+3. Go back over the river and climb the mountain trail. The Drekavac follows at a distance.
+4. At the altar, hold **E** to set the cross, then again to pour the blood. The Last Cry brings the Drekavac to you.
+5. Once he is there, wake the three guardians in the order Eye, Hand, Heart. A wrong order resets them. Lure him into the circle to bind and kill him. Dawn breaks and the titles roll.
+
+The forest trail sign leads on to Karakundzula at any time. The ritual is not required.
+
+### The Drekavac
+
+- He follows your scent and stalks you from 15 to 25 m, behind trunks and rocks. Stare at him and he slips away.
+- He sees 8 m ahead. From any side he hears running up to 12 m, walking up to 7.5 m and sneaking up to 3 m, and smells someone standing still up to 3.5 m. He stops and turns his head before he attacks.
+- After about 30 seconds of hunting he loses interest and leaves you alone for a while.
+- Aim the raised cross at him to hold him back. After 6 seconds he becomes enraged and charges.
+- A whistle, a voice or a phone call brings him to the spot.
+- He has 13 animation clips, a new voice, and a scream that shakes and blurs the picture. **Settings → Accessibility** can switch off both effects. Open `DrekavacModel.tscn` and press **F6** to try every move.
+
+### Wheelbarrows
+
+Two wheelbarrows stand on the village green. One player pushes and one can ride, with hotbar items still usable. **E** takes or lets go, **W** pushes, **A/D** or looking around steers, **Ctrl** slows down, and **S** pulls back. The settings are on the root of `Models/DrekavacCamp/wheelbarrow/wheelbarrow.tscn`.
+
+### Where it lives
+
+| Part | Folder or node |
+| --- | --- |
+| Village | `Models/DrekavacCamp/villageoverhaul/`, node `Campside/VillageOverhaul` |
+| Palace | `Models/DrekavacCamp/drekavacoldbigruin/`, node `PalaceRuins` |
+| Mountain, sanctuary and ritual | `Models/DrekavacCamp/drekavacmountainritual/`, node `DrekavacMountainRitual` |
+| Level border and log crossings | `Models/DrekavacCamp/worldbounds/`, `Models/Vegetation/DeadTreeTrunk/HewnLogBridge/` |
+| Terrain, grass, plants and night sky | `DrekavacTerrainData/` |
+| Monster | `Models/Drekavac/`, sounds in `SFX/DrekavacSFX/` |
+
+- After changing the terrain height on the mountain, run `scripts/tools/build_cliff_skin.gd` in the mountain folder.
+- Do not run `build_mountain_scene.gd` again. It would undo the later work that set rocks, trees and statues firmly on the ground.
+- To test the whole ritual, run `Models/DrekavacCamp/drekavacmountainritual/ritual/tools/test_final_quest.tscn` in a window.
+
+**Lighting:** this level needs `rendering/lights_and_shadows/use_physical_light_units` on, and `project.godot` now sets it. The other chapters were lit with it off, so check their lamps before a release.
+
+## Graphics and performance
+
+- **Settings → Upscaling** offers FSR 1.0, FSR 2.2, NVIDIA DLSS, Frame Generation and Reflex. DLSS and Frame Generation stay grey until the add-on in [UI/NVIDIA_DLSS.md](UI/NVIDIA_DLSS.md) is installed. They have not been tried on an RTX card yet.
+- Looking around is drawn on the same frame as the mouse moves. Motion blur is now an option under **Graphics** and is off by default.
+- `optimization/` holds the culling, detail levels, picture upgrade and measuring tools. Start with [optimization/README.md](optimization/README.md). `optimization/benchmark/run_benchmark.bat` measures FPS at fixed spots.
 
 ## Flip phone
 
@@ -118,10 +156,6 @@ Commit each level edit together with its dependencies. Include new textures, mod
 Each chapter records its entry inventory and completed objectives locally. Retry still restarts at the chapter entrance. A fresh launch restores the entry checkpoint for the chapter opened, and an interrupted write falls back to the previous valid checkpoint.
 
 For example, a Baba Roga update can change `baba_roga.tscn` and a texture it references. Pulling that commit brings in both files. If both players edit separate levels, their scene files can be merged independently. Coordinate edits to shared files such as `player.tscn`. If Git reports overlapping edits or diverging branches, save local work on a branch and merge the changes before pushing.
-
-## Recent game changes
-
-GitHub Actions refreshes the list below after pushes to main. Each entry links to the full diff, including changes to nodes and resource references inside scene files.
 
 ## Current controls
 
@@ -201,7 +235,7 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 - Press three stone guardians in the order the journal gives: the Eye behind the collapsed statue in the throne hall, the Hand in the guard room, and the Heart at the chapel altar. A wrong order grinds every stone back out with a low groan and a tremor. The right order slides the laboratory's stone bookshelf aside and opens the stairs to the hidden vault.
 - The vault has a storage room of spoiled bottles, cells, and a specimen chamber. The final note and the broken-circle mark lead to the hidden compartment that holds the **Blood of a Dead Drekavac**. Taking it starts a short horror event, and the objective then asks you to leave through the main gate. The puzzle, vault, and vial state are saved with checkpoints.
 - Everything for the palace is in `Models/DrekavacCamp/drekavacoldbigruin/`: scenes, models, baked meshes, 1K textures, materials, shaders, scripts, audio, particles, animations, the quest item, and `licenses/CREDITS.md` (all downloaded assets are CC0 from Poly Haven and ambientCG). Its own `README.md` describes the scene layout and how to rebuild it.
-- Trees that overlap the palace footprint or its path are not removed in this commit (the forest data file was left untouched so no one else's changes are overwritten). Run `scripts/tools/clear_palace_firs.gd` from the palace folder in the Godot editor to remove them.
+- Removed the 146 firs that stood inside the palace footprint or on its path, and kept grass and rock scatter out of the walls and floors.
 - The world map shows the palace, its clearing, and the path, with an "Abandoned palace" label.
 - The metal cross is now held in the Caretaker's own textured hand, the same as the flashlight: the left hand while the flashlight is raised, the right hand otherwise.
 - **Settings → Controls** can now rebind Crouch, World Map, Whistle, and Hold Breath. **Graphics → Small detail distance** sets how far props, plants, rubble, and stains stay visible. **Accessibility → Camera shake** turns off the puzzle and horror-event tremors.
@@ -210,7 +244,7 @@ Validation included Godot scene imports, inventory pickups and consumption, flas
 ### Drekavac level scene update — 2026-12-12
 
 - `Drekavac.tscn` was replaced with the latest version of the Drekavac level from the game's author. It includes the palace ruins and all of the author's other Drekavac level edits (sky and lighting values, camp and ruin placement, and scene settings).
-- This replaces the earlier `Drekavac.tscn` in the repo. In particular, the old scene's `CityTrailExit` node (`Items/city_trail_exit.tscn`) is no longer part of the level; the file itself is still in the repo, so it can be added back in the editor if it is still wanted.
+- This replaces the earlier `Drekavac.tscn` in the repo. That version left out the `CityTrailExit` node (`Items/city_trail_exit.tscn`), the way on to Karakundzula. It is back in the level.
 - The Baba Roga and Serbian Dancing Lady levels were not changed.
 
 ### Drekavac level files synced — 2026-12-12

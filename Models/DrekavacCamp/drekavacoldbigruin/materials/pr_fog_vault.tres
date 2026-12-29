@@ -1,4 +1,4 @@
-[gd_resource type="FogMaterial" format=3]
+[gd_resource type="FogMaterial" format=3 uid="uid://c1i6d5p3myt20"]
 
 [resource]
 density = 0.02

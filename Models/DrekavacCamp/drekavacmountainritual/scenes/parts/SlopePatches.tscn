@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-6_-10.res" id="1_4bqop"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-4_-10.res" id="2_2uqtl"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-5_-10.res" id="3_rr44i"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-5_-9.res" id="4_d1bhd"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-4_-9.res" id="5_4cvnx"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-4_-8.res" id="6_8xu3f"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-5_-8.res" id="7_k1oar"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-6_-8.res" id="8_sjee6"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-5_-7.res" id="9_3n822"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-6_-7.res" id="10_vnpuw"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-4_-7.res" id="11_ux0ox"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-3_-7.res" id="12_wp1si"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-3_-6.res" id="13_gfc2x"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-3_-5.res" id="14_etr5v"]
+[ext_resource type="ArrayMesh" path="res://Models/DrekavacCamp/drekavacmountainritual/models/meshes/slope_patch/slope_patch_-8_-2.res" id="15_1cxeo"]
+
+[node name="SlopePatches" type="Node3D" unique_id=565413742]
+
+[node name="slope_patch_-6_-10" type="MeshInstance3D" parent="." unique_id=100243570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -528, 0, -912)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("1_4bqop")
+
+[node name="slope_patch_-4_-10" type="MeshInstance3D" parent="." unique_id=168862637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -336, 0, -912)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("2_2uqtl")
+
+[node name="slope_patch_-5_-10" type="MeshInstance3D" parent="." unique_id=1125552363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -432, 0, -912)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("3_rr44i")
+
+[node name="slope_patch_-5_-9" type="MeshInstance3D" parent="." unique_id=277766617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -432, 0, -816)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("4_d1bhd")
+
+[node name="slope_patch_-4_-9" type="MeshInstance3D" parent="." unique_id=1815467196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -336, 0, -816)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("5_4cvnx")
+
+[node name="slope_patch_-4_-8" type="MeshInstance3D" parent="." unique_id=20446228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -336, 0, -720)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("6_8xu3f")
+
+[node name="slope_patch_-5_-8" type="MeshInstance3D" parent="." unique_id=1221700684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -432, 0, -720)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("7_k1oar")
+
+[node name="slope_patch_-6_-8" type="MeshInstance3D" parent="." unique_id=2093058229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -528, 0, -720)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("8_sjee6")
+
+[node name="slope_patch_-5_-7" type="MeshInstance3D" parent="." unique_id=1403112899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -432, 0, -624)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("9_3n822")
+
+[node name="slope_patch_-6_-7" type="MeshInstance3D" parent="." unique_id=1863825092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -528, 0, -624)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("10_vnpuw")
+
+[node name="slope_patch_-4_-7" type="MeshInstance3D" parent="." unique_id=74930210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -336, 0, -624)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("11_ux0ox")
+
+[node name="slope_patch_-3_-7" type="MeshInstance3D" parent="." unique_id=825673784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 0, -624)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("12_wp1si")
+
+[node name="slope_patch_-3_-6" type="MeshInstance3D" parent="." unique_id=362709673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 0, -528)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("13_gfc2x")
+
+[node name="slope_patch_-3_-5" type="MeshInstance3D" parent="." unique_id=1410757195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 0, -432)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("14_etr5v")
+
+[node name="slope_patch_-8_-2" type="MeshInstance3D" parent="." unique_id=127473767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -720, 0, -144)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 20.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("15_1cxeo")

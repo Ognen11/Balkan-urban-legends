@@ -2,9 +2,12 @@ extends RefCounted
 
 const ENTRY_EXTENSION := 1.5
 const TRACK_HALF_WIDTH := 0.65
+## The trunks dip under the surface in the middle of the river. Wading along one is fine up to here.
+const WADING_DEPTH := 0.55
 
 var terrain: Terrain3D
 var river: MeshInstance3D
+var trunk: StaticBody3D
 var start := Vector3.ZERO
 var axis := Vector3.ZERO
 var length := 0.0
@@ -19,6 +22,7 @@ func setup(log_node: Node3D, terrain_node: Terrain3D, river_node: MeshInstance3D
 		return
 	var mesh := log_node.get_node("Model/dead_tree_trunk") as MeshInstance3D
 	var body := log_node.get_node("TrunkCollision") as StaticBody3D
+	trunk = body
 	var bounds := mesh.mesh.get_aabb()
 	var center := bounds.get_center()
 	start = mesh.to_global(Vector3(bounds.position.x, center.y, center.z))
@@ -40,11 +44,12 @@ func setup(log_node: Node3D, terrain_node: Terrain3D, river_node: MeshInstance3D
 		query.to = point - Vector3.UP * 8.0
 		var hit := space.intersect_ray(query)
 		var height: float = terrain.data.get_height(point)
-		if hit.get("collider") == body:
+		var on_trunk: bool = hit.get("collider") == body
+		if on_trunk:
 			var surface: Vector3 = hit.position
 			height = maxf(height, surface.y) if is_finite(height) else surface.y
 		point.y = height
-		if not is_finite(height) or river.is_in_water(point, 0.015):
+		if not is_finite(height) or river.is_in_water(point + Vector3.UP * (WADING_DEPTH if on_trunk else 0.0), 0.015):
 			heights.clear()
 			return
 		heights.append(height)

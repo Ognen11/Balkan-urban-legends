@@ -1,0 +1,56 @@
+{
+ "EyePillar": {
+  "Symbol": [
+   0,
+   2.75,
+   0.47
+  ],
+  "InteractionAnchor": [
+   0,
+   1.25,
+   1.02
+  ],
+  "EffectsAnchor": [
+   0,
+   2.75,
+   0.67
+  ],
+  "height": 5.51
+ },
+ "HandPillar": {
+  "Symbol": [
+   0,
+   2.7,
+   0.47
+  ],
+  "InteractionAnchor": [
+   0,
+   1.2,
+   1.02
+  ],
+  "EffectsAnchor": [
+   0,
+   2.7,
+   0.67
+  ],
+  "height": 5.45
+ },
+ "HeartPillar": {
+  "Symbol": [
+   0,
+   2.6,
+   0.47
+  ],
+  "InteractionAnchor": [
+   0,
+   1.2,
+   1.07
+  ],
+  "EffectsAnchor": [
+   0,
+   2.6,
+   0.67
+  ],
+  "height": 5.75
+ }
+}

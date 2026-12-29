@@ -37,8 +37,22 @@ uniform float shore_fade_distance : hint_range(0.05, 2.0, 0.05) = 0.4;
 uniform float stream_length : hint_range(1.0, 5000.0) = 1498.535;
 uniform float stream_width : hint_range(1.0, 100.0) = 32.0;
 uniform float bank_blend_distance : hint_range(0.1, 5.0, 0.1) = 1.5;
+// Off in the Low presets: a cheap transparent surface without screen-space refraction.
 uniform bool full_refraction = true;
+// Water body colour. Light passing through the water is absorbed per colour channel (per metre),
+// and the water itself scatters some light back in water_body_color. All zero = clear water.
+uniform vec3 depth_absorption = vec3(0.0);
+uniform vec4 water_body_color : source_color = vec4(0.0, 0.0, 0.0, 0.0);
+uniform float body_color_depth : hint_range(0.05, 10.0, 0.05) = 1.5;
 varying vec3 water_world_position;
+
+// Planar reflection (optimization/graphics/visual_upgrade/planar_reflection.gd). Strength 0 = off.
+uniform sampler2D planar_texture : hint_default_black, repeat_disable, filter_linear;
+uniform mat4 planar_matrix;
+uniform float planar_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float planar_distortion : hint_range(0.0, 3.0) = 1.1;
+// How much of the mirrored picture the dark river gives back at the flattest angle.
+uniform float planar_reflectance : hint_range(0.0, 1.0) = 0.5;
 
 void vertex() {
 	water_world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -62,6 +76,23 @@ vec3 scene_view_position(vec2 screen_uv, mat4 inverse_projection) {
 	#endif
 	vec4 position = inverse_projection * ndc;
 	return position.xyz / position.w;
+}
+
+// rgb = reflected scene in linear light, a = how much of it the surface shows from this angle.
+vec4 planar_reflection(vec3 surface_normal, vec3 view, mat4 inverse_view) {
+	vec3 ripple = (inverse_view * vec4(surface_normal, 0.0)).xyz;
+	// The viewing angle is taken mostly from the calm surface: full ripples would turn half of the
+	// near water into a mirror.
+	vec3 calm = normalize(mix((transpose(inverse_view) * vec4(0.0, 1.0, 0.0, 0.0)).xyz, surface_normal, 0.3));
+	float facing = clamp(dot(calm, view), 0.0, 1.0);
+	// Project the point on the water with the mirrored camera that drew the picture. Ripples shift
+	// the point sideways, so the reflection breaks up like it does on moving water.
+	vec4 clip = planar_matrix * vec4(water_world_position + vec3(ripple.x, 0.0, ripple.z) * planar_distortion, 1.0);
+	vec2 uv = clip.xy / max(clip.w, 0.001) * vec2(0.5, -0.5) + 0.5;
+	vec2 inside = smoothstep(vec2(0.0), vec2(0.05), uv) * smoothstep(vec2(0.0), vec2(0.05), 1.0 - uv);
+	float fresnel = 0.02 + planar_reflectance * pow(1.0 - facing, 4.0);
+	return vec4(textureLod(planar_texture, clamp(uv, vec2(0.001), vec2(0.999)), 0.0).rgb,
+		fresnel * inside.x * inside.y * step(0.0, clip.w) * planar_strength);
 }
 
 void fragment() {
@@ -88,29 +119,34 @@ void fragment() {
 
 	float metallic_tex = dot(triplanar_texture(texture_metallic, uv1_power_normal, uv1_triplanar_pos), metallic_texture_channel);
 	METALLIC = metallic_tex * metallic;
-	SPECULAR = specular * 0.58;
+	// Rivers without their own body colour get the calmer highlights and silty shallows.
+	float plain_water = 1.0 - step(0.001, water_body_color.a);
+	SPECULAR = specular * mix(1.0, 0.58, plain_water);
 
 	vec4 roughness_texture_channel = vec4(1.0, 0.0, 0.0, 0.0);
 	float roughness_tex = dot(triplanar_texture(texture_roughness, uv1_power_normal, uv1_triplanar_pos), roughness_texture_channel);
-	ROUGHNESS = clamp(0.16 + roughness_tex * roughness, 0.16, 1.0);
+	ROUGHNESS = mix(roughness_tex * roughness, clamp(0.16 + roughness_tex * roughness, 0.16, 1.0), plain_water);
 
 	// Normal Map: Enabled
 	NORMAL_MAP = triplanar_texture(texture_normal, uv1_power_normal, uv1_triplanar_pos).rgb;
 	NORMAL_MAP_DEPTH = normal_scale * stream_strength;
-	// The shallow band picks up silty bank color while the deeper channel stays cool.
-	ALBEDO *= mix(vec3(1.14, 1.06, 0.77), vec3(0.81, 0.96, 1.05),
-		smoothstep(0.0, 1.1, water_depth));
+	ALBEDO *= mix(vec3(1.0), mix(vec3(1.14, 1.06, 0.77), vec3(0.81, 0.96, 1.05),
+		smoothstep(0.0, 1.1, water_depth)), plain_water);
 
-	// Reconstruct the water normal for refraction and the underwater edge tint.
+	// Refraction: Enabled (with normal map texture)
 	vec3 unpacked_normal = NORMAL_MAP;
 	unpacked_normal.xy = unpacked_normal.xy * 2.0 - 1.0;
 	unpacked_normal.z = sqrt(max(0.0, 1.0 - dot(unpacked_normal.xy, unpacked_normal.xy)));
 	vec3 ref_normal = normalize(TANGENT * unpacked_normal.x * NORMAL_MAP_DEPTH
 		+ BINORMAL * unpacked_normal.y * NORMAL_MAP_DEPTH + NORMAL * max(unpacked_normal.z, 0.1));
-	ALPHA = shoreline;
 	if (!full_refraction) {
-		float grazing = pow(1.0 - clamp(abs(dot(ref_normal, VIEW)), 0.0, 1.0), 3.0);
-		ALPHA *= mix(0.32, 0.62, grazing);
+		float cheap_grazing = pow(1.0 - clamp(abs(dot(ref_normal, VIEW)), 0.0, 1.0), 3.0);
+		ALPHA = shoreline * mix(0.32, 0.62, cheap_grazing);
+		if (water_body_color.a > 0.001) {
+			float cheap_body = (1.0 - exp(-water_depth / body_color_depth)) * water_body_color.a;
+			ALBEDO = mix(ALBEDO, water_body_color.rgb, cheap_body * stream_strength);
+			ALPHA = max(ALPHA, shoreline * cheap_body);
+		}
 		if (!FRONT_FACING) {
 			EMISSION = ALBEDO * 0.16 * EXPOSURE;
 			ALPHA *= 0.85;
@@ -132,9 +168,14 @@ void fragment() {
 
 		// If the depth buffer is lower then the model's Z position, use the refracted UV, otherwise use the normal screen UV.
 		// At low depth differences, decrease refraction intensity to avoid sudden discontinuities.
-		EMISSION += textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), ROUGHNESS * 8.0).rgb * ref_amount * EXPOSURE;
+		// Riverbed seen through the water, darkened and tinted with depth.
+		vec3 transmittance = exp(-depth_absorption * water_depth);
+		float body = (1.0 - exp(-water_depth / body_color_depth)) * water_body_color.a;
+		EMISSION += textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), ROUGHNESS * 8.0).rgb * ref_amount * EXPOSURE * transmittance * (1.0 - body);
 		ALBEDO *= 1.0 - ref_amount;
+		ALBEDO = mix(ALBEDO, water_body_color.rgb, body * stream_strength);
 		// Force transparency on the material (required for refraction).
+		ALPHA = shoreline;
 		if (!FRONT_FACING) {
 			float grazing = pow(1.0 - clamp(abs(dot(ref_normal, VIEW)), 0.0, 1.0), 3.0);
 			vec3 transmitted = textureLod(screen_texture, mix(SCREEN_UV, ref_ofs, valid_refraction), 0.5).rgb;
@@ -143,5 +184,11 @@ void fragment() {
 			EMISSION = (transmitted * water_tint + surface_glint) * EXPOSURE;
 			ALPHA *= mix(0.67, 0.92, grazing);
 		}
+	}
+	if (planar_strength > 0.001 && FRONT_FACING) {
+		vec4 mirrored = planar_reflection(ref_normal, VIEW, INV_VIEW_MATRIX);
+		EMISSION = mix(EMISSION, mirrored.rgb * EXPOSURE, mirrored.a);
+		ALBEDO *= 1.0 - mirrored.a;
+		ALPHA = max(ALPHA, shoreline * mirrored.a);
 	}
 }

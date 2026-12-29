@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Models/DrekavacCamp/stonework/candle_holder.gdshader" id="sh"]
+
+[resource]
+resource_name = "candle_holder_seven"
+shader = ExtResource("sh")
+shader_parameter/brass = Color(0.42, 0.31, 0.17, 1)
+shader_parameter/wax = Color(0.72, 0.63, 0.47, 1)
+shader_parameter/cup_heights = Vector3(0.6218, 0.5374, 0.5475)

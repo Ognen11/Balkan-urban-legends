@@ -820,6 +820,9 @@ roughness_texture_channel = 1
 normal_enabled = true
 normal_texture = ExtResource("6_byel3")
 metadata/_gltf_primary_texture_coord = 0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8s6lk"]
 _surfaces = [{

@@ -1,0 +1,46 @@
+# DREKAVAC
+The Last Cry
+
+A chapter of Balkan Urban Legends
+
+
+# Story
+The Drekavac of Balkan and Slavic folklore:
+the restless cry heard in the forest at night.
+
+
+# Engine and tools
+Godot Engine
+Terrain3D
+Sky3D
+Blender
+
+
+# Models and textures
+Poly Haven (CC0)
+Rob Tuytel  ·  Amal Kumar  ·  Kless Gyzen  ·  Benny Weimer
+Rico Cilliers  ·  James Ray Cock  ·  Kuutti Siitonen  ·  Ulan Cabanilla
+John Malcolm  ·  Ethan Place  ·  Gabriel Radić  ·  Josh Dean
+Monsta3D  ·  Aron Łyczek  ·  Anzor Lezhava  ·  Kirill Sannikov
+Dario Barresi  ·  Jenelle van Heerden  ·  eye-candy.xyz
+ambientCG (CC0)
+Chemistry set: Poly Haven (CC0)
+
+
+# Sound
+Creature voices processed from the game's own Drekavac recordings
+Ritual, mechanism, forest and dawn sounds synthesised for this game
+
+
+# Fonts
+UnifrakturMaguntia  ·  Newsreader  ·  Nosifer
+(SIL Open Font License)
+
+
+
+Somewhere a child cries in the forest.
+It is only the wind now.
+
+
+
+Thank you for playing.

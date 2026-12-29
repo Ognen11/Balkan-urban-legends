@@ -58,6 +58,7 @@ mesh = SubResource("ArrayMesh_y1yhs")
 shape = SubResource("ConcavePolygonShape3D_5jbp5")
 
 [node name="ContinuousRoofDeck" type="MeshInstance3D" parent="." unique_id=1175830159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, 0)
 mesh = SubResource("ArrayMesh_1qy4j")
 
 [node name="RoofDeckCollision" type="StaticBody3D" parent="." unique_id=1376333418]
