@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Material" path="res://materials/old_stone.tres" id="OldStone"]
 [ext_resource type="Texture2D" uid="uid://u6duvddpvm2v" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_diff_1k.png" id="1_f1q5w"]
 [ext_resource type="Texture2D" uid="uid://cy8eyy4anx18u" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_rough_1k.png" id="2_jcjlp"]
 [ext_resource type="Texture2D" uid="uid://ci71kwuurnihu" path="res://Models/DrekavacCamp/Ruins/modular_fort_01_wall_nor_gl_1k.png" id="3_oi4hr"]
@@ -324,6 +325,7 @@ size = Vector3(3.92, 0.14, 4.8999996)
 [node name="ArchedFront" type="MeshInstance3D" parent="." unique_id=1001402039]
 transform = Transform3D(-2.9661296e-08, 0, 0.61728394, 0, 0.63809526, 0, -0.67857134, 0, -2.6982338e-08, 0, -0.2, 2.65)
 mesh = SubResource("ArrayMesh_n1o3p")
+material_override = ExtResource("OldStone")
 
 [node name="StoneCollision" type="StaticBody3D" parent="." unique_id=1298618778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 2.65)
@@ -334,14 +336,17 @@ shape = SubResource("ConcavePolygonShape3D_kbjck")
 [node name="LooseMasonry1" type="MeshInstance3D" parent="." unique_id=1888031490]
 transform = Transform3D(0.65384614, 0, 0, 0, 0.6190476, 0, 0, 0, 0.75687367, -1.65, -0.08, -1.85)
 mesh = SubResource("ArrayMesh_0a3rj")
+material_override = ExtResource("OldStone")
 
 [node name="LooseMasonry2" type="MeshInstance3D" parent="." unique_id=1302914143]
 transform = Transform3D(0.65384614, 0, 0, 0, 0.6190476, 0, 0, 0, 0.75687367, -2.3, -0.08, -2.28)
 mesh = SubResource("ArrayMesh_0a3rj")
+material_override = ExtResource("OldStone")
 
 [node name="LooseMasonry3" type="MeshInstance3D" parent="." unique_id=1503582771]
 transform = Transform3D(0.65384614, 0, 0, 0, 0.6190476, 0, 0, 0, 0.75687367, -2.95, -0.08, -2.71)
 mesh = SubResource("ArrayMesh_0a3rj")
+material_override = ExtResource("OldStone")
 
 [node name="PitchedPlanks" type="MeshInstance3D" parent="." unique_id=1898841284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
@@ -355,6 +360,7 @@ shape = SubResource("ConcavePolygonShape3D_8am1r")
 
 [node name="OuterStoneWall" type="MeshInstance3D" parent="." unique_id=240986584]
 mesh = SubResource("ArrayMesh_y2cko")
+material_override = ExtResource("OldStone")
 
 [node name="@StaticBody3D@6" type="StaticBody3D" parent="." unique_id=896429452]
 
@@ -377,6 +383,7 @@ shape = SubResource("BoxShape3D_qk7hs")
 
 [node name="InnerStoneWall" type="MeshInstance3D" parent="." unique_id=1562749697]
 mesh = SubResource("ArrayMesh_5cls7")
+material_override = ExtResource("OldStone")
 
 [node name="@StaticBody3D@7" type="StaticBody3D" parent="." unique_id=1236021037]
 
@@ -399,6 +406,7 @@ shape = SubResource("BoxShape3D_q0nda")
 
 [node name="RearGable" type="MeshInstance3D" parent="." unique_id=429160998]
 mesh = SubResource("ArrayMesh_yh7rs")
+material_override = ExtResource("OldStone")
 
 [node name="@StaticBody3D@8" type="StaticBody3D" parent="." unique_id=826381413]
 
@@ -407,6 +415,7 @@ shape = SubResource("ConcavePolygonShape3D_gnw2r")
 
 [node name="FrontGable" type="MeshInstance3D" parent="." unique_id=704442478]
 mesh = SubResource("ArrayMesh_m5q7t")
+material_override = ExtResource("OldStone")
 
 [node name="@StaticBody3D@9" type="StaticBody3D" parent="." unique_id=1265917491]
 

@@ -1,16 +1,16 @@
 [gd_resource type="Terrain3DAssets" format=3 uid="uid://c55i0irbls4hc"]
 
-[ext_resource type="Texture2D" uid="uid://dp3am756evgbk" path="res://Textures/Ground037_1K-JPG_Color.jpg" id="2_yfnct"]
+[ext_resource type="Texture2D" path="res://Textures/ground/forest_leaves_02_diff_1k.jpg" id="Leaves"]
 [ext_resource type="Texture2D" uid="uid://b0vf4qdaq4fba" path="res://Textures/gray_rocks_diff_1k.jpg" id="4_1a8ki"]
 [ext_resource type="Texture2D" uid="uid://b8xo6p1n34if" path="res://Textures/rock_face_04_diff_1k.jpg" id="6_6nxjq"]
 [ext_resource type="Texture2D" uid="uid://dfrh8u5qdpjfe" path="res://Textures/leaf_scattered_gravel_diff_1k.jpg" id="8_y1tdt"]
 [ext_resource type="Texture2D" uid="uid://c108iiyen4nxw" path="res://Textures/grass_ground_diff_1k.jpg" id="10_du7qt"]
-[ext_resource type="Texture2D" uid="uid://bfmo7mvr0v0xw" path="res://Textures/ground/rocky_trail_02_diff_1k.jpg" id="11_m2kyd"]
+[ext_resource type="Texture2D" path="res://Textures/ground/brown_mud_02_diff_1k.jpg" id="Mud"]
 [ext_resource type="Texture2D" uid="uid://fec01l8upyjn" path="res://Textures/ground/dry_river_pebbles_diff_1k.jpg" id="13_30vpj"]
 [ext_resource type="PackedScene" uid="uid://bouc6knfhgkt3" path="res://Models/polyhaven/moss_01/moss_patch.glb" id="19_moss"]
-[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_ground037_normal_roughness.res" id="Ground037Normal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/forest_leaves_02_normal_roughness.res" id="LeavesNormal"]
 [ext_resource type="Texture2D" uid="uid://ivlaikpkybw" path="res://Textures/ground/terrain_default_normal_roughness.res" id="TerrainNormal"]
-[ext_resource type="Texture2D" path="res://Textures/ground/drekavac_rocky_trail_normal_roughness.res" id="TrailNormal"]
+[ext_resource type="Texture2D" path="res://Textures/ground/brown_mud_02_normal_roughness.res" id="MudNormal"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_fn0pm"]
 name = "moss_patch"
@@ -21,12 +21,11 @@ last_shadow_lod = 0
 lod0_range = 128.0
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_6nxjq"]
-name = "mud_Forest"
-albedo_color = Color(0.70980394, 0.68235296, 0.654902, 1)
-albedo_texture = ExtResource("2_yfnct")
-normal_texture = ExtResource("Ground037Normal")
+name = "Forest leaves"
+albedo_color = Color(0.62, 0.62, 0.62, 1)
+albedo_texture = ExtResource("Leaves")
+normal_texture = ExtResource("LeavesNormal")
 normal_depth = 2.0
-roughness = -1.0
 uv_scale = 0.5
 detiling_rotation = 0.471
 detiling_shift = 0.18
@@ -48,7 +47,7 @@ normal_texture = ExtResource("TerrainNormal")
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_leaf_gravel"]
 name = "Leaf scattered gravel"
 id = 3
-albedo_color = Color(0.33183, 0.3623615, 0.2974853, 1)
+albedo_color = Color(0.9, 0.9, 0.84, 1)
 albedo_texture = ExtResource("8_y1tdt")
 normal_texture = ExtResource("TerrainNormal")
 roughness = 1.0
@@ -65,13 +64,13 @@ normal_texture = ExtResource("TerrainNormal")
 uv_scale = 0.609
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_kvjo6"]
-name = "rocky_trail_02_diff_1k"
+name = "Trodden mud"
 id = 5
-albedo_color = Color(0.51219213, 0.4565437, 0.41483003, 1)
-albedo_texture = ExtResource("11_m2kyd")
-normal_texture = ExtResource("TrailNormal")
-roughness = 1.0
-uv_scale = 2.0
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+albedo_texture = ExtResource("Mud")
+normal_texture = ExtResource("MudNormal")
+normal_depth = 1.3
+uv_scale = 0.35
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_yfnct"]
 name = "new_compressed_texture_2d"
@@ -88,11 +87,11 @@ detiling_rotation = 0.102
 detiling_shift = 0.1
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_vu3le"]
-name = "grass_ground_diff_1k"
+name = "Dark forest leaves"
 id = 7
 albedo_color = Color(0.36862746, 0.32941177, 0.29411766, 1)
-albedo_texture = ExtResource("2_yfnct")
-normal_texture = ExtResource("Ground037Normal")
+albedo_texture = ExtResource("Leaves")
+normal_texture = ExtResource("LeavesNormal")
 normal_depth = 1.509
 roughness = 1.0
 uv_scale = 2.0

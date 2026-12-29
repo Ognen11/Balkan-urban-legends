@@ -124,6 +124,8 @@ var unlimited_flashlight: bool:
 	get:
 		return permanent_flashlight or uses_headlamp
 @export var flashlight_intensity_scale := 1.0
+## How far the flashlight reaches on its low setting, in metres. On high it is always 28.
+@export var flashlight_low_range := 12.0
 ## Terrain slope in degrees at which direct uphill movement starts to slow. Zero disables it.
 @export_range(0.0, 45.0, 1.0, "suffix:°") var uphill_slowdown_start_angle := 0.0
 @export_group("Potion Aim")

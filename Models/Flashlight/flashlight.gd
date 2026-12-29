@@ -59,7 +59,7 @@ func _set_mode(next_mode: int) -> void:
 	if visible:
 		get_parent().show()
 	light_energy = (4.5 if mode == Mode.HIGH else 1.8) * player.flashlight_intensity_scale
-	spot_range = 28.0 if mode == Mode.HIGH else 12.0
+	spot_range = 28.0 if mode == Mode.HIGH else player.flashlight_low_range
 	spot_angle = 32.0 if mode == Mode.HIGH else 48.0
 	if mode == Mode.OFF and raised == 0.0:
 		get_parent().hide()

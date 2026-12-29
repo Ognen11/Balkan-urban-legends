@@ -312,6 +312,8 @@ func _update_replica(sender: int, pose: Array) -> void:
 		player.online_replica = true
 		player.party_member_id = sender
 		player.uses_headlamp = local.uses_headlamp
+		player.flashlight_intensity_scale = local.flashlight_intensity_scale
+		player.flashlight_low_range = local.flashlight_low_range
 		player.transform = pose[0]
 		scene.add_child(player)
 		replicas[sender] = player

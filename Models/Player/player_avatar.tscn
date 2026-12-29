@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://Models/Flashlight/beam_pattern.png" id="BeamPattern"]
 [ext_resource type="Script" uid="uid://cet4l1uwv1sr8" path="res://Models/Player/player_appearance.gd" id="Appearance"]
 [ext_resource type="PackedScene" uid="uid://byrof12v5trco" path="res://Models/Player/Caretaker.glb" id="Character"]
 [ext_resource type="PackedScene" path="res://Models/Flashlight/torch.tscn" id="Torch"]
@@ -46,4 +47,5 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 0.051, -0.164)
 visible = false
 light_color = Color(1, 0.94, 0.82, 1)
+light_projector = ExtResource("BeamPattern")
 shadow_enabled = true

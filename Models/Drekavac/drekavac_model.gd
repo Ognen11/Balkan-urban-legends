@@ -54,6 +54,18 @@ func _ready() -> void:
 	_setup.call_deferred()
 
 
+## Darker, bloodless and damp, so the flashlight glides over the muscles instead of whitening them.
+func _soak_skin() -> void:
+	var body: MeshInstance3D = find_child("Drekavac_Body",true,false)
+	var skin: StandardMaterial3D = body.mesh.surface_get_material(0).duplicate()
+	skin.albedo_color = Color(0.66,0.60,0.56)
+	skin.roughness = 0.75
+	skin.metallic_specular = 0.55
+	skin.normal_scale = 1.6
+	skin.subsurf_scatter_enabled = false
+	body.set_surface_override_material(0,skin)
+
+
 func _exit_tree() -> void:
 	if is_instance_valid(preview_stage):
 		preview_stage.queue_free()
@@ -67,6 +79,7 @@ func _setup() -> void:
 	for name in ["Idle","Walk"]:
 		animation_player.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 	animation_player.get_animation("Scream").loop_mode = Animation.LOOP_NONE
+	_soak_skin()
 	if Engine.is_editor_hint():
 		_apply_editor_pose()
 		return
