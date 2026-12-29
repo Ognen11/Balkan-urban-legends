@@ -1514,6 +1514,7 @@ light_energy = 0.36
 light_angular_distance = 0.5
 light_volumetric_fog_energy = 0.7
 shadow_enabled = true
+directional_shadow_mode = 0
 directional_shadow_max_distance = 36.0
 
 [node name="Campside" type="Node3D" parent="." unique_id=1598153665]
