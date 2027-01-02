@@ -2,6 +2,8 @@
 
 Press E to get in and out. Hold the right mouse button to peek. Code: `Items/hiding_spot.gd`.
 
+You are hidden the moment you press E. Only the view takes 0.72 s to climb in, while the doors or the lid close behind you. `tests/interaction_feel.gd` checks it.
+
 | Works inside | Does not work inside |
 | --- | --- |
 | Flashlight, [[Flip phone]], inventory, cigarettes, rakija, reading the card, photo and map | Sledgehammer, Blinding Despair, metal cross, holding quest items |

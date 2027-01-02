@@ -59,6 +59,7 @@ func _watch(label: String, seconds: float, clip: Callable, step: Callable) -> vo
 	var clips := {}
 	var travelled := 0.0
 	var before := _actor.global_position
+	var faced := _actor.rotation.y
 	var frames := int(seconds * 60.0)
 	for frame in frames:
 		await physics_frame
@@ -69,6 +70,9 @@ func _watch(label: String, seconds: float, clip: Callable, step: Callable) -> vo
 		travelled += (_actor.global_position - before).slide(Vector3.UP).length()
 		var climbed := _actor.global_position.y - before.y
 		before = _actor.global_position
+		# Nobody turns round on a planted foot without twisting it, so only walking on counts.
+		var turning := absf(angle_difference(faced, _actor.rotation.y)) * 60.0 > 1.0
+		faced = _actor.rotation.y
 		var now: StringName = clip.call()
 		clips[now] = clips.get(now, 0) + 1
 		for foot in _foot_names:
@@ -83,7 +87,7 @@ func _watch(label: String, seconds: float, clip: Callable, step: Callable) -> vo
 				var shift := point - (last[foot] as Vector3)
 				# on stairs a planted foot rises along with her
 				var rise := absf(shift.y - climbed) if label.contains("stairs") else absf(shift.y)
-				if rise < (0.004 if label.contains("stairs") else 0.0006) and height < spans[foot].x + 0.035:
+				if not turning and rise < (0.004 if label.contains("stairs") else 0.0006) and height < spans[foot].x + 0.035:
 					slides.append(shift.slide(Vector3.UP).length() * 60.0)
 			last[foot] = point
 		if _shots and frame > 60 and frame % 11 == 5 and frame < 60 + 11 * 8:

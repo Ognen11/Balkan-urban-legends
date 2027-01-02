@@ -11,7 +11,7 @@ As of 2026-12-23.
 ## For Ogi
 - [ ] Rework the [[Dancing Lady]]'s story in the town notes.
 - [ ] Confirm the defaults in [[Hiding]]: light inside a spot does not give you away, and big items do not work there.
-- [ ] Rakija has no drinking sound, and friends do not see the bottle being tipped.
+- [ ] Friends do not see the rakija bottle being tipped.
 
 ## Before Steam
 - [ ] Replace the room server with Steam's own networking. It is built on the test app ID 480 but not yet tried between two PCs, see [[Co-op]]. Our own app ID is still to come. The current server's certificate is not renewed by itself, and that stays so because Steam replaces it.

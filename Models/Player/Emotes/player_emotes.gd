@@ -1,7 +1,13 @@
 extends Node3D
 
 const Arm := preload("res://Models/Player/Emotes/first_person_arm.gd")
-const DOOR_REACH_TIME := 0.16
+const Sounds := preload("res://SFX/interaction_sounds.gd")
+const FocusGlow := preload("res://Items/focus_glow.gd")
+const REACH_TIME := 0.16
+## An open hand on its way to something.
+const OPEN_GRIP := [Vector3(0.30, 0.38, 0.20), Vector3(0.24, 0.34, 0.20), Vector3(0.20, 0.30, 0.18), Vector3(0.18, 0.30, 0.18), Vector3(0.10, 0.06, 0.02)]
+## Where the hand takes what it picked up, below the left edge of the view.
+const POCKET := Vector3(-0.34, -0.66, -0.30)
 const REST := Vector3(-0.30, -0.56, -0.44)
 const RELAXED := [Vector3(0.18, 0.28, 0.16), Vector3(0.14, 0.24, 0.15), Vector3(0.10, 0.18, 0.10), Vector3(0.08, 0.16, 0.10), Vector3(0.16, 0.12, 0.08)]
 # Little, ring, middle, index, thumb. Each entry contains the three joint bends.
@@ -31,6 +37,17 @@ const LIGHTER_TURN := Vector3(0.0, -0.98, 1.40)
 # Thumb side up and the front of the pack toward the camera.
 const PACK_TURN := Vector3(-0.25, 0.10, -0.85)
 const LID_OPEN := 2.06
+## Where a thing sits in the closed hand, seen from the wrist.
+const GRIP := Vector3(-0.011, 0.102, 0.028)
+## Where the palm faces while reaching, in view space: down on most things, up under the edge of a lid.
+const PALM_DOWN := Vector3(0.35, -1.0, 0.1)
+const PALM_ACROSS := Vector3(1.0, -0.15, 0.1)
+const PALM_UP := Vector3(0.25, 1.0, 0.25)
+## The hand follows the arm, lifted a little at the wrist.
+const WRIST_LIFT := 0.30
+const REACH_WRIST_LIMIT := 0.60
+## Shoulder to wrist, with the body leaning into it.
+const ARM_REACH := 1.10
 const TREMOR := 0.007
 # Both hands wrap the sledgehammer shaft; the upper hand sits a little looser so it can slide.
 const SHAFT_GRIP := [Vector3(1.42, 1.58, 1.05), Vector3(1.38, 1.56, 1.02), Vector3(1.32, 1.52, 0.98), Vector3(1.24, 1.46, 0.92), Vector3(0.70, 0.50, 0.35)]
@@ -43,6 +60,8 @@ const HAMMER_WRIST_LIMIT := 1.15
 const LIGHTER_WRIST_LIMIT := 0.58
 const RIGHT_SHOULDER := Vector3(0.32, -0.60, -0.14)
 const LEFT_SHOULDER := Vector3(-0.32, -0.60, -0.14)
+## The shoulder comes forward with an arm that reaches.
+const REACH_SHOULDER := Vector3(-0.25, -0.38, -0.10)
 const HANDLE_GRIP := [Vector3(0.72, 0.92, 0.48), Vector3(0.66, 0.90, 0.52), Vector3(0.60, 0.84, 0.53), Vector3(0.49, 0.78, 0.46), Vector3(0.47, 0.36, 0.20)]
 
 @onready var hand: Node3D = $Hand
@@ -72,6 +91,11 @@ var is_gripping_hammer := false
 var flame_time := 0.0
 var tremor_time := 0.0
 var mental_health_reward := 0.0
+## A hand that only reaches for something makes way for the next thing at once.
+var _reaching := false
+## The copy of a picked up item on its way from the world into the bag.
+var _taken: Node3D
+var _take_order := 0
 
 
 func _ready() -> void:
@@ -100,7 +124,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if sequence and sequence.is_valid() and sequence.is_running():
+	if is_busy():
 		return
 	match event.physical_keycode:
 		KEY_F1:
@@ -122,7 +146,7 @@ func play_gesture(gesture: StringName) -> void:
 
 
 func smoke_from_slot(slot: int) -> bool:
-	if sequence and sequence.is_valid() and sequence.is_running():
+	if is_busy():
 		return false
 	if not owner.consume_cigarette(slot):
 		return false
@@ -131,28 +155,160 @@ func smoke_from_slot(slot: int) -> bool:
 	return true
 
 
-func reach_for_door(pivot: Node3D, contact: Vector3, swing_time: float) -> float:
-	if sequence and sequence.is_running():
+## True while the left hand smokes or makes a gesture.
+func is_busy() -> bool:
+	return sequence != null and sequence.is_valid() and sequence.is_running() and not _reaching
+
+
+func _can_reach() -> bool:
+	if is_busy() or owner.online_replica or owner.is_hiding() or owner.is_on_wheelbarrow():
+		return false
+	# The phone, the sledgehammer and the cross beside the flashlight already take the left hand.
+	return not (owner.held_phone.visible or hammer.visible or owner.cross_in_left_hand and owner.has_raised_drekavac_cross())
+
+
+## The left hand goes to `contact` (a point of `target`), moves along with it for `hold` seconds and lets go.
+## Returns how long it takes to get there, 0 when the hand has something else to do.
+func reach_for(target: Node3D, contact: Vector3, hold: float, reach_time := REACH_TIME, palm := PALM_DOWN) -> float:
+	if not _can_reach():
 		return 0.0
-	mental_health_reward = 0.0
-	_begin()
+	_start_reach()
 	var start := hand.transform
-	sequence.tween_method(func(weight: float): _reach_handle(pivot, contact, start, weight), 0.0, 1.0, DOOR_REACH_TIME)
-	_animate_pose(HANDLE_GRIP, -0.49, DOOR_REACH_TIME)
-	sequence.tween_method(func(_weight: float): _reach_handle(pivot, contact, start, 1.0), 0.0, 1.0, swing_time * 0.68)
+	sequence.tween_method(func(weight: float): _reach_point(target, contact, palm, start, weight), 0.0, 1.0, reach_time)
+	_animate_pose(HANDLE_GRIP, -0.49, reach_time)
+	sequence.tween_method(func(_weight: float): _reach_point(target, contact, palm, start, 1.0), 0.0, 1.0, maxf(hold, 0.05))
 	_lower()
-	return DOOR_REACH_TIME
+	return reach_time
 
 
-func _reach_handle(pivot: Node3D, contact: Vector3, start: Transform3D, weight: float) -> void:
-	if not is_instance_valid(pivot):
+func _start_reach() -> void:
+	mental_health_reward = 0.0
+	# A second thing right after the first: the hand goes on from where it is.
+	var from := hand.transform if _reaching and hand.visible else Transform3D.IDENTITY
+	_begin()
+	_reaching = true
+	if from != Transform3D.IDENTITY:
+		hand.transform = from
+
+
+func _reach_point(target: Node3D, contact: Vector3, palm: Vector3, start: Transform3D, weight: float) -> void:
+	if is_instance_valid(target):
+		hand.transform = start.interpolate_with(_hand_at(to_local(target.to_global(contact)), palm), weight)
+
+
+## The hand with its fingers closed around `point`, or as near to it as the arm goes. Both in view space.
+func _hand_at(point: Vector3, palm := PALM_DOWN) -> Transform3D:
+	var along := REACH_SHOULDER.direction_to(point)
+	along = along.rotated(along.cross(Vector3.UP).normalized(), WRIST_LIFT)
+	var inward := (palm - along * palm.dot(along)).normalized()
+	var hand_turn := Basis(along.cross(inward), along, inward)
+	return Transform3D(hand_turn, REACH_SHOULDER + (point - hand_turn * GRIP - REACH_SHOULDER).limit_length(ARM_REACH))
+
+
+## Shows `thing` being taken: the hand goes out, closes on it and carries it down to the bag. The thing itself
+## may vanish right away, because this moves a copy. `delay` waits for a lid that is still opening.
+func take(thing: Node3D, item: StringName, delay := 0.0) -> void:
+	var copy := _copy_of(thing)
+	if not copy:
 		return
-	var target := to_local(pivot.to_global(contact))
-	var hand_turn := Basis.from_euler(Vector3(-0.60, -0.25, -0.65 if target.x > -0.12 else -0.30))
-	var grip := hand_turn * Vector3(-0.011, 0.102, 0.028)
-	var shoulder := Vector3(-0.23, -0.29, -0.12)
-	var wrist := shoulder + (target - grip - shoulder).limit_length(0.76)
-	hand.transform = start.interpolate_with(Transform3D(hand_turn, wrist), weight)
+	_take_order += 1
+	var order := _take_order
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+		if order != _take_order or not is_instance_valid(copy):
+			if is_instance_valid(copy):
+				copy.queue_free()
+			return
+	var box: AABB = copy.get_meta(&"box")
+	var start := copy.global_transform
+	var middle := box.get_center()
+	var material := Sounds.grab(item)
+	owner.feel.lean_to(start * middle, 3.5)
+	var with_hand := _can_reach()
+	var journey: Tween
+	if with_hand:
+		_start_reach()
+		journey = sequence
+	else:
+		journey = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if is_instance_valid(_taken):
+		_taken.queue_free()
+	_taken = copy
+	copy.reparent(self, true)
+	var hand_start := hand.transform
+	# What lies further off than the arm reaches comes the last bit of the way to the hand.
+	var meeting := _hand_at(to_local(start * middle))
+	var held_at := meeting * GRIP
+	var held_turn := (global_basis.inverse() * start.basis).orthonormalized()
+	var size := start.basis.get_scale()
+	journey.tween_method(func(weight: float):
+		if not is_instance_valid(copy):
+			return
+		if with_hand:
+			hand.transform = hand_start.interpolate_with(meeting, smoothstep(0.0, 0.85, weight))
+		var way := smoothstep(0.35, 1.0, weight)
+		var world := global_transform.affine_inverse() * start
+		var to_hand := held_at - world.basis * middle - world.origin
+		# It is lifted on the way, over the rim of whatever it lay in.
+		var lift := global_basis.inverse() * Vector3.UP * minf(to_hand.length() * 0.6, 0.35) * sin(way * PI)
+		copy.transform = Transform3D(world.basis, world.origin + to_hand * way + lift)
+	, 0.0, 1.0, 0.24).set_trans(Tween.TRANS_LINEAR)
+	if with_hand:
+		_animate_pose(OPEN_GRIP, -0.2, 0.15)
+		_animate_pose(HANDLE_GRIP, -0.49, 0.09, OPEN_GRIP, -0.2, 0.0, 0.15)
+	journey.tween_callback(func():
+		Sounds.play(self, material, global_transform * held_at, -13.0, 10.0)
+		owner.feel.kick(Vector3(-0.35, 0.0, 0.3), Vector3(0.0, -0.5, 0.0)))
+	journey.tween_interval(0.05)
+	# Long things need to sink further before they are out of sight.
+	var longest := (box.size * size)[box.size.max_axis_index()]
+	var stowed := Transform3D(meeting.basis * Basis.from_euler(Vector3(0.5, 0.2, 0.3)), POCKET + Vector3.DOWN * longest * 0.6)
+	var grip_to_item := Transform3D(held_turn.scaled_local(size), held_at - held_turn.scaled_local(size) * middle)
+	var in_hand := meeting.affine_inverse() * grip_to_item
+	journey.tween_method(func(weight: float):
+		var at := meeting.interpolate_with(stowed, weight)
+		if with_hand:
+			hand.transform = at
+		if is_instance_valid(copy):
+			copy.transform = at * in_hand
+	, 0.0, 1.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	journey.tween_callback(func():
+		Sounds.play(self, &"pocket", global_transform * POCKET, -17.0, 8.0)
+		if is_instance_valid(copy):
+			copy.queue_free())
+	journey.tween_interval(0.05)
+
+
+## The meshes of `thing` alone, standing exactly where it stands. Null when there is nothing to see.
+func _copy_of(thing: Node3D) -> Node3D:
+	var world := get_tree().current_scene
+	if not world or not thing.is_inside_tree():
+		return null
+	var copy := Node3D.new()
+	copy.name = "TakenItem"
+	var box := AABB()
+	for part: MeshInstance3D in FocusGlow.meshes_of(thing):
+		if not part.mesh or not part.is_visible_in_tree():
+			continue
+		var twin := MeshInstance3D.new()
+		twin.mesh = part.mesh
+		twin.material_override = part.material_override
+		for surface in part.get_surface_override_material_count():
+			twin.set_surface_override_material(surface, part.get_surface_override_material(surface))
+		twin.layers = part.layers | Arm.VIEWMODEL_LAYER
+		twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		twin.transform = thing.global_transform.affine_inverse() * part.global_transform
+		var bounds := twin.transform * part.mesh.get_aabb()
+		box = bounds if copy.get_child_count() == 0 else box.merge(bounds)
+		copy.add_child(twin)
+	if copy.get_child_count() == 0:
+		copy.free()
+		return null
+	copy.set_meta(&"box", box)
+	world.add_child(copy)
+	copy.global_transform = thing.global_transform
+	copy.reset_physics_interpolation()
+	return copy
 
 
 func _process(delta: float) -> void:
@@ -173,7 +329,7 @@ func _process(delta: float) -> void:
 	if hand.visible:
 		tremor_time += delta
 		_apply_pose(pose, thumb_swing)
-		Arm.aim_forearm(skeleton, to_global(LEFT_SHOULDER), wrist_limit)
+		Arm.aim_forearm(skeleton, to_global(REACH_SHOULDER if _reaching else LEFT_SHOULDER), REACH_WRIST_LIMIT if _reaching else wrist_limit, _reaching)
 	if right_hand.visible:
 		Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), HAMMER_WRIST_LIMIT if is_gripping_hammer else LIGHTER_WRIST_LIMIT)
 	if flame.is_visible_in_tree():
@@ -199,6 +355,7 @@ func _shaft_hold(shaft: Transform3D, along: float, shoulder: Vector3) -> Transfo
 func _begin() -> void:
 	if sequence and sequence.is_valid():
 		sequence.kill()
+	_reaching = false
 	_cleanup()
 	caretaker.set_emote_arm_hidden(false, true)
 	hand.show()
@@ -249,18 +406,22 @@ func _smoke_cigarette() -> void:
 		sequence.tween_interval(0.06)
 		_animate_pose(PACK_TAP, 0.62, 0.14, PACK_GRIP, 0.52)
 		_animate_pose(PACK_GRIP, 0.52, 0.10, PACK_TAP, 0.62, 0.0, 0.14)
+		sequence.parallel().tween_callback(_sound.bind(&"grab_paper", -26.0))
 		sequence.parallel().tween_interval(0.24)
 	_move(hand, Vector3(-0.27, -0.46, -0.40), PACK_TURN, 0.30)
 	sequence.tween_callback(_prepare_lighting)
 	_move(hand, Vector3(-0.19, -0.20, -0.43), Vector3(-0.22, 0.05, -0.75), 0.48)
 	sequence.parallel().tween_method(_raise_lighter, 0.0, 1.0, 0.48)
 	sequence.parallel().tween_property(lid, "rotation:z", LID_OPEN, 0.14).set_delay(0.30)
+	sequence.parallel().tween_callback(_sound.bind(&"lighter_open", -17.0)).set_delay(0.32)
+	sequence.tween_callback(_sound.bind(&"lighter_strike", -15.0))
 	sequence.tween_method(_strike, 0.0, 1.0, 0.12)
 	sequence.tween_callback(flame.show)
 	sequence.tween_method(_strike, 1.0, 0.0, 0.25)
 	sequence.tween_interval(0.40)
 	sequence.tween_callback(_ignite)
 	sequence.tween_property(lid, "rotation:z", 0.0, 0.10)
+	sequence.tween_callback(_sound.bind(&"lighter_shut", -17.0))
 	sequence.tween_property(right_hand, "position", Vector3(0.30, -0.55, -0.38), 0.38)
 	sequence.tween_callback(_hide_right)
 	for drag in 2:
@@ -367,12 +528,20 @@ func _ignite() -> void:
 	tip_smoke.emitting = true
 
 
+func _sound(sound: StringName, volume: float) -> void:
+	Sounds.play(self, sound, hand.global_position, volume, 9.0)
+
+
 func _draw_ember() -> void:
+	_sound(&"inhale", -24.0)
+	owner.feel.tilt(2.5, 3.0)
 	lit_tip.scale = Vector3(1.28, 1.28, 1.05)
 	tip_smoke.emitting = false
 
 
 func _exhale() -> void:
+	_sound(&"exhale", -23.0)
+	owner.feel.tilt(0.0, 2.2)
 	lit_tip.scale = Vector3.ONE
 	tip_smoke.emitting = true
 	exhale_smoke.restart()
@@ -388,6 +557,8 @@ func _hide_right() -> void:
 
 func _cleanup() -> void:
 	_hide_right()
+	if is_instance_valid(_taken):
+		_taken.queue_free()
 	pack.hide()
 	cigarette.hide()
 	lighter.hide()
@@ -402,6 +573,7 @@ func _lower() -> void:
 
 
 func _finish() -> void:
+	_reaching = false
 	owner.change_mental_health(mental_health_reward)
 	mental_health_reward = 0.0
 	_cleanup()

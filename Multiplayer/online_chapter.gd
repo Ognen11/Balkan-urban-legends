@@ -471,7 +471,7 @@ func claim_pickup(pickup: Node3D, player: CharacterBody3D, recipient: int) -> vo
 func _sync_doors() -> void:
 	for door: Node3D in get_tree().get_nodes_in_group(&"interactable_door"):
 		var path := str(scene.get_path_to(door))
-		var state := [door.is_open, door.locked, door.party_open_angle]
+		var state := [door.is_open, door.locked, door.party_open_angle, str(door.party_manner)]
 		if _door_states.get(path) != state:
 			_door_states[path] = state
 			Party.send_game("shared", ["door", path, state])
@@ -517,10 +517,12 @@ func _apply_shared(data: Array) -> void:
 			var state: Array = data[2]
 			node.locked = state[1]
 			if node.is_open != state[0]:
-				node._set_open(state[0], false, false, state[2])
+				node._set_open(state[0], false, false, state[2], StringName(state[3]) if state.size() > 3 else &"")
 		"pickup":
 			if not data[3] and data[2] == Party.player_id():
 				_receive_item([node.item_id, node.display_name, AdventureInventory.source_key(node), node.pickup_message])
+			if data[2] == Party.player_id() and not node.collected:
+				local.take_in_hand(node, node.item_id)
 			node._set_collected(true)
 			get_tree().call_group(&"shared_objectives", &"on_party_progress")
 		"gramophone":

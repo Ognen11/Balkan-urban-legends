@@ -12,11 +12,14 @@ godot --headless --script res://tests/campaign_saves.gd
 | --- | --- | --- |
 | `gameplay_smoke.gd` | General smoke test (add `--fixed-fps 60`) | |
 | `movement_feel.gd` | How the player starts, stops, steps and lands (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | |
+| `interaction_feel.gd` | Doors eased, opened and thrown open, a locked door, a pickup, climbing into [[Hiding]] and out, pushes on the view (add `--fixed-fps 60`; needs a window: `--windowed`, not `--headless`) | |
+| `body_weight.gd` | How the monsters speed up, slow down and turn (add `--fixed-fps 60`) | |
+| `interaction_movie.gd` | Checks nothing: plays the hands at work, to film them (see the top of the script) | parts to play, optional |
 | `campaign_saves.gd` | [[Saves and checkpoints]] | |
 | `phase_regressions.gd` | Checkpoints and lines of sight | |
 | `level_fairness.gd` | Checkpoints, safe places, notes | `lady` or `baba` |
 | `lady_stages.gd` | How broken gramophones change the [[Dancing Lady]] (add `--fixed-fps 60`) | picture folder, optional (then needs a window) |
-| `enemy_walks.gd` | Walk clips and sliding feet (add `--fixed-fps 60`) | `lady` or `baba` |
+| `enemy_walks.gd` | Walk clips and sliding feet, except while turning hard (add `--fixed-fps 60`) | `lady` or `baba` |
 | `forest_trees.gd` | The three kinds of fir and their trunk collision | |
 | `hanged_body.gd` | The hanging body swings from time to time and settles again | |
 | `book_of_legends.gd` | The book that opens the game (needs a window: `--windowed`, not `--headless`) | picture folder, optional |

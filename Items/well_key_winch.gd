@@ -1,5 +1,11 @@
 extends Node3D
 
+const Sounds := preload("res://SFX/interaction_sounds.gd")
+## The rope comes up in this many pulls, one hand over the other.
+const PULLS := 7
+## Where the hand takes the rope, a bit above the key's last stop.
+const GRIP_HEIGHT := 1.5
+
 @export var hoist_seconds := 2.8
 @onready var key = $HouseKey
 @onready var rope: Node3D = $Rope
@@ -7,6 +13,7 @@ extends Node3D
 @onready var top: Marker3D = $KeyPickupPoint
 @onready var bottom: Vector3 = key.position
 var progress := 0.0
+var _heard_pull := 0
 
 
 func _ready() -> void:
@@ -34,9 +41,19 @@ func hold_interact(delta: float) -> void:
 	_update_key()
 
 
+## Each pull starts hard and runs out, so the key rises in heaves. Everyone hears them.
+func _pulled(amount: float) -> float:
+	var pull := amount * PULLS
+	return (floorf(pull) + 1.0 - pow(1.0 - fposmod(pull, 1.0), 2.2)) / PULLS if amount < 1.0 else 1.0
+
+
 func _update_key() -> void:
-	key.position = bottom.lerp(top.position, smoothstep(0.0, 1.0, progress))
+	key.position = bottom.lerp(top.position, _pulled(progress))
 	_update_rope()
+	var pull := floori(progress * PULLS + 0.999)
+	if pull != _heard_pull:
+		_heard_pull = pull
+		Sounds.play(self, &"rope", anchor.global_position, -11.0, 15.0)
 	if progress >= 1.0:
 		key.set_available(true)
 
@@ -60,3 +77,14 @@ func apply_party_state(state: Array) -> void:
 	progress = state[0]
 	key._set_collected(state[1])
 	_update_key()
+
+
+## Seconds between two pulls, 0 when there is nothing left to haul.
+func hold_beat() -> float:
+	return 0.0 if key.collected or progress >= 1.0 else hoist_seconds / PULLS
+
+
+## The hand takes the rope, goes up with it and reaches down again for the next pull.
+func take_hold(player: CharacterBody3D) -> void:
+	var contact := Vector3(0.0, (GRIP_HEIGHT - key.position.y) / key.scale.y, 0.0)
+	player.emotes.reach_for(key, contact, hold_beat() - 0.14, 0.10, player.emotes.PALM_ACROSS)

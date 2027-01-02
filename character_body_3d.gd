@@ -5,6 +5,8 @@ signal whistled(origin: Vector3, radius: float)
 
 const PotionProjectile := preload("res://Items/blinding_despair_projectile.tscn")
 const StepUp := preload("res://Models/step_up.gd")
+const HammerImpact := preload("res://Items/hammer_impact.gd")
+const Sounds := preload("res://SFX/interaction_sounds.gd")
 const FlashlightControl := preload("res://Models/Flashlight/flashlight.gd")
 
 const MAX_HEALTH := 100
@@ -251,6 +253,8 @@ var _focus_glow := preload("res://Items/focus_glow.gd").new()
 ## The Karakundzula while it is on this player's back. It slows and steers them, see carry().
 var rider: Node3D
 var online_replica := false
+## Pushes, leans and glides of the view, see interaction_feel.gd.
+var feel := preload("res://Models/Player/interaction_feel.gd").new()
 ## Hotbar slot the controller's use button acts on.
 var pad_hotbar_slot := 0
 var replica_hidden := false
@@ -260,6 +264,7 @@ var replica_peeking := false
 var party_member_id := 0
 var personal_catch_count := 0
 var _next_party_hold := 0
+var _hold_beat := 0.0
 var watching_witch := false
 var _has_witch := false
 var mental_health_damage_time := 0.0
@@ -285,7 +290,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	hammer_pivot.transform = _hammer_transform(HAMMER_REST)
+	feel.name = "InteractionFeel"
+	add_child(feel)
+	feel.setup(self)
 	if online_replica:
+		feel.set_physics_process(false)
 		emotes.set_process_unhandled_key_input(false)
 		flashlight.set_process(false)
 		flashlight.set_process_unhandled_key_input(false)
@@ -585,6 +594,7 @@ func _physics_process(delta: float) -> void:
 		_update_pickup_target()
 	if Input.is_action_pressed("interact") and is_gameplay_input_available():
 		if is_instance_valid(aimed_interaction) and aimed_interaction.has_method("hold_interact"):
+			_feel_hold(delta)
 			if not Party.in_game() or Party.is_leader():
 				aimed_interaction.hold_interact(delta)
 			elif Time.get_ticks_msec() >= _next_party_hold:
@@ -678,6 +688,17 @@ func _physics_process(delta: float) -> void:
 	if not uses_headlamp:
 		caretaker.pose_crouch(crouch_blend, velocity.slide(Vector3.UP) / crouch_speed, movement_phase * 0.5)
 	_update_sighting_focus(delta)
+
+
+## The view works along with a long job such as hauling up the well rope.
+func _feel_hold(delta: float) -> void:
+	_hold_beat -= delta
+	if _hold_beat <= 0.0 and aimed_interaction.has_method(&"hold_beat") and aimed_interaction.hold_beat() > 0.0:
+		_hold_beat = aimed_interaction.hold_beat()
+		if aimed_interaction.has_method(&"take_hold"):
+			aimed_interaction.take_hold(self)
+		feel.kick(Vector3(-1.1, 0.25, 0.5), Vector3(0.0, -1.3, 0.5))
+		Controller.rumble(0.12, 0.05, 0.08)
 
 
 # ---------------------------------------------------------------- wheelbarrow
@@ -1441,6 +1462,22 @@ func set_objective_text(text: String, progress: float = -1.0, hint: String = "")
 	$HealthHUD/ObjectiveTracker.present(text, progress, hint)
 
 
+## How this player handles a door or a drawer: crouching is careful, sprinting is not.
+func touch_manner() -> StringName:
+	# A friend's copy in the leader's game knows both only from the pose it was sent.
+	if caretaker.observed_crouch if online_replica else is_crouched:
+		return &"ease"
+	if caretaker.observed_sprint if online_replica else is_sprinting:
+		return &"shove"
+	return &""
+
+
+## Shows the hand taking `thing`, which has just gone into the bag, after `delay` seconds.
+func take_in_hand(thing: Node3D, item: StringName, delay := 0.0) -> void:
+	if not online_replica and health > 0 and not is_instance_valid(captor):
+		emotes.take(thing, item, delay)
+
+
 func has_inventory_item(item_id: StringName) -> bool:
 	if item_id == &"flashlight":
 		return AdventureInventory.has_headlamp if uses_headlamp else AdventureInventory.has_flashlight
@@ -1675,6 +1712,7 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	if health <= 0 or is_instance_valid(captor) or is_instance_valid(rider) or is_hiding():
 		return false
 	set_camcorder_active(false)
+	var eyes := camera.global_transform
 	hiding_spot = spot
 	hiding_entry_position = global_position
 	hiding_collision_layer = collision_layer
@@ -1702,6 +1740,7 @@ func enter_hiding_spot(spot: Node3D, seat: Marker3D) -> bool:
 	var photo_hint := "    %s  Camcorder" % control_key_label(&"camera_mode", "C") if hiding_spot.allows_photography else ""
 	pickup_prompt.text = "Hold %s  Peek%s%s%s    %s  Leave the %s" % [Controller.pick("RMB", "LT"), light_hint, phone_hint, photo_hint, _interact_key_label(), hiding_spot.spot_name]
 	pickup_prompt.show()
+	feel.glide(eyes, spot.CLIMB_TIME, 0.14)
 	return true
 
 
@@ -1724,6 +1763,8 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 		if not space.intersect_shape(clearance, 1).is_empty():
 			continue
 		_end_sighting_focus()
+		var eyes := camera.global_transform
+		var climb_time: float = hiding_spot.CLIMB_TIME
 		hiding_spot = null
 		collision_layer = hiding_collision_layer
 		global_position = standing_position
@@ -1741,6 +1782,7 @@ func exit_hiding_spot(exit_point: Marker3D) -> bool:
 		_update_equipped_model()
 		pickup_prompt.hide()
 		_reset_view_smoothing()
+		feel.glide(eyes, climb_time * 0.85, 0.05)
 		return true
 	return false
 
@@ -1770,6 +1812,8 @@ func _throw_equipped_potion() -> void:
 	var potion := PotionProjectile.instantiate()
 	get_parent().add_child(potion)
 	potion.launch(camera.global_position, -camera.global_basis.z, self)
+	_sound(&"whoosh", -14.0)
+	feel.kick(Vector3(-2.2, 0.7, 1.0), Vector3(-0.5, -0.8, -2.5))
 	AdventureInventory.consume(slot)
 	_refresh_inventory()
 
@@ -1968,6 +2012,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		_update_pickup_target()
 		var online_target: Node = aimed_pickup if is_instance_valid(aimed_pickup) else aimed_interaction if is_instance_valid(aimed_interaction) else aimed_door
+		if is_instance_valid(online_target) and Party.in_game() and not Party.is_leader() and online_target.has_method(&"feel"):
+			online_target.feel(self)
 		if is_instance_valid(online_target) and Party.route_interaction(online_target, self):
 			pickup_prompt.hide()
 			get_viewport().set_input_as_handled()
@@ -2052,7 +2098,9 @@ func _swing_sledgehammer() -> void:
 	caretaker.broadcast_action(&"hammer")
 	# Lift it back over the shoulder, drop it hard through the centre of view, bounce, recover.
 	_tween_hammer(HAMMER_WINDUP, 0.30, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	_hammer_swing.parallel().tween_callback(feel.kick.bind(Vector3(1.6, 0.0, -0.9), Vector3(0.0, 0.6, 0.8)))
 	_hammer_swing.tween_interval(0.05)
+	_hammer_swing.tween_callback(_sound.bind(&"whoosh", -11.0))
 	_tween_hammer(HAMMER_STRIKE, 0.15, Tween.TRANS_QUART, Tween.EASE_IN)
 	_hammer_swing.tween_callback(_strike_with_sledgehammer)
 	_tween_hammer(HAMMER_RECOIL, 0.07, Tween.TRANS_QUAD, Tween.EASE_OUT)
@@ -2082,7 +2130,13 @@ func _strike_with_sledgehammer() -> void:
 	if not hammer_pivot.visible:
 		return
 	var impact := _sledgehammer_impact()
-	if not impact.is_empty() and impact.collider.is_in_group(&"gramophone"):
+	if impact.is_empty():
+		feel.kick(Vector3(-2.0, 0.0, 0.4), Vector3(0.0, -1.2, -1.0))  # nothing there: the weight pulls on
+		return
+	feel.kick(Vector3(2.6, 0.0, 1.5), Vector3(0.0, 0.8, 2.2))
+	Controller.rumble(0.5, 0.8, 0.16)
+	HammerImpact.show_at(impact, self)
+	if impact.collider.is_in_group(&"gramophone"):
 		if not Party.route_interaction(impact.collider, self):
 			impact.collider.strike_instrument(impact.shape)
 
@@ -2105,9 +2159,11 @@ func _is_looking_at_baba_roga() -> bool:
 ## Equips the hotbar item in `slot`, putting away whatever else is in hand, or lowers it when it is
 ## already equipped. Returns true when the item is now held.
 func _toggle_equipped(slot: int) -> bool:
+	_sound(&"raise", -21.0)
 	if AdventureInventory.equipped_slot == slot:
 		AdventureInventory.equipped_slot = -1
 		return false
+	feel.kick(Vector3(-0.3, 0.0, -0.35), Vector3(0.0, -0.4, 0.0))
 	free_hands_for(AdventureInventory.item_at(slot))
 	AdventureInventory.equipped_slot = slot
 	return true
@@ -2128,11 +2184,29 @@ func _drink_rakija() -> void:
 	if _drinking or not _needs_rakija():
 		return
 	_drinking = true
+	_feel_drink()
 	await caretaker.drink()
 	_drinking = false
 	# A monster or another item may have emptied the hand halfway.
 	if caretaker.held_item == &"rakija":
 		_swallow_rakija(AdventureInventory.equipped_slot)
+
+
+## The head goes back with the bottle and gives with every swallow. Timed to player_appearance.drink().
+func _feel_drink() -> void:
+	var sip := create_tween()
+	sip.tween_interval(0.12)
+	sip.tween_callback(_sound.bind(&"uncork", -14.0))
+	sip.tween_callback(feel.tilt.bind(9.0, 4.0)).set_delay(0.20)
+	for swallow in 3:
+		sip.tween_callback(_sound.bind(&"gulp", -14.0)).set_delay(0.28)
+		sip.tween_callback(feel.kick.bind(Vector3(0.9, 0.0, 0.0), Vector3(0.0, 0.3, 0.0)))
+	sip.tween_callback(feel.tilt.bind(0.0, 4.5)).set_delay(0.34)
+	sip.tween_callback(_sound.bind(&"exhale", -17.0)).set_delay(0.30)
+
+
+func _sound(sound: StringName, volume: float) -> void:
+	Sounds.play(self, sound, camera.to_global(Vector3(0.05, -0.15, -0.35)), volume, 10.0)
 
 
 func _needs_rakija() -> bool:

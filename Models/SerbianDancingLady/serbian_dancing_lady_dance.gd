@@ -19,6 +19,7 @@ const RoofGrin = preload("res://Models/SerbianDancingLady/roof_grin.gd")
 const RoofCutscene = preload("res://Models/SerbianDancingLady/roof_throw_cutscene.gd")
 const Aura = preload("res://Models/SerbianDancingLady/lady_aura.gdshader")
 const StepUp := preload("res://Models/step_up.gd")
+const BodyWeight := preload("res://Models/body_weight.gd")
 const INDOOR_ATTACK: StringName = &"GrabShakeEat"
 const WORLD_SOLIDS := 1
 const DANCE_UPLIGHT_LAYER := 1 << 11
@@ -129,6 +130,7 @@ var _dance_pool: MeshInstance3D
 var _mouth_offset: Vector3
 var _street_step_rise := 0.0
 var _steps := StepUp.new()
+var _weight := BodyWeight.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -176,6 +178,7 @@ func _physics_process(delta: float) -> void:
 	if _state == State.PATROL:
 		_follow_street(delta)
 	elif _state == State.DANCING or _state == State.NOTICING:
+		_weight.stop()
 		velocity.x = 0.0
 		velocity.z = 0.0
 	elif _state != State.CHASING:
@@ -506,10 +509,21 @@ func _pursue(delta: float, target: Vector3, hiding_in_vehicle: bool) -> void:
 
 func _run_toward(target: Vector3, delta: float) -> void:
 	var move := _route_toward(target, delta)
-	_face(move, 1.0 - exp(-13.0 * delta))
-	var speed: float = maxf(_player.sprint_speed - 0.55, 0.5)
-	animation_player.speed_scale = speed / RUN_CLIP_SPEED
+	var speed := _gather(move, maxf(_player.sprint_speed - 0.55, 0.5), 9.0, 60.0, 14.0, delta)
+	animation_player.speed_scale = maxf(speed / RUN_CLIP_SPEED, 0.35)
 	_drive_street(move, speed, delta)
+
+
+## Turns her toward `move` and returns how fast she goes this tick on her way to `cruise`.
+func _gather(move: Vector3, cruise: float, turn_limit: float, turn_gain: float, gain: float, delta: float) -> float:
+	_weight.turn_limit = turn_limit
+	_weight.turn_gain = turn_gain
+	_weight.gain = gain
+	if move.length_squared() < 0.0001:
+		return _weight.pace(cruise, 0.0, delta)
+	var heading := atan2(-move.x, -move.z)
+	rotation.y = _weight.turn(rotation.y, heading, delta)
+	return _weight.pace(cruise, angle_difference(rotation.y, heading), delta)
 
 
 func _drive_street(move: Vector3, speed: float, delta: float) -> void:
@@ -555,13 +569,13 @@ func _follow_street(delta: float) -> void:
 	if _call_left <= 0.0 and _voice_left > 0.0 and global_position.distance_squared_to(_voice_goal) > 2.25:
 		destination = _voice_goal
 	var offset := _route_toward(destination, delta)
+	speed = _gather(offset, speed, 3.4, 18.0, 3.5, delta)
 	# Catching up from far away is too fast for a walk, and her feet would skate.
 	var hurrying := speed > (2.7 if animation_player.current_animation == HURRY else 3.1)
 	var gait := HURRY if hurrying else WALK
 	if animation_player.current_animation != gait:
 		animation_player.play(gait, 0.25)
-	animation_player.speed_scale = speed / (RUN_CLIP_SPEED if hurrying else WALK_CLIP_SPEED)
-	_face(offset, 1.0 - exp(-9.0 * delta))
+	animation_player.speed_scale = maxf(speed / (RUN_CLIP_SPEED if hurrying else WALK_CLIP_SPEED), 0.35)
 	_drive_street(offset, speed, delta)
 
 
@@ -579,6 +593,7 @@ func _watch_from_corner(delta: float) -> bool:
 			_stared_at += delta
 		if _watch_left > 0.0 and _stared_at < WATCH_STARED_AT and gap < WATCH_FARTHEST + 4.0 \
 				and _has_clear_street_view(_player.global_position - Vector3.UP):
+			_weight.stop()
 			velocity.x = 0.0
 			velocity.z = 0.0
 			_face(_horizontal_player_offset(), 1.0 - exp(-6.0 * delta))

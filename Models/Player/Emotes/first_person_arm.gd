@@ -96,8 +96,13 @@ static func bend_fingers(rig: Skeleton3D, curls: Array, thumb_swing: float) -> v
 			rig.set_bone_pose_rotation(bone, axes.inverse() * turn * axes * rest)
 
 
-## Turns the bare forearm from the wrist toward `elbow`, a point in global space.
-static func aim_forearm(rig: Skeleton3D, elbow: Vector3, limit := WRIST_LIMIT) -> void:
+## How far the modelled arm goes from the wrist, in metres. There is no upper arm.
+const FOREARM_LENGTH := 0.36
+
+
+## Turns the bare forearm from the wrist toward `elbow`, a point in global space. With `to_shoulder` it also
+## goes all the way there, so an arm stretched far into the view does not end in mid-air.
+static func aim_forearm(rig: Skeleton3D, elbow: Vector3, limit := WRIST_LIMIT, to_shoulder := false) -> void:
 	var bone := rig.find_bone("Forearm")
 	var axes := rig.get_bone_global_rest(rig.get_bone_parent(bone)).basis.get_rotation_quaternion()
 	var rest := rig.get_bone_rest(bone).basis.get_rotation_quaternion()
@@ -106,3 +111,5 @@ static func aim_forearm(rig: Skeleton3D, elbow: Vector3, limit := WRIST_LIMIT) -
 	if turn.get_angle() > limit:
 		turn = Quaternion(turn.get_axis(), limit)
 	rig.set_bone_pose_rotation(bone, axes.inverse() * turn * axes * rest)
+	var length := clampf(rig.to_local(elbow).length() / FOREARM_LENGTH, 1.0, 3.1) if to_shoulder else 1.0
+	rig.set_bone_pose_scale(bone, Vector3(1.0, length, 1.0))

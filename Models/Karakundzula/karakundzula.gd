@@ -37,6 +37,7 @@ const SEAT_HEIGHT := 0.46
 const Burial := preload("res://Models/Karakundzula/karakundzula_burial.gd")
 ## How much harder it steers a carrier with no sanity left than one with all of it.
 const MAD_PULL := 1.9
+const BodyWeight := preload("res://Models/body_weight.gd")
 const SCREAM := preload("res://SFX/BabaRogaSFX/demonicscream.mp3")
 
 @export_group("Hunting")
@@ -105,6 +106,11 @@ var _yank_side := 1.0
 @onready var whispers: AudioStreamPlayer = $Whispers
 ## The carrier, as their friends hear them.
 @onready var breathing: AudioStreamPlayer3D = $Breathing
+
+
+var _weight := BodyWeight.new()
+var _followed_from := Vector3.ZERO
+var _followed_pace := 0.0
 
 
 func _ready() -> void:
@@ -526,6 +532,15 @@ func apply_party_state(next: State, player: CharacterBody3D, at: Vector3) -> voi
 			_climb_on(player)
 
 
+## Only in a guest's game, every frame: the legs keep up with the ground it really covers.
+func follow_leader(delta: float) -> void:
+	var covered := (global_position - _followed_from).slide(Vector3.UP).length() / maxf(delta, 0.001)
+	_followed_from = global_position
+	_followed_pace = lerpf(_followed_pace, minf(covered, 12.0), 1.0 - exp(-8.0 * delta))
+	var clip := StringName(animation_player.current_animation)
+	animation_player.speed_scale = clampf(_followed_pace / CLIP_SPEEDS[clip], 0.4, 1.4) if CLIP_SPEEDS.has(clip) else 1.0
+
+
 ## Called by the carrier every physics frame: turns the walk they asked for into the one they get.
 func carry(wanted: Vector3, delta: float) -> Vector3:
 	_ride_time += delta
@@ -634,8 +649,16 @@ func _travel(goal: Vector3, speed: float, delta: float) -> void:
 	if navigation.target_position.distance_to(goal) > 0.3:
 		navigation.target_position = goal
 	var heading := (navigation.get_next_path_position() - global_position).slide(Vector3.UP)
-	_face(heading, delta)
-	_slide(heading.normalized() * speed if heading.length() > 0.05 else Vector3.ZERO, delta)
+	_weight.speed = velocity.slide(Vector3.UP).length()
+	_weight.turn_limit = 6.5 if speed > 3.0 else 2.8
+	_weight.turn_gain = 40.0 if speed > 3.0 else 14.0
+	_weight.gain = 10.0 if speed > 3.0 else 4.0
+	if heading.length() > 0.05:
+		var wanted := _heading(heading)
+		rotation.y = _weight.turn(rotation.y, wanted, delta)
+		_slide(heading.normalized() * _weight.pace(speed, angle_difference(rotation.y, wanted), delta), delta)
+	else:
+		_slide(Vector3.ZERO, delta)
 	var pace := get_real_velocity().slide(Vector3.UP).length()
 	if pace < 0.15:
 		_play(&"Idle", 0.3)
