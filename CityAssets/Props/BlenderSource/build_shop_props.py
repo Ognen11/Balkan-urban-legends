@@ -89,13 +89,8 @@ def torch_glass():
 def upload():
     kit = new_kit(71, 1.0, 0.2)
     kit.wood_dark = 0.85
-    painted(kit, "case", (0.36, 0.33, 0.25), (0.46, 0.43, 0.34), rough=0.55, scale=14.0)
-    kit.under["case"] = ((0.26, 0.22, 0.15), 0.6, 0.0)
-    kit.register("key", (0.44, 0.42, 0.34), (0.52, 0.50, 0.42), scale=20.0, rough=0.55)
-    kit.register("key2", (0.22, 0.21, 0.18), (0.28, 0.27, 0.23), scale=20.0, rough=0.55)
+    computer_kinds(kit, art)
     kit.register("dark", (0.010, 0.010, 0.010), (0.022, 0.021, 0.020), scale=8.0, rough=0.6)
-    kit.register("screen", (0.004, 0.008, 0.007), (0.008, 0.013, 0.012), scale=3.0, rough=0.10, bump=0.01)
-    kit.register("lamp", (0.02, 0.10, 0.03), (0.03, 0.14, 0.04), rough=0.3)
     kit.register("cam", (0.018, 0.018, 0.020), (0.036, 0.036, 0.038), scale=18.0, rough=0.48, bump=0.06)
     kit.register("lens", (0.010, 0.008, 0.022), (0.020, 0.012, 0.035), scale=3.0, rough=0.04, bump=0.0)
     kit.register("red", (0.34, 0.02, 0.015), (0.42, 0.03, 0.02), rough=0.35)
@@ -108,6 +103,9 @@ def upload():
     metal(kit, "chrome", (0.26, 0.27, 0.27), (0.52, 0.53, 0.53), 0.24)
     labels.form(art("notes.png"), "GUEST NOTICE", [("Room", "01"), ("Line", "one computer"), ("Hours", "always on"), ("Rule 1", "no music"), ("Rule 2", "no dancing"), ("", "she hears it")], seed=12)
     kit.register_image("l_notes", art("notes.png"), 0.9)
+    labels.sticky(art("sticky.png"), ["cable goes", "in the back!"])
+    kit.register_image("l_sticky", art("sticky.png"), 0.9)
+    kit.register("sticky", (0.55, 0.44, 0.10), (0.60, 0.48, 0.12), rough=0.9)
     desk, mon, cam, coil, wire = (kit.new_part(n) for n in ("Desk", "Monitor", "CameraBody", "CableCoil", "ConnectedCable"))
     T = 0.8125
     board = lambda L, W, H, a, b, at, bev=0.004: kit.plank(desk, L, W, H, basis(a, b, at), bev)
@@ -126,36 +124,26 @@ def upload():
     kit.lathe(desk, (0, 0, 0), [(0.0055, 0.0), (0.0055, 0.008), (0.013, 0.014), (0.0145, 0.020), (0.011, 0.025), (0.0, 0.0265)], "chrome", 20, matrix=move(0.310, T - 0.072, 0.326) @ turn(90, "X"))
     board(1.10, 0.030, 0.018, X, Y, (0, 0.16, -0.285))
     # monitor
-    m = move(0.17, 1.0325, 0.073)
-    monitor(kit, mon, m, 0.52, 0.37, 0.37, (0.432, 0.300), 0.012)
+    at = move(0.17, T, -0.125)
+    desktop(kit, mon, at)
+    monitor(kit, mon, at @ move(0, 0.116 + 0.040 + 0.180, 0.185))
+    note = at @ move(0.158, 0.0590, 0.2040) @ turn(4, "Z") @ turn(-6, "X") @ move(0, -0.0245, 0)   # stuck on by its top edge
+    kit.texel = 2.0
+    picture(kit, mon, 0.049, 0.049, "l_sticky", note)
+    picture(kit, mon, 0.049, 0.049, "sticky", note @ turn(180, "Y"))
+    kit.texel = 1.0
     # everything that stays on the desk goes with it
     keyboard(kit, desk, move(0.17, T, 0.225) @ turn(-3, "Y"), 0.43, 0.150)
     slab(kit, desk, (0.20, 0.003, 0.17), (0.525, T + 0.0015, 0.20), "pad", 0.001, I)
     mouse(kit, desk, move(0.525, T + 0.003, 0.205) @ turn(-14, "Y"))
     pipe(kit, desk, [(0.513, T + 0.012, 0.15), (0.50, T + 0.005, 0.05), (0.56, T + 0.004, -0.10), (0.47, T + 0.004, -0.30)], 0.0018, "cable", bend=0.06, segments=6)
-    # case lying under the desk, with two drives and a fan grille
-    tower = move(0.34, 0.0, -0.02)
-    slab(kit, desk, (0.185, 0.40, 0.42), (0, 0.212, 0), "case", 0.005, tower)
-    slab(kit, desk, (0.178, 0.39, 0.020), (0, 0.212, 0.215), "case", 0.006, tower)
-    for y, h, kind in ((0.365, 0.040, "case"), (0.320, 0.040, "case"), (0.262, 0.026, "dark")):
-        slab(kit, desk, (0.148, h, 0.006), (0, y, 0.2255), kind, 0.0015, tower)
-    slab(kit, desk, (0.126, 0.003, 0.002), (0, 0.372, 0.2290), "dark", 0.0005, tower, 1)
-    slab(kit, desk, (0.096, 0.005, 0.002), (0, 0.265, 0.2290), "key2", 0.0005, tower, 1)
-    slab(kit, desk, (0.016, 0.006, 0.004), (0.050, 0.354, 0.2290), "key", 0.001, tower, 1)
-    for k in range(9):
-        slab(kit, desk, (0.110, 0.004, 0.002), (0, 0.060 + 0.010 * k, 0.2252), "dark", 0.0005, tower, 1)
-    kit.lathe(desk, (0, 0, 0), [(0.0, 0.0), (0.012, 0.0), (0.012, 0.003), (0.0095, 0.005), (0.0, 0.005)], "key2", 20, matrix=tower @ move(-0.045, 0.205, 0.2245) @ turn(90, "X"))
-    for x, kind in ((0.02, "lamp"), (0.04, "red")):
-        slab(kit, desk, (0.007, 0.003, 0.002), (x, 0.205, 0.2252), kind, 0.0005, tower, 1)
-    for s in (-1, 1):
-        slab(kit, desk, (0.02, 0.014, 0.36), (s * 0.07, 0.007, 0), "dark", 0.003, tower)
     # modem with its row of lights, an ashtray, the motel's notice
     mo = move(-0.255, T, -0.215) @ turn(8, "Y")
     slab(kit, desk, (0.165, 0.030, 0.125), (0, 0.018, 0), "case", 0.005, mo)
     slab(kit, desk, (0.150, 0.014, 0.003), (0, 0.018, 0.063), "dark", 0.001, mo, 1)
     for k in range(7):
         slab(kit, desk, (0.004, 0.0025, 0.001), (-0.055 + 0.016 * k, 0.018, 0.0648), "red", 0.0003, mo, 1)
-    pipe(kit, desk, [(-0.25, T + 0.018, -0.275), (-0.24, T + 0.015, -0.315), (-0.02, T + 0.006, -0.315), (0.10, T + 0.006, -0.29)], 0.0022, "cable", bend=0.04, segments=6)
+    pipe(kit, desk, [(-0.25, T + 0.018, -0.275), (-0.24, T + 0.015, -0.315), (-0.06, T + 0.010, -0.332), (0.02, T + 0.040, -0.338), (0.03, T + 0.045, -0.318)], 0.0022, "cable", bend=0.04, segments=6)
     at = (-0.555, T, -0.14)
     kit.lathe(desk, at, [(0.0, 0.0), (0.055, 0.0), (0.062, 0.006), (0.066, 0.030), (0.060, 0.034), (0.053, 0.030), (0.046, 0.010), (0.0, 0.009)], ["glass"] * 6 + ["ash"], 36, warp=lambda a, i, r, h: (r, h - (0.008 if i in (3, 4, 5) and abs(math.sin(1.5 * a)) < 0.13 else 0)))
     for k, (a, d) in enumerate(((20, 0.018), (110, 0.022), (200, 0.014), (300, 0.024))):
@@ -195,7 +183,7 @@ def upload():
     e = pts[-1]
     plug(coil, move(e.x + 0.005, T + 0.010, e.z + 0.012) @ turn(30, "Y"))
     plug(coil, move(-0.085, T + 0.005, 0.195) @ turn(150, "Y"))
-    cw = [(-0.337, T + 0.028, 0.055), (-0.300, T + 0.012, 0.050), (-0.24, T + 0.004, 0.01), (-0.15, T + 0.004, 0.07), (-0.10, T + 0.004, -0.04), (-0.04, T + 0.004, -0.14), (0.02, T + 0.006, -0.30), (0.10, T - 0.02, -0.350), (0.20, 0.40, -0.350), (0.30, 0.30, -0.25)]
+    cw = [(-0.337, T + 0.028, 0.055), (-0.300, T + 0.012, 0.050), (-0.24, T + 0.004, 0.01), (-0.15, T + 0.004, 0.07), (-0.10, T + 0.004, -0.04), (-0.085, T + 0.004, -0.14), (-0.085, T + 0.004, -0.27), (-0.06, T + 0.014, -0.335), (0.06, T + 0.055, -0.342), (0.08, T + 0.060, -0.318)]
     pipe(kit, wire, cw, 0.0030, "cable", bend=0.04, segments=7)
     plug(wire, move(-0.345, T + 0.030, 0.057) @ turn(-78, "Y"))
     kit.texel = 1.0
@@ -204,7 +192,7 @@ def upload():
     cam.bm.transform(cam_at)
     kit.pivot = {"CameraBody": (-0.39, 0.859, 0.08)}
     show = ("Desk", "Monitor", "CableCoil")
-    return kit, [desk, mon, cam, coil, wire], "UploadStation", 2048, [("front", show, (-0.9, 1.65, 1.45), (0.02, 0.72, 0.0)), ("on", ("Desk", "Monitor", "CameraBody", "ConnectedCable"), (-0.75, 1.25, 0.75), (-0.12, 0.90, 0.02))]
+    return kit, [desk, mon, cam, coil, wire], "UploadStation", 2048, [("front", show, (-0.45, 1.5, 1.0), (0.12, 1.0, 0.0)), ("on", ("Desk", "Monitor", "CameraBody", "ConnectedCable"), (0.05, 1.45, 0.62), (0.17, 0.98, 0.05)), ("back", show, (-0.9, 1.7, -0.9), (0.15, 1.0, -0.1))]
 
 
 def band(kit, part, points, width, kind):

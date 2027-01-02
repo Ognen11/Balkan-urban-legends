@@ -2,6 +2,9 @@ extends StaticBody3D
 
 enum Step { PLACE_CAMERA, POWER_ON, CONNECT, READY, UPLOADING, COMPLETE }
 
+## The part of the screen that the photo may fill, in metres.
+const PHOTO_ROOM := Vector2(0.268, 0.145)
+
 var _step := Step.PLACE_CAMERA
 @onready var _city: Node = get_tree().get_first_node_in_group("city_level")
 @onready var _status: Label3D = $Monitor/Status
@@ -51,6 +54,7 @@ func _upload(player: CharacterBody3D) -> void:
 	_step = Step.UPLOADING
 	player.set_objective_text("The Last Dance", -1.0, "Uploading the photo…")
 	_photo.texture = _city.dance_photo
+	_photo.pixel_size = minf(PHOTO_ROOM.x / _photo.texture.get_width(), PHOTO_ROOM.y / _photo.texture.get_height())
 	_photo.show()
 	_set_progress(0.0)
 	var transfer := create_tween()

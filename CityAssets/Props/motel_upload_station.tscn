@@ -12,11 +12,11 @@ albedo_color = Color(0.026, 0.075, 0.070, 1)
 size = Vector3(1.36, 0.81, 0.67)
 
 [sub_resource type="BoxShape3D" id="MonitorCollision"]
-size = Vector3(0.61, 0.50, 0.35)
+size = Vector3(0.46, 0.52, 0.44)
 
 [sub_resource type="QuadMesh" id="Display"]
 material = SubResource("Screen")
-size = Vector2(0.424, 0.292)
+size = Vector2(0.298, 0.224)
 
 [node name="UploadStation" type="StaticBody3D" groups=["interactable"]]
 script = ExtResource("Station")
@@ -34,7 +34,7 @@ position = Vector3(0, 0.405, 0)
 shape = SubResource("DeskCollision")
 
 [node name="MonitorCollision" type="CollisionShape3D" parent="."]
-position = Vector3(0.17, 1.02, -0.12)
+position = Vector3(0.17, 1.07, -0.12)
 shape = SubResource("MonitorCollision")
 
 [node name="Monitor" type="Node3D" parent="."]
@@ -42,18 +42,18 @@ position = Vector3(0.17, 1.025, -0.12)
 
 [node name="PoweredScreen" type="MeshInstance3D" parent="Monitor"]
 visible = false
-position = Vector3(0, 0.0195, 0.1865)
+position = Vector3(0, 0.1475, 0.1755)
 mesh = SubResource("Display")
 
 [node name="Photo" type="Sprite3D" parent="Monitor"]
 visible = false
-position = Vector3(0, 0.0615, 0.188)
+position = Vector3(0, 0.176, 0.1765)
 pixel_size = 0.00043
 
 [node name="Status" type="Label3D" parent="Monitor"]
 visible = false
-position = Vector3(0, -0.0875, 0.19)
-pixel_size = 0.00125
+position = Vector3(0, 0.0705, 0.1775)
+pixel_size = 0.00092
 font_size = 21
 outline_size = 0
 modulate = Color(0.66, 0.95, 0.73, 1)

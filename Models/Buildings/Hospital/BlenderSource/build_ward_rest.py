@@ -183,12 +183,7 @@ def reception():
     paints(kit)
     kit.wood_set = "wood_table_worn"
     kit.register("laminate", (0.20, 0.28, 0.25), (0.30, 0.38, 0.34), scale=5.0, rough=0.36, bump=0.03)
-    painted(kit, "case", (0.36, 0.33, 0.25), (0.46, 0.43, 0.34), under=(0.22, 0.20, 0.16), rough=0.55, scale=14.0)
-    kit.under["case"] = ((0.26, 0.22, 0.15), 0.6, 0.0)
-    kit.register("key", (0.44, 0.42, 0.34), (0.52, 0.50, 0.42), scale=20.0, rough=0.55)
-    kit.register("key2", (0.22, 0.21, 0.18), (0.28, 0.27, 0.23), scale=20.0, rough=0.55)
-    kit.register("lamp", (0.02, 0.06, 0.02), (0.03, 0.08, 0.03), rough=0.3)
-    kit.register("screen", (0.004, 0.008, 0.007), (0.008, 0.013, 0.012), scale=3.0, rough=0.10, bump=0.01)
+    computer_kinds(kit, art)
     kit.register("bakelite", (0.010, 0.009, 0.008), (0.024, 0.021, 0.019), scale=6.0, rough=0.22, bump=0.02)
     kit.register("paper", (0.46, 0.41, 0.30), (0.62, 0.57, 0.44), scale=9.0, rough=0.95, bump=0.1)
     kit.register("folder", (0.28, 0.17, 0.07), (0.38, 0.25, 0.11), scale=9.0, rough=0.9, bump=0.1)
@@ -224,8 +219,8 @@ def reception():
         slab(kit, desk, (0.60, 0.040, 0.005), (0, 1.045, z), "chrome", 0.0015)
     T = 1.0625
     face = turn(-90, "Y")  # local +z looks at the visitor
-    m = move(-0.075, T + 0.035 + 0.165, -0.60) @ face @ turn(-9, "Y")
-    monitor(kit, things, m, 0.38, 0.33, 0.33, (0.30, 0.235))
+    m = move(-0.075, T + 0.040 + 0.165, -0.60) @ face @ turn(-9, "Y")
+    monitor(kit, things, m, 0.355, 0.33, 0.335, (0.276, 0.208), 0.022)
     keyboard(kit, things, move(-0.195, T, -0.585) @ face @ turn(4, "Y"), 0.40, 0.145)
     telephone(kit, things, move(-0.02, T, -0.10) @ face @ turn(18, "Y"))
     # the open register with a pen in its fold
