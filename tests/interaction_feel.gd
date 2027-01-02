@@ -48,6 +48,8 @@ func _run() -> void:
 	await _test_doors()
 	await _test_pickup()
 	await _test_reach()
+	await _test_crate()
+	await _test_both_hands()
 	await _test_hiding()
 	await _test_pushes()
 	print("Interaction feel: %d failures" % _failures)
@@ -160,12 +162,93 @@ func _test_reach() -> void:
 	post.free()
 
 
+## The camp crate: its model stands the way its hinge and its collision do, and the hand lifts the lid from outside.
+func _test_crate() -> void:
+	var crate: Node3D = load("res://Models/Campsite/campsite.tscn").instantiate().get_node("WoodenCrate")
+	var camp := crate.get_parent()
+	camp.remove_child(crate)
+	camp.free()
+	crate.owner = null
+	crate.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.3))
+	_world.add_child(crate)
+	var box: MeshInstance3D = crate.get_node("CrateModel/wooden_crate_02_crate")
+	var size := (box.transform * box.get_aabb()).size
+	size = (crate.get_node("CrateModel").transform.basis * size).abs()
+	var solid: Vector3 = crate.get_node("Collision").shape.size
+	_check(absf(size.x - solid.x) < 0.1 and absf(size.z - solid.z) < 0.1, "the crate is where it can be bumped into %s %s" % [size, solid])
+	_player.global_position = Vector3(0, _player.global_position.y, 0.15)
+	_player.rotation = Vector3.ZERO
+	_player.head.rotation.x = -0.9
+	await _wait(10)
+	crate.interact(_player)
+	var deepest := 0
+	while crate.opening:
+		await _wait(1)
+		if crate.hinge.rotation.z < -0.02 and crate.hinge.rotation.z > -0.3:
+			deepest = maxi(deepest, _fingers_in(_player.emotes.skeleton, [crate.hinge, crate.get_node("CrateModel")]))
+	_check(deepest <= 1, "no hand in the crate or its lid (%d parts of fingers)" % deepest)
+	crate.queue_free()
+	await _wait(60)
+
+
+## The sledgehammer in both hands, also in the middle of a blow, and the lighter at the cigarette.
+func _test_both_hands() -> void:
+	var inventory := root.get_node("AdventureInventory")
+	var emotes: Node3D = _player.emotes
+	inventory.take(&"sledgehammer", "Sledgehammer")
+	_player.use_inventory_slot(inventory.find(&"sledgehammer"))
+	await _wait(5)
+	_player._swing_sledgehammer()
+	var deepest := 0
+	for tick in 60:
+		await process_frame
+		for rig: Skeleton3D in [emotes.right_skeleton, emotes.hammer_skeleton]:
+			deepest = maxi(deepest, _fingers_in(rig, [emotes.hammer]))
+		var shaft: Vector3 = emotes.hammer.to_global(Vector3.UP * emotes.UPPER_GRIP)
+		if shaft.distance_to(emotes.right_hand.to_global(emotes._upper_hold.hole)) > 0.002:
+			deepest = 99
+	_check(deepest == 0, "the hands stay around the sledgehammer, not in it (%d)" % deepest)
+	_player.use_inventory_slot(inventory.find(&"sledgehammer"))
+	inventory.consume(inventory.find(&"sledgehammer"))
+	await _wait(5)
+
+	inventory.take(&"cigarette_box", "Cigarettes")
+	_check(emotes.smoke_from_slot(inventory.find(&"cigarette_box")), "a cigarette is lit")
+	while not emotes.flame.visible and emotes.is_busy():
+		await _wait(1)
+	var apart := INF
+	var left := Fit.lines_of(emotes.skeleton)
+	var right := Fit.lines_of(emotes.right_skeleton)
+	for i in range(0, left.size(), 2):
+		for j in range(0, right.size(), 2):
+			var near := Geometry3D.get_closest_points_between_segments(emotes.hand.transform * left[i], emotes.hand.transform * left[i + 1],
+				emotes.right_hand.transform * right[j], emotes.right_hand.transform * right[j + 1])
+			apart = minf(apart, near[0].distance_to(near[1]))
+	_check(apart > 0.017, "the hands do not run into each other over the flame (%.3f m)" % apart)
+	_check(_fingers_in(emotes.right_skeleton, [emotes.cigarette]) == 0, "no finger in the cigarette")
+	emotes.sequence.kill()
+	emotes._finish()
+	await _wait(5)
+
+
+## How many parts of the fingers of `rig` run through `things`.
+func _fingers_in(rig: Skeleton3D, things: Array) -> int:
+	var parts := []
+	for thing: Node in things:
+		parts.append_array(thing.find_children("*", "MeshInstance3D", true, false))
+	var solids := Fit.solids_of(parts)
+	var lines := Fit.lines_of(rig)
+	return range(0, 30, 2).filter(func(i: int) -> bool: return Fit.crosses(solids, rig.global_transform, lines[i], lines[i + 1])).size()
+
+
 func _test_hiding() -> void:
 	var cabinet: StaticBody3D = load("res://Models/Hiding/clothing_cabinet.tscn").instantiate()
 	_world.add_child(cabinet)
 	cabinet.global_position = _player.global_position + Vector3(0.0, -1.0, -1.6)
 	await _wait(3)
 	for entering in [true, false]:
+		_player.head.rotation.x = -0.9
+		await _wait(2)
 		var before: Vector3 = _player.camera.global_position
 		if entering:
 			cabinet.interact(_player)
@@ -187,6 +270,7 @@ func _test_hiding() -> void:
 		_check(fastest < 0.12, "they travel there (%.3f m in one frame at most)" % fastest)
 		_check(last.distance_to(_player.head.to_global(_player.camera_rest)) < 0.06 and not _player.feel.is_gliding(), "and arrive")
 		_check(body.visible, "the body is back")
+		_check(_player.camera.rotation.length() < 0.01, "looking straight ahead again, wherever the eyes came from")
 	cabinet.free()
 
 

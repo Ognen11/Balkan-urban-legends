@@ -60,6 +60,7 @@ rotation = Vector3(0, -0.75, 0)
 script = ExtResource("CrateScript")
 
 [node name="CrateModel" parent="WoodenCrate" instance=ExtResource("Crate")]
+rotation = Vector3(0, -1.5707964, 0)
 
 [node name="LidHinge" type="Node3D" parent="WoodenCrate"]
 position = Vector3(0.225, 0.42, 0)

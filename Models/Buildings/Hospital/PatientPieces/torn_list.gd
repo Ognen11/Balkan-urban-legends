@@ -3,6 +3,7 @@ extends Node3D
 ## shows the one that would be found next, so the sheet always grows in order.
 const MODEL := preload("res://Models/Buildings/Hospital/PatientPieces/Pieces.glb")
 const PRINT := preload("res://Models/QuestItems/PatientList_PatientList_BaseColor.jpg")
+const GRIPS := [Vector3(0.000, 0.0, -0.035), Vector3(0.100, 0.0, -0.010), Vector3(0.100, 0.0, -0.010), Vector3(0.100, 0.0, 0.100)]
 
 @export var next_only := false
 var _pieces: Array[MeshInstance3D] = []
@@ -25,6 +26,11 @@ func _ready() -> void:
 			piece.position -= Vector3(middle.x, 0.0, middle.z)
 	AdventureInventory.item_added.connect(_refresh.unbind(1))
 	_refresh()
+
+
+## Where a hand holds the sheet: by the lower right corner of what is there of it so far.
+func grip() -> Vector3:
+	return GRIPS[clampi(AdventureInventory.patient_list_pieces(), 1, GRIPS.size()) - 1]
 
 
 func _refresh() -> void:

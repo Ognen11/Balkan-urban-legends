@@ -8,6 +8,7 @@ extends RefCounted
 ##   tuck             turns the thumb: towards the palm (x) and across it (y), in radians
 ## ITEMS say which hold an item uses and how it sits in the hand:
 ##   grip   the point of the model that the hand holds, in metres, before scaling
+##          (a model with a grip() of its own says it itself)
 ##   at     where that point goes, seen from the wrist: along the fingers, towards the index finger,
 ##          out of the back of the hand (so the palm is on the minus side)
 ##   turn   how the model is turned in view space, in degrees

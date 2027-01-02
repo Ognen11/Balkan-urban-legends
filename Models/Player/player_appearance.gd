@@ -766,7 +766,8 @@ func _pose_held_item() -> void:
 	var size := _held_node.scale
 	var basis_now := global_basis.inverse() * hand * turn_in_hand
 	_held_node.basis = basis_now.orthonormalized().scaled_local(size)
-	_held_node.position = to_local(skeleton.to_global(wrist_pose.origin) + hand * (Vector3(item.at) + Vector3.FORWARD * _held_gap)) - _held_node.basis * Vector3(item.grip)
+	var grip: Vector3 = _held_node.grip() if _held_node.has_method(&"grip") else item.grip
+	_held_node.position = to_local(skeleton.to_global(wrist_pose.origin) + hand * (Vector3(item.at) + Vector3.FORWARD * _held_gap)) - _held_node.basis * grip
 
 
 ## Poses one of the Caretaker's own arms around the cross and places the cross in that hand.

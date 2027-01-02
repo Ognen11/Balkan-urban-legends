@@ -14,6 +14,8 @@ const InFront := preload("res://Models/Player/in_front.gd")
 @export var outline_model: Node3D
 @export var outline_width := 0.006
 var collected := false
+## How far it comes up before the hand takes it, out of something with sides.
+var rim := 0.0
 
 
 func _ready() -> void:
@@ -25,7 +27,7 @@ func collect(player: CharacterBody3D) -> bool:
 	if collected or not available or not player.add_inventory_item(item_id, display_name, self):
 		return false
 	if not player.online_replica:
-		player.take_in_hand(self, item_id)
+		player.take_in_hand(self, item_id, 0.0, rim)
 	_set_collected(true)
 	if not pickup_message.is_empty():
 		player.show_interaction_message(pickup_message)

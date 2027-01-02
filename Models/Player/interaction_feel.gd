@@ -27,6 +27,7 @@ var _glide_from := Transform3D.IDENTITY
 var _glide_time := 0.0
 var _glide_length := 0.0
 var _glide_dip := 0.0
+var _glide_began := false
 var _body_shown := true
 ## Where the upper body is bent to, in world directions, and where it goes while a hand asks for it.
 var _lean := Vector3.ZERO
@@ -108,7 +109,11 @@ func glide(from: Transform3D, seconds: float, dip := 0.10) -> void:
 	_glide_dip = dip
 	# The body is there already, and the eyes would see it standing in front of them.
 	_show_body(false)
+	# The caller has placed the eyes: nothing of an earlier push may stay in them.
+	_is_applied = false
+	camera.rotation = Vector3.ZERO
 	_put_on()
+	_glide_began = true
 	# The jump itself must never be drawn, not even for the one frame before the next tick.
 	camera.reset_physics_interpolation()
 
@@ -172,6 +177,9 @@ func _put_on() -> void:
 
 
 func _take_off() -> void:
-	if _is_applied and is_instance_valid(camera) and camera.transform.is_equal_approx(_applied):
+	# A glide that began during this tick goes off whatever the player script has written since, or the
+	# view would stay turned the way it came from.
+	if _is_applied and is_instance_valid(camera) and (_glide_began or camera.transform.is_equal_approx(_applied)):
 		camera.transform = _natural
+	_glide_began = false
 	_is_applied = false

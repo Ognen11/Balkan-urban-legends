@@ -2098,7 +2098,6 @@ func _handle_pad_hotbar(event: InputEventJoypadButton) -> bool:
 func _swing_sledgehammer() -> void:
 	if not hammer_pivot.visible or (_hammer_swing and _hammer_swing.is_running()):
 		return
-	# Idle-process so the hands that follow the shaft in _process never lag a frame behind.
 	_hammer_swing = create_tween()
 	caretaker.broadcast_action(&"hammer")
 	# Lift it back over the shoulder, drop it hard through the centre of view, bounce, recover.
@@ -2128,6 +2127,8 @@ func _tween_hammer(key: Array, duration: float, trans: Tween.TransitionType, eas
 		var from: Transform3D = state.from
 		var turn := from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(), weight)
 		hammer_pivot.transform = Transform3D(Basis(turn).scaled_local(Vector3.ONE * HAMMER_SCALE), from.origin.lerp(to.origin, weight))
+		# Tweens run after _process, so the hands would trail a frame behind the shaft.
+		emotes.follow_hammer()
 	, 0.0, 1.0, duration).set_trans(trans).set_ease(ease)
 
 

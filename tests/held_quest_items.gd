@@ -66,6 +66,19 @@ func _run() -> void:
 		_inventory.consume(_inventory.find(item))
 	_check(_inventory.equipped_slot == -1, "nothing stays equipped")
 
+	# However much of the torn list there is, the fingers hold paper and not air.
+	for piece in range(1, _inventory.PATIENT_LIST_PIECES + 1):
+		_inventory.take(&"patient_list", "Patient list", "piece %d" % piece)
+		if piece == 1:
+			_player.use_inventory_slot(_inventory.find(&"patient_list"))
+		await _ticks(3)
+		var list: Node3D = _player.caretaker.held_item_node()
+		var paper := Fit.solids_of(list.find_children("*", "MeshInstance3D", true, false))
+		_check(Fit.crosses(paper, list.global_transform, list.grip() + Vector3.UP * 0.03, list.grip() + Vector3.DOWN * 0.03), "%d of the list's pieces: held by the paper" % piece)
+	_player.use_inventory_slot(_inventory.find(&"patient_list"))
+	await _ticks(3)
+	_inventory.slots[_inventory.find(&"patient_list")] = {}
+
 	# One thing at a time.
 	for item: StringName in [&"lighter", &"salt_jar", &"cake_note", &"baba_roga_photo", &"sledgehammer"]:
 		_inventory.take(item, String(item), "", null, photo if item == &"baba_roga_photo" else null)

@@ -2,6 +2,12 @@ extends StaticBody3D
 
 const Sounds := preload("res://SFX/interaction_sounds.gd")
 
+## From the hinge to the front edge of the lid, and from its middle to either end.
+const LID := Vector2(0.47, 0.525)
+## How far the lighter comes up to the hand: over the side of the crate, or over the open lid.
+const OVER_SIDE := 0.13
+const OVER_LID := 0.62
+
 @onready var lighter = $Lighter
 @onready var hinge: Node3D = $LidHinge
 @onready var lid: Node3D = $CrateModel/wooden_crate_02_lid
@@ -31,6 +37,7 @@ func interact(player: CharacterBody3D) -> void:
 	if opening:
 		return
 	if opened:
+		lighter.rim = OVER_LID if _is_behind(player) else OVER_SIDE
 		if not lighter.collected and not lighter.collect(player):
 			player.show_interaction_message("Make room for the lighter.")
 		return
@@ -53,11 +60,24 @@ func apply_party_state(state: Array) -> void:
 	lighter._set_collected(state[1])
 
 
+func _is_behind(player: CharacterBody3D) -> bool:
+	return hinge.position.x < to_local(player.global_position).x
+
+
+## Where the lid is lifted, seen from its hinge: at the front, or at the end the player stands at.
+func _edge_near(player: CharacterBody3D) -> Vector3:
+	var at := to_local(player.global_position) - hinge.position
+	if absf(at.z) > LID.y and at.x > -LID.x:
+		return Vector3(clampf(at.x, -LID.x + 0.08, -0.22), -0.03, LID.y * signf(at.z))
+	return Vector3(-LID.x, -0.03, clampf(at.z, -LID.y + 0.1, LID.y - 0.1))
+
+
 func _throw_back_lid(player: CharacterBody3D) -> Tween:
 	var wait := 0.0
-	if player and not player.online_replica:
-		var edge := Vector3(-0.52, -0.03, 0.0)
-		wait = player.emotes.reach_for(hinge, edge, 0.24, player.emotes.REACH_TIME, player.emotes.PALM_UP)
+	# From behind the hinge the lid comes toward the player, and there is no edge to lift.
+	if player and not player.online_replica and not _is_behind(player):
+		var edge := _edge_near(player)
+		wait = player.emotes.reach_for(hinge, edge, 0.24, player.emotes.REACH_TIME, player.emotes.PALM_UP, $CrateModel)
 		player.feel.lean_to(hinge.to_global(edge))
 	var swing := create_tween()
 	swing.tween_interval(maxf(wait, 0.01))

@@ -53,6 +53,7 @@ The camcorder and the [[Flip phone]] are always with you.
 - The arm is never stretched (Ogi, 2027-01-02). For things further off the view leans in, up to 0.84 m (1.04 m at the well rope): `lean_within()` in `Models/Player/interaction_feel.gd`.
 - The sounds are in `SFX/Interactions/`, made by `tools/audio/make_interaction_sounds.py` and played through `SFX/interaction_sounds.gd`.
 - No hand goes through what it touches (Ogi, 2027-01-02). `Models/Player/Emotes/hand_fit.gd` measures against the real triangles: fingers close until they meet the thing, a hand on a door or lid keeps back until it is clear of it, and a carried item moves off the palm as far as it has to.
+- The two hands on the sledgehammer are fitted to its shaft the same way. The torn patient list says itself where it is held (`grip()` in `torn_list.gd`), because its corner moves with every piece found.
 - Whatever is held is drawn in front of the room (`Models/Player/in_front.gd`), so a wall close by never cuts through it.
 
 ## In the hand

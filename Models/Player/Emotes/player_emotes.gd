@@ -36,7 +36,8 @@ const PACK_TAP := [Vector3(0.05, 1.60, 0.65), Vector3(0.34, 1.14, 0.90), Vector3
 # The lighter stands out of the thumb side of a loose fist; the thumb swings over to its wheel.
 const LIGHTER_GRIP := [Vector3(1.10, 1.80, 0.95), Vector3(1.00, 1.80, 0.90), Vector3(0.86, 1.80, 0.77), Vector3(0.56, 1.80, 0.94), Vector3(0.15, 0.95, 1.15)]
 const LIGHTER_STRIKE := [LIGHTER_GRIP[0], LIGHTER_GRIP[1], LIGHTER_GRIP[2], LIGHTER_GRIP[3], Vector3(-0.33, 0.92, 0.79)]
-const LIGHTER_TURN := Vector3(0.0, -0.98, 1.40)
+# It comes in from below and behind, clear of the hand with the cigarette.
+const LIGHTER_TURN := Vector3(0.420, -2.002, 0.643)
 # Thumb side up and the front of the pack toward the camera.
 const PACK_TURN := Vector3(-0.25, 0.10, -0.85)
 const LID_OPEN := 2.06
@@ -67,7 +68,7 @@ const LOWER_GRIP := 0.035
 # The hammer hands sit at the edge of the view, where a flared elbow would show the end of the arm.
 const HAMMER_WRIST_LIMIT := 1.15
 # Turned in to light the cigarette; any straighter and the forearm lies across the view.
-const LIGHTER_WRIST_LIMIT := 0.58
+const LIGHTER_WRIST_LIMIT := 0.73
 const RIGHT_SHOULDER := Vector3(0.32, -0.60, -0.14)
 const LEFT_SHOULDER := Vector3(-0.32, -0.60, -0.14)
 ## The shoulder comes forward with an arm that reaches.
@@ -101,6 +102,9 @@ var is_gripping_hammer := false
 var flame_time := 0.0
 var tremor_time := 0.0
 var mental_health_reward := 0.0
+## How each hand lies around the sledgehammer, see _shaft_fit().
+var _upper_hold := {}
+var _lower_hold := {}
 ## A hand that only reaches for something makes way for the next thing at once.
 var _reaching := false
 ## The copy of a picked up item on its way from the world into the bag.
@@ -125,7 +129,6 @@ func _ready() -> void:
 	hammer_left.name = "HammerLeftHand"
 	add_child(hammer_left)
 	hammer_skeleton = Arm.add_anatomy(hammer_left, false)
-	Arm.bend_fingers(hammer_skeleton, SHAFT_GRIP, -0.35)
 	hammer_left.hide()
 	for part in find_children("*", "MeshInstance3D", true, false):
 		part.layers = Arm.VIEWMODEL_LAYER
@@ -188,8 +191,9 @@ func _can_reach() -> bool:
 
 
 ## The left hand goes to `contact` (a point of `target`), moves along with it for `hold` seconds and lets go.
+## `beside` is one more thing the hand stays out of, such as the box under a lid.
 ## Returns how long it takes to get there, 0 when the hand has something else to do.
-func reach_for(target: Node3D, contact: Vector3, hold: float, reach_time := REACH_TIME, palm := PALM_DOWN) -> float:
+func reach_for(target: Node3D, contact: Vector3, hold: float, reach_time := REACH_TIME, palm := PALM_DOWN, beside: Node3D = null) -> float:
 	if not _can_reach():
 		return 0.0
 	reach_time += owner.feel.lean_time(target.to_global(contact), REACH_SHOULDER, _reach_of(palm), _most_lean(palm))
@@ -199,6 +203,8 @@ func reach_for(target: Node3D, contact: Vector3, hold: float, reach_time := REAC
 	_way_out = Vector3.ZERO
 	# A rope runs through the closed hand. Everything else it stays out of.
 	_solids = [] if palm == PALM_ACROSS else Fit.solids_of(FocusGlow.meshes_of(target))
+	if beside:
+		_solids.append_array(Fit.solids_of(FocusGlow.meshes_of(beside)))
 	Arm.bend_fingers(skeleton, closed, -0.49)
 	_closed_lines = Fit.lines_of(skeleton)
 	_apply_pose(pose, thumb_swing)
@@ -432,30 +438,37 @@ func _process(delta: float) -> void:
 		hammer_left.visible = is_gripping_hammer
 		if is_gripping_hammer:
 			right_hand.show()
-			Arm.bend_fingers(right_skeleton, SHAFT_GRIP, -0.35)
+			_fit_hands_to_shaft()
 		elif not right_borrowed:
 			right_hand.hide()
-	if is_gripping_hammer:
-		var shaft := global_transform.affine_inverse() * hammer.global_transform
-		right_hand.transform = _shaft_hold(shaft, UPPER_GRIP, RIGHT_SHOULDER)
-		hammer_left.transform = _shaft_hold(shaft, LOWER_GRIP, LEFT_SHOULDER)
-	if hammer_left.visible:
-		Arm.aim_forearm(hammer_skeleton, to_global(LEFT_SHOULDER), HAMMER_WRIST_LIMIT)
+	follow_hammer()
 	if hand.visible:
 		tremor_time += delta
 		_apply_pose(pose, thumb_swing)
 		Arm.aim_forearm(skeleton, to_global(REACH_SHOULDER if _reaching else LEFT_SHOULDER), _reach_wrist if _reaching else wrist_limit)
-	if right_hand.visible:
-		Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), HAMMER_WRIST_LIMIT if is_gripping_hammer else LIGHTER_WRIST_LIMIT)
+	if right_hand.visible and not is_gripping_hammer:
+		Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), LIGHTER_WRIST_LIMIT)
 	if flame.is_visible_in_tree():
 		flame_time += delta
-		flame.scale = Vector3(1, 0.95 + 0.13 * sin(flame_time * 41), 1)
+		# It burns upward, however the lighter is held.
+		flame.global_basis = global_basis.scaled_local(Vector3(1, 0.95 + 0.13 * sin(flame_time * 41), 1))
+
+
+## Puts both hands back on the shaft, wherever the sledgehammer is now.
+func follow_hammer() -> void:
+	if not is_gripping_hammer:
+		return
+	var shaft := global_transform.affine_inverse() * hammer.global_transform
+	right_hand.transform = _shaft_hold(shaft, UPPER_GRIP, RIGHT_SHOULDER, _upper_hold.hole)
+	hammer_left.transform = _shaft_hold(shaft, LOWER_GRIP, LEFT_SHOULDER, _lower_hold.hole)
+	Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), HAMMER_WRIST_LIMIT)
+	Arm.aim_forearm(hammer_skeleton, to_global(LEFT_SHOULDER), HAMMER_WRIST_LIMIT)
 
 
 ## Places a hand so its curled fingers close around the shaft at `along`, with the
 ## knuckle line running up the shaft (thumb side toward the head) and the wrist
 ## turned toward that arm's shoulder.
-func _shaft_hold(shaft: Transform3D, along: float, shoulder: Vector3) -> Transform3D:
+func _shaft_hold(shaft: Transform3D, along: float, shoulder: Vector3, hole: Vector3) -> Transform3D:
 	var up := shaft.basis.y.normalized()
 	var centre := shaft * Vector3(0.0, along, 0.0)
 	var toward_fingers := (centre - shoulder).slide(up).normalized()
@@ -464,7 +477,30 @@ func _shaft_hold(shaft: Transform3D, along: float, shoulder: Vector3) -> Transfo
 	var palm := across.cross(toward_fingers)
 	var basis := Basis(across, toward_fingers, palm)
 	# Where the shaft passes through the closed fist, in hand space.
-	return Transform3D(basis, centre - basis * SHAFT_HOLE)
+	return Transform3D(basis, centre - basis * hole)
+
+
+## Lays the shaft against both palms and closes the fingers only until they meet it. Measured once.
+func _fit_hands_to_shaft() -> void:
+	if _upper_hold.is_empty():
+		_upper_hold = _shaft_fit(right_hand, right_skeleton, UPPER_GRIP, RIGHT_SHOULDER)
+		_lower_hold = _shaft_fit(hammer_left, hammer_skeleton, LOWER_GRIP, LEFT_SHOULDER)
+	Arm.bend_fingers(right_skeleton, _upper_hold.pose, _upper_hold.swing)
+	Arm.bend_fingers(hammer_skeleton, _lower_hold.pose, _lower_hold.swing)
+
+
+func _shaft_fit(holder: Node3D, rig: Skeleton3D, along: float, shoulder: Vector3) -> Dictionary:
+	var solids := Fit.solids_of(hammer.find_children("*", "MeshInstance3D", true, false))
+	var shaft := global_transform.affine_inverse() * hammer.global_transform
+	var hole := SHAFT_HOLE
+	holder.transform = _shaft_hold(shaft, along, shoulder, hole)
+	var surface := Fit.surface_before_palm(solids, holder.global_transform)
+	if not is_nan(surface):
+		hole.z += Fit.PALM_SKIN - surface
+	holder.transform = _shaft_hold(shaft, along, shoulder, hole)
+	var fit := Fit.close_around(rig, solids, holder.global_transform, SHAFT_GRIP, -0.35)
+	fit.hole = hole
+	return fit
 
 
 func _begin() -> void:
@@ -574,7 +610,8 @@ func _prepare_lighting() -> void:
 	_apply_pose(SMOKE, -0.18)
 	var knuckles := _smoking_finger_midpoint(1)
 	var tips := _smoking_finger_midpoint(2)
-	cigarette.position = knuckles.lerp(tips, 0.35)
+	# Far enough out for the other hand to get at its tip.
+	cigarette.position = knuckles.lerp(tips, 0.35) + knuckles.direction_to(tips) * 0.02
 	cigarette.basis = Basis.looking_at(knuckles.direction_to(tips), Vector3.BACK)
 	right_borrowed = true
 	caretaker.set_emote_arm_hidden(true, true)
@@ -596,8 +633,8 @@ func _smoking_finger_midpoint(joint: int) -> Vector3:
 
 
 func _raise_lighter(weight: float) -> void:
-	var lighter_tip := right_hand.to_local(lighter.to_global(flame.position + Vector3.UP * 0.014))
-	var target := to_local(lit_tip.global_position) - right_hand.basis * lighter_tip
+	var lighter_tip := right_hand.to_local(lighter.to_global(flame.position))
+	var target := to_local(lit_tip.global_position) + Vector3.DOWN * 0.014 - right_hand.basis * lighter_tip
 	right_hand.position = Vector3(0.30, -0.55, -0.38).lerp(target, weight)
 
 
