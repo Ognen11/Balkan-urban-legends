@@ -174,3 +174,5 @@ The medical room, ladder, hatch, wheelchair and torn patient list in `Models/Bui
 The flashlight's beam pattern (`Models/Flashlight/beam_pattern.png`) was generated for this project by `Models/Flashlight/build_beam_pattern.gd`.
 
 The item pictures in `Items/Icons/`, the bag in `UI/Bag/`, and the films and the picture behind the main menu in `UI/Menu/` are rendered or filmed from this game's own models and levels. The bag uses the CC0 Poly Haven scans Rough Linen, Wood Table Worn and Poly Wool Herringbone listed above, and the leather of `CityAssets/Landmarks/`.
+
+The hospital bed, bedside cabinet, reception, sink and toilet, the motel's computer desk, the liquor store's counter and shelf, and the flashlight were modeled for this project in Blender by `Models/Buildings/Hospital/BlenderSource/build_ward.py`, `build_ward_rest.py` and `CityAssets/Props/BlenderSource/build_shop_props.py`. Their labels use Courier Prime and Caveat, listed above (font files and licenses in `Models/Buildings/Hospital/BlenderSource/fonts/`).
