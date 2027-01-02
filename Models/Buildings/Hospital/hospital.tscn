@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://CityAssets/DowntownCity/Textures/T_Concrete_Asphalt_BaseColor.png" id="24_q700x"]
 
 [ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/ward_bed.tscn" id="WardBed"]
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/ward_bed_used.tscn" id="WardBedUsed"]
 [ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/bedside_supplies.tscn" id="Supplies"]
 [ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/hospital_bathroom.tscn" id="Bathroom"]
 
@@ -8589,7 +8590,7 @@ position = Vector3(-10.33, 0.055, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_01/Room_01" instance=ExtResource("Supplies")]
 position = Vector3(-8.92, 0.055, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_01/Room_02" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_01/Room_02" instance=ExtResource("WardBedUsed")]
 position = Vector3(-3.27, 0.055, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -8609,7 +8610,7 @@ position = Vector3(-8.47, 3, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_05" instance=ExtResource("Supplies")]
 position = Vector3(-9.88, 3, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_02/Room_06" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_02/Room_06" instance=ExtResource("WardBedUsed")]
 position = Vector3(-5.13, 3, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -8622,14 +8623,14 @@ position = Vector3(5.13, 3, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_07" instance=ExtResource("Supplies")]
 position = Vector3(3.72, 3, -3.28)
 
-[node name="WardBed" parent="EmptyInterior/Level_02/Room_08" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_02/Room_08" instance=ExtResource("WardBedUsed")]
 position = Vector3(8.47, 3, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_02/Room_08" instance=ExtResource("Supplies")]
 position = Vector3(9.88, 3, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_03/Room_09" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_03/Room_09" instance=ExtResource("WardBedUsed")]
 position = Vector3(-10.33, 6, -3.25)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_03/Room_09" instance=ExtResource("Supplies")]
@@ -8648,7 +8649,7 @@ position = Vector3(3.27, 6, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_03/Room_11" instance=ExtResource("Supplies")]
 position = Vector3(4.68, 6, -3.28)
 
-[node name="WardBed" parent="EmptyInterior/Level_03/Room_12" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_03/Room_12" instance=ExtResource("WardBedUsed")]
 position = Vector3(10.33, 6, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -8676,7 +8677,7 @@ position = Vector3(5.82, 9.90, -3.25)
 rotation_degrees = Vector3(4, 78, 3)
 hint = "Hint: The fourth floor. Follow the blood."
 
-[node name="WardBed" parent="EmptyInterior/Level_04/Room_16" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_04/Room_16" instance=ExtResource("WardBedUsed")]
 position = Vector3(8.47, 9, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -8696,7 +8697,7 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_05/Room_18" instance=ExtResource("Supplies")]
 position = Vector3(-4.68, 12, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_05/Room_19" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_05/Room_19" instance=ExtResource("WardBedUsed")]
 position = Vector3(3.27, 12, -3.25)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_05/Room_19" instance=ExtResource("Supplies")]
@@ -8715,14 +8716,14 @@ position = Vector3(-8.47, 15, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_21" instance=ExtResource("Supplies")]
 position = Vector3(-9.88, 15, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_06/Room_22" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_06/Room_22" instance=ExtResource("WardBedUsed")]
 position = Vector3(-5.13, 15, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_22" instance=ExtResource("Supplies")]
 position = Vector3(-3.72, 15, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_06/Room_23" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_06/Room_23" instance=ExtResource("WardBedUsed")]
 position = Vector3(5.13, 15, -3.25)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_23" instance=ExtResource("Supplies")]
@@ -8735,7 +8736,7 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_06/Room_24" instance=ExtResource("Supplies")]
 position = Vector3(9.88, 15, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_07/Room_25" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_07/Room_25" instance=ExtResource("WardBedUsed")]
 position = Vector3(-10.33, 18, -3.25)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_07/Room_25" instance=ExtResource("Supplies")]
@@ -8754,7 +8755,7 @@ position = Vector3(3.27, 18, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_07/Room_27" instance=ExtResource("Supplies")]
 position = Vector3(4.68, 18, -3.28)
 
-[node name="WardBed" parent="EmptyInterior/Level_07/Room_28" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_07/Room_28" instance=ExtResource("WardBedUsed")]
 position = Vector3(10.33, 18, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -8767,14 +8768,14 @@ position = Vector3(-8.47, 21, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_29" instance=ExtResource("Supplies")]
 position = Vector3(-9.88, 21, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_08/Room_30" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_08/Room_30" instance=ExtResource("WardBedUsed")]
 position = Vector3(-5.13, 21, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_30" instance=ExtResource("Supplies")]
 position = Vector3(-3.72, 21, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_08/Room_31" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_08/Room_31" instance=ExtResource("WardBedUsed")]
 position = Vector3(5.13, 21, -3.25)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_08/Room_31" instance=ExtResource("Supplies")]
@@ -8793,7 +8794,7 @@ position = Vector3(-10.33, 24, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_09/Room_33" instance=ExtResource("Supplies")]
 position = Vector3(-8.92, 24, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_09/Room_34" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_09/Room_34" instance=ExtResource("WardBedUsed")]
 position = Vector3(-3.27, 24, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -8813,7 +8814,7 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_09/Room_36" instance=ExtResource("Supplies")]
 position = Vector3(8.92, 24, -2.14)
 
-[node name="WardBed" parent="EmptyInterior/Level_10/Room_37" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_10/Room_37" instance=ExtResource("WardBedUsed")]
 position = Vector3(-8.47, 27, -3.25)
 
 [node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_37" instance=ExtResource("Supplies")]
@@ -8832,7 +8833,7 @@ position = Vector3(5.13, 27, -3.25)
 [node name="BedsideSupplies" parent="EmptyInterior/Level_10/Room_39" instance=ExtResource("Supplies")]
 position = Vector3(3.72, 27, -3.28)
 
-[node name="WardBed" parent="EmptyInterior/Level_10/Room_40" instance=ExtResource("WardBed")]
+[node name="WardBed" parent="EmptyInterior/Level_10/Room_40" instance=ExtResource("WardBedUsed")]
 position = Vector3(8.47, 27, -2.7)
 rotation_degrees = Vector3(0, 180, 0)
 

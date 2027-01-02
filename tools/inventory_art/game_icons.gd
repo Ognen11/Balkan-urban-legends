@@ -6,7 +6,7 @@ const SIDE := 512
 ## scene, part of it (or ""), turn in degrees, how much of the picture it fills
 const ITEMS := {
 	"drekavac_cross": ["res://Items/metal_cross.tscn", "", Vector3(0, 0, 12), 0.94],
-	"flashlight": ["res://Models/Flashlight/hand_flashlight.glb", "", Vector3(20, 65, -35), 0.94],
+	"flashlight": ["res://Models/Flashlight/torch.tscn", "", Vector3(20, 65, -35), 0.94],
 	"baba_roga_eye": ["res://Items/baba_roga_eye_model.tscn", "", Vector3(0, 0, 0), 0.62],
 	"drekavac_blood": ["res://Models/DrekavacCamp/drekavacoldbigruin/quest_items/drekavac_blood_vial.tscn", "Model", Vector3(0, 0, -16), 0.88],
 	"patient_list": ["res://Models/Buildings/Hospital/PatientPieces/torn_list.tscn", "", Vector3(90, 0, 6), 0.9],

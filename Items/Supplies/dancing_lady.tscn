@@ -9,7 +9,7 @@
 [node name="Hospital" type="Node3D" parent="." unique_id=1623720834]
 
 [node name="ReceptionPack" parent="Hospital" unique_id=1540804225 instance=ExtResource("2_3ycfr")]
-transform = Transform3D(0.17364822, -0.9848077, 0, 0, 0, 1, -0.9848077, -0.17364822, 0, -28.600002, 1.1503, -46.8)
+transform = Transform3D(0.17364822, -0.9848077, 0, 0, 0, 1, -0.9848077, -0.17364822, 0, -28.57, 1.1503, -46.8)
 
 [node name="KitchenCabinet" parent="." unique_id=23309647 instance=ExtResource("Cabinet")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0.0926, 41.93)
@@ -23,7 +23,7 @@ transform = Transform3D(-0.76604444, -0.64278764, 0, 0, 0, 1, -0.64278764, 0.766
 party_size = 3
 
 [node name="MotelDeskPack" parent="." unique_id=1146050209 instance=ExtResource("2_3ycfr")]
-transform = Transform3D(0.9659258, -0.25881904, 0, 0, 0, 1, -0.25881904, -0.9659258, 0, 31.1, 0.89579993, 11.35)
+transform = Transform3D(0.9659258, -0.25881904, 0, 0, 0, 1, -0.25881904, -0.9659258, 0, 31.1, 0.89579993, 11.15)
 
 [node name="RakijaRestaurant" parent="." unique_id=250227172 instance=ExtResource("4_2l5p7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 0.8340876, 46.6)

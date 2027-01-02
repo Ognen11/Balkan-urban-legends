@@ -4,18 +4,12 @@
 [ext_resource type="Shader" path="res://Models/Buildings/Hospital/bathroom_mirror.gdshader" id="GlassShader"]
 [ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/patient_list.tscn" id="Patients"]
 
-[sub_resource type="StandardMaterial3D" id="Porcelain"]
-albedo_color = Color(0.83, 0.83, 0.73, 1)
-roughness = 0.33
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/Washroom.glb" id="Model"]
 
 [sub_resource type="StandardMaterial3D" id="Steel"]
 albedo_color = Color(0.32, 0.34, 0.33, 1)
 metallic = 0.58
 roughness = 0.52
-
-[sub_resource type="StandardMaterial3D" id="BasinDark"]
-albedo_color = Color(0.24, 0.28, 0.25, 1)
-roughness = 0.28
 
 [sub_resource type="StandardMaterial3D" id="LightPanel"]
 shading_mode = 0
@@ -41,59 +35,8 @@ size = Vector2(1.28, 0.98)
 material = SubResource("Steel")
 size = Vector3(1.37, 1.07, 0.036)
 
-[sub_resource type="BoxMesh" id="Counter"]
-material = SubResource("Porcelain")
-size = Vector3(1.42, 0.105, 0.52)
-
 [sub_resource type="BoxShape3D" id="CounterCollision"]
 size = Vector3(1.42, 0.89, 0.52)
-
-[sub_resource type="BoxMesh" id="Basin"]
-material = SubResource("BasinDark")
-size = Vector3(0.62, 0.012, 0.32)
-
-[sub_resource type="BoxMesh" id="Cabinet"]
-material = SubResource("Steel")
-size = Vector3(0.91, 0.79, 0.42)
-
-[sub_resource type="CylinderMesh" id="Tap"]
-material = SubResource("Steel")
-top_radius = 0.018
-bottom_radius = 0.027
-height = 0.12
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="Spout"]
-material = SubResource("Steel")
-top_radius = 0.015
-bottom_radius = 0.019
-height = 0.105
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="Tank"]
-material = SubResource("Porcelain")
-size = Vector3(0.44, 0.33, 0.18)
-
-[sub_resource type="CylinderMesh" id="ToiletPedestal"]
-material = SubResource("Porcelain")
-top_radius = 0.15
-bottom_radius = 0.12
-height = 0.34
-radial_segments = 20
-
-[sub_resource type="TorusMesh" id="ToiletSeat"]
-material = SubResource("Porcelain")
-inner_radius = 0.145
-outer_radius = 0.215
-rings = 22
-ring_segments = 12
-
-[sub_resource type="CylinderMesh" id="ToiletBowl"]
-material = SubResource("BasinDark")
-top_radius = 0.16
-bottom_radius = 0.10
-height = 0.08
-radial_segments = 20
 
 [sub_resource type="BoxShape3D" id="ToiletCollision"]
 size = Vector3(0.48, 0.47, 0.63)
@@ -118,30 +61,14 @@ shadow_enabled = true
 
 [node name="Washbasin" type="StaticBody3D" parent="."]
 
-[node name="Cabinet" type="MeshInstance3D" parent="Washbasin"]
-position = Vector3(0, 0.395, 0.23)
-mesh = SubResource("Cabinet")
+[node name="Model" parent="Washbasin" instance=ExtResource("Model")]
 
-[node name="Counter" type="MeshInstance3D" parent="Washbasin"]
-position = Vector3(0, 0.82, 0.26)
-mesh = SubResource("Counter")
-
-[node name="Basin" type="MeshInstance3D" parent="Washbasin"]
-position = Vector3(0, 0.875, 0.29)
-mesh = SubResource("Basin")
+[node name="Wc" parent="Washbasin/Model"]
+visible = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Washbasin"]
 position = Vector3(0, 0.43, 0.26)
 shape = SubResource("CounterCollision")
-
-[node name="Faucet" type="MeshInstance3D" parent="Washbasin"]
-position = Vector3(0, 0.925, 0.115)
-mesh = SubResource("Tap")
-
-[node name="Spout" type="MeshInstance3D" parent="Washbasin"]
-position = Vector3(0, 0.974, 0.165)
-rotation = Vector3(1.5708, 0, 0)
-mesh = SubResource("Spout")
 
 [node name="Mirror" type="Node3D" parent="."]
 position = Vector3(0, 1.58, 0.04)
@@ -181,23 +108,14 @@ rotation_degrees = Vector3(90, 0, -7)
 position = Vector3(-1.81, 0, 4.28)
 rotation = Vector3(0, 3.1415927, 0)
 
-[node name="Tank" type="MeshInstance3D" parent="Toilet"]
-position = Vector3(0, 0.64, -0.19)
-mesh = SubResource("Tank")
+[node name="Model" parent="Toilet" instance=ExtResource("Model")]
 
-[node name="Base" type="MeshInstance3D" parent="Toilet"]
-position = Vector3(0, 0.22, 0.095)
-mesh = SubResource("ToiletPedestal")
-
-[node name="Bowl" type="MeshInstance3D" parent="Toilet"]
-position = Vector3(0, 0.425, 0.095)
-mesh = SubResource("ToiletBowl")
-
-[node name="Seat" type="MeshInstance3D" parent="Toilet"]
-position = Vector3(0, 0.48, 0.095)
-scale = Vector3(0.82, 0.68, 1.14)
-mesh = SubResource("ToiletSeat")
+[node name="Sink" parent="Toilet/Model"]
+visible = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Toilet"]
 position = Vector3(0, 0.30, 0.02)
 shape = SubResource("ToiletCollision")
+
+[editable path="Washbasin/Model"]
+[editable path="Toilet/Model"]
