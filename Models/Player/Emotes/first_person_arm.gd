@@ -96,7 +96,8 @@ static func bend_fingers(rig: Skeleton3D, curls: Array, thumb_swing: float) -> v
 			rig.set_bone_pose_rotation(bone, axes.inverse() * turn * axes * rest)
 
 
-## Turns the bare forearm from the wrist toward `elbow`, a point in global space.
+## Turns the bare forearm from the wrist toward `elbow`, a point in global space. The arm is 0.36 m long and
+## is never stretched: a hand further out than that shows its end, so the view has to come along.
 static func aim_forearm(rig: Skeleton3D, elbow: Vector3, limit := WRIST_LIMIT) -> void:
 	var bone := rig.find_bone("Forearm")
 	var axes := rig.get_bone_global_rest(rig.get_bone_parent(bone)).basis.get_rotation_quaternion()

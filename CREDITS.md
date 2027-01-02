@@ -119,6 +119,10 @@ Each recording was edited into individual footsteps for the game under the [Pixa
 | Grass | [Walking through grass](https://pixabay.com/sound-effects/film-special-effects-walking-through-grass-80308/) | freesound_community |
 | Dirt | [Running on dirt road](https://pixabay.com/sound-effects/film-special-effects-running-on-dirt-road-345729/) | spinopel |
 
+## Doors, drawers, pickups and other interaction sounds
+
+The sounds in `SFX/Interactions/` were synthesized for this project by `tools/audio/make_interaction_sounds.py`. They contain no recordings.
+
 ## Drekavac wheelbarrow and scream
 
 The old wheelbarrow (`Models/DrekavacCamp/wheelbarrow/`: model, wood and iron materials, wheel) was made for this project and is released as CC0. Its sounds are made by `gen_barrow.py` from the footstep recordings listed under Footsteps, plus synthesised creaks. The scripts that build it are in its `source/` folder. The straw sack material uses the village's burlap texture.

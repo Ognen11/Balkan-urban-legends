@@ -1,5 +1,9 @@
 extends StaticBody3D
 
+const Sounds := preload("res://SFX/interaction_sounds.gd")
+## How long the eyes take to get in. The player counts as hidden from the first moment.
+const CLIMB_TIME := 0.72
+
 @export var spot_name := "hiding spot"
 @export var cover_swings: Array[Vector3] = []
 @export var imported_lid: Node3D
@@ -130,12 +134,23 @@ func forget_departed() -> void:
 			seat_friend(member, -1)
 
 
+## The cover opens, stays out of the way while somebody climbs past it, and falls back to where it rests.
 func _animate_cover() -> void:
 	if cover_tween:
 		cover_tween.kill()
-	cover_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	var steel := is_in_group(&"city_vehicle") or spot_name == "trashcan"
+	var heavy := cover_swings.any(func(swing: Vector3) -> bool: return not is_zero_approx(swing.x))
+	var middle := global_position + Vector3.UP
+	Sounds.play(self, &"metal_open" if steel else &"creak_quick", middle, -13.0, 15.0)
+	Sounds.play(self, &"climb_in", middle, -12.0, 12.0)
+	cover_tween = create_tween().set_parallel()
 	for index in cover_swings.size():
 		var hinge := covers.get_child(index)
 		var resting_rotation := cover_swings[index] * 0.11 if get_player_count() > 0 else Vector3.ZERO
-		cover_tween.tween_property(hinge, "rotation", cover_swings[index], 0.17)
-		cover_tween.tween_property(hinge, "rotation", resting_rotation, 0.22).from(cover_swings[index]).set_delay(0.20)
+		cover_tween.tween_property(hinge, "rotation", cover_swings[index], 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		# A lid drops, a cabinet door is drawn to.
+		cover_tween.tween_property(hinge, "rotation", resting_rotation, 0.26).from(cover_swings[index]).set_delay(CLIMB_TIME - 0.26) \
+				.set_trans(Tween.TRANS_QUAD if heavy else Tween.TRANS_SINE).set_ease(Tween.EASE_IN if heavy else Tween.EASE_IN_OUT)
+		cover_tween.tween_property(hinge, "rotation", resting_rotation + cover_swings[index] * 0.035, 0.07).set_delay(CLIMB_TIME)
+		cover_tween.tween_property(hinge, "rotation", resting_rotation, 0.12).from(resting_rotation + cover_swings[index] * 0.035).set_delay(CLIMB_TIME + 0.07)
+	cover_tween.tween_callback(Sounds.play.bind(self, &"metal_shut" if steel else &"door_shut", middle, -15.0, 15.0)).set_delay(CLIMB_TIME - 0.01)

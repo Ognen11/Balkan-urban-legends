@@ -8,6 +8,7 @@ const Cauldron := preload("res://Models/BabaRoga/cauldron.gd")
 const PotCutscene := preload("res://Models/BabaRoga/pot_cutscene.gd")
 const Locomotion := preload("res://Models/BabaRoga/baba_roga_locomotion.gd")
 const StepUp := preload("res://Models/step_up.gd")
+const BodyWeight := preload("res://Models/body_weight.gd")
 const SNEAK_CUE := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
 const FIRST_SCREAM_DELAY := 10.0
 const SCREAM_MIN_INTERVAL := 75.0
@@ -61,6 +62,7 @@ const BACK_OFF_DISTANCE := 2.0
 const TRACK_SPACING := 0.4
 const TRACK_LENGTH := 12
 var _steps := StepUp.new()
+var _weight := BodyWeight.new()
 
 ## Base chase speed. The player walks at 4.0 and sprints at 7.0 m/s.
 @export var chase_speed: float = 4.4
@@ -1292,6 +1294,28 @@ func _head_position() -> Vector3:
 	return skeleton.to_global(skeleton.get_bone_global_pose(head_bone).origin)
 
 
+## Turns her body into the way she is going and brings her up to speed. `movement` is at most one long.
+func _walk(movement: Vector3, goal: Vector3, delta: float) -> void:
+	var hurried := state in [State.CHASE, State.FLEE]
+	_weight.turn_limit = 8.0 if hurried else 4.8
+	_weight.turn_gain = 60.0 if hurried else 32.0
+	_weight.gain = 11.0 if hurried else 5.0
+	var cruise := _movement_speed()
+	if movement.length_squared() < 0.000001:
+		_move_body(Vector3.ZERO, delta)
+		return
+	var heading := atan2(movement.x, movement.z)
+	rotation.y = _weight.turn(rotation.y, heading, delta)
+	if not hurried:
+		# She comes to rest where she is going instead of freezing there in full stride.
+		cruise = minf(cruise, 0.5 + sqrt(2.0 * 4.0 * (goal - global_position).slide(Vector3.UP).length()))
+	var speed := _weight.pace(cruise, angle_difference(rotation.y, heading), delta)
+	# Close to a corner or on the stairs she has to keep to her line.
+	var precise := _stair_direction != 0 or (goal - global_position).slide(Vector3.UP).length() < 1.0
+	var way := heading if precise else _weight.lead(rotation.y, heading)
+	_move_body(Vector3(sin(way), 0.0, cos(way)) * minf(speed / _movement_speed(), movement.length()), delta)
+
+
 func _face_toward(point: Vector3, delta: float, turn_speed: float = 9.0) -> void:
 	var direction := point - global_position
 	if Vector2(direction.x, direction.z).length_squared() > 0.001:
@@ -1389,8 +1413,7 @@ func _travel_to(goal: Vector3, delta: float) -> void:
 			movement = (goal - global_position).slide(Vector3.UP)
 	var distance := movement.length()
 	movement = movement.normalized() * minf(1.0, distance / maxf(_movement_speed() * delta, 0.001))
-	_face_toward(global_position + movement, delta, 6.0)
-	_move_body(movement, delta)
+	_walk(movement, goal, delta)
 	_watch_for_walls(movement, delta)
 
 
@@ -1515,6 +1538,8 @@ func _move_body(movement: Vector3, delta: float) -> void:
 	var speed := _movement_speed()
 	velocity.x = movement.x * speed
 	velocity.z = movement.z * speed
+	if movement.is_zero_approx():
+		_weight.stop()
 	velocity.y = minf(velocity.y, 0.0) - gravity * delta
 	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
 	var stepped := _steps.climb(self, motion, STEP_HEIGHT)

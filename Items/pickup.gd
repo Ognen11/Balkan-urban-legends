@@ -20,6 +20,8 @@ func _ready() -> void:
 func collect(player: CharacterBody3D) -> bool:
 	if collected or not available or not player.add_inventory_item(item_id, display_name, self):
 		return false
+	if not player.online_replica:
+		player.take_in_hand(self, item_id)
 	_set_collected(true)
 	if not pickup_message.is_empty():
 		player.show_interaction_message(pickup_message)

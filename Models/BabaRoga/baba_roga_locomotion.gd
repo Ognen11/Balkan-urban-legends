@@ -179,7 +179,9 @@ func _physics_process(delta: float) -> void:
 		animation = &"Attack"
 	if CLIP_SPEED.has(animation):
 		gait = animation
-		gait_rate = clampf(pace / (CLIP_SPEED[gait] * rig.global_basis.get_scale().y), 0.35, 2.0)
+		# Turning on the spot takes steps too.
+		var turning: float = absf(actor._weight.turn_rate) * 0.22 if stepping else 0.0
+		gait_rate = clampf(maxf(pace, turning) / (CLIP_SPEED[gait] * rig.global_basis.get_scale().y), 0.35, 2.0)
 	if playback.get_current_node() != animation:
 		playback.travel(animation)
 	cast_left -= delta

@@ -47,6 +47,12 @@ The camcorder and the [[Flip phone]] are always with you.
 - The bag and the item pictures are rendered from the game's own models by `tools/inventory_art`. An item without a picture in `Items/Icons` shows its name.
 - `Items/adventure_menu.gd` has the slots, the descriptions (`DESCRIPTIONS`) and the places of the pockets.
 
+## Taking things
+- The item is in the bag at once. What you see is a copy that the left hand takes and carries down to the bag (`take()` in `player_emotes.gd`).
+- The same hand opens doors, lids and drawers and hauls the well rope (`reach_for()`). It stays away while it is busy, for example with the phone or a cigarette.
+- The arm is never stretched (Ogi, 2027-01-02). For things further off the view leans in, up to 0.84 m: `lean_within()` in `Models/Player/interaction_feel.gd`.
+- The sounds are in `SFX/Interactions/`, made by `tools/audio/make_interaction_sounds.py` and played through `SFX/interaction_sounds.gd`.
+
 ## In the hand
 - The number key takes any quest item in the hand and puts it away again. Friends in [[Co-op]] see it.
 - Left click with the birthday card, the photo or the world map in the hand opens it full screen.

@@ -1,6 +1,6 @@
 extends Node3D
 
-const LATCH := preload("res://SFX/BabaRogaSFX/wooden_latch.mp3")
+const Sounds := preload("res://SFX/interaction_sounds.gd")
 
 
 class Drawer extends AnimatableBody3D:
@@ -8,6 +8,8 @@ class Drawer extends AnimatableBody3D:
 	var closed_position: Vector3
 	var opened := false
 	var motion: Tween
+	## The middle of its front, where the hand takes it.
+	var handle: Vector3
 
 	func glow_parts() -> Array:
 		return [visual]
@@ -21,13 +23,29 @@ class Drawer extends AnimatableBody3D:
 		opened = not opened
 		if motion:
 			motion.kill()
+		var careful: bool = player.touch_manner() == &"ease"
+		var time := 0.75 if careful else 0.34
+		var wait: float = player.emotes.reach_for(self, handle, time)
+		player.feel.lean_to(to_global(handle))
 		var target := closed_position + Vector3.FORWARD * (0.24 if opened else 0.0)
-		motion = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		motion.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		motion.tween_property(self, "position", target, 0.32)
-		motion.tween_property(visual, "position", target, 0.32)
-		get_tree().call_group("world_audio", "play_at", LATCH, global_position, &"SFX", -13.0, 13.0)
-		get_tree().call_group("world_audio", "report_noise", global_position, 10.0)
+		motion = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		motion.tween_interval(maxf(wait, 0.01))
+		motion.tween_callback(_start_moving.bind(careful))
+		motion.tween_method(_slide_to, position, target, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		if careful:
+			return
+		# The box comes up against the end of its grooves.
+		motion.tween_callback(func() -> void: player.feel.kick(Vector3(-0.4, 0.0, 0.0), Vector3(0.0, 0.0, 0.7 if opened else -0.7)))
+		motion.tween_method(_slide_to, target, target.lerp(closed_position, 0.06) if opened else target + Vector3.FORWARD * 0.008, 0.07)
+		motion.tween_method(_slide_to, target.lerp(closed_position, 0.06) if opened else target + Vector3.FORWARD * 0.008, target, 0.14)
+
+	func _start_moving(careful: bool) -> void:
+		Sounds.play(self, &"drawer", global_position, -22.0 if careful else -11.0, 13.0)
+		get_tree().call_group("world_audio", "report_noise", global_position, 4.0 if careful else 10.0)
+
+	func _slide_to(at: Vector3) -> void:
+		position = at
+		visual.position = at
 
 
 func _ready() -> void:
@@ -40,6 +58,7 @@ func _ready() -> void:
 		drawer.visual = node
 		drawer.closed_position = node.position
 		drawer.transform = node.transform
+		drawer.handle = bounds.get_center() + Vector3.FORWARD * bounds.size.z * 0.5
 		drawer.add_to_group("interactable")
 		var collider := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
