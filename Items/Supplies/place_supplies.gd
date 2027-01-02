@@ -28,10 +28,10 @@ const LEVELS := {
 		["RakijaVault", 4, Vector3(404.11, 9.0, -401.14), 0],
 	]],
 	"dancing_lady": ["res://SerbianDancingLady.tscn", [
-		["Hospital/ReceptionPack", 1, Vector3(-28.6, 1.6, -46.8), 80],
+		["Hospital/ReceptionPack", 1, Vector3(-28.57, 1.6, -46.8), 80],
 		["RepairmanPack", 2, Vector3(-76.16, 4.3, -16.2), 80],
 		["WatcherPack", 3, Vector3(-34.3, 3.9, 24.97), 140],
-		["MotelDeskPack", 1, Vector3(31.1, 1.2, 11.35), 15],
+		["MotelDeskPack", 1, Vector3(31.1, 1.2, 11.15), 15],
 		["HoarderPack", 4, Vector3(-76.3, 1.3, -83.75), 50],
 		["RakijaRestaurant", 1, Vector3(-31.2, 1.3, 46.6), 0],
 		["RakijaDistillery", 2, Vector3(-87.51, 3.9, 50.81), 0],

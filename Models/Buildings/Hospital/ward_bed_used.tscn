@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Buildings/Hospital/WardBed.glb" id="Model"]
+
+[sub_resource type="BoxShape3D" id="ShapeBedCollision"]
+size = Vector3(0.93, 0.89, 2.07)
+
+[node name="WardBed" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("Model")]
+
+[node name="Frame" parent="Model"]
+visibility_range_end = 32.0
+visibility_range_end_margin = 2.0
+
+[node name="LinenUsed" parent="Model"]
+visibility_range_end = 32.0
+visibility_range_end_margin = 2.0
+
+[node name="LinenMade" parent="Model"]
+visible = false
+
+[node name="BedCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.445, 0)
+shape = SubResource("ShapeBedCollision")
+
+[editable path="Model"]

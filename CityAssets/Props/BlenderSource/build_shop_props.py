@@ -199,7 +199,7 @@ def upload():
     pipe(kit, wire, cw, 0.0030, "cable", bend=0.04, segments=7)
     plug(wire, move(-0.345, T + 0.030, 0.057) @ turn(-78, "Y"))
     kit.texel = 1.0
-    kit.apart = {"CableCoil": 3.0, "ConnectedCable": 5.0}
+    kit.apart = {"CableCoil": 3.0, "ConnectedCable": 5.0, "CameraBody": 7.0}   # so none leaves its shade on the desk
     cam_at = move(-0.39, 0.859, 0.08) @ Matrix.Rotation(-0.30, 4, "Y")
     cam.bm.transform(cam_at)
     kit.pivot = {"CameraBody": (-0.39, 0.859, 0.08)}

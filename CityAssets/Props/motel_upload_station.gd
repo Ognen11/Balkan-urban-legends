@@ -27,7 +27,7 @@ func interact(player: CharacterBody3D) -> void:
 	match _step:
 		Step.PLACE_CAMERA:
 			_step = Step.POWER_ON
-			$CameraBody.show()
+			$Model/CameraBody.show()
 			player.show_interaction_message("Camera placed. Turn on the computer.")
 		Step.POWER_ON:
 			_step = Step.CONNECT
@@ -36,8 +36,8 @@ func interact(player: CharacterBody3D) -> void:
 			_status.show()
 		Step.CONNECT:
 			_step = Step.READY
-			$CableCoil.hide()
-			$ConnectedCable.show()
+			$Model/CableCoil.hide()
+			$Model/ConnectedCable.show()
 			_status.text = "READY TO UPLOAD"
 		Step.READY:
 			await _upload(player)
