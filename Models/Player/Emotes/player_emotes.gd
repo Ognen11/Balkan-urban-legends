@@ -46,8 +46,10 @@ const PALM_UP := Vector3(0.25, 1.0, 0.25)
 ## The hand follows the arm, lifted a little at the wrist.
 const WRIST_LIFT := 0.30
 const REACH_WRIST_LIMIT := 0.60
-## Shoulder to wrist, with the body leaning into it.
-const ARM_REACH := 1.10
+## Shoulder to wrist of an outstretched arm. Whatever is further off, the body leans to.
+const ARM_REACH := 0.54
+## Shoulder to what the hand holds.
+const GRASP_REACH := 0.59
 const TREMOR := 0.007
 # Both hands wrap the sledgehammer shaft; the upper hand sits a little looser so it can slide.
 const SHAFT_GRIP := [Vector3(1.42, 1.58, 1.05), Vector3(1.38, 1.56, 1.02), Vector3(1.32, 1.52, 0.98), Vector3(1.24, 1.46, 0.92), Vector3(0.70, 0.50, 0.35)]
@@ -172,10 +174,11 @@ func _can_reach() -> bool:
 func reach_for(target: Node3D, contact: Vector3, hold: float, reach_time := REACH_TIME, palm := PALM_DOWN) -> float:
 	if not _can_reach():
 		return 0.0
+	reach_time += owner.feel.lean_time(target.to_global(contact), REACH_SHOULDER, GRASP_REACH)
 	_start_reach()
 	var start := hand.transform
 	sequence.tween_method(func(weight: float): _reach_point(target, contact, palm, start, weight), 0.0, 1.0, reach_time)
-	_animate_pose(HANDLE_GRIP, -0.49, reach_time)
+	_animate_pose(SHAFT_GRIP if palm == PALM_ACROSS else HANDLE_GRIP, -0.49, reach_time)
 	sequence.tween_method(func(_weight: float): _reach_point(target, contact, palm, start, 1.0), 0.0, 1.0, maxf(hold, 0.05))
 	_lower()
 	return reach_time
@@ -193,7 +196,14 @@ func _start_reach() -> void:
 
 func _reach_point(target: Node3D, contact: Vector3, palm: Vector3, start: Transform3D, weight: float) -> void:
 	if is_instance_valid(target):
-		hand.transform = start.interpolate_with(_hand_at(to_local(target.to_global(contact)), palm), weight)
+		var point := target.to_global(contact)
+		owner.feel.lean_within(point, REACH_SHOULDER, GRASP_REACH)
+		hand.transform = start.interpolate_with(_hand_at(_in_view(point), palm), weight)
+
+
+## `point` from the world as the view shows it in this very frame, also while the view moves.
+func _in_view(point: Vector3) -> Vector3:
+	return get_global_transform_interpolated().affine_inverse() * point
 
 
 ## The hand with its fingers closed around `point`, or as near to it as the arm goes. Both in view space.
@@ -207,7 +217,8 @@ func _hand_at(point: Vector3, palm := PALM_DOWN) -> Transform3D:
 
 ## Shows `thing` being taken: the hand goes out, closes on it and carries it down to the bag. The thing itself
 ## may vanish right away, because this moves a copy. `delay` waits for a lid that is still opening.
-func take(thing: Node3D, item: StringName, delay := 0.0) -> void:
+## Out of a deep box it comes up `rim` metres to the hand, which would otherwise go through the side.
+func take(thing: Node3D, item: StringName, delay := 0.0, rim := 0.0) -> void:
 	var copy := _copy_of(thing)
 	if not copy:
 		return
@@ -222,6 +233,7 @@ func take(thing: Node3D, item: StringName, delay := 0.0) -> void:
 	var box: AABB = copy.get_meta(&"box")
 	var start := copy.global_transform
 	var middle := box.get_center()
+	var grasp := start * middle + Vector3.UP * rim
 	var material := Sounds.grab(item)
 	owner.feel.lean_to(start * middle, 3.5)
 	var with_hand := _can_reach()
@@ -237,40 +249,46 @@ func take(thing: Node3D, item: StringName, delay := 0.0) -> void:
 	copy.reparent(self, true)
 	var hand_start := hand.transform
 	# What lies further off than the arm reaches comes the last bit of the way to the hand.
-	var meeting := _hand_at(to_local(start * middle))
-	var held_at := meeting * GRIP
-	var held_turn := (global_basis.inverse() * start.basis).orthonormalized()
+	# The view leans in meanwhile, so both the hand and the thing are placed anew in every frame.
+	var held := {hand = Transform3D.IDENTITY, thing = Transform3D.IDENTITY}
 	var size := start.basis.get_scale()
+	var reach_time := 0.24
+	if with_hand:
+		reach_time += owner.feel.lean_time(grasp, REACH_SHOULDER, GRASP_REACH)
 	journey.tween_method(func(weight: float):
 		if not is_instance_valid(copy):
 			return
+		var meeting := _hand_at(_in_view(grasp))
+		var held_at := meeting * GRIP
 		if with_hand:
+			owner.feel.lean_within(grasp, REACH_SHOULDER, GRASP_REACH)
 			hand.transform = hand_start.interpolate_with(meeting, smoothstep(0.0, 0.85, weight))
-		var way := smoothstep(0.35, 1.0, weight)
-		var world := global_transform.affine_inverse() * start
+		var way := smoothstep(0.6, 1.0, weight)
+		var view := get_global_transform_interpolated()
+		var world := view.affine_inverse() * start
 		var to_hand := held_at - world.basis * middle - world.origin
 		# It is lifted on the way, over the rim of whatever it lay in.
-		var lift := global_basis.inverse() * Vector3.UP * minf(to_hand.length() * 0.6, 0.35) * sin(way * PI)
+		var lift := view.basis.inverse() * Vector3.UP * (minf(to_hand.length() * 0.6, 0.35) * sin(way * PI) if rim == 0.0 else 0.0)
 		copy.transform = Transform3D(world.basis, world.origin + to_hand * way + lift)
-	, 0.0, 1.0, 0.24).set_trans(Tween.TRANS_LINEAR)
+		held.hand = meeting
+		held.thing = meeting.affine_inverse() * copy.transform
+	, 0.0, 1.0, reach_time).set_trans(Tween.TRANS_LINEAR)
 	if with_hand:
-		_animate_pose(OPEN_GRIP, -0.2, 0.15)
-		_animate_pose(HANDLE_GRIP, -0.49, 0.09, OPEN_GRIP, -0.2, 0.0, 0.15)
+		_animate_pose(OPEN_GRIP, -0.2, reach_time - 0.09)
+		_animate_pose(HANDLE_GRIP, -0.49, 0.09, OPEN_GRIP, -0.2, 0.0, reach_time - 0.09)
 	journey.tween_callback(func():
-		Sounds.play(self, material, global_transform * held_at, -13.0, 10.0)
+		Sounds.play(self, material, hand.global_position if with_hand else start * middle, -13.0, 10.0)
 		owner.feel.kick(Vector3(-0.35, 0.0, 0.3), Vector3(0.0, -0.5, 0.0)))
 	journey.tween_interval(0.05)
 	# Long things need to sink further before they are out of sight.
 	var longest := (box.size * size)[box.size.max_axis_index()]
-	var stowed := Transform3D(meeting.basis * Basis.from_euler(Vector3(0.5, 0.2, 0.3)), POCKET + Vector3.DOWN * longest * 0.6)
-	var grip_to_item := Transform3D(held_turn.scaled_local(size), held_at - held_turn.scaled_local(size) * middle)
-	var in_hand := meeting.affine_inverse() * grip_to_item
 	journey.tween_method(func(weight: float):
-		var at := meeting.interpolate_with(stowed, weight)
+		var stowed := Transform3D(held.hand.basis * Basis.from_euler(Vector3(0.5, 0.2, 0.3)), POCKET + Vector3.DOWN * longest * 0.6)
+		var at: Transform3D = held.hand.interpolate_with(stowed, weight)
 		if with_hand:
 			hand.transform = at
 		if is_instance_valid(copy):
-			copy.transform = at * in_hand
+			copy.transform = at * held.thing
 	, 0.0, 1.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	journey.tween_callback(func():
 		Sounds.play(self, &"pocket", global_transform * POCKET, -17.0, 8.0)
@@ -329,7 +347,7 @@ func _process(delta: float) -> void:
 	if hand.visible:
 		tremor_time += delta
 		_apply_pose(pose, thumb_swing)
-		Arm.aim_forearm(skeleton, to_global(REACH_SHOULDER if _reaching else LEFT_SHOULDER), REACH_WRIST_LIMIT if _reaching else wrist_limit, _reaching)
+		Arm.aim_forearm(skeleton, to_global(REACH_SHOULDER if _reaching else LEFT_SHOULDER), REACH_WRIST_LIMIT if _reaching else wrist_limit)
 	if right_hand.visible:
 		Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), HAMMER_WRIST_LIMIT if is_gripping_hammer else LIGHTER_WRIST_LIMIT)
 	if flame.is_visible_in_tree():
@@ -546,6 +564,14 @@ func _exhale() -> void:
 	tip_smoke.emitting = true
 	exhale_smoke.restart()
 	exhale_smoke.emitting = true
+
+
+## Something else wants the hands: a hand that only reaches or carries a thing to the bag drops out of the way.
+func let_go() -> void:
+	_take_order += 1
+	if _reaching:
+		sequence.kill()
+		_finish()
 
 
 func _hide_right() -> void:

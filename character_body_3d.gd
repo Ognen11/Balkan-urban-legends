@@ -1473,9 +1473,9 @@ func touch_manner() -> StringName:
 
 
 ## Shows the hand taking `thing`, which has just gone into the bag, after `delay` seconds.
-func take_in_hand(thing: Node3D, item: StringName, delay := 0.0) -> void:
+func take_in_hand(thing: Node3D, item: StringName, delay := 0.0, rim := 0.0) -> void:
 	if not online_replica and health > 0 and not is_instance_valid(captor):
-		emotes.take(thing, item, delay)
+		emotes.take(thing, item, delay, rim)
 
 
 func has_inventory_item(item_id: StringName) -> bool:
@@ -1684,6 +1684,8 @@ func item_in_hands() -> StringName:
 ## The headlamp is worn, not held, so it stays on.
 ## One exception: on Drekavac the cross (right hand) and the flashlight (left hand) go together.
 func free_hands_for(item: StringName) -> void:
+	if item != &"flashlight":
+		emotes.let_go()
 	if item not in [&"flashlight", DREKAVAC_CROSS] and not uses_headlamp and flashlight.mode != FlashlightControl.Mode.OFF:
 		flashlight.switch_off()
 	if item != &"camcorder" and camcorder.visible:

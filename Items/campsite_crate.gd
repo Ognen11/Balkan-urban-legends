@@ -56,7 +56,7 @@ func apply_party_state(state: Array) -> void:
 func _throw_back_lid(player: CharacterBody3D) -> Tween:
 	var wait := 0.0
 	if player and not player.online_replica:
-		var edge := Vector3(-0.44, 0.02, 0.0)
+		var edge := Vector3(-0.52, -0.03, 0.0)
 		wait = player.emotes.reach_for(hinge, edge, 0.24, player.emotes.REACH_TIME, player.emotes.PALM_UP)
 		player.feel.lean_to(hinge.to_global(edge))
 	var swing := create_tween()

@@ -45,6 +45,7 @@ func _run() -> void:
 	await _wait(40)
 	await _test_doors()
 	await _test_pickup()
+	await _test_reach()
 	await _test_hiding()
 	await _test_pushes()
 	print("Interaction feel: %d failures" % _failures)
@@ -74,10 +75,10 @@ func _test_doors() -> void:
 			furthest = maxf(furthest, angle)
 			if open_at < 0 and angle > 80.0:
 				open_at = tick
-			if _player.emotes.hand.visible and tick < 14:
+			if _player.emotes.hand.visible and angle < 5.0 and open_at < 0:
 				hand_near = minf(hand_near, _player.emotes.to_global(_player.emotes.hand.transform * _player.emotes.GRIP).distance_to(door.pivot.to_global(door._contact(_player))))
 		times[manner] = open_at / 60.0
-		_check(hand_near < 0.06, "\"%s\": the hand is on the handle (%.3f m away)" % [manner, hand_near])
+		_check(hand_near < 0.06, "\"%s\": the hand is on the handle before it moves (%.3f m away)" % [manner, hand_near])
 		_check(open_at > 0 and absf(absf(rad_to_deg(door.pivot.rotation.y)) - 90.0) < 0.5, "\"%s\": it opens after %.2f s and comes to rest" % [manner, times[manner]])
 		_check(_noises == ([{&"": 15.0, &"ease": 5.0, &"shove": 22.0}[manner]] as Array[float]), "\"%s\": monsters hear it from %s m" % [manner, _noises])
 		_check(not _player.emotes.hand.visible, "\"%s\": the hand is gone again" % manner)
@@ -121,6 +122,31 @@ func _test_pickup() -> void:
 	await _wait(40)
 	_check(not _player.emotes.hand.visible and _world.find_children("TakenItem*", "", true, false).is_empty(), "nothing is left behind")
 	bottle.free()
+
+
+## Something further off than the arm: the arm keeps its length, the view leans in and comes back.
+func _test_reach() -> void:
+	var post := Node3D.new()
+	_world.add_child(post)
+	var eyes: Vector3 = _player.camera.global_position
+	post.global_position = eyes - _player.camera.global_basis.z * 1.3 - _player.camera.global_basis.y * 0.3
+	_check(_player.emotes.reach_for(post, Vector3.ZERO, 0.4) > 0.0, "the hand sets out")
+	var rig: Skeleton3D = _player.emotes.skeleton
+	var nearest := INF
+	var longest := 1.0
+	var furthest := 0.0
+	for i in 40:
+		await physics_frame
+		await process_frame
+		nearest = minf(nearest, _player.emotes.hand.to_global(_player.emotes.GRIP).distance_to(post.global_position))
+		longest = maxf(longest, rig.get_bone_pose_scale(rig.find_bone("Forearm")).y)
+		furthest = maxf(furthest, _player.camera.global_position.distance_to(eyes))
+	_check(nearest < 0.06, "it gets there (%.3f m off)" % nearest)
+	_check(longest < 1.001, "the arm is not stretched")
+	_check(furthest > 0.3 and furthest < 0.95, "the view leans in (%.2f m)" % furthest)
+	await _wait(60)
+	_check(_player.camera.global_position.distance_to(eyes) < 0.02, "and comes back")
+	post.free()
 
 
 func _test_hiding() -> void:
@@ -176,7 +202,7 @@ func _door() -> Node3D:
 	pivot.name = "Pivot"
 	door.add_child(pivot)
 	_world.add_child(door)
-	door.global_position = _player.global_position + Vector3(-1.05, -1.0, -0.85)
+	door.global_position = _player.global_position + Vector3(-1.05, -1.0, -0.45)
 	return door
 
 

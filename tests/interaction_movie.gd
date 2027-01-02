@@ -1,7 +1,7 @@
 extends SceneTree
 ## Plays the hands at work in Baba Roga's level, to be filmed or looked at. It checks nothing.
 ## godot --path . --windowed --resolution 960x540 --fixed-fps 30 --write-movie hands.avi --script res://tests/interaction_movie.gd -- [part ...]
-## Parts: chest, door, drawer, drink, hide, well, witch. Without any it plays them all. A part followed by a folder that
+## Parts: chest, door, drawer, floor, drink, hide, well, witch. Without any it plays them all. A part followed by a folder that
 ## exists ("shots=<folder>") saves ten pictures a second instead (then add --fixed-fps 60).
 ## MOVIE_LIGHT=1.2 in the environment adds light for a software renderer, which shows the night far too dark.
 
@@ -74,7 +74,7 @@ func _run() -> void:
 	print("Level up after %d ms" % Time.get_ticks_msec())
 	paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	for part in ["chest", "door", "drawer", "drink", "hide", "well", "witch"]:
+	for part in ["chest", "door", "drawer", "floor", "drink", "hide", "well", "witch"]:
 		if parts.is_empty() or part in parts:
 			_shot = 0
 			await call("_" + part, part)
@@ -124,6 +124,17 @@ func _drawer(part: String) -> void:
 	await _watch(part, 1.2)
 	_press()
 	await _watch(part, 1.0)
+
+
+## Something by the feet, and the same again from as far as it can be picked up.
+func _floor(part: String) -> void:
+	var packs: Array = [current_scene.get_node("Supplies/BedsidePack"), current_scene.get_node("Supplies/RakijaCakeTable")]
+	for i in 2:
+		packs[i].global_position = _house.to_global(Vector3(7.0, 0.78, 5.0))
+		_stand(packs[i].global_position + Vector3(0.0, -0.03, 0.55 + i * 1.1), packs[i].global_position + Vector3.UP * (0.03 + 0.1 * i))
+		await _watch(part, 0.4)
+		_press()
+		await _watch(part, 1.5)
 
 
 func _drink(part: String) -> void:

@@ -50,6 +50,7 @@ The camcorder and the [[Flip phone]] are always with you.
 ## Taking things
 - The item is in the bag at once. What you see is a copy that the left hand takes and carries down to the bag (`take()` in `player_emotes.gd`).
 - The same hand opens doors, lids and drawers and hauls the well rope (`reach_for()`). It stays away while it is busy, for example with the phone or a cigarette.
+- The arm is never stretched (Ogi, 2027-01-02). For things further off the view leans in, up to 0.84 m: `lean_within()` in `Models/Player/interaction_feel.gd`.
 - The sounds are in `SFX/Interactions/`, made by `tools/audio/make_interaction_sounds.py` and played through `SFX/interaction_sounds.gd`.
 
 ## In the hand

@@ -35,7 +35,7 @@ func interact(player: CharacterBody3D) -> void:
 	if not player.add_inventory_item(&"flashlight", "Flashlight", null, key + "/flashlight"):
 		return
 	# It is the player's from here on. The hand comes for it once the lid is out of the way.
-	player.take_in_hand(flashlight, &"flashlight", wait)
+	player.take_in_hand(flashlight, &"flashlight", wait, 0.42)
 	_refresh_contents()
 	var button: String = player.control_key_label(&"flashlight_toggle", "F")
 	player.show_interaction_message("Flashlight taken. Press %s to switch it on." % button)
@@ -60,7 +60,7 @@ func apply_party_state(state: Array) -> void:
 func _throw_back_lid(player: CharacterBody3D) -> float:
 	var wait := 0.0
 	if player:
-		var edge := Vector3(0.0, 0.03, -0.74)
+		var edge := Vector3(0.0, -0.03, -0.83)
 		wait = player.emotes.reach_for(lid, edge, LID_TIME * 0.5, player.emotes.REACH_TIME, player.emotes.PALM_UP)
 		player.feel.lean_to(lid.to_global(edge))
 	var swing := create_tween()
