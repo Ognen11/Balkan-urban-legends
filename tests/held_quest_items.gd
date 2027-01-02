@@ -3,6 +3,7 @@ extends SceneTree
 ## Run: godot --headless --script res://tests/held_quest_items.gd
 
 const HeldItems := preload("res://Models/Player/held_items.gd")
+const Fit := preload("res://Models/Player/Emotes/hand_fit.gd")
 const Relay := preload("res://Multiplayer/party_relay.gd")
 const QUEST_ITEMS := {
 	&"salt_jar": "Salt", &"lighter": "Lighter", &"cake_note": "Birthday Card", &"baba_roga_photo": "Photo of Baba Roga",
@@ -50,6 +51,11 @@ func _run() -> void:
 			_inventory.consume(_inventory.find(item))
 			continue
 		var wrist: Vector3 = _player.caretaker.skeleton.to_global(_player.caretaker.skeleton.get_bone_global_pose(_player.caretaker.wrist).origin)
+		var solids := Fit.solids_of(held.find_children("*", "MeshInstance3D", true, false))
+		# Papers are pinched, and their edge may well touch the skin.
+		if HeldItems.ITEMS[item].hold != &"pinch":
+			var inside := range(5).filter(func(digit: int) -> bool: return not _player.caretaker._finger_clears(solids, digit, 0))
+			_check(inside.is_empty(), "%s: no finger goes into it %s" % [item, inside])
 		_check(_nearest(held, wrist) < 0.16, "%s sits in the hand, not beside it" % item)
 		_check(arm.layers & 4 != 0, "%s: the arm that holds it can be seen" % item)
 		_check(not _player.inventory_menu.is_open(), "%s: taking it out opens no menu" % item)

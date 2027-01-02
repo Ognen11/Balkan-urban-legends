@@ -7,6 +7,7 @@ extends Node3D
 signal folded
 
 const Arm := preload("res://Models/Player/Emotes/first_person_arm.gd")
+const InFront := preload("res://Models/Player/in_front.gd")
 const PhoneModel := preload("res://Models/Phone/flip_phone.glb")
 const PhoneScreen := preload("res://Models/Phone/phone_screen.gd")
 const SOUNDS := {
@@ -124,6 +125,7 @@ func _ready() -> void:
 	_hand.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis(Vector3.BACK, -0.8)
 	_hand.position = Vector3(-0.070, -0.032, 0.135)
 	Arm.bend_fingers(_rig, GRIP, THUMB_SWING)
+	InFront.apply(self)
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(0.62, 0.88, 0.95)
 	_glow.light_energy = 0.0

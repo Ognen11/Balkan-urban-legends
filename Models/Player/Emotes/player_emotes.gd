@@ -1,10 +1,13 @@
 extends Node3D
 
 const Arm := preload("res://Models/Player/Emotes/first_person_arm.gd")
+const Fit := preload("res://Models/Player/Emotes/hand_fit.gd")
+const InFront := preload("res://Models/Player/in_front.gd")
 const Sounds := preload("res://SFX/interaction_sounds.gd")
 const FocusGlow := preload("res://Items/focus_glow.gd")
 const REACH_TIME := 0.16
 ## An open hand on its way to something.
+const FLAT_HAND := [Vector3(-0.05, 0.02, 0.0), Vector3(-0.05, 0.02, 0.0), Vector3(-0.05, 0.02, 0.0), Vector3(-0.05, 0.02, 0.0), Vector3(0.0, 0.0, 0.0)]
 const OPEN_GRIP := [Vector3(0.30, 0.38, 0.20), Vector3(0.24, 0.34, 0.20), Vector3(0.20, 0.30, 0.18), Vector3(0.18, 0.30, 0.18), Vector3(0.10, 0.06, 0.02)]
 ## Where the hand takes what it picked up, below the left edge of the view.
 const POCKET := Vector3(-0.34, -0.66, -0.30)
@@ -39,6 +42,8 @@ const PACK_TURN := Vector3(-0.25, 0.10, -0.85)
 const LID_OPEN := 2.06
 ## Where a thing sits in the closed hand, seen from the wrist.
 const GRIP := Vector3(-0.011, 0.102, 0.028)
+## The middle of a fist around a rope or a shaft.
+const SHAFT_HOLE := Vector3(0.0, 0.088, 0.026)
 ## Where the palm faces while reaching, in view space: down on most things, up under the edge of a lid.
 const PALM_DOWN := Vector3(0.35, -1.0, 0.1)
 const PALM_ACROSS := Vector3(1.0, -0.15, 0.1)
@@ -50,6 +55,9 @@ const REACH_WRIST_LIMIT := 0.60
 const ARM_REACH := 0.54
 ## Shoulder to what the hand holds.
 const GRASP_REACH := 0.59
+## The same with the knuckles upright, which costs some of it at the wrist.
+const UPRIGHT_REACH := 0.54
+const GRASP_ACROSS := 0.35
 const TREMOR := 0.007
 # Both hands wrap the sledgehammer shaft; the upper hand sits a little looser so it can slide.
 const SHAFT_GRIP := [Vector3(1.42, 1.58, 1.05), Vector3(1.38, 1.56, 1.02), Vector3(1.32, 1.52, 0.98), Vector3(1.24, 1.46, 0.92), Vector3(0.70, 0.50, 0.35)]
@@ -98,6 +106,13 @@ var _reaching := false
 ## The copy of a picked up item on its way from the world into the bag.
 var _taken: Node3D
 var _take_order := 0
+## The skin of the hands here, see in_front.gd.
+var _skin: Array[BaseMaterial3D] = []
+## What a reaching hand must stay out of, the lines through the closed hand, and how far it keeps back for that.
+var _solids := []
+var _reach_wrist := REACH_WRIST_LIMIT
+var _closed_lines := PackedVector3Array()
+var _way_out := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -119,6 +134,9 @@ func _ready() -> void:
 	# The pack's relief map is broken: with it on, the front takes no light and goes black at night.
 	for face: MeshInstance3D in pack.find_children("*", "MeshInstance3D", true, false):
 		(face.get_active_material(0) as BaseMaterial3D).normal_enabled = false
+	_skin = InFront.apply(skeleton)
+	InFront.apply(self)
+	InFront.apply(hammer)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -174,12 +192,21 @@ func _can_reach() -> bool:
 func reach_for(target: Node3D, contact: Vector3, hold: float, reach_time := REACH_TIME, palm := PALM_DOWN) -> float:
 	if not _can_reach():
 		return 0.0
-	reach_time += owner.feel.lean_time(target.to_global(contact), REACH_SHOULDER, GRASP_REACH)
+	reach_time += owner.feel.lean_time(target.to_global(contact), REACH_SHOULDER, _reach_of(palm), _most_lean(palm))
 	_start_reach()
+	var closed := SHAFT_GRIP if palm == PALM_ACROSS else HANDLE_GRIP
+	_reach_wrist = HAMMER_WRIST_LIMIT if palm == PALM_ACROSS else REACH_WRIST_LIMIT
+	_way_out = Vector3.ZERO
+	# A rope runs through the closed hand. Everything else it stays out of.
+	_solids = [] if palm == PALM_ACROSS else Fit.solids_of(FocusGlow.meshes_of(target))
+	Arm.bend_fingers(skeleton, closed, -0.49)
+	_closed_lines = Fit.lines_of(skeleton)
+	_apply_pose(pose, thumb_swing)
 	var start := hand.transform
 	sequence.tween_method(func(weight: float): _reach_point(target, contact, palm, start, weight), 0.0, 1.0, reach_time)
-	_animate_pose(SHAFT_GRIP if palm == PALM_ACROSS else HANDLE_GRIP, -0.49, reach_time)
+	_animate_pose(closed, -0.49, reach_time)
 	sequence.tween_method(func(_weight: float): _reach_point(target, contact, palm, start, 1.0), 0.0, 1.0, maxf(hold, 0.05))
+	sequence.tween_callback(InFront.set_scale.bind(_skin, InFront.NEAR))
 	_lower()
 	return reach_time
 
@@ -197,8 +224,22 @@ func _start_reach() -> void:
 func _reach_point(target: Node3D, contact: Vector3, palm: Vector3, start: Transform3D, weight: float) -> void:
 	if is_instance_valid(target):
 		var point := target.to_global(contact)
-		owner.feel.lean_within(point, REACH_SHOULDER, GRASP_REACH)
-		hand.transform = start.interpolate_with(_hand_at(_in_view(point), palm), weight)
+		owner.feel.lean_within(point, REACH_SHOULDER, _reach_of(palm), _most_lean(palm))
+		var at := _hand_at(_in_view(point), palm, SHAFT_HOLE if palm == PALM_ACROSS else GRIP, GRASP_ACROSS if palm == PALM_ACROSS else 1.0)
+
+		_way_out = Fit.way_out(_solids, get_global_transform_interpolated() * at, _closed_lines, _way_out)
+		hand.transform = start.interpolate_with(at.translated_local(_way_out), weight)
+		# The thing it holds has to be able to hide the fingers behind it.
+		InFront.set_scale(_skin, 1.0 if weight > 0.5 else InFront.NEAR)
+
+
+func _reach_of(palm: Vector3) -> float:
+	return UPRIGHT_REACH if palm == PALM_ACROSS else GRASP_REACH
+
+
+## The well rope hangs further off than anything else, over its wall.
+func _most_lean(palm: Vector3) -> float:
+	return 1.04 if palm == PALM_ACROSS else 0.84
 
 
 ## `point` from the world as the view shows it in this very frame, also while the view moves.
@@ -207,12 +248,19 @@ func _in_view(point: Vector3) -> Vector3:
 
 
 ## The hand with its fingers closed around `point`, or as near to it as the arm goes. Both in view space.
-func _hand_at(point: Vector3, palm := PALM_DOWN) -> Transform3D:
-	var along := REACH_SHOULDER.direction_to(point)
+## `across` is how much of the way the arm comes in from the side the hand takes over; the wrist bends for the rest.
+func _hand_at(point: Vector3, palm := PALM_DOWN, grip := GRIP, across := 1.0) -> Transform3D:
+	var way := (point - REACH_SHOULDER) * Vector3(across, 1.0, 1.0)
+	var along := way.normalized()
 	along = along.rotated(along.cross(Vector3.UP).normalized(), WRIST_LIFT)
 	var inward := (palm - along * palm.dot(along)).normalized()
+	if palm == PALM_ACROSS:
+		# Around something upright: the knuckles in line with it, the thumb on top.
+		var up := get_global_transform_interpolated().basis.inverse() * Vector3.UP
+		along = way.slide(up).normalized().slerp(along, 0.4)
+		inward = along.cross(up).normalized()
 	var hand_turn := Basis(along.cross(inward), along, inward)
-	return Transform3D(hand_turn, REACH_SHOULDER + (point - hand_turn * GRIP - REACH_SHOULDER).limit_length(ARM_REACH))
+	return Transform3D(hand_turn, REACH_SHOULDER + (point - hand_turn * grip - REACH_SHOULDER).limit_length(ARM_REACH))
 
 
 ## Shows `thing` being taken: the hand goes out, closes on it and carries it down to the bag. The thing itself
@@ -247,35 +295,75 @@ func take(thing: Node3D, item: StringName, delay := 0.0, rim := 0.0) -> void:
 		_taken.queue_free()
 	_taken = copy
 	copy.reparent(self, true)
+	var front := InFront.apply(copy, "taken", 1.0)
+	var solids := Fit.solids_of(copy.get_children())
+	# A bottle is taken by its side, flat things from above.
+	var upright := start.basis * box.size
+	var palm := PALM_ACROSS if absf(upright.y) > 1.6 * maxf(absf(upright.x), absf(upright.z)) else PALM_DOWN
+	_reach_wrist = HAMMER_WRIST_LIMIT
 	var hand_start := hand.transform
 	# What lies further off than the arm reaches comes the last bit of the way to the hand.
 	# The view leans in meanwhile, so both the hand and the thing are placed anew in every frame.
-	var held := {hand = Transform3D.IDENTITY, thing = Transform3D.IDENTITY}
+	# `grip` is where its middle goes in the hand, so that its surface lies against the palm.
 	var size := start.basis.get_scale()
+	# Something long turns in the hand to lie more across the fingers.
+	var long_way := Vector3.ZERO
+	var sides := (box.size * size).abs()
+	if sides[sides.max_axis_index()] > 1.8 * (sides.x + sides.y + sides.z - sides[sides.max_axis_index()] - sides[sides.min_axis_index()]):
+		long_way[sides.max_axis_index()] = 1.0
+	var held := {hand = Transform3D.IDENTITY, thing = Transform3D.IDENTITY, grip = GRIP, lies = Transform3D.IDENTITY, side = 0.0}
 	var reach_time := 0.24
 	if with_hand:
-		reach_time += owner.feel.lean_time(grasp, REACH_SHOULDER, GRASP_REACH)
+		reach_time += owner.feel.lean_time(grasp, REACH_SHOULDER, _reach_of(palm))
 	journey.tween_method(func(weight: float):
 		if not is_instance_valid(copy):
 			return
-		var meeting := _hand_at(_in_view(grasp))
-		var held_at := meeting * GRIP
+		var view := get_global_transform_interpolated()
+		# The palm comes up beside it and lies down on it last.
+		var gap := Vector3.BACK * 0.04 * (1.0 - smoothstep(0.6, 1.0, weight))
+		var meeting := _hand_at(_in_view(grasp), palm, held.grip + gap, GRASP_ACROSS)
+		var world := view.affine_inverse() * start
+		var turned := world.basis
+		if with_hand and long_way != Vector3.ZERO:
+			var lies := (world.basis * long_way).normalized()
+			if held.side == 0.0:
+				held.side = signf(lies.dot(meeting.basis.x) + 0.001)
+			turned = Basis(Quaternion.IDENTITY.slerp(Quaternion(lies, meeting.basis.x * held.side), 0.35)) * world.basis
+		if weight < 0.6:
+			held.grip = _grip_on(solids, copy, middle, turned, meeting.basis)
+			meeting = _hand_at(_in_view(grasp), palm, held.grip + gap, GRASP_ACROSS)
+		var held_at: Vector3 = meeting * (held.grip + gap)
+		InFront.set_scale(front, lerpf(1.0, InFront.NEAR, smoothstep(0.0, 0.4, weight)))
 		if with_hand:
-			owner.feel.lean_within(grasp, REACH_SHOULDER, GRASP_REACH)
+			owner.feel.lean_within(grasp, REACH_SHOULDER, _reach_of(palm))
 			hand.transform = hand_start.interpolate_with(meeting, smoothstep(0.0, 0.85, weight))
 		var way := smoothstep(0.6, 1.0, weight)
-		var view := get_global_transform_interpolated()
-		var world := view.affine_inverse() * start
 		var to_hand := held_at - world.basis * middle - world.origin
 		# It is lifted on the way, over the rim of whatever it lay in.
 		var lift := view.basis.inverse() * Vector3.UP * (minf(to_hand.length() * 0.6, 0.35) * sin(way * PI) if rim == 0.0 else 0.0)
-		copy.transform = Transform3D(world.basis, world.origin + to_hand * way + lift)
+		var middle_at := world * middle + to_hand * way + lift
+		var turn := Quaternion.IDENTITY.slerp((turned * world.basis.inverse()).get_rotation_quaternion(), way)
+		copy.transform = Transform3D(Basis(turn) * world.basis, middle_at - Basis(turn) * world.basis * middle)
 		held.hand = meeting
+		held.lies = meeting.affine_inverse() * Transform3D(turned, meeting * held.grip - turned * middle)
 		held.thing = meeting.affine_inverse() * copy.transform
 	, 0.0, 1.0, reach_time).set_trans(Tween.TRANS_LINEAR)
 	if with_hand:
-		_animate_pose(OPEN_GRIP, -0.2, reach_time - 0.09)
-		_animate_pose(HANDLE_GRIP, -0.49, 0.09, OPEN_GRIP, -0.2, 0.0, reach_time - 0.09)
+		# A thick thing would already be in the way of bent fingers.
+		var flat := sides[sides.min_axis_index()] > 0.06
+		_animate_pose(FLAT_HAND if flat else OPEN_GRIP, -0.2, reach_time - 0.09)
+		var around := {pose = [], swing = 0.0}
+		journey.parallel().tween_method(func(weight: float):
+			if not is_instance_valid(copy):
+				return
+			if around.pose.is_empty():
+				# As it will lie in the hand, which is where the fingers have to fit.
+				var closing := copy.transform
+				copy.transform = held.hand * held.lies
+				around.merge(Fit.close_around(skeleton, solids, global_transform * (held.hand as Transform3D), SHAFT_GRIP, -0.35), true)
+				copy.transform = closing
+			_apply_pose(_blend(FLAT_HAND if flat else OPEN_GRIP, around.pose, weight), lerpf(-0.2, around.swing, weight))
+		, 0.0, 1.0, 0.09).set_delay(reach_time - 0.09)
 	journey.tween_callback(func():
 		Sounds.play(self, material, hand.global_position if with_hand else start * middle, -13.0, 10.0)
 		owner.feel.kick(Vector3(-0.35, 0.0, 0.3), Vector3(0.0, -0.5, 0.0)))
@@ -295,6 +383,15 @@ func take(thing: Node3D, item: StringName, delay := 0.0, rim := 0.0) -> void:
 		if is_instance_valid(copy):
 			copy.queue_free())
 	journey.tween_interval(0.05)
+
+
+## Where the middle of a thing goes in the hand for its near side to lie on the palm.
+func _grip_on(solids: Array, copy: Node3D, middle: Vector3, turned: Basis, hand_turn: Basis) -> Vector3:
+	var at := copy.transform
+	copy.transform = Transform3D(turned, hand_turn * GRIP - turned * middle)
+	var surface := Fit.surface_before_palm(solids, global_transform * Transform3D(hand_turn, Vector3.ZERO))
+	copy.transform = at
+	return GRIP if is_nan(surface) else GRIP + Vector3.BACK * (Fit.PALM_SKIN - surface)
 
 
 ## The meshes of `thing` alone, standing exactly where it stands. Null when there is nothing to see.
@@ -347,7 +444,7 @@ func _process(delta: float) -> void:
 	if hand.visible:
 		tremor_time += delta
 		_apply_pose(pose, thumb_swing)
-		Arm.aim_forearm(skeleton, to_global(REACH_SHOULDER if _reaching else LEFT_SHOULDER), REACH_WRIST_LIMIT if _reaching else wrist_limit)
+		Arm.aim_forearm(skeleton, to_global(REACH_SHOULDER if _reaching else LEFT_SHOULDER), _reach_wrist if _reaching else wrist_limit)
 	if right_hand.visible:
 		Arm.aim_forearm(right_skeleton, to_global(RIGHT_SHOULDER), HAMMER_WRIST_LIMIT if is_gripping_hammer else LIGHTER_WRIST_LIMIT)
 	if flame.is_visible_in_tree():
@@ -367,7 +464,7 @@ func _shaft_hold(shaft: Transform3D, along: float, shoulder: Vector3) -> Transfo
 	var palm := across.cross(toward_fingers)
 	var basis := Basis(across, toward_fingers, palm)
 	# Where the shaft passes through the closed fist, in hand space.
-	return Transform3D(basis, centre - basis * Vector3(0.0, 0.088, 0.026))
+	return Transform3D(basis, centre - basis * SHAFT_HOLE)
 
 
 func _begin() -> void:
@@ -375,6 +472,7 @@ func _begin() -> void:
 		sequence.kill()
 	_reaching = false
 	_cleanup()
+	InFront.set_scale(_skin, InFront.NEAR)
 	caretaker.set_emote_arm_hidden(false, true)
 	hand.show()
 	fill.show()

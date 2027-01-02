@@ -9,6 +9,8 @@ const Stride := preload("res://Models/Player/sprint_stride.gd")
 const Hammer := preload("res://CityAssets/Props/sledgehammer.tscn")
 const HeadlampCap := preload("res://Models/Player/HeadlampCap.glb")
 const HeldItems := preload("res://Models/Player/held_items.gd")
+const Fit := preload("res://Models/Player/Emotes/hand_fit.gd")
+const InFront := preload("res://Models/Player/in_front.gd")
 const ACTION_DURATION := 1.46
 enum HeadlampMode { UNEQUIPPED = -1, OFF, LOW, HIGH }
 
@@ -60,7 +62,15 @@ const HELD_RAISE_TIME := 0.28
 var _held_light: OmniLight3D
 const HELD_LIGHT := 0.15
 
+const MOST_HELD_GAP := 0.032
 var _first_person := false
+## The skin of each of the player's own arms, see in_front.gd.
+var _front_arms := {}
+## How far each joint of the right hand closes around the held item, and how far off the palm the item lies.
+var _held_bends: Array[float] = []
+var _held_gap := 0.0
+var _held_thumb := 1.0
+var _front_light: Array[BaseMaterial3D] = []
 var _hide_body := true
 var _received_transform := false
 var _action: StringName
@@ -167,6 +177,12 @@ func set_first_person(enabled: bool, hide_body := true) -> void:
 	if _headlamp:
 		_set_headlamp_layers()
 		_update_headlamp()
+	if enabled and _front_arms.is_empty():
+		var user := str(get_instance_id())
+		_front_light = InFront.apply(flashlight_mount, user)
+		for side in [".L", ".R"]:
+			_front_arms[side] = InFront.apply(skeleton.get_node("LeftArm" if side == ".L" else "RightArm"), user + side, 1.0)
+	InFront.set_scale(_front_light, InFront.NEAR if enabled else 1.0)
 
 
 func _shows_own_body() -> bool:
@@ -245,7 +261,15 @@ func _physics_process(delta: float) -> void:
 		else:
 			global_transform = global_transform.interpolate_with(observed_transform, 1.0 - exp(-14.0 * delta))
 	if visible:
+		_update_front_arms()
 		_update_pose(delta)
+
+
+## An arm that holds something up is drawn in front of the room with it, a hanging one is not.
+func _update_front_arms() -> void:
+	for side: String in _front_arms:
+		var holds := _first_person and (side == cross_side or side == ".R" and (held_item != &"" or raise_weight > 0.5))
+		InFront.set_scale(_front_arms[side], InFront.NEAR if holds else 1.0)
 
 
 func _update_pose(delta: float) -> void:
@@ -615,6 +639,9 @@ func hold_item(item: StringName, pitch: float) -> void:
 	add_child(_held_node)
 	for part: VisualInstance3D in _held_node.find_children("*", "VisualInstance3D", true, false):
 		part.layers = 4 if _first_person and _hide_body else WORLD_LAYER | 4 if _first_person else WORLD_LAYER
+	if _first_person:
+		InFront.apply(_held_node)
+	_fit_held_item()
 	_pose_held_item()
 
 
@@ -657,6 +684,66 @@ func drink() -> void:
 	await sip.finished
 
 
+## Finds how far the fingers can close around the item before they would go into it, and how far off the palm
+## it has to lie for that. Held papers are thin enough as they are.
+func _fit_held_item() -> void:
+	var item: Dictionary = HeldItems.ITEMS[held_item]
+	var hold: Dictionary = item.merged(HeldItems.HOLDS[item.hold])
+	_held_gap = 0.0
+	_held_thumb = 1.0
+	_held_bends.resize(15)
+	for i in 15:
+		_held_bends[i] = (hold.thumb if i < 3 else hold.bend)[i % 3]
+	if item.hold == &"pinch":
+		return
+	var closed := _held_bends.duplicate()
+	var solids := Fit.solids_of(_held_node.find_children("*", "MeshInstance3D", true, false))
+	held_weight = 1.0
+	_held_bends.fill(0.0)
+	while _held_gap < MOST_HELD_GAP:
+		_pose_held_item()
+		if range(1, 5).all(func(digit: int) -> bool: return _finger_clears(solids, digit, 0)):
+			break
+		_held_gap += 0.004
+	# A thumb that starts out inside swings aside first, to whichever side is nearer.
+	for step in 24:
+		_pose_held_item()
+		if _finger_clears(solids, 0, 0):
+			break
+		_held_thumb = 1.0 + (step / 2 + 1) * 0.2 * (1.0 if step % 2 == 0 else -1.0)
+	for joint in 3:
+		var stopped := [false, false, false, false, false]
+		for step in range(1, Fit.STEPS + 1):
+			var before := _held_bends.duplicate()
+			for digit in 5:
+				if not stopped[digit]:
+					_held_bends[digit * 3 + joint] = closed[digit * 3 + joint] * step / Fit.STEPS
+			_pose_held_item()
+			for digit in 5:
+				if not stopped[digit] and not _finger_clears(solids, digit, joint):
+					stopped[digit] = true
+					_held_bends[digit * 3 + joint] = before[digit * 3 + joint]
+	held_weight = 0.0
+
+
+## True when the palm side of a finger of the right hand, from `joint` to the tip, stays out of `solids`.
+func _finger_clears(solids: Array, digit: int, joint: int) -> bool:
+	var rig: Dictionary = cross_rigs[".R"]
+	var ends: Array[Vector3] = []
+	var inward: Array[Vector3] = []
+	for i in 3:
+		var bone: int = rig.joints[digit * 3 + i]
+		var pose := skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+		inward.append((pose.basis * (skeleton.get_bone_global_rest(bone).basis.inverse() * Vector3(rig.palm_normal))).normalized() * Fit.FLESH)
+		ends.append(pose.origin)
+	ends.append(ends[2] + (ends[2] - ends[1]).normalized() * Fit.FINGERTIP)
+	for i in range(joint, 3):
+		for skin: Vector3 in [Vector3.ZERO, inward[i]]:
+			if Fit.crosses(solids, Transform3D.IDENTITY, ends[i] + skin, ends[i + 1] + skin):
+				return false
+	return true
+
+
 func _pose_held_item() -> void:
 	var item: Dictionary = HeldItems.ITEMS[held_item]
 	var hold: Dictionary = item.merged(HeldItems.HOLDS[item.hold])
@@ -668,10 +755,9 @@ func _pose_held_item() -> void:
 	var weight := smoothstep(0.0, 1.0, held_weight)
 	_raise_arm(rig, weight, _held_pitch, hold.upper, hold.forearm, hold.fingers, hold.across)
 	for i in rig.joints.size():
-		var bend: Vector3 = hold.thumb if i < 3 else hold.bend
-		var turn := Quaternion(rig.axes[i], bend[i % 3] * weight)
+		var turn := Quaternion(rig.axes[i], _held_bends[i])
 		if i == 0:
-			turn = Quaternion(rig.thumb_across, hold.tuck.y * weight) * Quaternion(rig.axes[0], hold.tuck.x * weight) * turn
+			turn = Quaternion(rig.thumb_across, hold.tuck.y * _held_thumb) * Quaternion(rig.axes[0], hold.tuck.x) * turn
 		skeleton.set_bone_pose_rotation(rig.joints[i], skeleton.get_bone_rest(rig.joints[i]).basis.get_rotation_quaternion() * turn)
 	# The item is fixed to the hand, so it follows the hand while the arm comes up.
 	var wrist_pose := skeleton.get_bone_global_pose(rig.wrist)
@@ -680,7 +766,7 @@ func _pose_held_item() -> void:
 	var size := _held_node.scale
 	var basis_now := global_basis.inverse() * hand * turn_in_hand
 	_held_node.basis = basis_now.orthonormalized().scaled_local(size)
-	_held_node.position = to_local(skeleton.to_global(wrist_pose.origin) + hand * Vector3(item.at)) - _held_node.basis * Vector3(item.grip)
+	_held_node.position = to_local(skeleton.to_global(wrist_pose.origin) + hand * (Vector3(item.at) + Vector3.FORWARD * _held_gap)) - _held_node.basis * Vector3(item.grip)
 
 
 ## Poses one of the Caretaker's own arms around the cross and places the cross in that hand.

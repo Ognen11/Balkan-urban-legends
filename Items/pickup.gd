@@ -1,5 +1,8 @@
 extends Area3D
 
+const FocusGlow := preload("res://Items/focus_glow.gd")
+const InFront := preload("res://Models/Player/in_front.gd")
+
 @export var item_id: StringName = &"cigarette_box"
 @export var display_name := "Cigarettes"
 @export var pickup_message := ""
@@ -14,6 +17,7 @@ var collected := false
 
 
 func _ready() -> void:
+	InFront.prepare(FocusGlow.meshes_of(self), "taken")
 	_set_collected(AdventureInventory.collected.has(AdventureInventory.source_key(self)))
 
 

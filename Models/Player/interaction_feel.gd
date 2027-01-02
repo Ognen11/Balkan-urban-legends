@@ -62,17 +62,17 @@ func lean_to(point: Vector3, centimetres := 2.5) -> void:
 
 ## Bends the body so that a hand `reach` metres from `shoulder` (in view space) gets to `point`. Has to be
 ## asked for again every frame; without that the body straightens up by itself.
-func lean_within(point: Vector3, shoulder: Vector3, reach: float) -> void:
-	_lean_goal = _lean_to_reach(point, shoulder, reach)
+func lean_within(point: Vector3, shoulder: Vector3, reach: float, most := MOST_LEAN) -> void:
+	_lean_goal = _lean_to_reach(point, shoulder, reach, most)
 	_lean_left = 0.1
 
 
 ## How much longer a hand needs to `point` because of the way the body has to bend first.
-func lean_time(point: Vector3, shoulder: Vector3, reach: float) -> float:
-	return (_lean_to_reach(point, shoulder, reach) - _lean).length() * 0.32
+func lean_time(point: Vector3, shoulder: Vector3, reach: float, most := MOST_LEAN) -> float:
+	return (_lean_to_reach(point, shoulder, reach, most) - _lean).length() * 0.32
 
 
-func _lean_to_reach(point: Vector3, shoulder: Vector3, reach: float) -> Vector3:
+func _lean_to_reach(point: Vector3, shoulder: Vector3, reach: float, most: float) -> Vector3:
 	var eyes := camera.global_transform
 	eyes.origin -= _lean if _is_applied else Vector3.ZERO
 	var from := point - eyes * shoulder
@@ -82,9 +82,9 @@ func _lean_to_reach(point: Vector3, shoulder: Vector3, reach: float) -> Vector3:
 	# The shoulder moves along `way` until the arm is just long enough, or passes as near as it can.
 	var nearest := from.dot(way)
 	var gap := nearest - sqrt(maxf(reach * reach - (from.length_squared() - nearest * nearest), 0.0))
-	var ray := PhysicsRayQueryParameters3D.create(eyes.origin, eyes.origin + way * (MOST_LEAN + LEAN_CLEARANCE), 1, [player.get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(eyes.origin, eyes.origin + way * (most + LEAN_CLEARANCE), 1, [player.get_rid()])
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
-	var room := MOST_LEAN if hit.is_empty() else maxf(eyes.origin.distance_to(hit.position) - LEAN_CLEARANCE, 0.0)
+	var room := most if hit.is_empty() else maxf(eyes.origin.distance_to(hit.position) - LEAN_CLEARANCE, 0.0)
 	var lean := way * clampf(gap, 0.0, room)
 	# Bending down to the own feet goes out over them, not through the chest.
 	return lean - Basis(Vector3.UP, player.global_rotation.y).z * maxf(-lean.y - 0.15, 0.0) * 0.45

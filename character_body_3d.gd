@@ -27,6 +27,7 @@ const BREATH_HOLD_LIMIT := 14.0
 const DROWNING_DAMAGE_PER_SECOND := 10
 const SIGHTING_FOCUS_DURATION := 2.0
 const CAPTOR_BREATH := preload("res://SFX/BabaRogaSFX/breathing.mp3")
+const InFront := preload("res://Models/Player/in_front.gd")
 const METAL_CROSS := preload("res://Items/metal_cross.tscn")
 const METAL_CROSS_PICKUP := preload("res://Items/metal_cross_pickup.tscn")
 const DREKAVAC_CROSS := &"drekavac_cross"
@@ -332,6 +333,7 @@ func _ready() -> void:
 	if get_parent().has_node("FirForest"):
 		jump_velocity = DREKAVAC_JUMP_VELOCITY
 	caretaker.set_first_person(true, uses_headlamp)
+	InFront.apply(potion_in_hand)
 	breath_meter.max_value = BREATH_HOLD_LIMIT
 	floor_snap_length = 0.5  # keeps you glued to the ground going downhill
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1556,6 +1558,7 @@ func _create_held_cross() -> void:
 	held_cross.name = "HeldCross"
 	# Held in the Caretaker's own skinned hand (see player_appearance.hold_cross), like the flashlight.
 	caretaker.cross_mount.add_child(held_cross)
+	InFront.apply(held_cross)
 	for part: MeshInstance3D in held_cross.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_update_cross_hand()

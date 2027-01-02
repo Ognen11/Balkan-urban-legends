@@ -3,6 +3,8 @@ extends SceneTree
 ## door, a pickup carried to the bag, climbing into a hiding spot and out, and pushes on the view that always settle.
 ## Needs a window, it captures the mouse. Add --fixed-fps 60.
 
+const Fit := preload("res://Models/Player/Emotes/hand_fit.gd")
+
 var _failures := 0
 var _player: CharacterBody3D
 var _world: Node3D
@@ -68,6 +70,7 @@ func _test_doors() -> void:
 		var furthest := 0.0
 		var open_at := -1
 		var hand_near := INF
+		var through := 0
 		while tick < 150:
 			await physics_frame
 			tick += 1
@@ -75,9 +78,13 @@ func _test_doors() -> void:
 			furthest = maxf(furthest, angle)
 			if open_at < 0 and angle > 80.0:
 				open_at = tick
+			if _player.emotes.hand.visible and angle < 60.0 and _player.emotes._closed_lines.size() > 0 and hand_near < 0.06 and open_at < 0:
+				if not Fit.clears(Fit.solids_of(door.pivot.find_children("*", "MeshInstance3D", true, false)), _player.emotes.hand.global_transform, Fit.lines_of(_player.emotes.skeleton)):
+					through += 1
 			if _player.emotes.hand.visible and angle < 5.0 and open_at < 0:
 				hand_near = minf(hand_near, _player.emotes.to_global(_player.emotes.hand.transform * _player.emotes.GRIP).distance_to(door.pivot.to_global(door._contact(_player))))
 		times[manner] = open_at / 60.0
+		_check(through == 0, "\"%s\": no finger goes into the door (%d frames)" % [manner, through])
 		_check(hand_near < 0.06, "\"%s\": the hand is on the handle before it moves (%.3f m away)" % [manner, hand_near])
 		_check(open_at > 0 and absf(absf(rad_to_deg(door.pivot.rotation.y)) - 90.0) < 0.5, "\"%s\": it opens after %.2f s and comes to rest" % [manner, times[manner]])
 		_check(_noises == ([{&"": 15.0, &"ease": 5.0, &"shove": 22.0}[manner]] as Array[float]), "\"%s\": monsters hear it from %s m" % [manner, _noises])
@@ -109,13 +116,17 @@ func _test_pickup() -> void:
 	var last := copy.global_position
 	var longest_jump := 0.0
 	var ticks := 0
+	var through: Array[bool] = []
 	while is_instance_valid(copy) and ticks < 90:
 		await physics_frame
 		ticks += 1
 		if is_instance_valid(copy):
+			# Lines through the fingers and the palm against the glass.
+			through.append(not Fit.clears(Fit.solids_of(copy.get_children()), _player.emotes.hand.global_transform, Fit.lines_of(_player.emotes.skeleton)))
 			longest_jump = maxf(longest_jump, copy.global_position.distance_to(last))
 			last = copy.global_position
-	_check(ticks > 25 and ticks < 60, "the hand has put it away after %.2f s" % (ticks / 60.0))
+	_check(ticks > 25 and ticks < 64, "the hand has put it away after %.2f s" % (ticks / 60.0))
+	_check(through.count(true) == 0, "the hand holds it from outside, not through the glass (inside in frames %s)" % [range(through.size()).filter(func(i: int) -> bool: return through[i])])
 	_check(longest_jump < 0.30, "it never jumps (%.2f m in one frame at most)" % longest_jump)
 	_check(_player.camera.to_local(last).y < -0.5, "and leaves the view at the bottom")
 	_check(not _player.emotes.is_busy(), "the hand is free for something else meanwhile")

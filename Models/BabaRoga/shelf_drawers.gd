@@ -8,7 +8,7 @@ class Drawer extends AnimatableBody3D:
 	var closed_position: Vector3
 	var opened := false
 	var motion: Tween
-	## The middle of its front, where the hand takes it.
+	## The lower edge of its front, where the fingers go under it.
 	var handle: Vector3
 
 	func glow_parts() -> Array:
@@ -25,7 +25,7 @@ class Drawer extends AnimatableBody3D:
 			motion.kill()
 		var careful: bool = player.touch_manner() == &"ease"
 		var time := 0.75 if careful else 0.34
-		var wait: float = player.emotes.reach_for(self, handle, time)
+		var wait: float = player.emotes.reach_for(self, handle, time, player.emotes.REACH_TIME, player.emotes.PALM_UP)
 		player.feel.lean_to(to_global(handle))
 		var target := closed_position + Vector3.FORWARD * (0.24 if opened else 0.0)
 		motion = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -58,7 +58,7 @@ func _ready() -> void:
 		drawer.visual = node
 		drawer.closed_position = node.position
 		drawer.transform = node.transform
-		drawer.handle = bounds.get_center() + Vector3.FORWARD * bounds.size.z * 0.5
+		drawer.handle = bounds.get_center() + Vector3(0.0, -bounds.size.y * 0.5, -bounds.size.z * 0.5)
 		drawer.add_to_group("interactable")
 		var collider := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
